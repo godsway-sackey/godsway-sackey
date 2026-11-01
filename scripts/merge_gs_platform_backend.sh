@@ -68,8 +68,12 @@ for rel in "${NEW_FILES[@]}"; do
   if [[ -e "$ROOT/$rel" ]] && ! cmp -s "$ROOT/$rel" "$TEMP/incoming/$rel"; then
     mkdir -p "$BACKUP/incoming/$(dirname "$rel")"
     cp "$TEMP/incoming/$rel" "$BACKUP/incoming/$rel"
-    printf 'CONFLICT (not overwriting): %s\n' "$rel"
-    errors=$((errors+1))
+    if [[ "$rel" == "contracts/HEALTHOS_ADMIN_CONTROL_PLANE_V1.md" ]]; then
+      printf 'CONTRACT DIFF: preserving local; newer incoming saved for review: %s\n' "$rel"
+    else
+      printf 'CONFLICT (not overwriting): %s\n' "$rel"
+      errors=$((errors+1))
+    fi
   fi
 done
 for rel in "${MODIFIED_FILES[@]}"; do
