@@ -11,6 +11,8 @@ import re
 import subprocess
 import sys
 
+from verify_staged_templates import verify as verify_reviewed_template
+
 ROOT = Path(__file__).resolve().parents[1]
 BLOCKED_PATH = re.compile(
     r"(^|/)(ideas|\.gemini|dist|dist-gs-apps|node_modules|\.dart_tool|"
@@ -54,9 +56,11 @@ def main() -> int:
         if BLOCKED_PATH.search(name):
             errors.append(f"{name}: blocked local-only/generated/secret-like path")
             continue
-        if Path(name).suffix.lower() in RISKY_EXTENSIONS:
-            manual.append(f"{name}: structured-data extension requires manual review")
         raw = git("show", ":" + name)
+        if Path(name).suffix.lower() in RISKY_EXTENSIONS:
+            issue = verify_reviewed_template(name, raw)
+            if issue:
+                manual.append(f"{name}: {issue}")
         totals += len(raw)
         if len(raw) > MAX_FILE_SIZE:
             errors.append(f"{name}: staged file > 15 MiB")
@@ -66,7 +70,7 @@ def main() -> int:
     print("Blocked issues:", len(errors))
     for issue in errors[:80]:
         print("  " + issue)
-    print("Structured data files for manual review:", len(manual))
+    print("Structured data files still requiring manual review:", len(manual))
     for issue in manual[:50]:
         print("  " + issue)
     if errors or manual:
@@ -80,7 +84,7 @@ def main() -> int:
     if errors:
         for issue in errors: print("  " + issue)
         return 1
-    print("PASS: no blocked files or recognised secrets in staged source.")
+    print("PASS: no blocked files or recognised secrets; reviewed templates match original Git content.")
     print("This is a lightweight guard, not a substitute for dedicated secret scanning.")
     return 0
 
