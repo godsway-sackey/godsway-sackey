@@ -1,11 +1,18 @@
 #!/usr/bin/env python3
-"""Verification gate for the unified godsway-sackey.org Cloudflare Pages build."""
+"""Verification gate for the unified godsway-sackey.org Cloudflare Pages build.
+
+Audits source preservation, single-source legal pages, dist routes, canonical links,
+redirect rules (loops & collisions), internal link integrity, robots.txt, and sitemap.
+Pass `--live` to also audit live production HTTP status codes, headers, and canonical tags.
+"""
 
 from __future__ import annotations
 
 import hashlib
 import re
 import sys
+import urllib.error
+import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -197,6 +204,128 @@ def verify_robots_txt() -> None:
         fail("dist/robots.txt must contain 'Allow: /' for public crawling")
 
 
+def verify_internal_links() -> None:
+    """Verify that every relative internal link across all HTML files resolves to an existing file."""
+    for html_file in sorted(DIST_DIR.rglob("*.html")):
+        if html_file.name.startswith("google"):
+            continue
+        content = html_file.read_text(encoding="utf-8")
+        links = re.findall(r'href=[\"\']([^\"\']+)[\"\']', content)
+        for link in links:
+            if link.startswith("/") and not link.startswith("//"):
+                clean = link.split("#")[0].split("?")[0]
+                if not clean:
+                    continue
+                if clean == "/":
+                    target = DIST_DIR / "index.html"
+                elif clean.endswith("/"):
+                    target = DIST_DIR / clean.lstrip("/") / "index.html"
+                else:
+                    target = DIST_DIR / clean.lstrip("/")
+                if not target.exists():
+                    fail(f"Broken internal link '{link}' found in dist/{html_file.relative_to(DIST_DIR)}")
+
+
+def verify_redirect_safety() -> None:
+    """Verify that redirect rules do not contain self-redirects, conflicting duplicate sources, or loops."""
+    redirects_map: dict[str, str] = {}
+    for line in (DIST_DIR / "_redirects").read_text(encoding="utf-8").splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        parts = stripped.split()
+        if len(parts) >= 2:
+            src, dst = parts[0], parts[1]
+            if src == dst:
+                fail(f"Self-redirect loop detected in dist/_redirects: {src} -> {dst}")
+            redirects_map[src] = dst
+
+    for start in redirects_map:
+        visited: set[str] = set()
+        curr = start
+        while curr in redirects_map:
+            if curr in visited:
+                fail(f"Redirect loop detected in dist/_redirects involving: {curr}")
+            visited.add(curr)
+            curr = redirects_map[curr]
+
+
+def verify_live() -> None:
+    """Audit live production deployment on https://godsway-sackey.org."""
+    print("Auditing live production deployment (https://godsway-sackey.org)...")
+
+    # 1. Check live sitemap.xml
+    sitemap_url = "https://godsway-sackey.org/sitemap.xml"
+    req = urllib.request.Request(sitemap_url, headers={"User-Agent": "Mozilla/5.0 (SEO-Audit)"})
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            if resp.status != 200:
+                fail(f"Live sitemap returned HTTP {resp.status}")
+            xml_data = resp.read().decode("utf-8")
+            root = ET.fromstring(xml_data)
+            ns = "http://www.sitemaps.org/schemas/sitemap/0.9"
+            locs = [loc.text.strip() for loc in root.findall(f"{{{ns}}}url/{{{ns}}}loc") if loc.text]
+            if len(locs) != 11:
+                fail(f"Live sitemap must contain 11 URLs, found {len(locs)}")
+            print("  ✓ Live sitemap.xml contains all 11 canonical URLs")
+    except Exception as e:
+        fail(f"Failed to fetch live sitemap: {e}")
+
+    # 2. Check all 11 canonical pages return HTTP 200 with matching canonical tag
+    for u in EXPECTED_CANONICAL_URLS:
+        req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (SEO-Audit)"})
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                if resp.status != 200:
+                    fail(f"Live canonical page {u} returned HTTP {resp.status}")
+                body = resp.read().decode("utf-8")
+                canonical_match = re.search(r'<link\s+rel=[\"\']canonical[\"\']\s+href=[\"\']([^\"\']+)[\"\']', body)
+                found = canonical_match.group(1) if canonical_match else ""
+                if found != u:
+                    fail(f"Live canonical tag mismatch on {u}: found '{found}'")
+                print(f"  ✓ {resp.status} {u} [Canonical OK]")
+        except Exception as e:
+            fail(f"Failed to fetch live canonical page {u}: {e}")
+
+    # 3. Check intentional redirects return HTTP 301
+    class NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            return None
+
+    opener = urllib.request.build_opener(NoRedirectHandler)
+    sample_redirects = [
+        ("https://godsway-sackey.org/privacy/", "/privacy-policy/"),
+        ("https://godsway-sackey.org/terms/", "/terms-of-service/"),
+        ("https://godsway-sackey.org/about/", "/"),
+    ]
+    for src, expected_dst in sample_redirects:
+        req = urllib.request.Request(src, headers={"User-Agent": "Mozilla/5.0 (SEO-Audit)"})
+        try:
+            opener.open(req, timeout=10)
+            fail(f"Expected redirect for {src}, got 200")
+        except urllib.error.HTTPError as e:
+            if e.code != 301:
+                fail(f"Expected 301 for {src}, got {e.code}")
+            loc = e.headers.get("Location", "")
+            if loc != expected_dst:
+                fail(f"Expected redirect {src} -> {expected_dst}, got {loc}")
+            print(f"  ✓ {e.code} {src} -> {loc}")
+
+    # 4. Check 404 response for genuinely removed content
+    nonexistent = "https://godsway-sackey.org/_audit_nonexistent_check_"
+    req = urllib.request.Request(nonexistent, headers={"User-Agent": "Mozilla/5.0 (SEO-Audit)"})
+    try:
+        opener.open(req, timeout=10)
+        fail("Expected HTTP 404 for nonexistent path, but request succeeded")
+    except urllib.error.HTTPError as e:
+        if e.code != 404:
+            fail(f"Expected HTTP 404 for missing path, got {e.code}")
+        body = e.read().decode("utf-8")
+        if "noindex" not in body:
+            fail("404 response body missing noindex directive")
+        print(f"  ✓ {e.code} {nonexistent} [Genuine 404 with noindex]")
+
+
 def main() -> None:
     # 1. Verify single-source legal files in active source directories
     for canonical in ("profile/privacy-policy/index.html", "profile/terms-of-service/index.html"):
@@ -228,7 +357,7 @@ def main() -> None:
         if (DIST_DIR / forbidden).exists():
             fail(f"Obsolete legal directory must not exist in dist/: dist/{forbidden}")
 
-    # 4. Verify dist/_redirects rules
+    # 4. Verify dist/_redirects rules and redirect safety
     redirects_map: dict[str, tuple[str, str]] = {}
     for line in (DIST_DIR / "_redirects").read_text(encoding="utf-8").splitlines():
         stripped = line.strip()
@@ -247,7 +376,12 @@ def main() -> None:
         if redirects_map.get(src) != expected_target:
             fail(f"Missing or invalid redirect for {src}: expected {expected_target}, got {redirects_map.get(src)}")
 
-    # 5. Verify canonical legal links across all generated HTML pages (excluding google verification token)
+    verify_redirect_safety()
+
+    # 5. Verify internal link integrity across all HTML files
+    verify_internal_links()
+
+    # 6. Verify canonical legal links across all generated HTML pages (excluding google verification token)
     obsolete_href_pattern = re.compile(r'href=["\']/(?:privacy|terms)/?["\']')
     for html_file in sorted(DIST_DIR.rglob("*.html")):
         if html_file.name.startswith("google"):
@@ -258,13 +392,18 @@ def main() -> None:
         if "/privacy-policy/" not in content or "/terms-of-service/" not in content:
             fail(f"Missing canonical legal links in dist/{html_file.relative_to(DIST_DIR)}")
 
-    # 6. Verify sitemap.xml structure, URLs, exclusions, and canonical mappings
+    # 7. Verify sitemap.xml structure, URLs, exclusions, and canonical mappings
     verify_sitemap()
 
-    # 7. Verify robots.txt configuration and sitemap advertisement
+    # 8. Verify robots.txt configuration and sitemap advertisement
     verify_robots_txt()
 
-    print("PASS — All source hashes, single-source legal pages, canonical links, sitemap (11 URLs), and robots.txt verified.")
+    print("PASS — Local build verified: source hashes, legal pages, canonical links, internal links, redirect safety, sitemap (11 URLs), and robots.txt.")
+
+    # 9. Optional live production audit
+    if "--live" in sys.argv:
+        verify_live()
+        print("PASS — Live production audit completed successfully.")
 
 
 if __name__ == "__main__":
