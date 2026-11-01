@@ -403,13 +403,15 @@
       <p>Because Cloudflare, Google, and email infrastructure operate globally distributed servers located outside Ghana (including in Europe, North America, and other regions), technical connection metadata, authentication requests, and emails may be routed and processed internationally. Data does not remain exclusively within physical servers in Ghana. Reputable infrastructure providers and encrypted HTTPS transport are used to protect data during cross-border transmission.</p>
 
       <h2>8. Cookies, Browser Storage, and Analytics</h2>
-      <p>This website does <strong>not</strong> use third-party advertising networks, cross-site tracking pixels, or behavioral analytics suites (such as Google Analytics or Meta Pixel). Consequently, no decorative cookie consent banner is displayed on <code>godsway-sackey.org</code>. If non-essential analytics or tracking technologies requiring prior legal consent are ever introduced in the future, appropriate opt-in consent controls will be implemented before activation.</p>
-      <p>Technical client-side storage actually used consists of:</p>
+      <p>Godsway Sackey uses website hosting and edge security services that may process technical connection and security information to defend against automated abuse, DDoS attacks, and unauthorized access. Google Search Console is used at domain level to understand how public pages appear in Google Search, including search impressions, search clicks, crawl indexing, and technical performance; Search Console domain verification is performed via DNS and does not itself require or deploy Google Analytics visitor-tracking code.</p>
+      <p>The public profile and application showcase pages (<code>godsway-sackey.org</code>) do not use Google Analytics 4 (GA4), Google Tag Manager, Meta Pixel, or commercial advertising-tracking technologies. For aggregate page performance and privacy-preserving visitor counts, Cloudflare Web Analytics is enabled at the hosting edge; this service operates without client-side cookies, does not profile visitors across external websites, and measures strictly aggregated metrics.</p>
+      <p>Standalone applications in the portfolio operate on an offline-first architecture and utilize client-side browser storage technologies according to each application's specific capabilities:</p>
       <ul>
-        <li><strong>Strictly Necessary Edge Security:</strong> Cloudflare may apply security headers or strictly necessary bot-detection cookies when defending against automated abuse;</li>
-        <li><strong>Service Worker &amp; Cache Cleanup / PWA Offline Assets:</strong> Profile pages run a lightweight script to unregister obsolete legacy service workers, while standalone PWAs use Service Workers and Cache Storage so installed applications can load offline; and</li>
-        <li><strong>Functional Local Storage (<code>localStorage</code> / IndexedDB):</strong> Used where applicable to store optional display/theme preferences (such as <code>gs-*-theme</code> keys) or local application workspace records on your device.</li>
+        <li><strong>Service Workers &amp; Cache Storage:</strong> Used to precache application shells, fonts, and scripts so installed Progressive Web Apps (PWAs) can reliably open and function offline without internet access;</li>
+        <li><strong>IndexedDB &amp; Local Storage (<code>localStorage</code>):</strong> Used as the primary local data vault (with AES-256-GCM encryption on sensitive databases such as Church, Store, and EMR) to persist user records, transactions, rosters, and configuration on your device; and</li>
+        <li><strong>Firebase Authentication Browser Storage:</strong> Used only when you choose to sign in to an optional cloud account, securely holding session tokens locally in application-isolated storage to authenticate optional encrypted cloud sync.</li>
       </ul>
+      <p>Non-essential analytics, cross-site trackers, or commercial advertising technologies will not be introduced without appropriate prior disclosure and any legally required visitor consent controls.</p>
 
       <h2>9. Storage, Retention, and Deletion</h2>
       <ul>
