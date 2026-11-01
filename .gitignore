@@ -28,6 +28,9 @@ __pycache__/
 .flutter-plugins-dependencies
 **/.flutter-plugins-dependencies
 
+# Local-only work and research ideas. Keep these on the Mac; never upload to this repo.
+/ideas/
+
 # Local archives and backups (source stays in Git history)
 /.local-safety-backup-*/
 /local-archives/
