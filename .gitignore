@@ -1,0 +1,78 @@
+# Generated static deployment output (rebuilt via `python3 scripts/build_pages.py`)
+/dist/
+**/dist/
+**/build/
+
+# Obsolete duplicate legal directories (consolidated into profile/privacy-policy/ & profile/terms-of-service/)
+/website/privacy/
+/website/terms/
+/website/robots.txt
+
+# Non-source profile notes & local Wrangler cache
+/profile/.gitignore
+/profile/.wrangler/
+/profile/README.md
+/profile/brand.md
+
+# Local safety backups, previews, archives & logs
+/.local-safety-backup-*/
+/.local-preview/
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.bundle
+*.log
+*.patch
+
+# Separate local application & development workspaces (not part of godsway-sackey.org website repo)
+/apps/
+/apps/gs-console/
+/cloudflare/
+/docs/
+/functions/
+/ideas/
+/legacy-healthos/
+/packages/
+/services/
+/AGENTS.md
+/GEMINI.md
+/MANIFEST.json
+/firebase.json
+/.firebaserc
+
+# Exclude non-website scripts while retaining website build & verification tools
+/scripts/*
+!/scripts/build_pages.py
+!/scripts/verify_pages.py
+
+# Secrets, credentials, keys & databases
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*credentials*.json
+*service-account*.json
+*.db
+*.sqlite
+*.sqlite3
+
+# Dependencies, caches, OS & editor metadata
+**/node_modules/
+**/.wrangler/
+**/.dart_tool/
+**/.pub/
+**/.pub-cache/
+__pycache__/
+*.py[cod]
+.DS_Store
+**/.DS_Store
+.vscode/
+.idea/
+*.iml
+/.gemini/
+/.github/

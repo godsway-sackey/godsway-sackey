@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#F5F5F7">
+  <title>Page Not Found | Godsway Sackey</title>
+  <link rel="icon" type="image/png" href="/assets/images/profile.png">
+  <link rel="apple-touch-icon" href="/assets/images/profile.png">
+
+  <!-- IBM Plex Sans for body copy -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      /* Defined Palette */
+      --bg-canvas: #F5F5F7;
+      --card-surface: #FFFFFF;
+      --text-main: #1D1D1F;
+      --accent-silver: #B7B9BD;
+    }
+
+    html {
+      box-sizing: border-box;
+      overflow-x: hidden;
+      width: 100%;
+    }
+
+    *, *::before, *::after {
+      box-sizing: inherit;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      min-height: 100vh;
+      min-height: 100dvh;
+      width: 100%;
+      overflow-x: hidden;
+      padding: 3.5rem 1.5rem;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Headings: Bold Arial */
+    h1, h2, h3 {
+      font-family: Arial, sans-serif;
+      font-weight: bold;
+      color: var(--text-main);
+      overflow-wrap: break-word;
+      word-wrap: break-word;
+    }
+
+    /* Body copy: IBM Plex Sans */
+    p, span, div, a {
+      font-family: 'IBM Plex Sans', sans-serif;
+      color: var(--text-main);
+      line-height: 1.6;
+      overflow-wrap: break-word;
+      word-wrap: break-word;
+    }
+
+    /* Main Centered Card */
+    .portfolio-card {
+      background-color: var(--card-surface);
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      border-radius: 24px;
+      padding: 3.5rem 3rem;
+      border: 1px solid var(--accent-silver);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.02);
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      text-align: center;
+      align-items: center;
+    }
+
+    .profile-image {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--accent-silver);
+    }
+
+    .name-title {
+      font-size: 2rem;
+      letter-spacing: -0.5px;
+      margin-bottom: 0.5rem;
+    }
+
+    .error-code {
+      display: inline-block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--text-main);
+      opacity: 0.7;
+      margin-bottom: 0.5rem;
+    }
+
+    .body-desc {
+      font-size: 1.05rem;
+      max-width: 480px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 0.5rem;
+    }
+
+    .action-btn {
+      display: inline-block;
+      padding: 0.75rem 1.5rem;
+      border-radius: 9999px;
+      background: var(--text-main);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+      transition: opacity 0.15s ease;
+    }
+
+    .action-btn:hover {
+      opacity: 0.85;
+    }
+
+    .action-link {
+      color: var(--text-main);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+
+    /* Footer */
+    .card-footer {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--accent-silver);
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 2rem 1rem;
+      }
+      .portfolio-card {
+        padding: 2.5rem 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="portfolio-card">
+    <img src="/assets/images/profile.png" alt="Godsway Sackey" class="profile-image" onerror="this.onerror=null;this.src='https://placehold.co/96x96/F5F5F7/1D1D1F?text=GS';">
+    <div>
+      <span class="error-code">404 Error</span>
+      <h1 class="name-title">Page Not Found</h1>
+    </div>
+
+    <p class="body-desc">The page or document you requested could not be located. You can return to the main profile or access the available legal pages below.</p>
+
+    <div class="actions">
+      <a href="/" class="action-btn">Return to Profile</a>
+      <a href="/privacy-policy/" class="action-link">Privacy Policy</a>
+      <a href="/terms-of-service/" class="action-link">Terms of Service</a>
+    </div>
+
+    <footer class="card-footer">
+      <span>Godsway Sackey · Digital Health Consultant</span>
+    </footer>
+  </main>
+
+  <script>
+    // Unregister legacy service workers and clear cache storage
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then((registrations) => {
+        for (const registration of registrations) {
+          registration.unregister();
+        }
+      });
+      if ('caches' in window) {
+        caches.keys().then((keys) => {
+          for (const key of keys) {
+            caches.delete(key);
+          }
+        });
+      }
+    }
+  </script>
+</body>
+</html>
