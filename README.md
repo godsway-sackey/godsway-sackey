@@ -30,7 +30,7 @@ godsway-sackey/
 ├── scripts/         Build, test, deployment and read-only audit entrypoints
 ├── docs/            Documentation and reviewed design/architecture contracts
 ├── contracts/       Transitional location; reconcile after dependency inventory
-├── ideas/           Non-runtime source material
+├── ideas/           LOCAL ONLY — never pushed to this GitHub repository
 ├── AGENTS.md
 ├── GEMINI.md
 └── README.md
@@ -67,6 +67,17 @@ build output directories:
 
 The above app scripts are part of the intended merged source; they may not yet
 be present in this branch. Do not attempt deployment from this preliminary PR.
+
+## Consolidation scope
+`ideas/` stays on the Mac, excluded by `.gitignore` and not transferred to GitHub.
+Any separate Git history the user maintains specifically for `ideas/` remains local.
+
+The guarded importer `scripts/merge_gs_platform_backend.sh` fetches the approved
+HealthOS control-plane backend branch, saves a local Git bundle and staged patch
+of the older clone, and uses a three-way merge for backend files that may have
+changed in Gemini's workspace. It **never** stages, commits, pushes, deploys,
+applies D1 migrations, deletes the sibling clone, or touches `ideas/`.
+Unexpected conflicts stop the import, preserving both copies for manual review.
 
 Legacy `cloudflare/apps.json` / old per-app deploy scripts are not the new
 one-project hub authority. Identify all callers, disable obsolete entrypoints
