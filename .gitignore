@@ -1,82 +1,84 @@
-# Generated static deployment output (rebuilt via `python3 scripts/build_pages.py`)
+# Godsway Sackey single source repository:
+# Apps, packages, backend services, site source and deployment configurations are tracked.
+# NEVER ignore a whole source subtree such as /apps/, /services/ or /functions/.
+
+# Generated Pages, Flutter, TypeScript and test output
 /dist/
-**/dist/
-**/build/
 /dist-gs-apps/
 /.build-logs/
-
-# Obsolete duplicate legal directories (consolidated into profile/privacy-policy/ & profile/terms-of-service/)
-/website/privacy/
-/website/terms/
-/website/robots.txt
-
-# Non-source profile notes & local Wrangler cache
-/profile/.gitignore
-/profile/.wrangler/
-/profile/README.md
-/profile/brand.md
-
-# Local safety backups, previews, archives & logs
-/.local-safety-backup-*/
 /.local-preview/
+**/build/
+**/dist/
+**/coverage/
+.dart_tool/
+**/.dart_tool/
+.pub/
+**/.pub/
+.pub-cache/
+**/.pub-cache/
+**/node_modules/
+.wrangler/
+**/.wrangler/
+**/.firebase/
+.pytest_cache/
+**/.pytest_cache/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.flutter-plugins-dependencies
+**/.flutter-plugins-dependencies
+
+# Local archives and backups (source stays in Git history)
+/.local-safety-backup-*/
+/local-archives/
 *.zip
 *.tar
 *.tar.gz
 *.tgz
 *.bundle
-*.log
 *.patch
 
-# Separate local application & development workspaces (not part of godsway-sackey.org website repo)
-/apps/
-/apps/gs-console/
-/cloudflare/
-/docs/
-/functions/
-/ideas/
-/legacy-healthos/
-/packages/
-/services/
-/AGENTS.md
-/GEMINI.md
-/MANIFEST.json
-/firebase.json
-/.firebaserc
-/apps_status.md
-/aps_status.md
-
-# Exclude non-website scripts while retaining website build & verification tools
-/scripts/*
-!/scripts/build_pages.py
-!/scripts/verify_pages.py
-
-# Secrets, credentials, keys & databases
+# Credentials, secrets and temporary tokens
 .env
 .env.*
+**/.env
+**/.env.*
+*.env
+*.jks
+*.keystore
 *.pem
 *.key
 *.p12
 *.pfx
-*.jks
-*.keystore
 *credentials*.json
 *service-account*.json
+*service_account*.json
+*secret*.local.json
+firebase-debug.log
+*.log
+
+# Local databases, PII exports and offline clinical records
 *.db
 *.sqlite
 *.sqlite3
+*.db-shm
+*.db-wal
+*.sqlite-shm
+*.sqlite-wal
+/local-data/
+/patient-data/
+/clinical-backups/
 
-# Dependencies, caches, OS & editor metadata
-**/node_modules/
-**/.wrangler/
-**/.dart_tool/
-**/.pub/
-**/.pub-cache/
-__pycache__/
-*.py[cod]
+# IDE / OS
 .DS_Store
 **/.DS_Store
-.vscode/
 .idea/
+**/.idea/
+.vscode/
+**/.vscode/
 *.iml
-/.gemini/
-/.github/
+
+# Obsolete duplicate static legal pages; use profile's canonical pages
+/website/privacy/
+/website/terms/
+/website/robots.txt
