@@ -4,7 +4,7 @@
 set -euo pipefail
 umask 077
 
-ROOT="$(cd "$(dirname "\${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OTHER="$(cd "$ROOT/.." && pwd)/gs-app-platform"
 BASE="refs/remotes/origin/fix/firebase-shared-auth-geesackey-2"
 FEATURE="refs/remotes/origin/feat/healthos-admin-control-plane-contract"
@@ -27,7 +27,7 @@ if [[ -e ideas/new ]] && ! git check-ignore -q ideas/new; then
   echo "ideas/ is not ignored; abort" >&2; exit 2;
 fi
 
-BACKUP="\${GS_MIGRATION_BACKUP:-$HOME/.gs-workspace-migration/$(date +%Y%m%d-%H%M%S)}"
+BACKUP="${GS_MIGRATION_BACKUP:-$HOME/.gs-workspace-migration/$(date +%Y%m%d-%H%M%S)}"
 mkdir -p "$BACKUP"/{original,incoming}
 chmod 700 "$BACKUP"
 cp .gitignore "$BACKUP/original/gitignore"
@@ -43,7 +43,7 @@ git -C "$OTHER" fetch --no-tags origin \
 echo "Saving the second repository's committed refs in a local bundle..."
 git -C "$OTHER" bundle create "$BACKUP/gs-app-platform-committed-refs.bundle" --all >/dev/null
 
-TEMP="$(mktemp -d "\${TMPDIR:-/tmp/}gs-source-merge.XXXXXXXX")"
+TEMP="$(mktemp -d "${TMPDIR:-/tmp/}gs-source-merge.XXXXXXXX")"
 trap 'rm -rf "$TEMP"' EXIT
 mkdir -p "$TEMP/incoming" "$TEMP/merged"
 
@@ -62,7 +62,7 @@ MODIFIED_FILES=(
   "services/gs-api/src/cors.ts"
 )
 errors=0
-for rel in "\${NEW_FILES[@]}"; do
+for rel in "${NEW_FILES[@]}"; do
   mkdir -p "$TEMP/incoming/$(dirname "$rel")"
   git -C "$OTHER" show "$FEATURE:$rel" > "$TEMP/incoming/$rel"
   if [[ -e "$ROOT/$rel" ]] && ! cmp -s "$ROOT/$rel" "$TEMP/incoming/$rel"; then
@@ -72,7 +72,7 @@ for rel in "\${NEW_FILES[@]}"; do
     errors=$((errors+1))
   fi
 done
-for rel in "\${MODIFIED_FILES[@]}"; do
+for rel in "${MODIFIED_FILES[@]}"; do
   if [[ ! -f "$ROOT/$rel" ]]; then
     printf 'MISSING CURRENT SOURCE: %s\n' "$rel"
     errors=$((errors+1))
@@ -95,12 +95,12 @@ if (( errors )); then
 fi
 
 echo "Importing ONLY reviewed HealthOS backend files (not apps or ideas)..."
-for rel in "\${MODIFIED_FILES[@]}"; do
+for rel in "${MODIFIED_FILES[@]}"; do
   mkdir -p "$BACKUP/original/$(dirname "$rel")"
   cp "$ROOT/$rel" "$BACKUP/original/$rel"
   cp "$TEMP/merged/$rel" "$ROOT/$rel"
 done
-for rel in "\${NEW_FILES[@]}"; do
+for rel in "${NEW_FILES[@]}"; do
   mkdir -p "$ROOT/$(dirname "$rel")"
   if [[ ! -e "$ROOT/$rel" ]]; then cp "$TEMP/incoming/$rel" "$ROOT/$rel"; fi
 done
