@@ -23,7 +23,7 @@ BLOCKED_PATH = re.compile(
 RISKY_EXTENSIONS = {".csv", ".xlsx", ".xls", ".parquet", ".db3", ".bak"}
 SECRET_PATTERNS = (
     re.compile(rb"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
-    re.compile(rb"(?:ghp_|gho_|ghu_|ghs_|ghr_|github_pat_)[A-Za-z0-9_]{25,}"),
+    re.compile(rb"(?<![A-Za-z0-9_])(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{60,})(?![A-Za-z0-9_])"),
     re.compile(rb"\bAKIA[A-Z0-9]{16}\b"),
     re.compile(rb"\bsk_live_[A-Za-z0-9]{16,}\b"),
     re.compile(rb'"private_key"\s*:\s*"-----BEGIN'),
