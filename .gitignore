@@ -41,6 +41,10 @@ __pycache__/
 *.bundle
 *.patch
 
+# Local assistant session/cache data; keep shared guidance in AGENTS.md and GEMINI.md
+/.gemini/
+**/.gemini/
+
 # Credentials, secrets and temporary tokens
 .env
 .env.*
