@@ -40,6 +40,8 @@
 /MANIFEST.json
 /firebase.json
 /.firebaserc
+/apps_status.md
+/aps_status.md
 
 # Exclude non-website scripts while retaining website build & verification tools
 /scripts/*
