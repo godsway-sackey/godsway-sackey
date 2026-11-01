@@ -2,6 +2,8 @@
 /dist/
 **/dist/
 **/build/
+/dist-gs-apps/
+/.build-logs/
 
 # Obsolete duplicate legal directories (consolidated into profile/privacy-policy/ & profile/terms-of-service/)
 /website/privacy/
