@@ -4,6 +4,7 @@
 Merges `profile/` and `website/` into `dist/` without modifying original source files:
 - Preserves original `profile/` and `website/` designs, assets, and metadata.
 - Publishes canonical legal pages at `/privacy-policy/` and `/terms-of-service/`.
+- Generates unified, valid `dist/sitemap.xml` for all 11 published canonical pages.
 - Excludes obsolete `website/privacy/` and `website/terms/`.
 - Rewrites `/privacy/` and `/terms/` links to canonical URLs in `dist/` output only.
 - Removes only the conflicting `/applications/` redirect from generated `dist/_redirects`
@@ -25,7 +26,6 @@ PROFILE_RAW_FILES = [
     ("404.html", "404.html"),
     ("_headers", "_headers"),
     ("robots.txt", "robots.txt"),
-    ("sitemap.xml", "sitemap.xml"),
     ("googlecb724b6f125ef1ff.html", "googlecb724b6f125ef1ff.html"),
     ("assets/css/profile.css", "assets/css/profile.css"),
     ("assets/images/profile.png", "assets/images/profile.png"),
@@ -56,6 +56,22 @@ CANONICAL_LEGAL_REDIRECTS = [
     "/terms                   /terms-of-service/  301",
 ]
 
+BASE_URL = "https://godsway-sackey.org"
+
+CANONICAL_SITEMAP_ROUTES = [
+    "/",
+    "/applications/",
+    "/manifesto/",
+    "/church/",
+    "/store/",
+    "/qualicode/",
+    "/extract/",
+    "/emr/",
+    "/wealth/",
+    "/privacy-policy/",
+    "/terms-of-service/",
+]
+
 
 def copy_file(src: Path, dst: Path) -> None:
     if not src.is_file():
@@ -72,6 +88,21 @@ def copy_website_html_with_canonical_links(src: Path, dst: Path) -> None:
     html = html.replace('href="/terms/"', 'href="/terms-of-service/"')
     dst.parent.mkdir(parents=True, exist_ok=True)
     dst.write_text(html, encoding="utf-8")
+
+
+def build_sitemap(dst_sitemap: Path) -> None:
+    lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ]
+    for route in CANONICAL_SITEMAP_ROUTES:
+        url = f"{BASE_URL}{route}"
+        lines.append("  <url>")
+        lines.append(f"    <loc>{url}</loc>")
+        lines.append("  </url>")
+    lines.append("</urlset>")
+    dst_sitemap.parent.mkdir(parents=True, exist_ok=True)
+    dst_sitemap.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def build_redirects(src_redirects: Path, dst_redirects: Path) -> None:
@@ -112,6 +143,7 @@ def main() -> None:
     for rel_src, rel_dst in WEBSITE_HTML_ROUTES:
         copy_website_html_with_canonical_links(WEBSITE_DIR / rel_src, DIST_DIR / rel_dst)
 
+    build_sitemap(DIST_DIR / "sitemap.xml")
     build_redirects(PROFILE_DIR / "_redirects", DIST_DIR / "_redirects")
 
     for forbidden in ("privacy", "terms"):
@@ -126,4 +158,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
