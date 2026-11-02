@@ -21,14 +21,17 @@ class SettingsPage extends StatelessWidget {
         return Scaffold(
           backgroundColor: GsColors.canvas,
           appBar: AppBar(
-            title: const Text('Settings & Assumptions', style: TextStyle(fontWeight: FontWeight.w800)),
+            title: const Text(
+              'Settings & Assumptions',
+              style: TextStyle(fontWeight: FontWeight.w800),
+            ),
           ),
           body: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Assumptions Card
+                // 1. Financial Assumptions Card
                 const GsSectionTitle('Financial Assumptions'),
                 GsGlassCard(
                   accentColor: themeAccent,
@@ -38,43 +41,58 @@ class SettingsPage extends StatelessWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('Projected Annual Yield Rate', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: GsColors.ink)),
+                          const Text(
+                            'Projected Annual Yield Rate',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              color: GsColors.ink,
+                            ),
+                          ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 4),
                             decoration: BoxDecoration(
-                              color: isSusu ? const Color(0xFFECFDF5) : const Color(0xFFEFF6FF),
+                              color: isSusu
+                                  ? const Color(0xFFECFDF5)
+                                  : const Color(0xFFEFF6FF),
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(
-                                color: isSusu ? const Color(0xFFA7F3D0) : const Color(0xFFBFDBFE),
+                                color: isSusu
+                                    ? const Color(0xFFA7F3D0)
+                                    : const Color(0xFFBFDBFE),
                               ),
                             ),
                             child: Text(
                               '${(store.annualReturnRate * 100).toStringAsFixed(1)}%',
-                              style: TextStyle(fontWeight: FontWeight.w800, color: brandColor),
+                              style: TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  color: brandColor),
                             ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 6),
                       const Text(
-                        'Historical average yield of licensed Tier 3 provident funds and fixed-income mutual funds in Ghana.',
-                        style: TextStyle(fontSize: 12, color: GsColors.muted, height: 1.3),
+                        'Yield rate is an illustrative projection assumption based on historical fixed-income returns, not guaranteed earnings.',
+                        style: TextStyle(
+                            fontSize: 12, color: GsColors.muted, height: 1.3),
                       ),
-                      Slider(
-                        value: store.annualReturnRate,
-                        min: 0.05,
-                        max: 0.25,
-                        divisions: 20,
-                        activeColor: themeAccent,
-                        onChanged: (v) => store.setAnnualReturnRate(v),
+                      const SizedBox(height: 16),
+                      _YieldStepper(
+                        rate: store.annualReturnRate,
+                        accentColor: themeAccent,
+                        textColor: brandColor,
+                        onChanged: (newRate) =>
+                            store.setAnnualReturnRate(newRate),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 24),
 
-                // Scheme Enrollment Section (Controls Dynamic Screen 4 MoMo Card)
-                const GsSectionTitle('Enrolled Trustee / Scheme Provider'),
+                // 2. Regulatory Standards (Affiliation disclaimer included)
+                const GsSectionTitle('Regulatory Standards'),
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
@@ -85,75 +103,59 @@ class SettingsPage extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Select which approved company or scheme enrolled you. This activates your direct MoMo USSD deposit code.',
-                        style: TextStyle(fontSize: 13, color: GsColors.muted, height: 1.35),
-                      ),
-                      const SizedBox(height: 12),
-                      DropdownButtonFormField<String>(
-                        isExpanded: true,
-                        initialValue: store.enrolledCompany ?? 'None',
-                        decoration: InputDecoration(
-                          filled: true,
-                          fillColor: GsColors.canvas,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                        ),
-                        items: const [
-                          DropdownMenuItem(value: 'None', child: Text('None (Pending Enrollment / Referral)')),
-                          DropdownMenuItem(value: 'Enterprise Trustees', child: Text('Enterprise Trustees')),
-                          DropdownMenuItem(value: 'Axis Pension Trust', child: Text('Axis Pension Trust')),
-                          DropdownMenuItem(value: 'Petra Trust', child: Text('Petra Trust')),
-                          DropdownMenuItem(value: 'Stanbic IBTC Trustees', child: Text('Stanbic IBTC Trustees')),
-                          DropdownMenuItem(value: 'Metropolitan Pensions', child: Text('Metropolitan Pensions')),
-                          DropdownMenuItem(value: 'Databank Pension Services', child: Text('Databank Pension Services')),
-                          DropdownMenuItem(value: 'SmartSusu Wealth Scheme', child: Text('SmartSusu Wealth Scheme')),
-                        ],
-                        onChanged: (val) {
-                          store.setEnrolledCompany(val);
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 20),
-
-                // Legal & Tax Standards
-                const GsSectionTitle('Regulatory Standards'),
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: GsColors.line, width: 1.2),
-                  ),
-                  child: Column(
-                    children: [
                       ListTile(
                         contentPadding: EdgeInsets.zero,
                         leading: CircleAvatar(
                           backgroundColor: GsColors.canvas,
-                          child: Icon(Icons.gavel_rounded, color: brandColor, size: 20),
+                          child: Icon(Icons.gavel_rounded,
+                              color: brandColor, size: 20),
                         ),
-                        title: const Text('National Pensions Act (Act 766)', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
-                        subtitle: const Text('Governs 3-Tier Pension structure and voluntary tax-free relief up to 16.5% basic salary.', style: TextStyle(fontSize: 12, color: GsColors.muted)),
+                        title: const Text('National Pensions Act (Act 766)',
+                            style: TextStyle(
+                                fontWeight: FontWeight.w700, fontSize: 14)),
+                        subtitle: const Text(
+                            'Governs 3-Tier Pension structure and voluntary tax-free relief up to 16.5% basic salary.',
+                            style: TextStyle(
+                                fontSize: 12, color: GsColors.muted)),
                       ),
                       const Divider(height: 16),
                       ListTile(
                         contentPadding: EdgeInsets.zero,
                         leading: CircleAvatar(
                           backgroundColor: GsColors.canvas,
-                          child: Icon(Icons.receipt_long_rounded, color: brandColor, size: 20),
+                          child: Icon(Icons.receipt_long_rounded,
+                              color: brandColor, size: 20),
                         ),
-                        title: const Text('Ghana Revenue Authority (GRA) PAYE', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
-                        subtitle: const Text('Standard progressive tax brackets (0% up to 30%) for resident employees.', style: TextStyle(fontSize: 12, color: GsColors.muted)),
+                        title: const Text('Ghana Revenue Authority (GRA) PAYE',
+                            style: TextStyle(
+                                fontWeight: FontWeight.w700, fontSize: 14)),
+                        subtitle: const Text(
+                            'Standard progressive tax brackets (0% up to 30%) for resident employees.',
+                            style: TextStyle(
+                                fontSize: 12, color: GsColors.muted)),
+                      ),
+                      const SizedBox(height: 10),
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF8FAFC),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: GsColors.line),
+                        ),
+                        child: const Text(
+                          'Regulatory information is provided for educational and planning context only. SmartSusu is an independent tool and is not affiliated with or endorsed by any pension scheme provider or trustee.',
+                          style: TextStyle(
+                              fontSize: 11,
+                              color: GsColors.muted,
+                              height: 1.35),
+                        ),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 24),
 
-                // Data Reset
+                // 3. Local Data & Privacy
                 const GsSectionTitle('Data & Privacy'),
                 Container(
                   width: double.infinity,
@@ -166,9 +168,16 @@ class SettingsPage extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Local Device Storage', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: GsColors.ink)),
+                      const Text('Local Device Storage',
+                          style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: GsColors.ink)),
                       const SizedBox(height: 4),
-                      const Text('All inputs, calculations, and saved targets remain private on this device.', style: TextStyle(fontSize: 12, color: GsColors.muted)),
+                      const Text(
+                          'All inputs, calculations, and saved targets remain private on this device.',
+                          style: TextStyle(
+                              fontSize: 12, color: GsColors.muted)),
                       const SizedBox(height: 14),
                       OutlinedButton.icon(
                         style: OutlinedButton.styleFrom(
@@ -179,7 +188,10 @@ class SettingsPage extends StatelessWidget {
                         label: const Text('Reset All Goals & Defaults'),
                         onPressed: () {
                           store.resetAll();
-                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('All targets and parameters reset to defaults.')));
+                          ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                  content: Text(
+                                      'All targets and parameters reset to defaults.')));
                         },
                       ),
                     ],
@@ -189,9 +201,10 @@ class SettingsPage extends StatelessWidget {
 
                 const Center(
                   child: Text(
-                    'Wealth Planner • Published by Godsway Sackey\nCalculations are educational estimates based on official regulations.',
+                    'Wealth Planner • Published by Godsway Sackey\nCalculations are illustrative educational estimates based on official regulations.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 12, color: GsColors.muted, height: 1.5),
+                    style: TextStyle(
+                        fontSize: 12, color: GsColors.muted, height: 1.5),
                   ),
                 ),
                 const SizedBox(height: 32),
@@ -200,6 +213,145 @@ class SettingsPage extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _YieldStepper extends StatefulWidget {
+  const _YieldStepper({
+    required this.rate,
+    required this.onChanged,
+    required this.accentColor,
+    required this.textColor,
+  });
+
+  final double rate;
+  final ValueChanged<double> onChanged;
+  final Color accentColor;
+  final Color textColor;
+
+  @override
+  State<_YieldStepper> createState() => _YieldStepperState();
+}
+
+class _YieldStepperState extends State<_YieldStepper> {
+  late TextEditingController _ctrl;
+  late FocusNode _focusNode;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = TextEditingController(
+        text: '${(widget.rate * 100).toStringAsFixed(1)}%');
+    _focusNode = FocusNode();
+    _focusNode.addListener(() {
+      if (!_focusNode.hasFocus) {
+        _commitText();
+      }
+    });
+  }
+
+  @override
+  void didUpdateWidget(covariant _YieldStepper oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!_focusNode.hasFocus) {
+      _ctrl.text = '${(widget.rate * 100).toStringAsFixed(1)}%';
+    }
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  void _commitText() {
+    final clean = _ctrl.text.replaceAll('%', '').trim();
+    final parsed = double.tryParse(clean);
+    if (parsed != null && !parsed.isNaN) {
+      final clamped = (parsed / 100.0).clamp(0.01, 0.50);
+      widget.onChanged(clamped);
+      _ctrl.text = '${(clamped * 100).toStringAsFixed(1)}%';
+    } else {
+      _ctrl.text = '${(widget.rate * 100).toStringAsFixed(1)}%';
+    }
+  }
+
+  void _step(double delta) {
+    final currentPercent = (widget.rate * 100);
+    final targetPercent = (currentPercent + delta).clamp(1.0, 50.0);
+    // Round to 1 decimal place to prevent floating-point drift
+    final rounded = (targetPercent * 10).round() / 10.0;
+    final newRate = (rounded / 100.0).clamp(0.01, 0.50);
+    widget.onChanged(newRate);
+    _ctrl.text = '${rounded.toStringAsFixed(1)}%';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        IconButton.filled(
+          key: const Key('yield_decrement_button'),
+          style: IconButton.styleFrom(
+            backgroundColor: widget.accentColor.withValues(alpha: 0.15),
+            foregroundColor: widget.textColor,
+            minimumSize: const Size(48, 48),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          ),
+          onPressed: widget.rate > 0.0101 ? () => _step(-0.5) : null,
+          icon: const Icon(Icons.remove, size: 22),
+          tooltip: 'Decrease by 0.5%',
+        ),
+        const SizedBox(width: 12),
+        SizedBox(
+          width: 120,
+          child: TextField(
+            key: const Key('yield_input_field'),
+            controller: _ctrl,
+            focusNode: _focusNode,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+              color: widget.textColor,
+            ),
+            decoration: InputDecoration(
+              filled: true,
+              fillColor: Colors.white,
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: widget.accentColor),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: widget.accentColor, width: 2),
+              ),
+            ),
+            onSubmitted: (_) => _commitText(),
+          ),
+        ),
+        const SizedBox(width: 12),
+        IconButton.filled(
+          key: const Key('yield_increment_button'),
+          style: IconButton.styleFrom(
+            backgroundColor: widget.accentColor.withValues(alpha: 0.15),
+            foregroundColor: widget.textColor,
+            minimumSize: const Size(48, 48),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          ),
+          onPressed: widget.rate < 0.4999 ? () => _step(0.5) : null,
+          icon: const Icon(Icons.add, size: 22),
+          tooltip: 'Increase by 0.5%',
+        ),
+      ],
     );
   }
 }

@@ -26,7 +26,6 @@ export 'browser.dart'
 
 const _ink = Color(0xFF111827);
 const _orange = Color(0xFF0D9488);
-const _publicSiteOrigin = String.fromEnvironment('HEALTHOS_PUBLIC_SITE_ORIGIN');
 const _canvas = Color(0xFFF7F8FA);
 
 class PortalException implements Exception {
@@ -1375,10 +1374,10 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
       const SizedBox(height: 20),
       _card(
         'Administration Readiness & Sovereign Data Protection',
-        Column(
+        const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Row(
+            Row(
               children: [
                 Expanded(
                   child: ListTile(
@@ -3320,46 +3319,6 @@ class _FacilityAdminState extends State<_FacilityAdmin> {
     }
   }
 
-  List<Widget> _premiumTrialStatus() {
-    final entitlements = licence?['entitlements'];
-    if (entitlements is! Map) return [];
-    final trial = entitlements['premium_trial'];
-    if (trial is! Map) return [];
-    final endsAt = DateTime.tryParse(trial['ends_at']?.toString() ?? '');
-    if (endsAt == null) return [];
-    final remaining = endsAt.difference(DateTime.now().toUtc());
-    final days = remaining.isNegative ? 0 : (remaining.inHours / 24).ceil();
-    final purchased = entitlements['premium_modules'] is List
-        ? (entitlements['premium_modules'] as List)
-            .map((e) => e.toString())
-            .toSet()
-        : <String>{};
-    const modules = <String, String>{
-      'advanced_analytics': 'Advanced Analytics',
-      'advanced_inventory': 'Advanced Inventory & Procurement',
-      'custom_reporting': 'Custom Reporting Tools',
-    };
-    return [
-      Text('Optional modules: 30-day evaluation',
-          style: Theme.of(context).textTheme.titleMedium),
-      Text(days > 0
-          ? '$days days remaining · Ends ${endsAt.toLocal().toString().split(' ').first}'
-          : 'Evaluation ended · Standard clinical care is unaffected'),
-      ...modules.entries.map((entry) => ListTile(
-            contentPadding: EdgeInsets.zero,
-            dense: true,
-            title: Text(entry.value),
-            trailing: Text(purchased.contains(entry.key)
-                ? 'Licensed'
-                : days > 0
-                    ? 'Trial'
-                    : 'Not active'),
-          )),
-      const Text(
-          'Professional extensions are requested through HealthOS support; payment is handled outside the app.'),
-    ];
-  }
-
   Widget _card(String title, Widget child) => Card(
       child: Padding(
           padding: const EdgeInsets.all(20),
@@ -3369,22 +3328,6 @@ class _FacilityAdminState extends State<_FacilityAdmin> {
             const SizedBox(height: 12),
             child
           ])));
-  Widget _settings() => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-              'Facility identifier: ${widget.facility['facility_identifier'] ?? 'Not assigned'}'),
-          Text(
-              '${widget.facility['region'] ?? ''} · ${widget.facility['district'] ?? ''}'),
-          Text('State: ${widget.facility['onboarding_state'] ?? 'pending'}'),
-          const SizedBox(height: 12),
-          OutlinedButton.icon(
-            onPressed: _editFacilityProfile,
-            icon: const Icon(Icons.edit_outlined),
-            label: const Text('Edit facility profile'),
-          )
-        ],
-      );
 
   Future<void> _editFacilityProfile() async {
     final saved = await Navigator.push<bool>(
@@ -3674,78 +3617,6 @@ class _FacilityAdminState extends State<_FacilityAdmin> {
     ]);
   }
 
-  Future<void> _showBlankModulePreview(String id, String title) async {
-    // Illustrative empty field names only. This view has NO clinical data,
-    // submit, save, PDF generation, or access to paid report generators.
-    final fields = id == 'nhis_billing'
-        ? const [
-            'Facility',
-            'Insurance member reference',
-            'Attendance date',
-            'Patient number',
-            'Diagnosis / service',
-            'Claim line items',
-            'Amount'
-          ]
-        : id == 'standard_registers'
-            ? const [
-                'Facility',
-                'Register name',
-                'Reporting period',
-                'Record number',
-                'Date',
-                'Service details',
-                'Responsible worker'
-              ]
-            : const [
-                'Facility',
-                'Reporting period',
-                'Report name',
-                'Indicators',
-                'Female / Male totals',
-                'Age categories',
-                'Reviewed by'
-              ];
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text('Blank preview — $title'),
-        content: SizedBox(
-          width: 520,
-          child: SingleChildScrollView(
-            child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Text(
-                      'Sample structure only. No actual patient records, calculated totals or generated statutory forms are shown.'),
-                  const SizedBox(height: 12),
-                  ...fields.map((field) => Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 5),
-                        child: InputDecorator(
-                          decoration: InputDecoration(
-                            labelText: field,
-                            border: const OutlineInputBorder(),
-                          ),
-                          child:
-                              const Text(' ', style: TextStyle(fontSize: 16)),
-                        ),
-                      )),
-                  const SizedBox(height: 10),
-                  const Text(
-                      'Activate the relevant module to use its implemented functions after acceptance testing.'),
-                ]),
-          ),
-        ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Close preview')),
-        ],
-      ),
-    );
-  }
-
   Future<void> _redeemModuleCode() async {
     final activated = await Navigator.push<bool>(
       context,
@@ -3757,23 +3628,6 @@ class _FacilityAdminState extends State<_FacilityAdmin> {
       ),
     );
     if (activated == true) {
-      await _load();
-    }
-  }
-
-  Future<void> _requestModule(String moduleId, String moduleTitle) async {
-    final requested = await Navigator.push<bool>(
-      context,
-      MaterialPageRoute(
-        builder: (_) => _RequestModulePage(
-          api: widget.api,
-          facility: widget.facility,
-          moduleId: moduleId,
-          moduleTitle: moduleTitle,
-        ),
-      ),
-    );
-    if (requested == true) {
       await _load();
     }
   }
@@ -3792,35 +3646,6 @@ class _FacilityAdminState extends State<_FacilityAdmin> {
     );
     if (requested == true) {
       await _load();
-    }
-  }
-
-  Future<void> _saveBackup() async {
-    final enabled = await showDialog<bool>(
-        context: context,
-        builder: (_) => AlertDialog(
-                title: const Text('Encrypted cloud backup'),
-                content: const Text(
-                    'Enable encrypted Cloudflare backup for this facility? The recovery key stays under facility control.'),
-                actions: [
-                  TextButton(
-                      onPressed: () => Navigator.pop(context, false),
-                      child: const Text('Keep local-only')),
-                  FilledButton(
-                      onPressed: () => Navigator.pop(context, true),
-                      child: const Text('Enable'))
-                ]));
-    if (enabled == null) return;
-    try {
-      await widget.api.request(
-          '/facilities/${widget.facility['id']}/backup-settings',
-          method: 'PATCH',
-          body: {'enabled': enabled, 'retention_days': 30});
-      await _load();
-    } catch (e) {
-      if (mounted)
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(e.toString())));
     }
   }
 }

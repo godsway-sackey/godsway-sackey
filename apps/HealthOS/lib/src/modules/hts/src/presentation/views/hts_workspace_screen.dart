@@ -210,228 +210,21 @@ class _HtsWorkspaceScreenState extends State<HtsWorkspaceScreen> {
     );
   }
 
-  void _showNewClientSheet(BuildContext context) {
-    final nameCtrl = TextEditingController();
-    final folderCtrl = TextEditingController();
-    final ageCtrl = TextEditingController();
-    final phoneCtrl = TextEditingController();
-    final addressCtrl = TextEditingController();
-    final nhisCtrl = TextEditingController();
-    final ghanaCardCtrl = TextEditingController();
-    String sex = 'Female';
-
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+  Future<void> _showNewClientSheet(BuildContext context) async {
+    final newPt = await Navigator.of(context).push<HtsPatientIdentity>(
+      MaterialPageRoute(
+        builder: (_) => HtsNewClientScreen(
+          repository: _repo,
+          facilityName: widget.facilityName,
+        ),
       ),
-      builder: (ctx) {
-        return StatefulBuilder(
-          builder: (ctx, setModalState) {
-            final theme = Theme.of(ctx);
-            return Padding(
-              padding: EdgeInsets.only(
-                top: 20,
-                left: 16,
-                right: 16,
-                bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
-              ),
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'New HTS Client Entry',
-                              style: theme.textTheme.titleLarge?.copyWith(
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            Text(
-                              'Enter client details to start testing encounter',
-                              style: theme.textTheme.bodySmall,
-                            ),
-                          ],
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.close),
-                          onPressed: () => Navigator.of(ctx).pop(),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    TextField(
-                      controller: nameCtrl,
-                      textCapitalization: TextCapitalization.words,
-                      decoration: const InputDecoration(
-                        labelText: 'Client Full Name *',
-                        border: OutlineInputBorder(),
-                        prefixIcon: Icon(Icons.person_outline),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            controller: ageCtrl,
-                            keyboardType: TextInputType.number,
-                            decoration: const InputDecoration(
-                              labelText: 'Age (Years) *',
-                              border: OutlineInputBorder(),
-                              prefixIcon: Icon(Icons.calendar_today_outlined),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('Sex *', style: theme.textTheme.labelMedium),
-                              const SizedBox(height: 4),
-                              HtsStringChips(
-                                options: const ['Female', 'Male'],
-                                selected: sex,
-                                onSelected: (v) => setModalState(() => sex = v),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: folderCtrl,
-                      textCapitalization: TextCapitalization.characters,
-                      decoration: const InputDecoration(
-                        labelText: 'Folder / OPD Number',
-                        hintText: 'Optional (e.g. HTS-2026-001)',
-                        border: OutlineInputBorder(),
-                        prefixIcon: Icon(Icons.folder_outlined),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: phoneCtrl,
-                      keyboardType: TextInputType.phone,
-                      decoration: const InputDecoration(
-                        labelText: 'Phone Number',
-                        hintText: 'Optional',
-                        border: OutlineInputBorder(),
-                        prefixIcon: Icon(Icons.phone_outlined),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: addressCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'Traceable Address / Community',
-                        hintText: 'Optional',
-                        border: OutlineInputBorder(),
-                        prefixIcon: Icon(Icons.location_on_outlined),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            controller: nhisCtrl,
-                            decoration: const InputDecoration(
-                              labelText: 'NHIS # (Optional)',
-                              border: OutlineInputBorder(),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: TextField(
-                            controller: ghanaCardCtrl,
-                            decoration: const InputDecoration(
-                              labelText: 'Ghana Card (Optional)',
-                              border: OutlineInputBorder(),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 18),
-                    FilledButton.icon(
-                      icon: const Icon(Icons.arrow_forward),
-                      label: const Text('Start Testing Encounter'),
-                      style: FilledButton.styleFrom(
-                          minimumSize: const Size.fromHeight(48)),
-                      onPressed: () async {
-                        final name = nameCtrl.text.trim();
-                        final age = int.tryParse(ageCtrl.text.trim());
-                        if (name.isEmpty) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                                content:
-                                    Text('Please enter client full name.')),
-                          );
-                          return;
-                        }
-                        if (age == null || age < 0) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                                content:
-                                    Text('Please enter a valid age in years.')),
-                          );
-                          return;
-                        }
-
-                        final folder = folderCtrl.text.trim().isEmpty
-                            ? 'HTS-${DateTime.now().millisecondsSinceEpoch % 100000}'
-                            : folderCtrl.text.trim();
-
-                        final newPt = HtsPatientIdentity(
-                          id: 'pt-hts-${DateTime.now().millisecondsSinceEpoch}',
-                          fullName: name,
-                          folderNumber: folder,
-                          ageYears: age,
-                          sex: sex,
-                          phone: phoneCtrl.text.trim().isEmpty
-                              ? null
-                              : phoneCtrl.text.trim(),
-                          address: addressCtrl.text.trim().isEmpty
-                              ? null
-                              : addressCtrl.text.trim(),
-                          nhisNumber: nhisCtrl.text.trim().isEmpty
-                              ? null
-                              : nhisCtrl.text.trim(),
-                          ghanaCard: ghanaCardCtrl.text.trim().isEmpty
-                              ? null
-                              : ghanaCardCtrl.text.trim(),
-                        );
-
-                        await _repo.savePatient(newPt);
-                        if (context.mounted) {
-                          Navigator.of(ctx).pop();
-                          setState(() {
-                            _selectedPatient = newPt;
-                            _activeTabIndex = 0;
-                          });
-                        }
-                      },
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
     );
+    if (newPt != null && mounted) {
+      setState(() {
+        _selectedPatient = newPt;
+        _activeTabIndex = 0;
+      });
+    }
   }
 
   @override
@@ -530,6 +323,247 @@ class _HtsWorkspaceScreenState extends State<HtsWorkspaceScreen> {
           _buildMetricsGrid(context),
           Expanded(child: content),
         ],
+      ),
+    );
+  }
+}
+
+/// Dedicated, full-page routed screen for registering a new HTS client.
+/// Complies with project rule: NO MODAL FORMS.
+class HtsNewClientScreen extends StatefulWidget {
+  final HtsRepository repository;
+  final String facilityName;
+
+  const HtsNewClientScreen({
+    super.key,
+    required this.repository,
+    required this.facilityName,
+  });
+
+  @override
+  State<HtsNewClientScreen> createState() => _HtsNewClientScreenState();
+}
+
+class _HtsNewClientScreenState extends State<HtsNewClientScreen> {
+  final _nameCtrl = TextEditingController();
+  final _ageCtrl = TextEditingController();
+  final _folderCtrl = TextEditingController();
+  final _phoneCtrl = TextEditingController();
+  final _addressCtrl = TextEditingController();
+  final _nhisCtrl = TextEditingController();
+  final _ghanaCardCtrl = TextEditingController();
+  String _sex = 'Female';
+  bool _saving = false;
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _ageCtrl.dispose();
+    _folderCtrl.dispose();
+    _phoneCtrl.dispose();
+    _addressCtrl.dispose();
+    _nhisCtrl.dispose();
+    _ghanaCardCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final name = _nameCtrl.text.trim();
+    final age = int.tryParse(_ageCtrl.text.trim());
+
+    if (name.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter client full name.')),
+      );
+      return;
+    }
+    if (age == null || age < 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter a valid age in years.')),
+      );
+      return;
+    }
+
+    setState(() => _saving = true);
+
+    try {
+      final folder = _folderCtrl.text.trim().isEmpty
+          ? 'HTS-${DateTime.now().millisecondsSinceEpoch % 100000}'
+          : _folderCtrl.text.trim();
+
+      final newPt = HtsPatientIdentity(
+        id: 'pt-hts-${DateTime.now().millisecondsSinceEpoch}',
+        fullName: name,
+        folderNumber: folder,
+        ageYears: age,
+        sex: _sex,
+        phone: _phoneCtrl.text.trim().isEmpty ? null : _phoneCtrl.text.trim(),
+        address: _addressCtrl.text.trim().isEmpty ? null : _addressCtrl.text.trim(),
+        nhisNumber: _nhisCtrl.text.trim().isEmpty ? null : _nhisCtrl.text.trim(),
+        ghanaCard: _ghanaCardCtrl.text.trim().isEmpty ? null : _ghanaCardCtrl.text.trim(),
+      );
+
+      await widget.repository.savePatient(newPt);
+
+      if (mounted) {
+        Navigator.of(context).pop(newPt);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _saving = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('New HTS Client Entry'),
+        leading: const BackButton(),
+      ),
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'Client Registration — ${widget.facilityName}',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Enter client details to register for HIV Testing Services and initiate encounter.',
+                    style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+                  ),
+                  const SizedBox(height: 20),
+                  TextField(
+                    controller: _nameCtrl,
+                    textCapitalization: TextCapitalization.words,
+                    decoration: const InputDecoration(
+                      labelText: 'Client Full Name *',
+                      border: OutlineInputBorder(),
+                      prefixIcon: Icon(Icons.person_outline),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: _ageCtrl,
+                          keyboardType: TextInputType.number,
+                          decoration: const InputDecoration(
+                            labelText: 'Age (Years) *',
+                            border: OutlineInputBorder(),
+                            prefixIcon: Icon(Icons.calendar_today_outlined),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Sex *', style: theme.textTheme.labelMedium),
+                            const SizedBox(height: 4),
+                            HtsStringChips(
+                              options: const ['Female', 'Male'],
+                              selected: _sex,
+                              onSelected: (v) => setState(() => _sex = v),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  TextField(
+                    controller: _folderCtrl,
+                    textCapitalization: TextCapitalization.characters,
+                    decoration: const InputDecoration(
+                      labelText: 'Folder / OPD Number',
+                      hintText: 'Optional (e.g. HTS-2026-001)',
+                      border: OutlineInputBorder(),
+                      prefixIcon: Icon(Icons.folder_outlined),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  TextField(
+                    controller: _phoneCtrl,
+                    keyboardType: TextInputType.phone,
+                    decoration: const InputDecoration(
+                      labelText: 'Phone Number',
+                      hintText: 'Optional',
+                      border: OutlineInputBorder(),
+                      prefixIcon: Icon(Icons.phone_outlined),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  TextField(
+                    controller: _addressCtrl,
+                    decoration: const InputDecoration(
+                      labelText: 'Traceable Address / Community',
+                      hintText: 'Optional',
+                      border: OutlineInputBorder(),
+                      prefixIcon: Icon(Icons.location_on_outlined),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: _nhisCtrl,
+                          decoration: const InputDecoration(
+                            labelText: 'NHIS # (Optional)',
+                            border: OutlineInputBorder(),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: TextField(
+                          controller: _ghanaCardCtrl,
+                          decoration: const InputDecoration(
+                            labelText: 'Ghana Card (Optional)',
+                            border: OutlineInputBorder(),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+                  FilledButton.icon(
+                    icon: _saving
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Icon(Icons.arrow_forward),
+                    label: const Text('Start Testing Encounter'),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                    ),
+                    onPressed: _saving ? null : _submit,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

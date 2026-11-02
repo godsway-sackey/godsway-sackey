@@ -10,6 +10,7 @@ enum WealthMode {
 enum SusuFrequency {
   daily,
   weekly,
+  monthly,
 }
 
 /// Common saving targets in Ghana informal sector

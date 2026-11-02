@@ -6,12 +6,14 @@ import 'package:soos_wealth/screens/save_goal_page.dart';
 
 void main() {
   group('Save Wealth Goal Routed Page Tests (NO MODAL FORMS Enforcement)', () {
-    testWidgets('tapping "Save As My Goal" pushes dedicated SaveGoalPage and presents NO AlertDialog', (tester) async {
+    testWidgets(
+        'tapping "Save As My Goal" pushes dedicated SaveGoalPage and presents NO AlertDialog',
+        (tester) async {
       tester.view.physicalSize = const Size(1200, 1200);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
 
-      final store = WealthStore();
+      final store = WealthStore(initiallyUnlocked: true);
       await tester.pumpWidget(WealthApp(store: store));
       await tester.pumpAndSettle();
 
@@ -38,12 +40,14 @@ void main() {
       expect(find.byType(BottomSheet), findsNothing);
     });
 
-    testWidgets('cancelling SaveGoalPage returns to planner without creating a goal', (tester) async {
+    testWidgets(
+        'cancelling SaveGoalPage returns to planner without creating a goal',
+        (tester) async {
       tester.view.physicalSize = const Size(1200, 1200);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
 
-      final store = WealthStore();
+      final store = WealthStore(initiallyUnlocked: true);
       final initialCount = store.savedGoals.length;
 
       await tester.pumpWidget(WealthApp(store: store));
@@ -67,12 +71,14 @@ void main() {
       expect(store.savedGoals.length, initialCount);
     });
 
-    testWidgets('saving goal persists to store and navigates to Goals tab', (tester) async {
+    testWidgets(
+        'saving goal persists to store and navigates to Goals tab',
+        (tester) async {
       tester.view.physicalSize = const Size(1200, 1200);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
 
-      final store = WealthStore();
+      final store = WealthStore(initiallyUnlocked: true);
       final initialCount = store.savedGoals.length;
 
       await tester.pumpWidget(WealthApp(store: store));
@@ -86,7 +92,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // Clear and enter custom title
-      await tester.enterText(find.byKey(const Key('save_goal_title_field')), 'Kumasi Central Market Shop');
+      await tester.enterText(
+          find.byKey(const Key('save_goal_title_field')), 'Kumasi Central Market Shop');
       await tester.tap(find.byKey(const Key('btn_save_goal_confirm')));
       await tester.pumpAndSettle();
 
@@ -105,7 +112,7 @@ void main() {
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
 
-      final store = WealthStore();
+      final store = WealthStore(initiallyUnlocked: true);
       final initialCount = store.savedGoals.length;
 
       await tester.pumpWidget(WealthApp(store: store));
@@ -119,7 +126,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // Enter empty whitespace
-      await tester.enterText(find.byKey(const Key('save_goal_title_field')), '   ');
+      await tester.enterText(
+          find.byKey(const Key('save_goal_title_field')), '   ');
       await tester.tap(find.byKey(const Key('btn_save_goal_confirm')));
       await tester.pumpAndSettle();
 
@@ -128,12 +136,14 @@ void main() {
       expect(store.savedGoals.length, initialCount);
     });
 
-    testWidgets('SaveGoalPage renders without overflow on narrow mobile screens (320px)', (tester) async {
+    testWidgets(
+        'SaveGoalPage renders without overflow on narrow mobile screens (320px)',
+        (tester) async {
       tester.view.physicalSize = const Size(320, 640);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
 
-      final store = WealthStore();
+      final store = WealthStore(initiallyUnlocked: true);
       await tester.pumpWidget(MaterialApp(
         home: SaveGoalPage(
           store: store,

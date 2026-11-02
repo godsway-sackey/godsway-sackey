@@ -287,6 +287,28 @@ test("gs-api end-to-end security, isolation, idempotency, and quota guards", asy
     const retryJson = await retry.json();
     assert.equal(retryJson.referralRef, createdJson.referralRef);
     assert.equal(retryJson.deduplicated, true);
+
+    // Support endpoint without preferredTrustee
+    const supportRes = await handleGsApiRequest(
+      new Request("https://gs-api.example/v1/wealth/support", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Idempotency-Key": "wlt-supp-1",
+          "CF-Connecting-IP": "10.0.0.3",
+        },
+        body: JSON.stringify({
+          fullName: "Kofi Boateng",
+          phone: "020 111 2233",
+          consentGiven: true,
+        }),
+      }),
+      env,
+      { verifier: localRs256Verifier }
+    );
+    assert.equal(supportRes.status, 201);
+    const supportJson = await supportRes.json();
+    assert.match(supportJson.referralRef, /^GS-WLT-/);
   });
 
   await t.test("Firebase JWT validation, per-app/per-UID sync isolation, and conflict detection", async () => {

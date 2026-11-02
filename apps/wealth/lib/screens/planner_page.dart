@@ -325,50 +325,30 @@ class PlannerPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 18),
 
-                // Duration slider
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Expanded(
-                      child: Text(
-                        'How many years to reach this goal?',
-                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: GsColors.ink),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFECFDF5),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: const Color(0xFFA7F3D0)),
-                      ),
-                      child: Text(
-                        '${store.susuYears} yrs',
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w900,
-                          fontSize: 15,
-                          color: Color(0xFF047857),
-                        ),
-                      ),
-                    ),
-                  ],
+                // Duration stepper
+                const Text(
+                  'How many years to reach this goal?',
+                  style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: GsColors.ink),
                 ),
-                Slider(
-                  value: store.susuYears.toDouble(),
-                  min: 3,
-                  max: 30,
-                  divisions: 27,
-                  activeColor: const Color(0xFF059669),
-                  inactiveColor: const Color(0xFFE2E8F0),
-                  onChanged: (v) => store.setSusuYears(v.round()),
+                const SizedBox(height: 10),
+                _DurationStepper(
+                  years: store.susuYears,
+                  accentColor: const Color(0xFF10B981),
+                  textColor: const Color(0xFF047857),
+                  onChanged: (newYears) => store.setSusuYears(newYears),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 16),
 
-                // Frequency toggle (Daily vs Weekly)
+                // Frequency toggle (Daily vs Weekly vs Monthly)
                 const Text(
                   'How often can you drop money?',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: GsColors.ink),
+                  style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: GsColors.ink),
                 ),
                 const SizedBox(height: 8),
                 Row(
@@ -377,15 +357,26 @@ class PlannerPage extends StatelessWidget {
                       child: _susuFrequencyButton(
                         label: 'Every Day',
                         selected: store.susuFrequency == SusuFrequency.daily,
-                        onTap: () => store.setSusuFrequency(SusuFrequency.daily),
+                        onTap: () =>
+                            store.setSusuFrequency(SusuFrequency.daily),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 6),
                     Expanded(
                       child: _susuFrequencyButton(
                         label: 'Every Week',
                         selected: store.susuFrequency == SusuFrequency.weekly,
-                        onTap: () => store.setSusuFrequency(SusuFrequency.weekly),
+                        onTap: () =>
+                            store.setSusuFrequency(SusuFrequency.weekly),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: _susuFrequencyButton(
+                        label: 'Every Month',
+                        selected: store.susuFrequency == SusuFrequency.monthly,
+                        onTap: () =>
+                            store.setSusuFrequency(SusuFrequency.monthly),
                       ),
                     ),
                   ],
@@ -394,14 +385,23 @@ class PlannerPage extends StatelessWidget {
 
                 // Drop amount presets
                 Text(
-                  'How much will you drop ${store.susuFrequency == SusuFrequency.daily ? "Daily" : "Weekly"}?',
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: GsColors.ink),
+                  switch (store.susuFrequency) {
+                    SusuFrequency.daily => 'How much will you save daily?',
+                    SusuFrequency.weekly => 'How much will you save weekly?',
+                    SusuFrequency.monthly => 'How much will you save monthly?',
+                  },
+                  style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: GsColors.ink),
                 ),
                 const SizedBox(height: 8),
                 Row(
-                  children: (store.susuFrequency == SusuFrequency.daily
-                          ? [1000, 2000, 5000]
-                          : [5000, 10000, 20000])
+                  children: (switch (store.susuFrequency) {
+                    SusuFrequency.daily => [1000, 2000, 5000],
+                    SusuFrequency.weekly => [5000, 10000, 20000],
+                    SusuFrequency.monthly => [10000, 20000, 50000],
+                  })
                       .map((amt) {
                     final isSel = store.susuDropPesewas == amt;
                     return Expanded(
@@ -409,13 +409,18 @@ class PlannerPage extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 3),
                         child: OutlinedButton(
                           style: OutlinedButton.styleFrom(
-                            backgroundColor: isSel ? const Color(0xFFECFDF5) : Colors.white,
+                            backgroundColor: isSel
+                                ? const Color(0xFFECFDF5)
+                                : Colors.white,
                             side: BorderSide(
-                              color: isSel ? const Color(0xFF10B981) : GsColors.line,
+                              color: isSel
+                                  ? const Color(0xFF10B981)
+                                  : GsColors.line,
                               width: isSel ? 2 : 1,
                             ),
                             padding: const EdgeInsets.symmetric(vertical: 11),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10)),
                           ),
                           onPressed: () => store.setSusuDropPesewas(amt),
                           child: Text(
@@ -423,7 +428,9 @@ class PlannerPage extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w800,
-                              color: isSel ? const Color(0xFF047857) : GsColors.ink,
+                              color: isSel
+                                  ? const Color(0xFF047857)
+                                  : GsColors.ink,
                             ),
                           ),
                         ),
@@ -1273,13 +1280,13 @@ class PlannerPage extends StatelessWidget {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 ),
                 icon: Icon(
-                  isSusu ? Icons.dialpad_rounded : Icons.support_agent_rounded,
+                  Icons.support_agent_rounded,
                   size: 24,
                   color: primaryColor,
                 ),
-                label: Text(
-                  isSusu ? 'Dial MoMo Shortcode (*714*333#)' : 'Connect with Licensed Pension Trustee',
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                label: const Text(
+                  'Seek Support',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
                 ),
                 onPressed: onNavigateToAdvisors,
               ),
@@ -1298,6 +1305,140 @@ class PlannerPage extends StatelessWidget {
           onSaved: onNavigateToGoals,
         ),
       ),
+    );
+  }
+}
+
+class _DurationStepper extends StatefulWidget {
+  const _DurationStepper({
+    required this.years,
+    required this.onChanged,
+    required this.accentColor,
+    required this.textColor,
+  });
+
+  final int years;
+  final ValueChanged<int> onChanged;
+  final Color accentColor;
+  final Color textColor;
+
+  @override
+  State<_DurationStepper> createState() => _DurationStepperState();
+}
+
+class _DurationStepperState extends State<_DurationStepper> {
+  late TextEditingController _ctrl;
+  late FocusNode _focusNode;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = TextEditingController(text: '${widget.years} years');
+    _focusNode = FocusNode();
+    _focusNode.addListener(() {
+      if (!_focusNode.hasFocus) {
+        _commitText();
+      }
+    });
+  }
+
+  @override
+  void didUpdateWidget(covariant _DurationStepper oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!_focusNode.hasFocus) {
+      _ctrl.text = '${widget.years} years';
+    }
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  void _commitText() {
+    final clean = _ctrl.text.replaceAll(RegExp(r'[^0-9]'), '').trim();
+    final parsed = int.tryParse(clean);
+    if (parsed != null) {
+      final clamped = parsed.clamp(1, 50);
+      widget.onChanged(clamped);
+      _ctrl.text = '$clamped years';
+    } else {
+      _ctrl.text = '${widget.years} years';
+    }
+  }
+
+  void _step(int delta) {
+    final next = (widget.years + delta).clamp(1, 50);
+    widget.onChanged(next);
+    _ctrl.text = '$next years';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        IconButton.filled(
+          key: const Key('duration_decrement_button'),
+          style: IconButton.styleFrom(
+            backgroundColor: widget.accentColor.withValues(alpha: 0.15),
+            foregroundColor: widget.textColor,
+            minimumSize: const Size(48, 48),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          ),
+          onPressed: widget.years > 1 ? () => _step(-1) : null,
+          icon: const Icon(Icons.remove, size: 22),
+          tooltip: 'Decrease by 1 year',
+        ),
+        const SizedBox(width: 12),
+        SizedBox(
+          width: 130,
+          child: TextField(
+            key: const Key('duration_input_field'),
+            controller: _ctrl,
+            focusNode: _focusNode,
+            keyboardType: TextInputType.number,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w800,
+              color: widget.textColor,
+            ),
+            decoration: InputDecoration(
+              filled: true,
+              fillColor: Colors.white,
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: widget.accentColor),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(color: widget.accentColor, width: 2),
+              ),
+            ),
+            onSubmitted: (_) => _commitText(),
+          ),
+        ),
+        const SizedBox(width: 12),
+        IconButton.filled(
+          key: const Key('duration_increment_button'),
+          style: IconButton.styleFrom(
+            backgroundColor: widget.accentColor.withValues(alpha: 0.15),
+            foregroundColor: widget.textColor,
+            minimumSize: const Size(48, 48),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          ),
+          onPressed: widget.years < 50 ? () => _step(1) : null,
+          icon: const Icon(Icons.add, size: 22),
+          tooltip: 'Increase by 1 year',
+        ),
+      ],
     );
   }
 }

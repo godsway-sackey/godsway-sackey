@@ -4,7 +4,9 @@ import 'package:soos_wealth/services/calculator_service.dart';
 
 void main() {
   group('Wealth Calculator Engine Tests', () {
-    test('Ghana PAYE tax calculations accurately follow progressive GRA bands', () {
+    test(
+        'Ghana PAYE tax calculations accurately follow progressive GRA bands',
+        () {
       // 0 to GH₵ 490 (49,000 pesewas) -> 0% tax
       expect(WealthCalculatorService.calculateGhanaPAYEPesewas(40000), 0);
       expect(WealthCalculatorService.calculateGhanaPAYEPesewas(49000), 0);
@@ -22,7 +24,8 @@ void main() {
       expect(WealthCalculatorService.calculateGhanaPAYEPesewas(300000), 41575);
     });
 
-    test('Tier 3 pension tax relief caps exemption at 16.5% of basic salary', () {
+    test('Tier 3 pension tax relief caps exemption at 16.5% of basic salary',
+        () {
       const basicSalary = 300000; // GH₵ 3,000.00
       // 16.5% of 3,000 = GH₵ 495.00 = 49,500 pesewas
       final res = WealthCalculatorService.calculatePension(
@@ -41,21 +44,61 @@ void main() {
       expect(res.monthlyTaxSavingsPesewas, greaterThan(0));
     });
 
-    test('Informal Susu compound annuity yields strictly more than mattress cash', () {
-      final res = WealthCalculatorService.calculateSusu(
+    test(
+        'Daily, Weekly, and Monthly frequencies respect annual assumptions (365, 52, 12)',
+        () {
+      // 1. Daily: GH₵ 20/day * 365 days * 10 years = 73,000 cedis = 7,300,000 pesewas
+      final daily = WealthCalculatorService.calculateSusu(
         goal: SusuGoal.expandBusiness,
         years: 10,
         frequency: SusuFrequency.daily,
-        dropPesewas: 2000, // GH₵ 20/day = GH₵ 600/month
+        dropPesewas: 2000,
+      );
+      expect(daily.totalCashDepositedPesewas, 7300000);
+      expect(daily.futureValuePesewas, greaterThan(daily.totalCashDepositedPesewas));
+      expect(daily.yearlyBreakdown.length, 11); // Year 0 to 10
+
+      // 2. Weekly: GH₵ 100/week * 52 weeks * 10 years = 52,000 cedis = 5,200,000 pesewas
+      final weekly = WealthCalculatorService.calculateSusu(
+        goal: SusuGoal.expandBusiness,
+        years: 10,
+        frequency: SusuFrequency.weekly,
+        dropPesewas: 10000,
+      );
+      expect(weekly.totalCashDepositedPesewas, 5200000);
+      expect(weekly.futureValuePesewas, greaterThan(weekly.totalCashDepositedPesewas));
+
+      // 3. Monthly: GH₵ 500/month * 12 months * 10 years = 60,000 cedis = 6,000,000 pesewas
+      final monthly = WealthCalculatorService.calculateSusu(
+        goal: SusuGoal.expandBusiness,
+        years: 10,
+        frequency: SusuFrequency.monthly,
+        dropPesewas: 50000,
+      );
+      expect(monthly.totalCashDepositedPesewas, 6000000);
+      expect(monthly.monthlyEquivalentPesewas, 50000);
+      expect(monthly.futureValuePesewas, greaterThan(monthly.totalCashDepositedPesewas));
+    });
+
+    test('Compounding calculation respects customizable yield rate and up to 50 years', () {
+      final res10 = WealthCalculatorService.calculateSusu(
+        goal: SusuGoal.retirement,
+        years: 10,
+        frequency: SusuFrequency.monthly,
+        dropPesewas: 10000,
+        annualRate: 0.13,
+      );
+      final res50 = WealthCalculatorService.calculateSusu(
+        goal: SusuGoal.retirement,
+        years: 50,
+        frequency: SusuFrequency.monthly,
+        dropPesewas: 10000,
+        annualRate: 0.13,
       );
 
-      // 600 * 120 months = 72,000 cedis = 7,200,000 pesewas
-      expect(res.totalCashDepositedPesewas, 7200000);
-      // At 15% annual compounding, future value exceeds mattress cash
-      expect(res.futureValuePesewas, greaterThan(res.totalCashDepositedPesewas));
-      expect(res.interestEarnedPesewas, res.futureValuePesewas - res.totalCashDepositedPesewas);
-      expect(res.yearlyBreakdown.length, 11); // Year 0 to 10
+      expect(res50.years, 50);
+      expect(res50.futureValuePesewas, greaterThan(res10.futureValuePesewas));
+      expect(res50.yearlyBreakdown.length, 51);
     });
   });
 }
-

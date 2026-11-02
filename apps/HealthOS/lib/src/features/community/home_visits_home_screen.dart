@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/data/health_centre_local_store.dart';
-import '../../core/domain/facility.dart';
 import '../../shared/widgets/responsive_scaffold.dart';
-import '../../theme/gs_brand.dart';
 import '../../theme/gs_spacing.dart';
 import '../opd/domain/encounter.dart';
 import '../patients/domain/patient.dart';
@@ -26,9 +24,9 @@ class _HomeVisitsHomeScreenState extends State<HomeVisitsHomeScreen> {
   bool _loading = true;
   List<Patient> _patients = [];
   List<Encounter> _communityEncounters = [];
-  Facility? _facility;
 
-  int _selectedTab = 0; // 0 = Visits Log, 1 = Households & Clients, 2 = Record Visit
+  int _selectedTab =
+      0; // 0 = Visits Log, 1 = Households & Clients, 2 = Record Visit
 
   // Form State for Recording Home Visit
   Patient? _formPatient;
@@ -74,7 +72,6 @@ class _HomeVisitsHomeScreenState extends State<HomeVisitsHomeScreen> {
     setState(() => _loading = true);
     final pts = await _store.patients.getPatients();
     final allEncs = await _store.encounters.getEncounters();
-    final fac = await _store.facility.getFacility();
 
     // Filter community/home-visit encounters
     final commEncs = allEncs
@@ -89,7 +86,6 @@ class _HomeVisitsHomeScreenState extends State<HomeVisitsHomeScreen> {
     setState(() {
       _patients = pts;
       _communityEncounters = commEncs;
-      _facility = fac;
       _loading = false;
     });
   }
@@ -106,14 +102,17 @@ class _HomeVisitsHomeScreenState extends State<HomeVisitsHomeScreen> {
     final patient = _formPatient;
     if (patient == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select a household client first.')),
+        const SnackBar(
+            content: Text('Please select a household client first.')),
       );
       return;
     }
 
     if (_findingsCtrl.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please record the visit findings and observations.')),
+        const SnackBar(
+            content:
+                Text('Please record the visit findings and observations.')),
       );
       return;
     }
@@ -137,7 +136,8 @@ class _HomeVisitsHomeScreenState extends State<HomeVisitsHomeScreen> {
         ),
         assessment: 'CHPS Community Follow-up: ${_findingsCtrl.text.trim()}',
         diagnosis: _visitPurpose,
-        clinicalNotes: 'Address: ${_addressCtrl.text.trim()}. Actions: ${_actionsCtrl.text.trim()}',
+        clinicalNotes:
+            'Address: ${_addressCtrl.text.trim()}. Actions: ${_actionsCtrl.text.trim()}',
         treatment: _actionsCtrl.text.trim().isEmpty
             ? 'Counselling and health guidance provided'
             : _actionsCtrl.text.trim(),
@@ -180,7 +180,6 @@ class _HomeVisitsHomeScreenState extends State<HomeVisitsHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final brand = context.gsBrand;
     final theme = Theme.of(context);
 
     return ResponsiveScaffold(
@@ -214,8 +213,12 @@ class _HomeVisitsHomeScreenState extends State<HomeVisitsHomeScreen> {
                   ),
                   child: Row(
                     children: [
-                      _tabButton(0, 'Visits Log (${_communityEncounters.length})', Icons.assignment_outlined),
-                      _tabButton(1, 'Households (${_patients.length})', Icons.people_outline),
+                      _tabButton(
+                          0,
+                          'Visits Log (${_communityEncounters.length})',
+                          Icons.assignment_outlined),
+                      _tabButton(1, 'Households (${_patients.length})',
+                          Icons.people_outline),
                       _tabButton(2, 'Record Visit', Icons.add_circle_outline),
                     ],
                   ),
@@ -242,7 +245,9 @@ class _HomeVisitsHomeScreenState extends State<HomeVisitsHomeScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
-            color: selected ? const Color(0xFF16A34A).withValues(alpha: 0.1) : Colors.transparent,
+            color: selected
+                ? const Color(0xFF16A34A).withValues(alpha: 0.1)
+                : Colors.transparent,
             border: Border(
               bottom: BorderSide(
                 color: selected ? const Color(0xFF16A34A) : Colors.transparent,
@@ -253,7 +258,11 @@ class _HomeVisitsHomeScreenState extends State<HomeVisitsHomeScreen> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 18, color: selected ? const Color(0xFF16A34A) : const Color(0xFF4B5563)),
+              Icon(icon,
+                  size: 18,
+                  color: selected
+                      ? const Color(0xFF16A34A)
+                      : const Color(0xFF4B5563)),
               const SizedBox(width: 6),
               Flexible(
                 child: Text(
@@ -261,7 +270,9 @@ class _HomeVisitsHomeScreenState extends State<HomeVisitsHomeScreen> {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                    color: selected ? const Color(0xFF16A34A) : const Color(0xFF4B5563),
+                    color: selected
+                        ? const Color(0xFF16A34A)
+                        : const Color(0xFF4B5563),
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -278,7 +289,9 @@ class _HomeVisitsHomeScreenState extends State<HomeVisitsHomeScreen> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final isNarrow = constraints.maxWidth < 640;
-        final width = isNarrow ? (constraints.maxWidth - 12) / 2 : (constraints.maxWidth - 36) / 4;
+        final width = isNarrow
+            ? (constraints.maxWidth - 12) / 2
+            : (constraints.maxWidth - 36) / 4;
         return Wrap(
           spacing: 12,
           runSpacing: 12,
@@ -301,7 +314,8 @@ class _HomeVisitsHomeScreenState extends State<HomeVisitsHomeScreen> {
             ),
             _metricCard(
               title: 'Defaulters Traced',
-              value: '${_communityEncounters.where((e) => e.chiefComplaint.toLowerCase().contains("defaulter")).length}',
+              value:
+                  '${_communityEncounters.where((e) => e.chiefComplaint.toLowerCase().contains("defaulter")).length}',
               subtitle: 'Immunisation & ANC',
               icon: Icons.child_care_outlined,
               color: const Color(0xFFD97706),
@@ -309,7 +323,8 @@ class _HomeVisitsHomeScreenState extends State<HomeVisitsHomeScreen> {
             ),
             _metricCard(
               title: 'Facility Referrals',
-              value: '${_communityEncounters.where((e) => e.outcome == "REFERRED").length}',
+              value:
+                  '${_communityEncounters.where((e) => e.outcome == "REFERRED").length}',
               subtitle: 'Escalated to HC/Hospital',
               icon: Icons.local_hospital_outlined,
               color: const Color(0xFF7C3AED),
@@ -353,7 +368,10 @@ class _HomeVisitsHomeScreenState extends State<HomeVisitsHomeScreen> {
               Flexible(
                 child: Text(
                   title,
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF4B5563)),
+                  style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF4B5563)),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
@@ -370,7 +388,10 @@ class _HomeVisitsHomeScreenState extends State<HomeVisitsHomeScreen> {
           const SizedBox(height: 8),
           Text(
             value,
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Color(0xFF111827)),
+            style: const TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF111827)),
           ),
           const SizedBox(height: 2),
           Text(
@@ -412,7 +433,8 @@ class _HomeVisitsHomeScreenState extends State<HomeVisitsHomeScreen> {
               onPressed: () => setState(() => _selectedTab = 2),
               icon: const Icon(Icons.add),
               label: const Text('Record First Home Visit'),
-              style: FilledButton.styleFrom(backgroundColor: const Color(0xFF16A34A)),
+              style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFF16A34A)),
             ),
           ],
         ),
@@ -441,11 +463,13 @@ class _HomeVisitsHomeScreenState extends State<HomeVisitsHomeScreen> {
                   Expanded(
                     child: Text(
                       pt?.fullName ?? 'Client #${enc.patientId}',
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                      style: const TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.w700),
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
                       color: const Color(0xFFECFDF5),
                       borderRadius: BorderRadius.circular(6),
@@ -453,7 +477,10 @@ class _HomeVisitsHomeScreenState extends State<HomeVisitsHomeScreen> {
                     ),
                     child: Text(
                       dateStr,
-                      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF065F46)),
+                      style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF065F46)),
                     ),
                   ),
                 ],
@@ -461,18 +488,23 @@ class _HomeVisitsHomeScreenState extends State<HomeVisitsHomeScreen> {
               const SizedBox(height: 4),
               Text(
                 enc.chiefComplaint,
-                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF16A34A)),
+                style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF16A34A)),
               ),
               const SizedBox(height: 6),
               Text(
                 enc.assessment,
                 style: const TextStyle(fontSize: 13, color: Color(0xFF374151)),
               ),
-              if (enc.clinicalNotes != null && enc.clinicalNotes!.isNotEmpty) ...[
+              if (enc.clinicalNotes != null &&
+                  enc.clinicalNotes!.isNotEmpty) ...[
                 const SizedBox(height: 4),
                 Text(
                   enc.clinicalNotes!,
-                  style: const TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+                  style:
+                      const TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
                 ),
               ],
               const SizedBox(height: 8),
@@ -482,17 +514,22 @@ class _HomeVisitsHomeScreenState extends State<HomeVisitsHomeScreen> {
                     Padding(
                       padding: const EdgeInsets.only(right: 12),
                       child: Text('Temp: ${enc.observations.temperatureC}°C',
-                          style: const TextStyle(fontSize: 12, color: Color(0xFF4B5563))),
+                          style: const TextStyle(
+                              fontSize: 12, color: Color(0xFF4B5563))),
                     ),
                   if (enc.observations.weightKg != null)
                     Padding(
                       padding: const EdgeInsets.only(right: 12),
                       child: Text('Weight: ${enc.observations.weightKg} kg',
-                          style: const TextStyle(fontSize: 12, color: Color(0xFF4B5563))),
+                          style: const TextStyle(
+                              fontSize: 12, color: Color(0xFF4B5563))),
                     ),
                   if (enc.followUpDate != null)
                     Text('Next Follow-up: ${enc.followUpDate}',
-                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF2563EB))),
+                        style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: Color(0xFF2563EB))),
                 ],
               ),
             ],
@@ -520,7 +557,9 @@ class _HomeVisitsHomeScreenState extends State<HomeVisitsHomeScreen> {
             prefixIcon: const Icon(Icons.search),
             filled: true,
             fillColor: Colors.white,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFFE5E7EB))),
+            border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+                borderSide: const BorderSide(color: Color(0xFFE5E7EB))),
           ),
         ),
         const SizedBox(height: 12),
@@ -539,7 +578,8 @@ class _HomeVisitsHomeScreenState extends State<HomeVisitsHomeScreen> {
                   backgroundColor: const Color(0xFFDCFCE7),
                   child: Text(
                     p.fullName.isNotEmpty ? p.fullName[0].toUpperCase() : 'H',
-                    style: const TextStyle(color: Color(0xFF16A34A), fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                        color: Color(0xFF16A34A), fontWeight: FontWeight.bold),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -547,15 +587,19 @@ class _HomeVisitsHomeScreenState extends State<HomeVisitsHomeScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(p.fullName, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                      Text(p.fullName,
+                          style: const TextStyle(
+                              fontSize: 15, fontWeight: FontWeight.w700)),
                       const SizedBox(height: 2),
                       Text(
                         'Folder: ${p.folderNumber} · Age: ${p.ageYears}y · Sex: ${p.sex}',
-                        style: const TextStyle(fontSize: 12, color: Color(0xFF4B5563)),
+                        style: const TextStyle(
+                            fontSize: 12, color: Color(0xFF4B5563)),
                       ),
                       Text(
                         'Community: ${p.community?.isNotEmpty == true ? p.community : "Unspecified"} · Phone: ${p.phone ?? "None"}',
-                        style: const TextStyle(fontSize: 12, color: Color(0xFF6B7280)),
+                        style: const TextStyle(
+                            fontSize: 12, color: Color(0xFF6B7280)),
                       ),
                     ],
                   ),
@@ -586,7 +630,8 @@ class _HomeVisitsHomeScreenState extends State<HomeVisitsHomeScreen> {
         children: [
           Text(
             'Record Home Visit Encounter',
-            style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+            style: theme.textTheme.titleLarge
+                ?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 4),
           const Text(
@@ -628,7 +673,8 @@ class _HomeVisitsHomeScreenState extends State<HomeVisitsHomeScreen> {
               items: _patients
                   .map((p) => DropdownMenuItem(
                         value: p,
-                        child: Text('${p.fullName} (${p.folderNumber}) — ${p.community}'),
+                        child: Text(
+                            '${p.fullName} (${p.folderNumber}) — ${p.community}'),
                       ))
                   .toList(),
               onChanged: (p) {
@@ -647,10 +693,11 @@ class _HomeVisitsHomeScreenState extends State<HomeVisitsHomeScreen> {
           const SizedBox(height: 14),
 
           // Visit Purpose Dropdown
-          Text('Visit Purpose / Outreach Protocol *', style: theme.textTheme.labelMedium),
+          Text('Visit Purpose / Outreach Protocol *',
+              style: theme.textTheme.labelMedium),
           const SizedBox(height: 6),
           DropdownButtonFormField<String>(
-            value: _visitPurpose,
+            initialValue: _visitPurpose,
             items: _visitPurposes
                 .map((p) => DropdownMenuItem(value: p, child: Text(p)))
                 .toList(),
@@ -678,7 +725,8 @@ class _HomeVisitsHomeScreenState extends State<HomeVisitsHomeScreen> {
               Expanded(
                 child: TextField(
                   controller: _tempCtrl,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
                   decoration: const InputDecoration(
                     labelText: 'Temperature (°C)',
                     hintText: 'e.g. 36.8',
@@ -691,7 +739,8 @@ class _HomeVisitsHomeScreenState extends State<HomeVisitsHomeScreen> {
               Expanded(
                 child: TextField(
                   controller: _weightCtrl,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
                   decoration: const InputDecoration(
                     labelText: 'Weight (kg)',
                     hintText: 'e.g. 12.5',
@@ -710,7 +759,8 @@ class _HomeVisitsHomeScreenState extends State<HomeVisitsHomeScreen> {
             maxLines: 3,
             decoration: const InputDecoration(
               labelText: 'Observations, Findings & Maternal/Child Status *',
-              hintText: 'e.g. Child active, afebrile, received Penta 3 dose; mother breastfeeding exclusively with no breast engorgement.',
+              hintText:
+                  'e.g. Child active, afebrile, received Penta 3 dose; mother breastfeeding exclusively with no breast engorgement.',
               border: OutlineInputBorder(),
             ),
           ),
@@ -722,7 +772,8 @@ class _HomeVisitsHomeScreenState extends State<HomeVisitsHomeScreen> {
             maxLines: 2,
             decoration: const InputDecoration(
               labelText: 'Actions Taken & Health Education Provided',
-              hintText: 'e.g. Advised on complementary feeding, scheduled next growth monitoring session at CHPS zone durbar.',
+              hintText:
+                  'e.g. Advised on complementary feeding, scheduled next growth monitoring session at CHPS zone durbar.',
               border: OutlineInputBorder(),
             ),
           ),
@@ -763,9 +814,15 @@ class _HomeVisitsHomeScreenState extends State<HomeVisitsHomeScreen> {
           FilledButton.icon(
             onPressed: _saving ? null : _saveHomeVisit,
             icon: _saving
-                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                        strokeWidth: 2, color: Colors.white))
                 : const Icon(Icons.check_circle_outline),
-            label: Text(_saving ? 'Recording Encounter...' : 'Record Home Visit Encounter'),
+            label: Text(_saving
+                ? 'Recording Encounter...'
+                : 'Record Home Visit Encounter'),
             style: FilledButton.styleFrom(
               backgroundColor: const Color(0xFF16A34A),
               minimumSize: const Size.fromHeight(50),

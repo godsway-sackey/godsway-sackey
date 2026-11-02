@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:gs_storage/gs_storage.dart';
+import 'package:http/http.dart' as http;
 import 'package:uuid/uuid.dart';
 import 'models.dart';
 import '../services/calculator_service.dart';
@@ -8,11 +9,12 @@ import '../services/calculator_service.dart';
 class WealthStore extends ChangeNotifier {
   WealthStore({
     bool initiallyUnlocked = false,
-    String? enrolledCompany = 'Axis Pension Trust',
+    String? enrolledCompany,
     GsStorageBackend? storageBackend,
   })  : _enrolledCompany = enrolledCompany,
         _storage = storageBackend ?? createDefaultStorageBackend('gs_wealth') {
     _loadAuthFromStorage();
+    _loadSettingsFromStorage();
     _isUnlocked = initiallyUnlocked;
     _recalculate();
     _seedDefaultGoals();
@@ -26,8 +28,8 @@ class WealthStore extends ChangeNotifier {
   WealthMode _activeMode = WealthMode.susu;
   WealthMode get activeMode => _activeMode;
 
-  // Global settings
-  double _annualReturnRate = 0.15;
+  // Global settings (Default 13.0% illustrative annual return)
+  double _annualReturnRate = 0.13;
   double get annualReturnRate => _annualReturnRate;
 
   // Susu Inputs
@@ -187,8 +189,27 @@ class WealthStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  void _loadSettingsFromStorage() {
+    final rawRate = _storage.readLocalStorage('wealth_annual_return_rate');
+    if (rawRate != null && rawRate.isNotEmpty) {
+      final parsed = double.tryParse(rawRate);
+      if (parsed != null && parsed >= 0.01 && parsed <= 0.50) {
+        _annualReturnRate = parsed;
+      }
+    }
+    final rawYears = _storage.readLocalStorage('wealth_susu_years');
+    if (rawYears != null && rawYears.isNotEmpty) {
+      final parsed = int.tryParse(rawYears);
+      if (parsed != null && parsed >= 1 && parsed <= 50) {
+        _susuYears = parsed;
+      }
+    }
+  }
+
   void setAnnualReturnRate(double rate) {
-    _annualReturnRate = rate.clamp(0.01, 0.40);
+    _annualReturnRate = rate.clamp(0.01, 0.50);
+    _storage.writeLocalStorage(
+        'wealth_annual_return_rate', _annualReturnRate.toString());
     _recalculate();
     notifyListeners();
   }
@@ -200,7 +221,8 @@ class WealthStore extends ChangeNotifier {
   }
 
   void setSusuYears(int years) {
-    _susuYears = years.clamp(1, 40);
+    _susuYears = years.clamp(1, 50);
+    _storage.writeLocalStorage('wealth_susu_years', _susuYears.toString());
     _recalculate();
     notifyListeners();
   }
@@ -210,8 +232,10 @@ class WealthStore extends ChangeNotifier {
     // Set typical defaults
     if (freq == SusuFrequency.daily) {
       _susuDropPesewas = 2000; // GH₵ 20
-    } else {
+    } else if (freq == SusuFrequency.weekly) {
       _susuDropPesewas = 10000; // GH₵ 100
+    } else {
+      _susuDropPesewas = 50000; // GH₵ 500
     }
     _recalculate();
     notifyListeners();
@@ -301,9 +325,98 @@ class WealthStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<Map<String, dynamic>> submitSupportRequest({
+    required String fullName,
+    required String phone,
+    required bool consentGiven,
+    String? apiOrigin,
+    http.Client? client,
+  }) async {
+    final cleanName = fullName.trim();
+    final cleanPhone = phone.trim();
+    if (cleanName.length < 2) {
+      throw Exception('Full Name must be at least 2 characters.');
+    }
+    final digits = cleanPhone.replaceAll(RegExp(r'[^0-9+]'), '');
+    if (digits.length < 9) {
+      throw Exception('Please enter a valid Phone / WhatsApp number.');
+    }
+    if (!consentGiven) {
+      throw Exception(
+          'Explicit consent is required before submitting your request.');
+    }
+
+    final origin = apiOrigin ??
+        const String.fromEnvironment(
+          'GS_API_ORIGIN',
+          defaultValue: 'https://gs-api.godsway-sackey.workers.dev',
+        );
+
+    final idempotencyKey = _uuid.v4();
+    final uri = Uri.parse('$origin/v1/wealth/support');
+
+    final payload = {
+      'fullName': cleanName,
+      'phone': cleanPhone,
+      'consentGiven': true,
+      'idempotencyKey': idempotencyKey,
+      'tierInterest': _activeMode == WealthMode.susu
+          ? 'SmartSusu Support'
+          : 'Pension Tax Support',
+      'notes': 'Submitted via Seek Support form',
+      'isGhanaResident': true,
+    };
+
+    final httpClient = client ?? http.Client();
+    try {
+      final response = await httpClient.post(
+        uri,
+        headers: {
+          'Content-Type': 'application/json',
+          'Idempotency-Key': idempotencyKey,
+        },
+        body: jsonEncode(payload),
+      );
+
+      if (response.statusCode >= 200 && response.statusCode < 300) {
+        final data = jsonDecode(response.body) as Map<String, dynamic>;
+        final record = {
+          'id': idempotencyKey,
+          'fullName': cleanName,
+          'phone': cleanPhone,
+          'referralRef':
+              data['referralRef'] ?? data['reference'] ?? 'GS-WLT-RECEIVED',
+          'status': data['status'] ?? 'received',
+          'timestamp':
+              data['storedAt'] ?? DateTime.now().toUtc().toIso8601String(),
+          'mode': _activeMode.name,
+        };
+        _inquiries.insert(0, record);
+        notifyListeners();
+        return record;
+      } else {
+        String msg =
+            'Failed to submit support request (HTTP ${response.statusCode}).';
+        try {
+          final errData = jsonDecode(response.body);
+          if (errData['error']?['message'] != null) {
+            msg = errData['error']['message'].toString();
+          }
+        } catch (_) {}
+        throw Exception(msg);
+      }
+    } finally {
+      if (client == null) {
+        httpClient.close();
+      }
+    }
+  }
+
   void resetAll() {
     _activeMode = WealthMode.susu;
-    _annualReturnRate = 0.15;
+    _annualReturnRate = 0.13;
+    _storage.writeLocalStorage('wealth_annual_return_rate', '0.13');
+    _storage.writeLocalStorage('wealth_susu_years', '10');
     _susuGoal = SusuGoal.expandBusiness;
     _susuYears = 10;
     _susuFrequency = SusuFrequency.daily;

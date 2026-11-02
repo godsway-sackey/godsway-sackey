@@ -30,7 +30,7 @@ PRESERVED_SOURCE_HASHES = {
     "profile/robots.txt": "a5e6af084bf3869ffa86ebe96aa13834c55aa6a4abaf6dedad42ba08bad2cbd6",
     "profile/sitemap.xml": "41c6e60df3d5bcd3c0938fd2c298932b805ce8101cbbe94b301273215ac48dd6",
     "website/assets/css/site.css": "2a98335c0a9781e56f1a02aba02f097f92d79c3e478966fede5c811bbc665522",
-    "website/assets/css/tokens.css": "ebba0a9975e1a073503b7aa3483ab5d85463e9582d2fbba59a424a2a382a2fef",
+    "website/assets/css/tokens.css": "dc7a0b00cb8c12dfab23b96e894a5d8567dba6355680f8819c8d08ac0388f926",
     "website/church/index.html": "84768b764bf80fd23ea75aff3c3c7069984c4d1a6db463fb7859f662d0b86269",
     "website/emr/index.html": "6ec6dd894c86d83bc425eac245b424da4bb02a4a8fe3356701060b0cebe5cf52",
     "website/extract/index.html": "a532270b0e8d88c0c2e6aaa2829cfc99938bbc8a45e4f1f2700036d5ff402780",

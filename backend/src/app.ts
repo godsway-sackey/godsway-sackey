@@ -68,8 +68,8 @@ export async function handleGsApiRequest(
       return await handleOnboardingIntake(request, env, origin);
     }
 
-    // 3. Real trustee referral intake for gs-wealth (`POST /v1/wealth/referrals`)
-    if (request.method === "POST" && path === "/v1/wealth/referrals") {
+    // 3. Real support and trustee referral intake for gs-wealth (`POST /v1/wealth/referrals` & `/v1/wealth/support`)
+    if (request.method === "POST" && (path === "/v1/wealth/referrals" || path === "/v1/wealth/support")) {
       return await handleWealthReferral(request, env, origin, verifier);
     }
 
@@ -333,8 +333,8 @@ async function handleWealthReferral(
 
   const fullName = cleanString(body["fullName"], 120);
   const phone = cleanString(body["phone"], 32);
-  const preferredTrustee = cleanString(body["preferredTrustee"], 120);
-  const tierInterest = cleanString(body["tierInterest"], 80) || "Tier 3 Provident / Personal Pension";
+  const preferredTrustee = cleanString(body["preferredTrustee"], 120) || "SmartSusu Support";
+  const tierInterest = cleanString(body["tierInterest"], 80) || "SmartSusu Support Request";
   const notes = cleanString(body["notes"], 500) || null;
   const isGhanaResident = body["isGhanaResident"] !== false;
 
@@ -344,9 +344,6 @@ async function handleWealthReferral(
   const digitsOnly = phone.replace(/[^0-9+]/g, "");
   if (digitsOnly.length < 9) {
     throw new PayloadError(400, "invalid_phone", "A valid contact telephone number is required.");
-  }
-  if (!preferredTrustee) {
-    throw new PayloadError(400, "missing_trustee", "Preferred pension trustee selection is required.");
   }
 
   const idempotencyKey =

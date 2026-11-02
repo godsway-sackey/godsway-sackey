@@ -8,7 +8,6 @@ import '../../../core/data/health_centre_local_store.dart';
 import '../../../core/domain/facility.dart';
 import '../../../core/domain/worker.dart';
 import '../../../shared/widgets/responsive_scaffold.dart';
-import '../../../shared/utils/file_download_helper.dart';
 import '../../../modules/client_portal/browser.dart';
 
 class UserProfileScreen extends StatefulWidget {
@@ -158,7 +157,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     );
 
     await HealthCentreLocalStore.instance.workers.saveWorker(updatedWorker);
-    await HealthCentreLocalStore.instance.workers.setActiveWorker(updatedWorker);
+    await HealthCentreLocalStore.instance.workers
+        .setActiveWorker(updatedWorker);
     browserLocalSet('healthos_offline_pin', Worker.hashPin(newPin));
     browserLocalSet('healthos_workstation_pinhash', Worker.hashPin(newPin));
 
@@ -207,7 +207,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Offline Sync Package exported to $filename. Share with facility admin.'),
+        content: Text(
+            'Offline Sync Package exported to $filename. Share with facility admin.'),
         backgroundColor: const Color(0xFF0D9488),
       ),
     );
@@ -278,10 +279,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     padding: const EdgeInsets.all(20),
                     child: Row(
                       children: [
-                        CircleAvatar(
+                        const CircleAvatar(
                           radius: 30,
-                          backgroundColor: const Color(0xFFEFF6FF),
-                          child: const Icon(Icons.person,
+                          backgroundColor: Color(0xFFEFF6FF),
+                          child: Icon(Icons.person,
                               size: 34, color: Color(0xFF2563EB)),
                         ),
                         const SizedBox(width: 16),
@@ -404,7 +405,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                       ClipboardData(text: _workstationToken));
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(
-                                      content: Text('Token copied to clipboard.'),
+                                      content:
+                                          Text('Token copied to clipboard.'),
                                       backgroundColor: Color(0xFF0D9488),
                                     ),
                                   );
@@ -607,7 +609,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 onPressed: _exportOfflineSyncPackage,
                                 icon: const Icon(Icons.download_outlined,
                                     size: 18),
-                                label: const Text('Download Sync Package (.json)'),
+                                label:
+                                    const Text('Download Sync Package (.json)'),
                               ),
                             ],
                           ],

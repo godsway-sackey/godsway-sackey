@@ -2,8 +2,8 @@ import 'dart:math';
 import '../data/models.dart';
 
 class WealthCalculatorService {
-  /// Default annual compounding return rate for long-term pension/wealth funds in Ghana (15%)
-  static const double defaultAnnualRate = 0.15;
+  /// Default annual compounding return rate for long-term pension/wealth funds in Ghana (13%)
+  static const double defaultAnnualRate = 0.13;
 
   /// Mandatory SSNIT Tier 1 employee deduction rate (5.5% on basic salary)
   static const double ssnitEmployeeRate = 0.055;
@@ -82,18 +82,26 @@ class WealthCalculatorService {
     required int dropPesewas,
     double annualRate = defaultAnnualRate,
   }) {
-    final cleanYears = years.clamp(1, 40);
+    final cleanYears = years.clamp(1, 50);
     final cleanDrop = max(100, dropPesewas); // minimum GH₵ 1.00
 
-    // Standardize to monthly equivalent
-    final int monthlyDepositPesewas = frequency == SusuFrequency.daily
-        ? cleanDrop * 30
-        : (cleanDrop * 4.3333).round();
+    // Standardize to monthly equivalent using consistent annual frequency assumptions:
+    // 365 daily, 52 weekly, 12 monthly
+    final int monthlyDepositPesewas = switch (frequency) {
+      SusuFrequency.daily => ((cleanDrop * 365) / 12.0).round(),
+      SusuFrequency.weekly => ((cleanDrop * 52) / 12.0).round(),
+      SusuFrequency.monthly => cleanDrop,
+    };
+
+    final int annualCash = switch (frequency) {
+      SusuFrequency.daily => cleanDrop * 365,
+      SusuFrequency.weekly => cleanDrop * 52,
+      SusuFrequency.monthly => cleanDrop * 12,
+    };
+    final int totalCashDeposited = annualCash * cleanYears;
 
     final int totalMonths = cleanYears * 12;
     final double monthlyRate = annualRate / 12.0;
-
-    final int totalCashDeposited = monthlyDepositPesewas * totalMonths;
 
     double futureValDouble = 0;
     if (monthlyRate > 0) {
@@ -120,7 +128,7 @@ class WealthCalculatorService {
           totalInterestPesewas: 0,
         ));
       } else {
-        runningCash += monthlyDepositPesewas * 12;
+        runningCash += annualCash;
         for (int m = 0; m < 12; m++) {
           runningSmart = (runningSmart + monthlyDepositPesewas) * (1 + monthlyRate);
         }
