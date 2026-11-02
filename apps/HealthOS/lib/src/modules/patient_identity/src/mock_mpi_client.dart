@@ -88,7 +88,7 @@ class MockMpiClient
   ) async {
     final normalised = MpiIdentityFormat.normaliseShortCode(shortCode);
     if (normalised == null) {
-      return Failure(
+      return const Failure(
         'That is not a valid MPI short code. Full keys are carried by the identity QR code.',
       );
     }

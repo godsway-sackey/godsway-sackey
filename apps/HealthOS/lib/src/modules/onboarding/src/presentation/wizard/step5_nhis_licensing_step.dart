@@ -125,7 +125,7 @@ class _Step5NhisLicensingStepState extends State<Step5NhisLicensingStep> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          OnboardingHeader(
+          const OnboardingHeader(
             step: 5,
             title: 'NHIS Accreditation & Licensing Separation',
             subtitle:

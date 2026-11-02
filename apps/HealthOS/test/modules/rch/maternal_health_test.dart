@@ -32,7 +32,7 @@ void main() {
 
     test('permits in-facility delivery without facility authorization metadata',
         () {
-      final delivery = DeliveryRecord(
+      final delivery = const DeliveryRecord(
         deliveryEventId: 'del-test-01',
         facilityId: 'chps-kofi',
         patientId: 'patient-ama',
@@ -45,7 +45,7 @@ void main() {
         siteOfDelivery: 'government_hc_hp',
         deliveryMethod: 'normal_vaginal',
         newborns: [
-          const NewbornOutcome(
+          NewbornOutcome(
             birthEventId: 'baby-01',
             birthOrder: 1,
             sex: 'female',
@@ -63,7 +63,7 @@ void main() {
 
     test('permits in-facility delivery without a worker authorization flag',
         () {
-      final delivery = DeliveryRecord(
+      final delivery = const DeliveryRecord(
         deliveryEventId: 'del-test-02',
         facilityId: 'hc-suhum',
         patientId: 'patient-ama',
@@ -76,7 +76,7 @@ void main() {
         siteOfDelivery: 'government_hc_hp',
         deliveryMethod: 'normal_vaginal',
         newborns: [
-          const NewbornOutcome(
+          NewbornOutcome(
             birthEventId: 'baby-01',
             birthOrder: 1,
             sex: 'female',
@@ -97,7 +97,7 @@ void main() {
     });
 
     test('permits in-facility delivery', () {
-      final delivery = DeliveryRecord(
+      final delivery = const DeliveryRecord(
         deliveryEventId: 'del-test-03',
         facilityId: 'hc-suhum',
         patientId: 'patient-ama',
@@ -110,7 +110,7 @@ void main() {
         siteOfDelivery: 'government_hc_hp',
         deliveryMethod: 'normal_vaginal',
         newborns: [
-          const NewbornOutcome(
+          NewbornOutcome(
             birthEventId: 'baby-01',
             birthOrder: 1,
             sex: 'female',
@@ -128,7 +128,7 @@ void main() {
     });
 
     test('permits outside / BBA delivery at non-delivery CHPS compound', () {
-      final bbaDelivery = DeliveryRecord(
+      final bbaDelivery = const DeliveryRecord(
         deliveryEventId: 'del-test-04',
         facilityId: 'chps-kofi',
         patientId: 'patient-ama',
@@ -141,7 +141,7 @@ void main() {
         siteOfDelivery: 'home',
         deliveryMethod: 'normal_vaginal',
         newborns: [
-          const NewbornOutcome(
+          NewbornOutcome(
             birthEventId: 'baby-01',
             birthOrder: 1,
             sex: 'female',
@@ -184,7 +184,7 @@ void main() {
 
       // Fictional clinical records in October 2026:
       // 1. Mother 1: Booking ANC Visit 1 + subsequent visit 2
-      final ancBookingMother1 = AncBookingRecord(
+      final ancBookingMother1 = const AncBookingRecord(
         id: 'anc-book-01',
         facilityId: 'hc-suhum-01',
         patientId: 'pat-mother-01',
@@ -212,7 +212,7 @@ void main() {
         maleInvolvement: true,
       );
 
-      final ancFollowupMother1 = AncSubsequentVisitRecord(
+      final ancFollowupMother1 = const AncSubsequentVisitRecord(
         id: 'anc-vis-02',
         facilityId: 'hc-suhum-01',
         patientId: 'pat-mother-01',
@@ -231,7 +231,7 @@ void main() {
       );
 
       // 2. Mother 2: Authorized Delivery with TWINS (1 mother, 2 newborn outcomes: 1 male, 1 female)
-      final deliveryMother2 = DeliveryRecord(
+      final deliveryMother2 = const DeliveryRecord(
         deliveryEventId: 'del-twin-01',
         facilityId: 'hc-suhum-01',
         patientId: 'pat-mother-02',
@@ -249,7 +249,7 @@ void main() {
         maternalOutcome: 'alive',
         maleInvolvement: true,
         newborns: [
-          const NewbornOutcome(
+          NewbornOutcome(
             birthEventId: 'twin-baby-01',
             birthOrder: 1,
             sex: 'female',
@@ -260,7 +260,7 @@ void main() {
             cordCareAgent: 'chlorhexidine',
             exclusiveBreastfeedingAtDischarge: 'yes',
           ),
-          const NewbornOutcome(
+          NewbornOutcome(
             birthEventId: 'twin-baby-02',
             birthOrder: 2,
             sex: 'male',
@@ -275,7 +275,7 @@ void main() {
       );
 
       // 3. Mother 2: First PNC visit (day 2) and return visit (day 7)
-      final pncVisit1 = PncVisitRecord(
+      final pncVisit1 = const PncVisitRecord(
         pncVisitId: 'pnc-vis-01',
         facilityId: 'hc-suhum-01',
         patientId: 'pat-mother-02',
@@ -298,7 +298,7 @@ void main() {
         linkedNewbornPatientIds: ['twin-baby-01', 'twin-baby-02'],
       );
 
-      final pncVisit2 = PncVisitRecord(
+      final pncVisit2 = const PncVisitRecord(
         pncVisitId: 'pnc-vis-02',
         facilityId: 'hc-suhum-01',
         patientId: 'pat-mother-02',

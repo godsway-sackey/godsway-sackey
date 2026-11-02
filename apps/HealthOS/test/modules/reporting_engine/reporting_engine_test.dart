@@ -1,13 +1,13 @@
 import 'package:health_centre_app/gs_domain_common.dart';
 import 'package:health_centre_app/gs_reporting_engine.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:test/test.dart';
 
 void main() {
   final now = DateTime.utc(2026, 9, 5, 12, 0, 0);
-  final netId = EntityId('NET-DISTRICT-1');
-  final fac1 = EntityId('FAC-HC-1');
-  final fac2 = EntityId('FAC-CHP-2');
-  final user = EntityId('USER-OFFICER-1');
+  final netId = const EntityId('NET-DISTRICT-1');
+  final fac1 = const EntityId('FAC-HC-1');
+  final fac2 = const EntityId('FAC-CHP-2');
+  final user = const EntityId('USER-OFFICER-1');
 
   final provenance = ProvenanceMetadata(
     sourceFacilityId: fac1.value,
@@ -19,7 +19,7 @@ void main() {
   group('ReportingPackage & IndicatorEngine', () {
     test('calculates completeness and sum metrics accurately', () {
       final pkg1 = ReportingPackage(
-        id: EntityId('PKG-1'),
+        id: const EntityId('PKG-1'),
         facilityId: fac1,
         networkId: netId,
         reportType: 'SCREENING_MONTHLY',
@@ -32,7 +32,7 @@ void main() {
       );
 
       final pkg2 = ReportingPackage(
-        id: EntityId('PKG-2'),
+        id: const EntityId('PKG-2'),
         facilityId: fac2,
         networkId: netId,
         reportType: 'SCREENING_MONTHLY',
@@ -138,7 +138,7 @@ void main() {
       final submission = AggregateReportingSubmission(
         submissionId: 'SUB-QUALITY',
         schemaVersion: 'healthos_manager.reporting/v1',
-        organisationId: EntityId('ORG'),
+        organisationId: const EntityId('ORG'),
         networkId: netId,
         facilityId: fac1,
         reportType: 'OPD_MONTHLY',

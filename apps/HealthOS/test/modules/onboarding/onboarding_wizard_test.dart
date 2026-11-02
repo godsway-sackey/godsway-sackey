@@ -63,7 +63,7 @@ void main() {
       'FacilityAdminWorkspace denies non-admin worker and permits admin',
       (tester) async {
     // Scenario A: Non-admin worker
-    final nurse = StaffMember(
+    final nurse = const StaffMember(
       id: 'nurse-1',
       name: 'Kofi Mensah',
       username: 'kmensah',

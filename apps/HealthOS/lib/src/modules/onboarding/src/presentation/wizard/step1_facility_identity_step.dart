@@ -93,7 +93,7 @@ class _Step1FacilityIdentityStepState extends State<Step1FacilityIdentityStep> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            OnboardingHeader(
+            const OnboardingHeader(
               step: 1,
               title: 'Facility Identity & Location',
               subtitle:

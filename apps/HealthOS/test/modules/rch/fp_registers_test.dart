@@ -10,16 +10,17 @@ void main() {
       repo = MemoryFpRepository();
     });
 
-    testWidgets('Renders Daily Log Book and Client Register tabs with source columns',
+    testWidgets(
+        'Renders Daily Log Book and Client Register tabs with source columns',
         (tester) async {
-      final enrollment = FpClientEnrollment(
+      final enrollment = const FpClientEnrollment(
         enrollmentId: 'enroll-01',
         patientId: 'pat-01',
         facilityId: 'fac-01',
         fpRegistrationNumber: 'FP-101/26',
         firstRegistrationDate: '2026-10-10',
         registerBookYear: 2026,
-        patientSnapshot: const FpPatientSnapshot(
+        patientSnapshot: FpPatientSnapshot(
           displayName: 'Ama Serwaa',
           nhisNumber: 'NHIS-998877',
           phoneE164: '0241234567',
@@ -28,7 +29,7 @@ void main() {
           maritalStatus: 'married',
           parity: 2,
         ),
-        fpHistory: const FpHistory(
+        fpHistory: FpHistory(
           priorModernMethodUse: 'yes',
           firstEverAttestation: 'not_first_ever',
           currentMethod: FpCodedConcept(
@@ -41,7 +42,7 @@ void main() {
         createdAt: '2026-10-10T08:30:00Z',
       );
 
-      final contact = FpServiceContact(
+      final contact = const FpServiceContact(
         contactId: 'contact-01',
         encounterId: 'enc-01',
         enrollmentId: 'enroll-01',
@@ -50,13 +51,13 @@ void main() {
         occurredAt: '2026-10-10T09:00:00Z',
         localServiceDate: '2026-10-10',
         workerId: 'cho-01',
-        visitReason: const ['resupply'],
-        historyAtContact: const FpHistoryAtContact(
+        visitReason: ['resupply'],
+        historyAtContact: FpHistoryAtContact(
           modernFpEverBeforeToday: 'yes',
           priorQualifyingAcceptorContactThisYear: 'yes',
         ),
         sourceClassification: 'fp_visit_with_commodities',
-        methodEvents: const [
+        methodEvents: [
           FpMethodEvent(
             methodCode: FpCodedConcept(
               system: 'ghs',
@@ -67,7 +68,7 @@ void main() {
             performed: true,
           ),
         ],
-        actualCommodityIssues: const [
+        actualCommodityIssues: [
           FpCommodityIssue(
             catalogItemId: 'dmpa_sc_provider_admin',
             quantityActuallyIssued: 1,
@@ -113,7 +114,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // 1. Verify Daily Log Book Tab is default active tab
-      expect(find.text('GHANA HEALTH SERVICE — FP DAILY LOG BOOK'), findsOneWidget);
+      expect(find.text('GHANA HEALTH SERVICE — FP DAILY LOG BOOK'),
+          findsOneWidget);
       expect(find.text('Record family planning visit'), findsOneWidget);
       expect(find.text('View / Print Daily Logbook'), findsOneWidget);
 
@@ -133,7 +135,8 @@ void main() {
       await tester.tap(find.text('New Acceptors (Register)'));
       await tester.pumpAndSettle();
 
-      expect(find.text('GHANA HEALTH SERVICE — FP CLIENT REGISTER'), findsOneWidget);
+      expect(find.text('GHANA HEALTH SERVICE — FP CLIENT REGISTER'),
+          findsOneWidget);
       expect(find.text('Register New Acceptor'), findsOneWidget);
       expect(find.text('View / Print GHS Register'), findsOneWidget);
 

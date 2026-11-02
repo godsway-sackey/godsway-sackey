@@ -85,7 +85,7 @@ class _Step3AdminAccountStepState extends State<Step3AdminAccountStep> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            OnboardingHeader(
+            const OnboardingHeader(
               step: 3,
               title: 'Administrator Account Provisioning',
               subtitle:

@@ -180,10 +180,10 @@ td.section { font-weight: bold; text-align: left; background: #e5e7eb; padding: 
     buffer.writeln(
         '<div class="twocol"><h2>COMMUNITY ENGAGEMENT</h2><table><thead><tr><th>Activity</th><th>Planned</th><th>Conducted</th></tr></thead><tbody>');
     final engagements = [
-      MapEntry('community_durbar', 'Community Durbar'),
-      MapEntry('health_committee_meeting', 'Health Committee Meeting'),
-      MapEntry('household_visit', 'Household Visit'),
-      MapEntry('social_group_meeting', 'Social Group Meeting'),
+      const MapEntry('community_durbar', 'Community Durbar'),
+      const MapEntry('health_committee_meeting', 'Health Committee Meeting'),
+      const MapEntry('household_visit', 'Household Visit'),
+      const MapEntry('social_group_meeting', 'Social Group Meeting'),
     ];
     for (final e in engagements) {
       final planCell = projection

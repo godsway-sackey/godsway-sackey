@@ -1,14 +1,14 @@
 import 'package:health_centre_app/gs_domain_common.dart';
 import 'package:health_centre_app/gs_facility_domain.dart';
 import 'package:health_centre_app/gs_screening_domain.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:test/test.dart';
 
 void main() {
   final now = DateTime.utc(2026, 9, 5, 11, 0, 0);
-  final progId = EntityId('PROG-CVD-DIAB');
-  final facId = EntityId('FAC-SCREEN-01');
-  final personKey = EntityId('PER-100');
-  final screenerId = EntityId('USER-SCREENER-1');
+  final progId = const EntityId('PROG-CVD-DIAB');
+  final facId = const EntityId('FAC-SCREEN-01');
+  final personKey = const EntityId('PER-100');
+  final screenerId = const EntityId('USER-SCREENER-1');
 
   final programme = ScreeningProgramme(
     id: progId,
@@ -45,12 +45,13 @@ void main() {
         timestamp: now,
       );
 
-      final outcome = ProviderOutcome(
+      final outcome = const ProviderOutcome(
         assessment: 'Stage 2 Hypertension and impaired fasting glucose finding',
         requiresReferral: true,
-        referralFacilityId: EntityId('FAC-HOSP-01'),
+        referralFacilityId: const EntityId('FAC-HOSP-01'),
         referralFacilityType: FacilityType.hospital,
-        referralReason: 'Urgent physician evaluation for elevated BP and glucose',
+        referralReason:
+            'Urgent physician evaluation for elevated BP and glucose',
       );
 
       final event = ScreeningEvent(
@@ -83,7 +84,7 @@ void main() {
       final deliveryClient = MockMyHealthDeliveryClient();
 
       final event = ScreeningEvent(
-        id: EntityId('EV-100'),
+        id: const EntityId('EV-100'),
         programmeId: programme.id,
         participantKey: personKey,
         facilityId: facId,
@@ -114,28 +115,41 @@ void main() {
   group('ScreeningAggregateReport', () {
     test('computes aggregate numbers correctly', () {
       final event1 = ScreeningEvent(
-        id: EntityId('EV-1'),
+        id: const EntityId('EV-1'),
         programmeId: progId,
-        participantKey: EntityId('P-1'),
+        participantKey: const EntityId('P-1'),
         facilityId: facId,
         eventDate: now,
         observations: [
-          ScreeningObservation(code: 'BP', display: 'BP', value: 160, unit: 'mmHg', isElevatedOrAbnormal: true, timestamp: now),
+          ScreeningObservation(
+              code: 'BP',
+              display: 'BP',
+              value: 160,
+              unit: 'mmHg',
+              isElevatedOrAbnormal: true,
+              timestamp: now),
         ],
-        outcome: const ProviderOutcome(assessment: 'High BP', requiresReferral: true),
+        outcome: const ProviderOutcome(
+            assessment: 'High BP', requiresReferral: true),
         provenance: provenance,
         isDeliveredToMyHealth: true,
         deliveryClaimCode: 'C-1',
       );
 
       final event2 = ScreeningEvent(
-        id: EntityId('EV-2'),
+        id: const EntityId('EV-2'),
         programmeId: progId,
-        participantKey: EntityId('P-2'),
+        participantKey: const EntityId('P-2'),
         facilityId: facId,
         eventDate: now,
         observations: [
-          ScreeningObservation(code: 'BP', display: 'BP', value: 118, unit: 'mmHg', isElevatedOrAbnormal: false, timestamp: now),
+          ScreeningObservation(
+              code: 'BP',
+              display: 'BP',
+              value: 118,
+              unit: 'mmHg',
+              isElevatedOrAbnormal: false,
+              timestamp: now),
         ],
         outcome: const ProviderOutcome(assessment: 'Normal'),
         provenance: provenance,

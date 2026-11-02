@@ -29,23 +29,31 @@ void main() {
       final episodes = await repository.getEpisodes(facilityId: testFacilityId);
       expect(episodes.length, greaterThanOrEqualTo(2));
 
-      final referrals = await repository.getReferrals(facilityId: testFacilityId);
+      final referrals =
+          await repository.getReferrals(facilityId: testFacilityId);
       expect(referrals.length, greaterThanOrEqualTo(1));
     });
 
-    test('2. FEFO lot selection picks earliest non-expired lot with stock', () async {
+    test('2. FEFO lot selection picks earliest non-expired lot with stock',
+        () async {
       final lots = await repository.getKitLots(facilityId: testFacilityId);
       final bestA1 = HtsFefoSelector.selectBestLot(lots, 'STANDARD_Q_HIV');
       expect(bestA1, isNotNull);
-      expect(bestA1!.lotNumber, 'SQ-26A-0104'); // Expires 2027-04-30 vs 2027-08-31
+      expect(
+          bestA1!.lotNumber, 'SQ-26A-0104'); // Expires 2027-04-30 vs 2027-08-31
     });
 
-    test('3. Saving testing episode automatically records stock transaction and decrements lot stock', () async {
-      final initialLots = await repository.getKitLots(facilityId: testFacilityId);
-      final sqLot = initialLots.firstWhere((l) => l.catalogueId == 'STANDARD_Q_HIV');
+    test(
+        '3. Saving testing episode automatically records stock transaction and decrements lot stock',
+        () async {
+      final initialLots =
+          await repository.getKitLots(facilityId: testFacilityId);
+      final sqLot =
+          initialLots.firstWhere((l) => l.catalogueId == 'STANDARD_Q_HIV');
       final initialQty = sqLot.quantityOnHand;
 
-      final episodeId = 'ep-test-decrement-${DateTime.now().millisecondsSinceEpoch}';
+      final episodeId =
+          'ep-test-decrement-${DateTime.now().millisecondsSinceEpoch}';
       final attemptId = 'att-test-01';
 
       final episode = HtsEpisode(
@@ -100,19 +108,22 @@ void main() {
 
       await repository.saveEpisode(episode);
 
-      final updatedLots = await repository.getKitLots(facilityId: testFacilityId);
+      final updatedLots =
+          await repository.getKitLots(facilityId: testFacilityId);
       final updatedSqLot = updatedLots.firstWhere((l) => l.id == sqLot.id);
       expect(updatedSqLot.quantityOnHand, equals(initialQty - 1));
 
       // Idempotency: saving the same episode again must NOT decrement stock a second time
       await repository.saveEpisode(episode);
-      final reloadedLots = await repository.getKitLots(facilityId: testFacilityId);
+      final reloadedLots =
+          await repository.getKitLots(facilityId: testFacilityId);
       final reloadedSqLot = reloadedLots.firstWhere((l) => l.id == sqLot.id);
       expect(reloadedSqLot.quantityOnHand, equals(initialQty - 1));
     });
 
-    test('4. Monthly consumption register calculates discrepancy accurately', () async {
-      final itemMatching = HtsMonthlyConsumptionItem(
+    test('4. Monthly consumption register calculates discrepancy accurately',
+        () async {
+      final itemMatching = const HtsMonthlyConsumptionItem(
         productId: 'STANDARD_Q_HIV',
         displayName: 'Standard Q',
         beginningBalance: 100,
@@ -126,13 +137,14 @@ void main() {
       expect(itemMatching.discrepancy, 0);
       expect(itemMatching.hasDiscrepancy, isFalse);
 
-      final itemDiscrepant = HtsMonthlyConsumptionItem(
+      final itemDiscrepant = const HtsMonthlyConsumptionItem(
         productId: 'ORAQUICK_HIV',
         displayName: 'OraQuick',
         beginningBalance: 50,
         received: 0,
         used: 10,
-        endingBalance: 35, // 50 - 10 = 40, but physical count is 35 -> discrepancy 5
+        endingBalance:
+            35, // 50 - 10 = 40, but physical count is 35 -> discrepancy 5
       );
       expect(itemDiscrepant.calculatedBalance, 40);
       expect(itemDiscrepant.discrepancy, 5);

@@ -173,11 +173,12 @@ void main() {
         totalLinkedPrevention: 0,
         generatedAt: DateTime.now(),
       );
-      final summaryHtml = HtsPrintTemplates.formatMonthlyReturnsHtml(report: report);
+      final summaryHtml =
+          HtsPrintTemplates.formatMonthlyReturnsHtml(report: report);
       expect(summaryHtml.contains('NASCP Monthly HIV Returns'), isTrue);
       expect(summaryHtml.contains('Nkwanta North'), isTrue);
 
-      final consumption = HtsMonthlyConsumption(
+      final consumption = const HtsMonthlyConsumption(
         id: 'cons-01',
         facilityId: 'fac-1',
         facilityName: 'Kpassa CHPS',
@@ -186,8 +187,12 @@ void main() {
         reportingWorker: 'Nurse Mensah',
         items: [],
       );
-      final logisticsHtml = HtsPrintTemplates.formatMonthlyConsumptionHtml(consumption: consumption);
-      expect(logisticsHtml.contains('MONTHLY HIV RAPID TEST KIT CONSUMPTION REGISTER'), isTrue);
+      final logisticsHtml = HtsPrintTemplates.formatMonthlyConsumptionHtml(
+          consumption: consumption);
+      expect(
+          logisticsHtml
+              .contains('MONTHLY HIV RAPID TEST KIT CONSUMPTION REGISTER'),
+          isTrue);
       expect(logisticsHtml.contains('Nurse Mensah'), isTrue);
     });
   });

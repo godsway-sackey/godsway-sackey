@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:health_centre_app/gs_healthos_core.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:test/test.dart';
 
 void main() {
   group('ClinicalStorageEncryption & Key Management', () {
@@ -23,7 +23,8 @@ void main() {
     });
 
     test('Encrypts and decrypts with authenticated envelope', () {
-      const payload = '{"patient":"Kwame Antwi","age":34,"diagnosis":"Uncomplicated Malaria"}';
+      const payload =
+          '{"patient":"Kwame Antwi","age":34,"diagnosis":"Uncomplicated Malaria"}';
 
       final envelope = ClinicalStorageEncryption.encrypt(
         plaintext: payload,
@@ -33,7 +34,8 @@ void main() {
       );
 
       expect(envelope.facilityId, 'fac-nkwanta-hc');
-      expect(envelope.classification, ClinicalDataClassification.syntheticEvaluation);
+      expect(envelope.classification,
+          ClinicalDataClassification.syntheticEvaluation);
       expect(envelope.ciphertextBase64, isNotEmpty);
       expect(envelope.macBase64, isNotEmpty);
 
@@ -61,7 +63,8 @@ void main() {
           envelope: envelope,
           targetFacilityId: 'fac-chps-compound-1',
           derivedKey: keyB,
-          expectedClassification: ClinicalDataClassification.syntheticEvaluation,
+          expectedClassification:
+              ClinicalDataClassification.syntheticEvaluation,
         ),
         throwsA(isA<StateError>().having(
           (e) => e.message,
@@ -71,7 +74,9 @@ void main() {
       );
     });
 
-    test('Enforces safety rule: refuses to migrate synthetic records into genuine clinical dataset', () {
+    test(
+        'Enforces safety rule: refuses to migrate synthetic records into genuine clinical dataset',
+        () {
       const payload = '{"patient":"Synthetic Patient"}';
       final envelope = ClinicalStorageEncryption.encrypt(
         plaintext: payload,
@@ -90,7 +95,8 @@ void main() {
         throwsA(isA<StateError>().having(
           (e) => e.message,
           'message',
-          contains('Synthetic evaluation records cannot be migrated into a genuine clinical dataset'),
+          contains(
+              'Synthetic evaluation records cannot be migrated into a genuine clinical dataset'),
         )),
       );
     });
@@ -118,7 +124,8 @@ void main() {
           envelope: tampered,
           targetFacilityId: 'fac-nkwanta-hc',
           derivedKey: keyA,
-          expectedClassification: ClinicalDataClassification.syntheticEvaluation,
+          expectedClassification:
+              ClinicalDataClassification.syntheticEvaluation,
         ),
         throwsA(isA<StateError>().having(
           (e) => e.message,
@@ -172,42 +179,54 @@ void main() {
   });
 
   group('ProductionSafetyGate & Governance Evaluation', () {
-    test('Allows development, testing, and simulation in syntheticEvaluation mode', () {
-      final gate = ProductionSafetyGate(
+    test(
+        'Allows development, testing, and simulation in syntheticEvaluation mode',
+        () {
+      final gate = const ProductionSafetyGate(
         environment: OperationalEnvironment.syntheticEvaluation,
       );
 
       final assessment = gate.evaluateReadiness();
       expect(assessment.isLivePermitted, isFalse);
-      expect(assessment.activeEnvironment, OperationalEnvironment.syntheticEvaluation);
+      expect(assessment.activeEnvironment,
+          OperationalEnvironment.syntheticEvaluation);
       expect(assessment.statusSummary, contains('SYNTHETIC EVALUATION MODE'));
       expect(assessment.outstandingRequirements, isEmpty);
     });
 
-    test('Reports structured unmet external dependencies when live operation is checked', () {
-      final gate = ProductionSafetyGate(
+    test(
+        'Reports structured unmet external dependencies when live operation is checked',
+        () {
+      final gate = const ProductionSafetyGate(
         environment: OperationalEnvironment.approvedClinicalOperation,
       );
 
       final assessment = gate.evaluateReadiness();
       expect(assessment.isLivePermitted, isFalse);
-      expect(assessment.activeEnvironment, OperationalEnvironment.approvedClinicalOperation);
+      expect(assessment.activeEnvironment,
+          OperationalEnvironment.approvedClinicalOperation);
       expect(assessment.hasOutstandingRequirements, isTrue);
       expect(assessment.outstandingRequirements.length, 3);
 
-      final hefra = assessment.outstandingRequirements.firstWhere((r) => r.id == 'hefra_facility_license');
-      expect(hefra.governingBody, 'Health Facilities Regulatory Agency (HeFRA)');
+      final hefra = assessment.outstandingRequirements
+          .firstWhere((r) => r.id == 'hefra_facility_license');
+      expect(
+          hefra.governingBody, 'Health Facilities Regulatory Agency (HeFRA)');
       expect(hefra.isApproved, isFalse);
 
-      final deviceEncryption = gate.dependencies.firstWhere((r) => r.id == 'device_storage_encryption');
+      final deviceEncryption = gate.dependencies
+          .firstWhere((r) => r.id == 'device_storage_encryption');
       expect(deviceEncryption.isApproved, isTrue);
-      final d1Mpi = gate.dependencies.firstWhere((r) => r.id == 'district_d1_mpi_deployment');
+      final d1Mpi = gate.dependencies
+          .firstWhere((r) => r.id == 'district_d1_mpi_deployment');
       expect(d1Mpi.isApproved, isTrue);
     });
   });
 
   group('EncryptedClinicalRepository Operations', () {
-    test('Durable patient and encounter records with audit logging and facility isolation', () async {
+    test(
+        'Durable patient and encounter records with audit logging and facility isolation',
+        () async {
       final salt = utf8.encode('salt');
       final key = ClinicalStorageEncryption.deriveFacilityKey(
         facilityId: 'fac-main',
@@ -252,7 +271,8 @@ void main() {
       expect(encounters.first.id, 'enc-201');
 
       // Verify audit ledger tracked both operations
-      expect(repo.ledger.events.length, 4); // addPatient, getPatients, addEncounter, getEncounters
+      expect(repo.ledger.events.length,
+          4); // addPatient, getPatients, addEncounter, getEncounters
       expect(repo.ledger.verifyIntegrity(), isTrue);
     });
   });
@@ -277,14 +297,16 @@ void main() {
       expect(checkBlocked.isAllowed, isFalse);
       expect(checkBlocked.remainingQuota, 0);
       expect(checkBlocked.operationsUsed24h, 2);
-      expect(checkBlocked.statusMessage, contains('Daily cloud sync quota reached'));
+      expect(checkBlocked.statusMessage,
+          contains('Daily cloud sync quota reached'));
       expect(limiter.recordOperation(), isFalse); // Blocked!
 
       // Advance clock past the 24-hour mark from the 1st operation (24h + 1m after 08:00)
       currentTime = DateTime.utc(2026, 10, 15, 8, 1);
       final checkAfter24h = limiter.checkQuota();
       expect(checkAfter24h.isAllowed, isTrue);
-      expect(checkAfter24h.remainingQuota, 1); // 1st op expired, 2nd still in window
+      expect(checkAfter24h.remainingQuota,
+          1); // 1st op expired, 2nd still in window
       expect(limiter.recordOperation(), isTrue); // Permitted!
     });
 
@@ -316,7 +338,8 @@ void main() {
     );
 
     test('EncryptedExchangeEnvelope exports and decrypts exchange JSON', () {
-      const bundleJson = '{"schema":"v1","patients":[{"id":"pat-1","fullName":"Ama Serwaa"}]}';
+      const bundleJson =
+          '{"schema":"v1","patients":[{"id":"pat-1","fullName":"Ama Serwaa"}]}';
 
       final encryptedString = EncryptedExchangeEnvelope.exportEncrypted(
         plaintextJson: bundleJson,
@@ -420,7 +443,9 @@ void main() {
       expect(existingEncounters.length, 2);
     });
 
-    test('PatientExchangeConsent records patient authorization for myHealth exchange', () {
+    test(
+        'PatientExchangeConsent records patient authorization for myHealth exchange',
+        () {
       final consent = PatientExchangeConsent(
         patientId: 'pat-1',
         nationalId: 'GHA-123456789-0',

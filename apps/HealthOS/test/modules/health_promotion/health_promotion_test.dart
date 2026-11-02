@@ -128,7 +128,7 @@ void main() {
       await store.initialize();
 
       const planId = 'plan_test_1';
-      final plan = HealthPromotionPlan(
+      final plan = const HealthPromotionPlan(
         id: planId,
         facilityId: 'fac_1',
         recordedAt: '2026-10-01T10:00:00Z',
@@ -197,7 +197,7 @@ void main() {
       const homeVisitId = 'hv_routine_456';
       const sessionId = 'session_nutr_789';
 
-      final session = HealthPromotionSession(
+      final session = const HealthPromotionSession(
         id: sessionId,
         facilityId: 'fac_1',
         recordedAt: '2026-10-12T09:00:00Z',
@@ -209,8 +209,8 @@ void main() {
         sessionType: 'health_education',
         channel: 'one_on_one',
         materials: ['print'],
-        venue: const VenueSpecification(level: 'community', venue: 'home'),
-        attendance: const AttendanceTally(
+        venue: VenueSpecification(level: 'community', venue: 'home'),
+        attendance: AttendanceTally(
           children5To9: GenderTally(male: 0, female: 0),
           adolescents10To19: GenderTally(male: 0, female: 0),
           adults20To59: GenderTally(male: 0, female: 1),
@@ -263,7 +263,7 @@ void main() {
       await store.initialize();
 
       const sessionId = 'session_fac_talk_01';
-      final session = HealthPromotionSession(
+      final session = const HealthPromotionSession(
         id: sessionId,
         facilityId: 'fac_1',
         recordedAt: '2026-10-05T08:30:00Z',
@@ -274,8 +274,8 @@ void main() {
         sessionType: 'health_education',
         channel: 'group_meetings',
         materials: ['print', 'video'],
-        venue: const VenueSpecification(level: 'health_facility', venue: 'opd'),
-        attendance: const AttendanceTally(
+        venue: VenueSpecification(level: 'health_facility', venue: 'opd'),
+        attendance: AttendanceTally(
           children5To9: GenderTally(male: 2, female: 3),
           adolescents10To19: GenderTally(male: 4, female: 5),
           adults20To59: GenderTally(male: 10, female: 15),
@@ -326,7 +326,7 @@ void main() {
       const sessionId = 'session_retry_test';
       const eventKey = 'event_key_unique_123';
 
-      final session1 = HealthPromotionSession(
+      final session1 = const HealthPromotionSession(
         id: sessionId,
         facilityId: 'fac_1',
         recordedAt: '2026-10-08T09:00:00Z',
@@ -335,9 +335,9 @@ void main() {
         topicCodes: ['CD01'],
         sessionType: 'health_education',
         channel: 'radio',
-        venue: const VenueSpecification(
-            level: 'community', venue: 'community_centre'),
-        attendance: const AttendanceTally(
+        venue:
+            VenueSpecification(level: 'community', venue: 'community_centre'),
+        attendance: AttendanceTally(
           adults20To59: GenderTally(male: 10, female: 10),
           reportedMaleTotal: 10,
           reportedFemaleTotal: 10,
@@ -351,7 +351,7 @@ void main() {
       expect(store.sessions.length, 1);
 
       // Attempt retry with same session ID / eventKey
-      final sessionRetry = HealthPromotionSession(
+      final sessionRetry = const HealthPromotionSession(
         id: sessionId,
         facilityId: 'fac_1',
         recordedAt: '2026-10-08T09:00:00Z',
@@ -360,9 +360,9 @@ void main() {
         topicCodes: ['CD01'],
         sessionType: 'health_education',
         channel: 'radio',
-        venue: const VenueSpecification(
-            level: 'community', venue: 'community_centre'),
-        attendance: const AttendanceTally(
+        venue:
+            VenueSpecification(level: 'community', venue: 'community_centre'),
+        attendance: AttendanceTally(
           adults20To59: GenderTally(male: 10, female: 10),
           reportedMaleTotal: 10,
           reportedFemaleTotal: 10,
@@ -384,7 +384,7 @@ void main() {
       await store.initialize();
 
       // Session with discrepant code CD06 (STIs vs Other Communicable)
-      final session = HealthPromotionSession(
+      final session = const HealthPromotionSession(
         id: 'session_discrepant_cd06',
         facilityId: 'fac_1',
         recordedAt: '2026-10-09T09:00:00Z',
@@ -393,8 +393,8 @@ void main() {
         topicCodes: ['CD06'], // Discrepant code
         sessionType: 'health_education',
         channel: 'group_meetings',
-        venue: const VenueSpecification(level: 'community', venue: 'school'),
-        attendance: const AttendanceTally(
+        venue: VenueSpecification(level: 'community', venue: 'school'),
+        attendance: AttendanceTally(
           adults20To59: GenderTally(male: 5, female: 5),
           reportedMaleTotal: 5,
           reportedFemaleTotal: 5,

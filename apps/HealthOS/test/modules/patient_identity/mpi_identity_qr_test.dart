@@ -1,6 +1,6 @@
 import 'package:health_centre_app/gs_domain_common.dart';
 import 'package:health_centre_app/gs_patient_identity.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:test/test.dart';
 
 /// Canonical 32-bit FNV-1a reference used to prove the package's
 /// web-safe 32-bit arithmetic produces the same short codes on every platform.
@@ -81,7 +81,8 @@ void main() {
         MpiIdentityFormat.maskShortCode('UUID-84A-92F-11C'),
         equals('UUID-***-***-11C'),
       );
-      expect(MpiIdentityFormat.maskShortCode('not-a-code'), equals('not-a-code'));
+      expect(
+          MpiIdentityFormat.maskShortCode('not-a-code'), equals('not-a-code'));
     });
 
     test('normalises and validates user-entered short codes', () {
@@ -172,8 +173,8 @@ void main() {
     });
 
     test('builds directly from a registered identity', () {
-      final identity = MpiPatientIdentity(
-        universalPersonKey: const EntityId('PER-GH-779'),
+      final identity = const MpiPatientIdentity(
+        universalPersonKey: EntityId('PER-GH-779'),
         givenName: 'Ama',
         familyName: 'Serwaa',
         gender: 'female',
@@ -195,8 +196,8 @@ void main() {
   group('MPI short-code corroboration and facility linking', () {
     test('finds identities by short code without exposing full keys', () async {
       final client = MockMpiClient();
-      final identity = MpiPatientIdentity(
-        universalPersonKey: const EntityId('PER-GH-880'),
+      final identity = const MpiPatientIdentity(
+        universalPersonKey: EntityId('PER-GH-880'),
         givenName: 'Yaw',
         familyName: 'Boateng',
         gender: 'male',
@@ -217,7 +218,8 @@ void main() {
       expect(client.allIdentities.single.fullName, equals('Yaw Boateng'));
     });
 
-    test('links facility-local identifiers to a universal person key', () async {
+    test('links facility-local identifiers to a universal person key',
+        () async {
       final client = MockMpiClient();
       final identity = client.createTemporaryOfflineIdentity(
         givenName: 'Esi',
@@ -247,4 +249,3 @@ void main() {
     });
   });
 }
-

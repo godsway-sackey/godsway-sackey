@@ -168,7 +168,7 @@ void main() {
     expect(service.staff.length, 2);
 
     // Nurse attempts to add another staff member -> FAILS
-    final rogueMember = StaffMember(
+    final rogueMember = const StaffMember(
       id: 'rogue-1',
       name: 'Rogue Admin',
       username: 'rogue',

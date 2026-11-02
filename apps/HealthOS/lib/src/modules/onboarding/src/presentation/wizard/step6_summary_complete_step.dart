@@ -51,7 +51,7 @@ class _Step6SummaryCompleteStepState extends State<Step6SummaryCompleteStep> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          OnboardingHeader(
+          const OnboardingHeader(
             step: 6,
             title: 'Setup Verification & Completion',
             subtitle:
@@ -68,7 +68,8 @@ class _Step6SummaryCompleteStepState extends State<Step6SummaryCompleteStep> {
                     Expanded(
                       child: Text(
                         f.name,
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                        style: const TextStyle(
+                            fontWeight: FontWeight.bold, fontSize: 18),
                       ),
                     ),
                   ],
@@ -76,9 +77,11 @@ class _Step6SummaryCompleteStepState extends State<Step6SummaryCompleteStep> {
                 const SizedBox(height: 8),
                 _summaryRow('Facility Code', f.identifier),
                 _summaryRow('Classification', f.tier.name),
-                _summaryRow('Region & District', '${f.region} • ${f.district} (${f.subdistrict})'),
+                _summaryRow('Region & District',
+                    '${f.region} • ${f.district} (${f.subdistrict})'),
                 if (f.catchmentCommunities.isNotEmpty)
-                  _summaryRow('Catchment Zone', f.catchmentCommunities.join(', ')),
+                  _summaryRow(
+                      'Catchment Zone', f.catchmentCommunities.join(', ')),
               ],
             ),
           ),
@@ -88,11 +91,13 @@ class _Step6SummaryCompleteStepState extends State<Step6SummaryCompleteStep> {
               children: [
                 const Row(
                   children: [
-                    Icon(Icons.admin_panel_settings_outlined, color: Colors.indigo),
+                    Icon(Icons.admin_panel_settings_outlined,
+                        color: Colors.indigo),
                     SizedBox(width: 8),
                     Text(
                       'Administrator Provisioned',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                      style:
+                          TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                     ),
                   ],
                 ),
@@ -114,7 +119,8 @@ class _Step6SummaryCompleteStepState extends State<Step6SummaryCompleteStep> {
                     const SizedBox(width: 8),
                     Text(
                       'Staff Roster (${s.staffMembers.length} Workers)',
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                      style: const TextStyle(
+                          fontWeight: FontWeight.bold, fontSize: 16),
                     ),
                   ],
                 ),
@@ -136,14 +142,21 @@ class _Step6SummaryCompleteStepState extends State<Step6SummaryCompleteStep> {
                     SizedBox(width: 8),
                     Text(
                       'Clinical Capabilities & Licensing',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                      style:
+                          TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                     ),
                   ],
                 ),
                 const SizedBox(height: 8),
-                _summaryRow('Enabled Services', '${s.enabledServices.length} active modules'),
-                _summaryRow('NHIS HI Code', s.nhisConfig.hiCode.isNotEmpty ? s.nhisConfig.hiCode : 'None'),
-                _summaryRow('NHIS Classification', s.nhisConfig.claimsClassification),
+                _summaryRow('Enabled Services',
+                    '${s.enabledServices.length} active modules'),
+                _summaryRow(
+                    'NHIS HI Code',
+                    s.nhisConfig.hiCode.isNotEmpty
+                        ? s.nhisConfig.hiCode
+                        : 'None'),
+                _summaryRow(
+                    'NHIS Classification', s.nhisConfig.claimsClassification),
                 _summaryRow('Ownership', s.nhisConfig.ownership),
                 _summaryRow('Accreditation', s.nhisConfig.accreditationStatus),
                 _summaryRow('Software Entitlement',
@@ -186,4 +199,3 @@ class _Step6SummaryCompleteStepState extends State<Step6SummaryCompleteStep> {
     );
   }
 }
-

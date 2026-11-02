@@ -66,7 +66,8 @@ class _JoinFacilityScreenState extends State<JoinFacilityScreen> {
     if (input.isEmpty) {
       setState(() {
         _isResolving = false;
-        _errorMessage = 'Please enter a facility code, invitation token, or link.';
+        _errorMessage =
+            'Please enter a facility code, invitation token, or link.';
       });
       return;
     }
@@ -77,7 +78,8 @@ class _JoinFacilityScreenState extends State<JoinFacilityScreen> {
       cleanToken = Uri.tryParse(input)?.queryParameters['token'] ?? input;
     }
 
-    final matchedInvite = OnboardingService.instance.validateInvitation(cleanToken);
+    final matchedInvite =
+        OnboardingService.instance.validateInvitation(cleanToken);
     final currentFac = OnboardingService.instance.facility;
 
     // Check against configured facility or token
@@ -92,9 +94,10 @@ class _JoinFacilityScreenState extends State<JoinFacilityScreen> {
     }
 
     if (currentFac != null) {
-      final codeMatches = input.toUpperCase() == currentFac.displayFacilityCode ||
-          input.toLowerCase() == currentFac.id.toLowerCase() ||
-          input.toLowerCase() == currentFac.identifier.toLowerCase();
+      final codeMatches =
+          input.toUpperCase() == currentFac.displayFacilityCode ||
+              input.toLowerCase() == currentFac.id.toLowerCase() ||
+              input.toLowerCase() == currentFac.identifier.toLowerCase();
 
       if (codeMatches || input.startsWith('HC-') || input.startsWith('CHPS-')) {
         setState(() {
@@ -106,7 +109,8 @@ class _JoinFacilityScreenState extends State<JoinFacilityScreen> {
     }
 
     // Fallback simulated resolved facility if matching code pattern
-    if (input.toUpperCase().startsWith('HC-') || input.toUpperCase().startsWith('CHPS-')) {
+    if (input.toUpperCase().startsWith('HC-') ||
+        input.toUpperCase().startsWith('CHPS-')) {
       final isChps = input.toUpperCase().startsWith('CHPS-');
       setState(() {
         _resolvedFacility = OnboardingFacility(
@@ -148,12 +152,15 @@ class _JoinFacilityScreenState extends State<JoinFacilityScreen> {
     });
 
     try {
-      final deviceFingerprint = 'FP-${DateTime.now().millisecondsSinceEpoch.toRadixString(16).toUpperCase()}';
+      final deviceFingerprint =
+          'FP-${DateTime.now().millisecondsSinceEpoch.toRadixString(16).toUpperCase()}';
 
       if (_matchedInvitation != null) {
         // Direct Join through valid invitation
-        final adminWorker = OnboardingService.instance.staff.where((s) => s.isAdmin).firstOrNull ??
-            StaffMember(
+        final adminWorker = OnboardingService.instance.staff
+                .where((s) => s.isAdmin)
+                .firstOrNull ??
+            const StaffMember(
               id: 'system-admin',
               name: 'Facility Administrator',
               username: 'admin',
@@ -175,7 +182,8 @@ class _JoinFacilityScreenState extends State<JoinFacilityScreen> {
           isInitialAdmin: false,
         );
 
-        await OnboardingService.instance.addStaffMember(newStaff, requester: adminWorker);
+        await OnboardingService.instance
+            .addStaffMember(newStaff, requester: adminWorker);
         await OnboardingService.instance.enrollDevice(
           EnrolledDevice(
             id: 'dev-${DateTime.now().millisecondsSinceEpoch}',
@@ -257,21 +265,25 @@ class _JoinFacilityScreenState extends State<JoinFacilityScreen> {
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
-                        side: BorderSide(color: theme.dividerColor.withValues(alpha: 0.2)),
+                        side: BorderSide(
+                            color: theme.dividerColor.withValues(alpha: 0.2)),
                       ),
                       child: Padding(
                         padding: const EdgeInsets.all(16),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(Icons.info_outline, color: theme.colorScheme.primary, size: 22),
+                            Icon(Icons.info_outline,
+                                color: theme.colorScheme.primary, size: 22),
                             const SizedBox(width: 12),
                             Expanded(
                               child: Text(
                                 'A facility code or invitation link connects your device to the facility directory. Clinical access is granted only after your identity and role are authorised by the facility administrator.',
                                 style: TextStyle(
                                   fontSize: 12.5,
-                                  color: isDark ? Colors.white70 : const Color(0xFF475569),
+                                  color: isDark
+                                      ? Colors.white70
+                                      : const Color(0xFF475569),
                                   height: 1.4,
                                 ),
                               ),
@@ -285,7 +297,8 @@ class _JoinFacilityScreenState extends State<JoinFacilityScreen> {
                     // Step 1: Locate Facility
                     Text(
                       '1. Enter Facility Locator',
-                      style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                      style: theme.textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 8),
                     Row(
@@ -309,7 +322,8 @@ class _JoinFacilityScreenState extends State<JoinFacilityScreen> {
                               ? const SizedBox(
                                   width: 18,
                                   height: 18,
-                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                  child:
+                                      CircularProgressIndicator(strokeWidth: 2),
                                 )
                               : const Text('Verify'),
                         ),
@@ -322,10 +336,12 @@ class _JoinFacilityScreenState extends State<JoinFacilityScreen> {
                       Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: theme.colorScheme.primary.withValues(alpha: 0.06),
+                          color:
+                              theme.colorScheme.primary.withValues(alpha: 0.06),
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
-                            color: theme.colorScheme.primary.withValues(alpha: 0.3),
+                            color: theme.colorScheme.primary
+                                .withValues(alpha: 0.3),
                           ),
                         ),
                         child: Column(
@@ -352,7 +368,9 @@ class _JoinFacilityScreenState extends State<JoinFacilityScreen> {
                               '${_resolvedFacility!.tier.name} • ${_resolvedFacility!.district}, ${_resolvedFacility!.region}',
                               style: TextStyle(
                                 fontSize: 13,
-                                color: isDark ? Colors.white70 : const Color(0xFF64748B),
+                                color: isDark
+                                    ? Colors.white70
+                                    : const Color(0xFF64748B),
                               ),
                             ),
                             const SizedBox(height: 4),
@@ -367,7 +385,8 @@ class _JoinFacilityScreenState extends State<JoinFacilityScreen> {
                             if (_matchedInvitation != null) ...[
                               const SizedBox(height: 8),
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 4),
                                 decoration: BoxDecoration(
                                   color: Colors.green.withValues(alpha: 0.15),
                                   borderRadius: BorderRadius.circular(6),
@@ -390,7 +409,8 @@ class _JoinFacilityScreenState extends State<JoinFacilityScreen> {
                       // Step 2: Staff Details
                       Text(
                         '2. Frontline Staff Credentials',
-                        style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+                        style: theme.textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
@@ -401,8 +421,9 @@ class _JoinFacilityScreenState extends State<JoinFacilityScreen> {
                           hintText: 'e.g. Ama Mensah',
                           prefixIcon: Icon(Icons.person_outline),
                         ),
-                        validator: (v) =>
-                            (v == null || v.trim().isEmpty) ? 'Full name is required' : null,
+                        validator: (v) => (v == null || v.trim().isEmpty)
+                            ? 'Full name is required'
+                            : null,
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
@@ -413,8 +434,9 @@ class _JoinFacilityScreenState extends State<JoinFacilityScreen> {
                           hintText: 'e.g. ama.mensah',
                           prefixIcon: Icon(Icons.alternate_email),
                         ),
-                        validator: (v) =>
-                            (v == null || v.trim().isEmpty) ? 'Username is required' : null,
+                        validator: (v) => (v == null || v.trim().isEmpty)
+                            ? 'Username is required'
+                            : null,
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
@@ -429,8 +451,10 @@ class _JoinFacilityScreenState extends State<JoinFacilityScreen> {
                           prefixIcon: Icon(Icons.pin_outlined),
                         ),
                         validator: (v) {
-                          if (v == null || v.trim().isEmpty) return 'PIN is required';
-                          if (v.trim().length != 6) return 'PIN must be exactly 6 digits';
+                          if (v == null || v.trim().isEmpty)
+                            return 'PIN is required';
+                          if (v.trim().length != 6)
+                            return 'PIN must be exactly 6 digits';
                           return null;
                         },
                       ),
@@ -443,12 +467,14 @@ class _JoinFacilityScreenState extends State<JoinFacilityScreen> {
                           prefixIcon: Icon(Icons.badge_outlined),
                         ),
                         items: _roles
-                            .map((r) => DropdownMenuItem(value: r, child: Text(r)))
+                            .map((r) =>
+                                DropdownMenuItem(value: r, child: Text(r)))
                             .toList(),
                         onChanged: _matchedInvitation != null
                             ? null
                             : (val) {
-                                if (val != null) setState(() => _selectedRole = val);
+                                if (val != null)
+                                  setState(() => _selectedRole = val);
                               },
                       ),
                       const SizedBox(height: 12),
@@ -460,8 +486,9 @@ class _JoinFacilityScreenState extends State<JoinFacilityScreen> {
                           hintText: 'e.g. OPD Tablet 1 or Samsung Galaxy',
                           prefixIcon: Icon(Icons.devices_outlined),
                         ),
-                        validator: (v) =>
-                            (v == null || v.trim().isEmpty) ? 'Device name is required' : null,
+                        validator: (v) => (v == null || v.trim().isEmpty)
+                            ? 'Device name is required'
+                            : null,
                       ),
                       const SizedBox(height: 24),
 
@@ -476,7 +503,8 @@ class _JoinFacilityScreenState extends State<JoinFacilityScreen> {
                             ? const SizedBox(
                                 width: 20,
                                 height: 20,
-                                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                                child: CircularProgressIndicator(
+                                    strokeWidth: 2, color: Colors.white),
                               )
                             : Text(_matchedInvitation != null
                                 ? 'Claim Invitation & Open Facility'
@@ -495,12 +523,14 @@ class _JoinFacilityScreenState extends State<JoinFacilityScreen> {
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.error_outline, color: Colors.red, size: 20),
+                            const Icon(Icons.error_outline,
+                                color: Colors.red, size: 20),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
                                 _errorMessage!,
-                                style: const TextStyle(color: Colors.red, fontSize: 13),
+                                style: const TextStyle(
+                                    color: Colors.red, fontSize: 13),
                               ),
                             ),
                           ],
@@ -518,12 +548,14 @@ class _JoinFacilityScreenState extends State<JoinFacilityScreen> {
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.check_circle_outline, color: Colors.green, size: 20),
+                            const Icon(Icons.check_circle_outline,
+                                color: Colors.green, size: 20),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
                                 _successMessage!,
-                                style: const TextStyle(color: Colors.green, fontSize: 13),
+                                style: const TextStyle(
+                                    color: Colors.green, fontSize: 13),
                               ),
                             ),
                           ],

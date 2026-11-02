@@ -16,14 +16,14 @@ void main() {
     });
 
     test('FpClientEnrollment serializes and deserializes cleanly', () {
-      final enrollment = FpClientEnrollment(
+      final enrollment = const FpClientEnrollment(
         enrollmentId: 'fp-enroll-01',
         patientId: 'pat-01',
         facilityId: 'fac-chps',
         fpRegistrationNumber: 'FP-101/26',
         firstRegistrationDate: '2026-10-10',
         registerBookYear: 2026,
-        patientSnapshot: const FpPatientSnapshot(
+        patientSnapshot: FpPatientSnapshot(
           displayName: 'Akosua Mensah',
           nhisNumber: 'NHIS-12345',
           sexAtRegistration: 'female',
@@ -31,7 +31,7 @@ void main() {
           maritalStatus: 'married',
           parity: 2,
         ),
-        fpHistory: const FpHistory(
+        fpHistory: FpHistory(
           priorModernMethodUse: 'no',
           firstEverAttestation: 'confirmed_first_ever',
           currentMethod: FpCodedConcept(
@@ -59,7 +59,7 @@ void main() {
     test(
         'FpServiceContact serializes and deserializes cleanly (including counselling-only with null enrollmentId)',
         () {
-      final contact = FpServiceContact(
+      final contact = const FpServiceContact(
         contactId: 'fp-contact-01',
         encounterId: 'enc-01',
         enrollmentId: null, // Null for counselling-only
@@ -68,8 +68,8 @@ void main() {
         occurredAt: '2026-10-10T11:00:00Z',
         localServiceDate: '2026-10-10',
         workerId: 'worker-cho-1',
-        visitReason: const ['counselling_only'],
-        historyAtContact: const FpHistoryAtContact(
+        visitReason: ['counselling_only'],
+        historyAtContact: FpHistoryAtContact(
           modernFpEverBeforeToday: 'unknown',
           priorQualifyingAcceptorContactThisYear: 'unknown',
         ),
@@ -383,19 +383,19 @@ void main() {
     test(
         'FP Client Register and Daily Logbook generate automatically without duplicate entry',
         () async {
-      final enrollment = FpClientEnrollment(
+      final enrollment = const FpClientEnrollment(
         enrollmentId: 'enroll-01',
         patientId: 'pat-01',
         facilityId: 'fac-01',
         fpRegistrationNumber: 'FP-101/26',
         firstRegistrationDate: '2026-10-10',
         registerBookYear: 2026,
-        patientSnapshot: const FpPatientSnapshot(
+        patientSnapshot: FpPatientSnapshot(
           displayName: 'Demo Client',
           ageYearsAtRegistration: 26,
           maritalStatus: 'married',
         ),
-        fpHistory: const FpHistory(
+        fpHistory: FpHistory(
           priorModernMethodUse: 'no',
           firstEverAttestation: 'confirmed_first_ever',
           currentMethod: FpCodedConcept(
@@ -408,7 +408,7 @@ void main() {
         createdAt: '2026-10-10T09:00:00Z',
       );
 
-      final contactDay1 = FpServiceContact(
+      final contactDay1 = const FpServiceContact(
         contactId: 'contact-01',
         encounterId: 'enc-01',
         enrollmentId: 'enroll-01',
@@ -417,13 +417,13 @@ void main() {
         occurredAt: '2026-10-10T09:00:00Z',
         localServiceDate: '2026-10-10',
         workerId: 'worker-01',
-        visitReason: const ['method_initiation'],
-        historyAtContact: const FpHistoryAtContact(
+        visitReason: ['method_initiation'],
+        historyAtContact: FpHistoryAtContact(
           modernFpEverBeforeToday: 'no',
           priorQualifyingAcceptorContactThisYear: 'no',
         ),
         sourceClassification: 'new_acceptor_first_ever',
-        methodEvents: const [
+        methodEvents: [
           FpMethodEvent(
             methodCode: FpCodedConcept(
                 system: 'ghs',
@@ -433,7 +433,7 @@ void main() {
             performed: true,
           ),
         ],
-        actualCommodityIssues: const [
+        actualCommodityIssues: [
           FpCommodityIssue(
             catalogItemId: 'dmpa_sc_provider_admin',
             quantityActuallyIssued: 1,
@@ -445,7 +445,7 @@ void main() {
         idempotencyKey: 'idemp-01',
       );
 
-      final contactMonth11 = FpServiceContact(
+      final contactMonth11 = const FpServiceContact(
         contactId: 'contact-02',
         encounterId: 'enc-02',
         enrollmentId: 'enroll-01',
@@ -454,13 +454,13 @@ void main() {
         occurredAt: '2026-11-12T10:00:00Z',
         localServiceDate: '2026-11-12',
         workerId: 'worker-01',
-        visitReason: const ['resupply'],
-        historyAtContact: const FpHistoryAtContact(
+        visitReason: ['resupply'],
+        historyAtContact: FpHistoryAtContact(
           modernFpEverBeforeToday: 'yes',
           priorQualifyingAcceptorContactThisYear: 'yes',
         ),
         sourceClassification: 'fp_visit_with_commodities',
-        methodEvents: const [
+        methodEvents: [
           FpMethodEvent(
             methodCode: FpCodedConcept(
                 system: 'ghs',
@@ -470,7 +470,7 @@ void main() {
             performed: true,
           ),
         ],
-        actualCommodityIssues: const [
+        actualCommodityIssues: [
           FpCommodityIssue(
             catalogItemId: 'dmpa_sc_provider_admin',
             quantityActuallyIssued: 1,
@@ -518,7 +518,7 @@ void main() {
         'Form B Page 1 Commodity Returns reconciles stock balances and payments',
         () {
       final contacts = [
-        FpServiceContact(
+        const FpServiceContact(
           contactId: 'c1',
           encounterId: 'e1',
           enrollmentId: 'en1',
@@ -527,13 +527,13 @@ void main() {
           occurredAt: '2026-10-05T09:00:00Z',
           localServiceDate: '2026-10-05',
           workerId: 'w1',
-          visitReason: const ['resupply'],
-          historyAtContact: const FpHistoryAtContact(
+          visitReason: ['resupply'],
+          historyAtContact: FpHistoryAtContact(
             modernFpEverBeforeToday: 'yes',
             priorQualifyingAcceptorContactThisYear: 'no',
           ),
           sourceClassification: 'continuing_acceptor_with_commodities',
-          actualCommodityIssues: const [
+          actualCommodityIssues: [
             FpCommodityIssue(
               catalogItemId: FpCommodityRow.maleCondomLatex,
               quantityActuallyIssued: 10,
@@ -571,7 +571,7 @@ void main() {
         () {
       final contacts = [
         // 1st Ever Acceptor, 26 yrs (band 25-29) -> Sayana Press
-        FpServiceContact(
+        const FpServiceContact(
           contactId: 'c1',
           encounterId: 'e1',
           enrollmentId: 'en1',
@@ -580,13 +580,13 @@ void main() {
           occurredAt: '2026-10-05T09:00:00Z',
           localServiceDate: '2026-10-05',
           workerId: 'w1',
-          visitReason: const ['method_initiation'],
-          historyAtContact: const FpHistoryAtContact(
+          visitReason: ['method_initiation'],
+          historyAtContact: FpHistoryAtContact(
             modernFpEverBeforeToday: 'no',
             priorQualifyingAcceptorContactThisYear: 'no',
           ),
           sourceClassification: 'new_acceptor_first_ever',
-          methodEvents: const [
+          methodEvents: [
             FpMethodEvent(
               methodCode: FpCodedConcept(
                   system: 'ghs',
@@ -602,7 +602,7 @@ void main() {
           idempotencyKey: 'k1',
         ),
         // Counselling Only, 16 yrs (band 15-19)
-        FpServiceContact(
+        const FpServiceContact(
           contactId: 'c2',
           encounterId: 'e2',
           enrollmentId: null,
@@ -611,8 +611,8 @@ void main() {
           occurredAt: '2026-10-06T10:00:00Z',
           localServiceDate: '2026-10-06',
           workerId: 'w1',
-          visitReason: const ['counselling_only'],
-          historyAtContact: const FpHistoryAtContact(
+          visitReason: ['counselling_only'],
+          historyAtContact: FpHistoryAtContact(
             modernFpEverBeforeToday: 'unknown',
             priorQualifyingAcceptorContactThisYear: 'unknown',
           ),
@@ -647,7 +647,7 @@ void main() {
         () {
       final contacts = [
         // Continuing client with IUD removal
-        FpServiceContact(
+        const FpServiceContact(
           contactId: 'c1',
           encounterId: 'e1',
           enrollmentId: 'en1',
@@ -656,13 +656,13 @@ void main() {
           occurredAt: '2026-10-08T09:00:00Z',
           localServiceDate: '2026-10-08',
           workerId: 'w1',
-          visitReason: const ['removal'],
-          historyAtContact: const FpHistoryAtContact(
+          visitReason: ['removal'],
+          historyAtContact: FpHistoryAtContact(
             modernFpEverBeforeToday: 'yes',
             priorQualifyingAcceptorContactThisYear: 'yes',
           ),
           sourceClassification: 'fp_visit_without_commodities',
-          methodEvents: const [
+          methodEvents: [
             FpMethodEvent(
               methodCode: FpCodedConcept(
                   system: 'ghs', code: 'copper_tcu380a_iud', display: 'IUD'),
@@ -675,7 +675,7 @@ void main() {
           idempotencyKey: 'k1',
         ),
         // 1st Ever Acceptor with Norigynon (Row O)
-        FpServiceContact(
+        const FpServiceContact(
           contactId: 'c2',
           encounterId: 'e2',
           enrollmentId: 'en2',
@@ -684,13 +684,13 @@ void main() {
           occurredAt: '2026-10-09T09:00:00Z',
           localServiceDate: '2026-10-09',
           workerId: 'w1',
-          visitReason: const ['method_initiation'],
-          historyAtContact: const FpHistoryAtContact(
+          visitReason: ['method_initiation'],
+          historyAtContact: FpHistoryAtContact(
             modernFpEverBeforeToday: 'no',
             priorQualifyingAcceptorContactThisYear: 'no',
           ),
           sourceClassification: 'new_acceptor_first_ever',
-          actualCommodityIssues: const [
+          actualCommodityIssues: [
             FpCommodityIssue(
               catalogItemId: FpCommodityRow.cicNorigynon,
               quantityActuallyIssued: 1,

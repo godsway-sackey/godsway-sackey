@@ -8,14 +8,17 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('Facility Administrator can access FacilityAdminWorkspace without restriction', (tester) async {
+  testWidgets(
+      'Facility Administrator can access FacilityAdminWorkspace without restriction',
+      (tester) async {
     final admin = StaffMember(
       id: 'staff-admin',
       name: 'Gee',
       username: 'admin',
       pin: '123456',
       professionalRole: 'Facility Administrator',
-      permissions: StandardRoles.defaultPermissionsFor('Facility Administrator'),
+      permissions:
+          StandardRoles.defaultPermissionsFor('Facility Administrator'),
       isInitialAdmin: true,
       isActive: true,
     );
@@ -33,8 +36,9 @@ void main() {
     expect(find.text('Staff & Accounts'), findsOneWidget);
   });
 
-  testWidgets('Non-admin staff without facility permissions is restricted', (tester) async {
-    final nurse = StaffMember(
+  testWidgets('Non-admin staff without facility permissions is restricted',
+      (tester) async {
+    final nurse = const StaffMember(
       id: 'staff-nurse',
       name: 'Nurse Joyce',
       username: 'joyce',
@@ -54,10 +58,10 @@ void main() {
 
     expect(find.text('Access Restricted'), findsOneWidget);
     expect(
-      find.text('Your account does not have permission to manage facility settings.'),
+      find.text(
+          'Your account does not have permission to manage facility settings.'),
       findsOneWidget,
     );
     expect(find.text('Facility Profile'), findsNothing);
   });
 }
-

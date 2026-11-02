@@ -16,7 +16,6 @@ export 'browser.dart'
         browserSessionRemove,
         downloadJson;
 
-
 const _ink = Color(0xFF111827);
 const _orange = Color(0xFF0D9488);
 const _publicSiteOrigin = String.fromEnvironment('HEALTHOS_PUBLIC_SITE_ORIGIN');
@@ -40,8 +39,8 @@ class PortalApi {
         origin = origin ??
             const String.fromEnvironment('HEALTHOS_API_ORIGIN',
                 defaultValue: String.fromEnvironment(
-                  'HEALTHOS_CONTROL_PLANE_ORIGIN',
-                  defaultValue: '')),
+                    'HEALTHOS_CONTROL_PLANE_ORIGIN',
+                    defaultValue: '')),
         firebaseApiKey = firebaseApiKey ??
             const String.fromEnvironment(
               'HEALTHOS_FIREBASE_API_KEY',
@@ -120,12 +119,17 @@ class PortalApi {
     try {
       final part = base64Url.normalize(idToken.split('.')[1]);
       final data = Map<String, dynamic>.from(
-        jsonDecode(utf8.decode(base64Url.decode(part))) as Map);
+          jsonDecode(utf8.decode(base64Url.decode(part))) as Map);
       uid = data['sub']?.toString();
       emailVerified = data['email_verified'] == true;
       tokenExpiresAt = DateTime.fromMillisecondsSinceEpoch(
-        (data['exp'] as num).toInt() * 1000, isUtc: true);
-    } catch (_) { uid = null; tokenExpiresAt = null; emailVerified = false; }
+          (data['exp'] as num).toInt() * 1000,
+          isUtc: true);
+    } catch (_) {
+      uid = null;
+      tokenExpiresAt = null;
+      emailVerified = false;
+    }
   }
 
   Uri _uri(String path) => Uri.parse('$origin/v1$path');
@@ -295,7 +299,8 @@ class PortalApi {
 
     if (method == 'POST' &&
         (path == '/facilities/self-onboarding' ||
-            (path.startsWith('/organisations/') && path.endsWith('/facilities')))) {
+            (path.startsWith('/organisations/') &&
+                path.endsWith('/facilities')))) {
       final fac = _createLocalFacilityFrom(body ?? {});
       final list = getLocalFacilities();
       list.removeWhere((f) =>
@@ -322,8 +327,8 @@ class PortalApi {
         if (list != null && list.isNotEmpty) {
           return {'items': list};
         }
-        final email =
-            browserLocalGet('healthos_user_email') ?? (uid != null ? 'admin@facility.local' : '');
+        final email = browserLocalGet('healthos_user_email') ??
+            (uid != null ? 'admin@facility.local' : '');
         if (email.isEmpty) {
           return {'items': <Map<String, dynamic>>[]};
         }
@@ -345,10 +350,12 @@ class PortalApi {
       if (subPath == 'invitations' && method == 'POST') {
         final email = body?['email']?.toString() ?? 'staff@facility';
         final role = body?['role']?.toString() ?? 'Staff Nurse';
-        final token = 'tok_${DateTime.now().microsecondsSinceEpoch.toRadixString(16)}';
+        final token =
+            'tok_${DateTime.now().microsecondsSinceEpoch.toRadixString(16)}';
         final staffList = _mockStaff.putIfAbsent(facilityId, () => []);
         staffList.add({
-          'id': 'staff_${DateTime.now().microsecondsSinceEpoch.toRadixString(16)}',
+          'id':
+              'staff_${DateTime.now().microsecondsSinceEpoch.toRadixString(16)}',
           'display_name': email.split('@').first,
           'email': email,
           'professional_role': role,
@@ -373,7 +380,8 @@ class PortalApi {
         }
         if (method == 'POST') {
           final label = body?['label']?.toString() ?? 'Workstation';
-          final devId = 'dev_${DateTime.now().microsecondsSinceEpoch.toRadixString(16)}';
+          final devId =
+              'dev_${DateTime.now().microsecondsSinceEpoch.toRadixString(16)}';
           final newDev = {
             'id': devId,
             'display_name': label,
@@ -430,8 +438,8 @@ class PortalApi {
         if (method == 'PUT' || method == 'POST') {
           browserLocalSet(
               'healthos_backup_settings_$facilityId', jsonEncode(body ?? {}));
-          logActivity('Backup Settings Updated',
-              'Configured encrypted backup policy.',
+          logActivity(
+              'Backup Settings Updated', 'Configured encrypted backup policy.',
               type: 'backup');
           return body ?? {};
         }
@@ -439,8 +447,7 @@ class PortalApi {
 
       if (subPath == 'licence-renewal') {
         if (method == 'POST') {
-          logActivity('Licence Renewal Requested',
-              'Renewal request submitted.',
+          logActivity('Licence Renewal Requested', 'Renewal request submitted.',
               type: 'licence');
           return {'status': 'requested'};
         }
@@ -450,13 +457,33 @@ class PortalApi {
       if (subPath == 'modules') {
         return {
           'modules': [
-            {'code': 'opd', 'name': 'Outpatient Department (OPD)', 'active': true},
-            {'code': 'maternal', 'name': 'Maternal & Child Health (RCH)', 'active': true},
-            {'code': 'cwc_epi', 'name': 'Child Welfare & Immunisation (CWC/EPI)', 'active': true},
+            {
+              'code': 'opd',
+              'name': 'Outpatient Department (OPD)',
+              'active': true
+            },
+            {
+              'code': 'maternal',
+              'name': 'Maternal & Child Health (RCH)',
+              'active': true
+            },
+            {
+              'code': 'cwc_epi',
+              'name': 'Child Welfare & Immunisation (CWC/EPI)',
+              'active': true
+            },
             {'code': 'fp', 'name': 'Family Planning', 'active': true},
-            {'code': 'screening', 'name': 'Health Screening & NCDs', 'active': true},
+            {
+              'code': 'screening',
+              'name': 'Health Screening & NCDs',
+              'active': true
+            },
             {'code': 'stores', 'name': 'Stores & Dispensing', 'active': true},
-            {'code': 'reports', 'name': 'Monthly Summary & DHIMS-2 Reporting', 'active': true},
+            {
+              'code': 'reports',
+              'name': 'Monthly Summary & DHIMS-2 Reporting',
+              'active': true
+            },
           ]
         };
       }
@@ -497,7 +524,8 @@ class PortalApi {
       );
       final idToken = result['idToken']?.toString();
       if (idToken == null || idToken.isEmpty) {
-        throw const PortalException('Sign-in service did not return an ID token.');
+        throw const PortalException(
+            'Sign-in service did not return an ID token.');
       }
       token = idToken;
       ephemeralRefreshToken = result['refreshToken']?.toString();
@@ -528,7 +556,8 @@ class PortalApi {
     );
     final idToken = result['idToken']?.toString();
     if (idToken == null || idToken.isEmpty) {
-      throw const PortalException('Sign-in service did not return an ID token.');
+      throw const PortalException(
+          'Sign-in service did not return an ID token.');
     }
     token = idToken;
     readFirebaseTokenHints(idToken);
@@ -579,7 +608,10 @@ class PortalApi {
   }
 
   void signOut() {
-    token = null; uid = null; tokenExpiresAt = null; emailVerified = false;
+    token = null;
+    uid = null;
+    tokenExpiresAt = null;
+    emailVerified = false;
     browserSessionRemove('healthos_client_token');
   }
 }
@@ -597,13 +629,16 @@ class ClientPortalApp extends StatefulWidget {
     this.onSignOut,
   });
   final PortalApi? api;
+
   /// Integrated HealthOS app: transition to secure device enrollment/PIN.
   final VoidCallback? onOpenClinicalWorkspace;
-  final Future<void> Function(String idToken, String firebaseUid,
-      DateTime expiresAt)? onVerifiedClinicalEntry;
+  final Future<void> Function(
+          String idToken, String firebaseUid, DateTime expiresAt)?
+      onVerifiedClinicalEntry;
   final Future<void> Function(Map<String, dynamic>? facility)? onOpenClinical;
   final VoidCallback? onReturningUserPin;
-  final Future<void> Function(Map<String, dynamic> facility)? onFacilityRegistered;
+  final Future<void> Function(Map<String, dynamic> facility)?
+      onFacilityRegistered;
   final VoidCallback? onSignOut;
 
   /// Used by integration tests and the native shell after a verified handoff.
@@ -660,7 +695,8 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
   }
 
   String _formatErrorMessage(Object e) {
-    final raw = e.toString()
+    final raw = e
+        .toString()
         .replaceFirst('Exception: ', '')
         .replaceFirst('StateError: ', '')
         .replaceFirst('Bad state: ', '')
@@ -742,9 +778,11 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
     return raw;
   }
 
-  Future<void> _firebaseSignIn(String email, String password, bool register) async {
+  Future<void> _firebaseSignIn(
+      String email, String password, bool register) async {
     try {
-      final ready = await api.signInWithEmail(email, password, register: register);
+      final ready =
+          await api.signInWithEmail(email, password, register: register);
       if (!ready) {
         _setState(() {
           verifyingEmail = email.trim();
@@ -757,7 +795,11 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
       } catch (e) {
         debugPrint('Facility metadata could not load: $e');
       }
-      _setState(() { authenticated = true; verifyingEmail = null; error = null; });
+      _setState(() {
+        authenticated = true;
+        verifyingEmail = null;
+        error = null;
+      });
     } catch (e) {
       api.signOut();
       _setState(() => error = _formatErrorMessage(e));
@@ -767,9 +809,11 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
   Future<void> _firebasePasswordReset(String email) async {
     try {
       await api.resetPassword(email);
-      _setState(() => error = 'If the account exists, password reset instructions have been emailed.');
+      _setState(() => error =
+          'If the account exists, password reset instructions have been emailed.');
     } catch (e) {
-      _setState(() => error = 'Could not request password reset: ${_formatErrorMessage(e)}');
+      _setState(() => error =
+          'Could not request password reset: ${_formatErrorMessage(e)}');
     }
   }
 
@@ -798,7 +842,8 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
 
     final combined = <String, Map<String, dynamic>>{};
     for (final f in [...localFacs, ...serverFacs]) {
-      final id = f['id']?.toString() ?? f['facility_identifier']?.toString() ?? '';
+      final id =
+          f['id']?.toString() ?? f['facility_identifier']?.toString() ?? '';
       if (id.isNotEmpty) combined[id] = f;
     }
     facilities = combined.values.toList();
@@ -863,43 +908,48 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
             inputDecorationTheme: InputDecorationTheme(
                 filled: true,
                 fillColor: Colors.white,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-                labelStyle: const TextStyle(fontSize: 15, color: Color(0xFF4B5563)),
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                labelStyle:
+                    const TextStyle(fontSize: 15, color: Color(0xFF4B5563)),
                 border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
-                    borderSide: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5)),
+                    borderSide:
+                        const BorderSide(color: Color(0xFFD1D5DB), width: 1.5)),
                 enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
-                    borderSide: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5)),
+                    borderSide:
+                        const BorderSide(color: Color(0xFFD1D5DB), width: 1.5)),
                 focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
                     borderSide: const BorderSide(color: _orange, width: 2)),
                 errorBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
-                    borderSide: const BorderSide(color: Color(0xFFB42318), width: 1.5)),
+                    borderSide:
+                        const BorderSide(color: Color(0xFFB42318), width: 1.5)),
                 focusedErrorBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
-                    borderSide: const BorderSide(color: Color(0xFFB42318), width: 2))),
+                    borderSide:
+                        const BorderSide(color: Color(0xFFB42318), width: 2))),
             filledButtonTheme: FilledButtonThemeData(
                 style: FilledButton.styleFrom(
                     minimumSize: const Size(64, 48),
                     backgroundColor: _orange,
                     foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                    textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700))),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8)),
+                    textStyle: const TextStyle(
+                        fontSize: 16, fontWeight: FontWeight.w700))),
             outlinedButtonTheme: OutlinedButtonThemeData(
                 style: OutlinedButton.styleFrom(
                     minimumSize: const Size(64, 48),
                     foregroundColor: _ink,
-                    side: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    side:
+                        const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
+                    shape:
+                        RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                     textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600))),
-            cardTheme: CardThemeData(
-                color: Colors.white,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    side: const BorderSide(color: Color(0xFFE0E4E9))))),
+            cardTheme: CardThemeData(color: Colors.white, elevation: 0, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8), side: const BorderSide(color: Color(0xFFE0E4E9))))),
         home: loading
             ? const _Loading()
             : authenticated
@@ -916,13 +966,7 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
                           });
                         },
                       )
-                    : _SignIn(
-                        api: api,
-                        error: error,
-                        onSignIn: _firebaseSignIn,
-                        onResetPassword: _firebasePasswordReset,
-                        onReturningUser: widget.onReturningUserPin ??
-                            widget.onOpenClinicalWorkspace));
+                    : _SignIn(api: api, error: error, onSignIn: _firebaseSignIn, onResetPassword: _firebasePasswordReset, onReturningUser: widget.onReturningUserPin ?? widget.onOpenClinicalWorkspace));
   }
 
   Widget _shell() {
@@ -970,26 +1014,26 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
         body: Column(children: [
           if (error != null)
             MaterialBanner(
-              content: Text(error!),
-              leading: const Icon(Icons.warning_amber_rounded),
-              actions: [
-                TextButton(
-                  onPressed: () => _setState(() => error = null),
-                  child: const Text('Dismiss')),
-              ]),
+                content: Text(error!),
+                leading: const Icon(Icons.warning_amber_rounded),
+                actions: [
+                  TextButton(
+                      onPressed: () => _setState(() => error = null),
+                      child: const Text('Dismiss')),
+                ]),
           Expanded(
-            child: wide
-                ? Row(children: [
-                    NavigationRail(
-                        selectedIndex: section,
-                        onDestinationSelected: (value) =>
-                            _setState(() => section = value),
-                        labelType: NavigationRailLabelType.all,
-                        destinations: destinations),
-                    const VerticalDivider(width: 1),
-                    Expanded(child: _content(content))
-                  ])
-                : _content(content)),
+              child: wide
+                  ? Row(children: [
+                      NavigationRail(
+                          selectedIndex: section,
+                          onDestinationSelected: (value) =>
+                              _setState(() => section = value),
+                          labelType: NavigationRailLabelType.all,
+                          destinations: destinations),
+                      const VerticalDivider(width: 1),
+                      Expanded(child: _content(content))
+                    ])
+                  : _content(content)),
         ]),
         bottomNavigationBar: wide
             ? null
@@ -1024,8 +1068,8 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
                 Text(
                   'HealthOS Overview',
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
+                        fontWeight: FontWeight.w800,
+                      ),
                 ),
                 const SizedBox(height: 4),
                 const Text(
@@ -1047,7 +1091,8 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
       LayoutBuilder(
         builder: (context, constraints) {
           final isNarrow = constraints.maxWidth < 640;
-          final width = isNarrow ? constraints.maxWidth : (constraints.maxWidth - 36) / 4;
+          final width =
+              isNarrow ? constraints.maxWidth : (constraints.maxWidth - 36) / 4;
           return Wrap(
             spacing: 12,
             runSpacing: 12,
@@ -1055,7 +1100,9 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
               _metricTile(
                 title: 'Facilities',
                 value: '${facilities.length}',
-                subtitle: facilities.isEmpty ? 'None registered' : 'Active healthcare sites',
+                subtitle: facilities.isEmpty
+                    ? 'None registered'
+                    : 'Active healthcare sites',
                 icon: Icons.apartment,
                 color: const Color(0xFF0D9488),
                 width: width,
@@ -1109,13 +1156,16 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      facilities.first['display_name']?.toString() ?? 'HealthOS Facility',
-                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+                      facilities.first['display_name']?.toString() ??
+                          'HealthOS Facility',
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w700, fontSize: 16),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       '${facilities.first['facility_type'] ?? 'CHPS Compound'} · ${facilities.first['district'] ?? 'District'}',
-                      style: TextStyle(fontSize: 13, color: Colors.grey.shade700),
+                      style:
+                          TextStyle(fontSize: 13, color: Colors.grey.shade700),
                     ),
                   ],
                 ),
@@ -1123,8 +1173,10 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
               FilledButton.icon(
                 key: const Key('btn_open_clinical_overview'),
                 style: FilledButton.styleFrom(
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8)),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 ),
                 onPressed: () => _openClinical(facilities.first),
                 icon: const Icon(Icons.medical_services_outlined, size: 18),
@@ -1144,17 +1196,22 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.history, size: 40, color: Colors.grey.shade400),
+                      Icon(Icons.history,
+                          size: 40, color: Colors.grey.shade400),
                       const SizedBox(height: 10),
                       Text(
                         'No recent activities yet',
-                        style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: Colors.grey.shade700),
+                        style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 16,
+                            color: Colors.grey.shade700),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         'Use the "+ Add facility" button above to register your CHPS compound, clinic, or health centre.',
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: Colors.grey.shade500, fontSize: 13),
+                        style: TextStyle(
+                            color: Colors.grey.shade500, fontSize: 13),
                       ),
                     ],
                   ),
@@ -1224,7 +1281,8 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
               children: [
                 Text(
                   item['title']?.toString() ?? 'Activity',
-                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w700, fontSize: 14),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -1326,7 +1384,6 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
             child
           ])));
 
-
   void _selectFacility(String? facilityId) {
     if (facilityId == null) return;
     // Drop all selected-facility data synchronously. The keyed panel below
@@ -1339,23 +1396,24 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
 
   Widget _facilities() {
     final facility = facilities
-        .where((f) => f['id']?.toString() == selectedFacility)
-        .firstOrNull ?? facilities.firstOrNull;
+            .where((f) => f['id']?.toString() == selectedFacility)
+            .firstOrNull ??
+        facilities.firstOrNull;
     return ListView(children: [
       Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
         Expanded(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Facilities and administration',
-                    style: Theme.of(context).textTheme.headlineSmall),
-                const SizedBox(height: 4),
-                const Text(
-                  'Manage your health facilities, staff members, and workstations.',
-                  style: TextStyle(color: Color(0xFF6B7280)),
-                ),
-              ],
-            )),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Facilities and administration',
+                style: Theme.of(context).textTheme.headlineSmall),
+            const SizedBox(height: 4),
+            const Text(
+              'Manage your health facilities, staff members, and workstations.',
+              style: TextStyle(color: Color(0xFF6B7280)),
+            ),
+          ],
+        )),
         FilledButton.icon(
             key: const Key('btn_add_facility_tab'),
             onPressed: _showFacilityForm,
@@ -1372,11 +1430,15 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.local_hospital_outlined, size: 44, color: Color(0xFF9CA3AF)),
+                    const Icon(Icons.local_hospital_outlined,
+                        size: 44, color: Color(0xFF9CA3AF)),
                     const SizedBox(height: 12),
                     const Text(
                       'No facilities registered yet',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: _ink),
+                      style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: _ink),
                     ),
                     const SizedBox(height: 6),
                     const Text(
@@ -1397,7 +1459,7 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
       else ...[
         DropdownButtonFormField<String>(
           key: const Key('facility_select_dropdown'),
-          value: selectedFacility,
+          initialValue: selectedFacility,
           decoration: const InputDecoration(labelText: 'Selected facility'),
           items: facilities
               .map((f) => DropdownMenuItem(
@@ -1411,12 +1473,15 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
           'Your registered facilities (${facilities.length})',
           Column(
             children: facilities.map((f) {
-              final isManaging = f['id']?.toString() == (selectedFacility ?? facilities.first['id']?.toString());
+              final isManaging = f['id']?.toString() ==
+                  (selectedFacility ?? facilities.first['id']?.toString());
               return Container(
                 margin: const EdgeInsets.only(bottom: 12),
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: isManaging ? const Color(0xFFF0FDF4) : const Color(0xFFF9FAFB),
+                  color: isManaging
+                      ? const Color(0xFFF0FDF4)
+                      : const Color(0xFFF9FAFB),
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
                     color: isManaging ? _orange : const Color(0xFFE5E7EB),
@@ -1427,8 +1492,12 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     CircleAvatar(
-                      backgroundColor: isManaging ? const Color(0xFFCCFBF1) : const Color(0xFFFFE8DF),
-                      child: Icon(Icons.local_hospital, color: isManaging ? _orange : const Color(0xFFE05206)),
+                      backgroundColor: isManaging
+                          ? const Color(0xFFCCFBF1)
+                          : const Color(0xFFFFE8DF),
+                      child: Icon(Icons.local_hospital,
+                          color:
+                              isManaging ? _orange : const Color(0xFFE05206)),
                     ),
                     const SizedBox(width: 14),
                     Expanded(
@@ -1442,24 +1511,30 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
                             children: [
                               Text(
                                 '${f['display_name'] ?? 'Unnamed'} · ${f['facility_type'] ?? 'Facility'}',
-                                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w700, fontSize: 16),
                               ),
                               if (isManaging)
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8, vertical: 2),
                                   decoration: BoxDecoration(
                                     color: _orange.withValues(alpha: 0.1),
                                     borderRadius: BorderRadius.circular(4),
                                   ),
                                   child: const Text('Active',
-                                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: _orange)),
+                                      style: TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.bold,
+                                          color: _orange)),
                                 ),
                             ],
                           ),
                           const SizedBox(height: 2),
                           Text(
                             '${f['facility_type'] ?? 'Facility'} · ${f['district'] ?? 'District'}',
-                            style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+                            style: TextStyle(
+                                fontSize: 13, color: Colors.grey.shade600),
                           ),
                         ],
                       ),
@@ -1471,18 +1546,23 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
                         FilledButton.icon(
                           style: FilledButton.styleFrom(
                             minimumSize: const Size(40, 40),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                            textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8)),
+                            textStyle: const TextStyle(
+                                fontSize: 14, fontWeight: FontWeight.bold),
                           ),
                           onPressed: () => _openClinical(f),
-                          icon: const Icon(Icons.medical_services_outlined, size: 18),
+                          icon: const Icon(Icons.medical_services_outlined,
+                              size: 18),
                           label: const Text('Open Clinical Workspace'),
                         ),
                         OutlinedButton.icon(
                           style: OutlinedButton.styleFrom(
                             minimumSize: const Size(40, 40),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                            textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8)),
+                            textStyle: const TextStyle(
+                                fontSize: 14, fontWeight: FontWeight.w600),
                           ),
                           onPressed: () => _selectFacility(f['id']?.toString()),
                           icon: const Icon(Icons.settings_outlined, size: 18),
@@ -1544,8 +1624,8 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: const [
+            const Row(
+              children: [
                 Expanded(
                   child: ListTile(
                     contentPadding: EdgeInsets.zero,
@@ -1555,7 +1635,8 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
                     ),
                     title: Text('Access Control & Authority',
                         style: TextStyle(fontWeight: FontWeight.w700)),
-                    subtitle: Text('Enforced by Cloudflare & Firebase geesackey-2'),
+                    subtitle:
+                        Text('Enforced by Cloudflare & Firebase geesackey-2'),
                   ),
                 ),
                 Expanded(
@@ -1563,11 +1644,13 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
                     contentPadding: EdgeInsets.zero,
                     leading: CircleAvatar(
                       backgroundColor: Color(0xFFEFF6FF),
-                      child: Icon(Icons.shield_outlined, color: Color(0xFF2563EB)),
+                      child:
+                          Icon(Icons.shield_outlined, color: Color(0xFF2563EB)),
                     ),
                     title: Text('Encrypted Clinical Boundary',
                         style: TextStyle(fontWeight: FontWeight.w700)),
-                    subtitle: Text('Clinical patient data isolated from admin control plane'),
+                    subtitle: Text(
+                        'Clinical patient data isolated from admin control plane'),
                   ),
                 ),
               ],
@@ -1579,10 +1662,13 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
             ),
             const SizedBox(height: 10),
             if (facilities.isEmpty)
-              const Text('No facilities enrolled yet. Add a facility to view analytics.')
+              const Text(
+                  'No facilities enrolled yet. Add a facility to view analytics.')
             else
               ...facilities.map((fac) {
-                final type = fac['facility_type']?.toString().replaceAll('_', ' ') ?? 'CHPS';
+                final type =
+                    fac['facility_type']?.toString().replaceAll('_', ' ') ??
+                        'CHPS';
                 final district = fac['district']?.toString() ?? 'District';
                 return Container(
                   margin: const EdgeInsets.only(bottom: 8),
@@ -1604,12 +1690,14 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
                           ),
                           Text(
                             '$type · $district · Free Community Tier Active',
-                            style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                            style: TextStyle(
+                                fontSize: 12, color: Colors.grey.shade600),
                           ),
                         ],
                       ),
                       const Chip(
-                        label: Text('Operational', style: TextStyle(fontSize: 12)),
+                        label:
+                            Text('Operational', style: TextStyle(fontSize: 12)),
                         backgroundColor: Color(0xFFECFDF5),
                       ),
                     ],
@@ -1622,22 +1710,37 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
       const SizedBox(height: 16),
       _card(
         'Community Core Capability Adoptions',
-        Column(
+        const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: const [
-            Text('Standard clinical capabilities enabled across all registered facilities:'),
+          children: [
+            Text(
+                'Standard clinical capabilities enabled across all registered facilities:'),
             SizedBox(height: 12),
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
-                Chip(avatar: Icon(Icons.check, size: 16, color: _orange), label: Text('Master Patient Index (MPI)')),
-                Chip(avatar: Icon(Icons.check, size: 16, color: _orange), label: Text('Standard OPD Register')),
-                Chip(avatar: Icon(Icons.check, size: 16, color: _orange), label: Text('Maternal & Delivery (ANC/PNC)')),
-                Chip(avatar: Icon(Icons.check, size: 16, color: _orange), label: Text('Child Health & Immunisation (EPI)')),
-                Chip(avatar: Icon(Icons.check, size: 16, color: _orange), label: Text('Family Planning & Screening')),
-                Chip(avatar: Icon(Icons.check, size: 16, color: _orange), label: Text('Stores & Logistics Inventory')),
-                Chip(avatar: Icon(Icons.check, size: 16, color: _orange), label: Text('DHIMS2 Standard Reporting')),
+                Chip(
+                    avatar: Icon(Icons.check, size: 16, color: _orange),
+                    label: Text('Master Patient Index (MPI)')),
+                Chip(
+                    avatar: Icon(Icons.check, size: 16, color: _orange),
+                    label: Text('Standard OPD Register')),
+                Chip(
+                    avatar: Icon(Icons.check, size: 16, color: _orange),
+                    label: Text('Maternal & Delivery (ANC/PNC)')),
+                Chip(
+                    avatar: Icon(Icons.check, size: 16, color: _orange),
+                    label: Text('Child Health & Immunisation (EPI)')),
+                Chip(
+                    avatar: Icon(Icons.check, size: 16, color: _orange),
+                    label: Text('Family Planning & Screening')),
+                Chip(
+                    avatar: Icon(Icons.check, size: 16, color: _orange),
+                    label: Text('Stores & Logistics Inventory')),
+                Chip(
+                    avatar: Icon(Icons.check, size: 16, color: _orange),
+                    label: Text('DHIMS2 Standard Reporting')),
               ],
             ),
           ],
@@ -1656,10 +1759,14 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
   }
 
   Widget _settings() {
-    final userEmail = browserLocalGet('healthos_user_email') ?? (api.uid != null ? 'admin@facility.local' : 'Authorized Administrator');
+    final userEmail = browserLocalGet('healthos_user_email') ??
+        (api.uid != null ? 'admin@facility.local' : 'Authorized Administrator');
     return ListView(children: [
       Text('Settings & Security',
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+          style: Theme.of(context)
+              .textTheme
+              .headlineSmall
+              ?.copyWith(fontWeight: FontWeight.w800)),
       const SizedBox(height: 4),
       const Text(
           'Manage administrator identity, workstation offline PIN, security policies, and session preferences.'),
@@ -1679,23 +1786,30 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(userEmail, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                    Text(userEmail,
+                        style: const TextStyle(
+                            fontWeight: FontWeight.w700, fontSize: 16)),
                     const SizedBox(height: 2),
                     Row(
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
                             color: const Color(0xFFECFDF5),
                             borderRadius: BorderRadius.circular(4),
                             border: Border.all(color: const Color(0xFFA7F3D0)),
                           ),
                           child: const Text('Verified Identity',
-                              style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF065F46))),
+                              style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF065F46))),
                         ),
                         const SizedBox(width: 8),
                         const Text('Firebase geesackey-2',
-                            style: TextStyle(fontSize: 12, color: Color(0xFF6B7280))),
+                            style: TextStyle(
+                                fontSize: 12, color: Color(0xFF6B7280))),
                       ],
                     ),
                   ],
@@ -1704,7 +1818,8 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
             ],
           ),
           const SizedBox(height: 16),
-          const Text('Permissions: Organisation & Facility Administrator (can delegate administrators and manage staff).',
+          const Text(
+              'Permissions: Organisation & Facility Administrator (can delegate administrators and manage staff).',
               style: TextStyle(fontSize: 13, color: Color(0xFF4B5563))),
         ]),
       ),
@@ -1739,18 +1854,20 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
       const SizedBox(height: 16),
       _card(
         'Security & Sovereign Data Policy',
-        Column(crossAxisAlignment: CrossAxisAlignment.start, children: const [
+        const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: Icon(Icons.lock_outline, color: _orange),
             title: Text('Encrypted Local Clinical Store'),
-            subtitle: Text('Frontline patient records remain encrypted on enrolled workstations.'),
+            subtitle: Text(
+                'Frontline patient records remain encrypted on enrolled workstations.'),
           ),
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: Icon(Icons.cloud_off_outlined, color: Color(0xFF4B5563)),
             title: Text('No Cloud Patient Exposure'),
-            subtitle: Text('Control plane stores only facility metadata, role grants, and workstation public keys.'),
+            subtitle: Text(
+                'Control plane stores only facility metadata, role grants, and workstation public keys.'),
           ),
         ]),
       ),
@@ -1758,7 +1875,8 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
       _card(
         'Session & Sign Out',
         Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('This administration session is authenticated with your verified HealthOS account.'),
+          const Text(
+              'This administration session is authenticated with your verified HealthOS account.'),
           const SizedBox(height: 14),
           OutlinedButton.icon(
             onPressed: () {
@@ -1776,6 +1894,7 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
       ),
     ]);
   }
+
   void _showFacilityForm() {
     final nav = _navigatorKey.currentState;
     if (nav == null) return;
@@ -1804,7 +1923,8 @@ class _FacilityAdmin extends StatefulWidget {
       {super.key,
       required this.api,
       required this.facility,
-      required this.onChanged, this.onOpenClinicalWorkspace});
+      required this.onChanged,
+      this.onOpenClinicalWorkspace});
   final PortalApi api;
   final Map<String, dynamic> facility;
   final Future<void> Function() onChanged;
@@ -1816,7 +1936,10 @@ class _FacilityAdmin extends StatefulWidget {
 class _FacilityAdminState extends State<_FacilityAdmin> {
   bool loading = true;
   String? error;
-  List<Map<String, dynamic>> staff = [], devices = [], serviceRequests = [], modules = [];
+  List<Map<String, dynamic>> staff = [],
+      devices = [],
+      serviceRequests = [],
+      modules = [];
   String? modulesError;
   bool activationEnabled = false;
   String moduleFilter = 'all';
@@ -1871,13 +1994,15 @@ class _FacilityAdminState extends State<_FacilityAdmin> {
       backup = results[3];
       renewal = results[4];
       try {
-        serviceRequests = _items(await widget.api.request('/facilities/$facilityId/service-requests'));
+        serviceRequests = _items(await widget.api
+            .request('/facilities/$facilityId/service-requests'));
         serviceRequestsError = null;
       } catch (e) {
         serviceRequestsError = e.toString();
       }
       try {
-        final catalogue = await widget.api.request('/facilities/$facilityId/modules');
+        final catalogue =
+            await widget.api.request('/facilities/$facilityId/modules');
         modules = _items(catalogue);
         activationEnabled = catalogue['activation_enabled'] == true;
         modulesError = null;
@@ -1908,23 +2033,29 @@ class _FacilityAdminState extends State<_FacilityAdmin> {
       return _card('Facility administration unavailable', Text(error!));
     final id = widget.facility['id'];
     return Column(children: [
-      _card('Open HealthOS', Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('Open the EMR in your browser or install an officially published release for your device.'),
-        const SizedBox(height: 12),
-        FilledButton.icon(
-          onPressed: widget.onOpenClinicalWorkspace,
-          icon: const Icon(Icons.medical_services_outlined),
-          label: const Text('Open Clinical Workspace')),
-        const SizedBox(height: 12),
-        const Text('Your facility administration and clinical app share one HealthOS installation. Device enrollment and offline PIN remain protected.'),
-        if (_publicSiteOrigin.isNotEmpty)
-          OutlinedButton.icon(
-            onPressed: () => browserRedirect('$_publicSiteOrigin/release.json'),
-            icon: const Icon(Icons.download_outlined),
-            label: const Text('Check available official downloads')),
-        const SizedBox(height: 8),
-        const Text('Windows, Android, macOS and Linux releases appear only after verified publication. App-store links will be added after actual approval.'),
-      ])),
+      _card(
+          'Open HealthOS',
+          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text(
+                'Open the EMR in your browser or install an officially published release for your device.'),
+            const SizedBox(height: 12),
+            FilledButton.icon(
+                onPressed: widget.onOpenClinicalWorkspace,
+                icon: const Icon(Icons.medical_services_outlined),
+                label: const Text('Open Clinical Workspace')),
+            const SizedBox(height: 12),
+            const Text(
+                'Your facility administration and clinical app share one HealthOS installation. Device enrollment and offline PIN remain protected.'),
+            if (_publicSiteOrigin.isNotEmpty)
+              OutlinedButton.icon(
+                  onPressed: () =>
+                      browserRedirect('$_publicSiteOrigin/release.json'),
+                  icon: const Icon(Icons.download_outlined),
+                  label: const Text('Check available official downloads')),
+            const SizedBox(height: 8),
+            const Text(
+                'Windows, Android, macOS and Linux releases appear only after verified publication. App-store links will be added after actual approval.'),
+          ])),
       const SizedBox(height: 16),
       _card('Facility settings', _settings()),
       const SizedBox(height: 16),
@@ -1934,9 +2065,19 @@ class _FacilityAdminState extends State<_FacilityAdmin> {
             Text('${staff.length} active memberships'),
             const SizedBox(height: 10),
             ...staff.map((s) {
-              final isStaffAdmin = (s['role']?.toString().toLowerCase().contains('admin') ?? false) ||
-                                  (s['professional_role']?.toString().toLowerCase().contains('admin') ?? false) ||
-                                  (s['professional_role']?.toString().toLowerCase().contains('in-charge') ?? false);
+              final isStaffAdmin =
+                  (s['role']?.toString().toLowerCase().contains('admin') ??
+                          false) ||
+                      (s['professional_role']
+                              ?.toString()
+                              .toLowerCase()
+                              .contains('admin') ??
+                          false) ||
+                      (s['professional_role']
+                              ?.toString()
+                              .toLowerCase()
+                              .contains('in-charge') ??
+                          false);
               return Container(
                 margin: const EdgeInsets.only(bottom: 8),
                 padding: const EdgeInsets.all(12),
@@ -1949,9 +2090,14 @@ class _FacilityAdminState extends State<_FacilityAdmin> {
                   children: [
                     CircleAvatar(
                       radius: 18,
-                      backgroundColor: isStaffAdmin ? const Color(0xFFCCFBF1) : const Color(0xFFEFF6FF),
-                      child: Icon(isStaffAdmin ? Icons.shield : Icons.person_outline,
-                          size: 20, color: isStaffAdmin ? _orange : const Color(0xFF2563EB)),
+                      backgroundColor: isStaffAdmin
+                          ? const Color(0xFFCCFBF1)
+                          : const Color(0xFFEFF6FF),
+                      child: Icon(
+                          isStaffAdmin ? Icons.shield : Icons.person_outline,
+                          size: 20,
+                          color:
+                              isStaffAdmin ? _orange : const Color(0xFF2563EB)),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -1963,12 +2109,14 @@ class _FacilityAdminState extends State<_FacilityAdmin> {
                                 s['role_code']?.toString() ??
                                 s['display_name']?.toString() ??
                                 'Staff',
-                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                            style: const TextStyle(
+                                fontWeight: FontWeight.w700, fontSize: 14),
                           ),
                           Text(
                             '${s['display_name'] ?? s['email'] ?? s['id'] ?? ''}'
                             '${s['state'] != null ? ' · ${s['state']}' : ''}',
-                            style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                            style: TextStyle(
+                                fontSize: 12, color: Colors.grey.shade600),
                           ),
                         ],
                       ),
@@ -1978,20 +2126,27 @@ class _FacilityAdminState extends State<_FacilityAdmin> {
                       children: [
                         if (!isStaffAdmin)
                           TextButton.icon(
-                            style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
-                            icon: const Icon(Icons.admin_panel_settings_outlined, size: 16),
-                            label: const Text('Delegate Admin', style: TextStyle(fontSize: 12)),
+                            style: TextButton.styleFrom(
+                                visualDensity: VisualDensity.compact),
+                            icon: const Icon(
+                                Icons.admin_panel_settings_outlined,
+                                size: 16),
+                            label: const Text('Delegate Admin',
+                                style: TextStyle(fontSize: 12)),
                             onPressed: () async {
                               setState(() {
-                                s['professional_role'] = 'Facility In-Charge / Administrator';
-                                s['role'] = 'Facility In-Charge / Administrator';
+                                s['professional_role'] =
+                                    'Facility In-Charge / Administrator';
+                                s['role'] =
+                                    'Facility In-Charge / Administrator';
                               });
                               widget.api.logActivity('Admin Delegated',
                                   'Appointed ${s['email'] ?? s['id']} as delegated administrator for ${widget.facility['display_name']}.',
                                   type: 'staff');
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
-                                  content: Text('Appointed ${s['email'] ?? 'staff'} as delegated administrator.'),
+                                  content: Text(
+                                      'Appointed ${s['email'] ?? 'staff'} as delegated administrator.'),
                                   backgroundColor: const Color(0xFF059669),
                                 ),
                               );
@@ -2002,13 +2157,19 @@ class _FacilityAdminState extends State<_FacilityAdmin> {
                           icon: const Icon(Icons.download_outlined, size: 20),
                           onPressed: () {
                             final bundle = {
-                              'contract': 'healthos-workstation-provisioning/v1',
+                              'contract':
+                                  'healthos-workstation-provisioning/v1',
                               'facility_id': widget.facility['id'],
-                              'facility_name': widget.facility['display_name'] ?? 'Facility',
-                              'facility_type': widget.facility['facility_type'] ?? 'CHPS_COMPOUND',
+                              'facility_name':
+                                  widget.facility['display_name'] ?? 'Facility',
+                              'facility_type':
+                                  widget.facility['facility_type'] ??
+                                      'CHPS_COMPOUND',
                               'staff_id': s['id'],
                               'staff_email': s['email'],
-                              'role': s['role'] ?? s['professional_role'] ?? 'Staff',
+                              'role': s['role'] ??
+                                  s['professional_role'] ??
+                                  'Staff',
                               'assigned_modules': [
                                 'opd',
                                 'maternal',
@@ -2017,17 +2178,22 @@ class _FacilityAdminState extends State<_FacilityAdmin> {
                                 'stores',
                                 'reporting'
                               ],
-                              'control_plane_origin': widget.api.origin.isNotEmpty
+                              'control_plane_origin': widget
+                                      .api.origin.isNotEmpty
                                   ? widget.api.origin
                                   : 'https://apps.godsway-sackey.org/healthos',
-                              'enrolled_at': DateTime.now().toUtc().toIso8601String(),
+                              'enrolled_at':
+                                  DateTime.now().toUtc().toIso8601String(),
                             };
-                            downloadJson('healthos-provisioning-${s['id']}.json', jsonEncode(bundle));
+                            downloadJson(
+                                'healthos-provisioning-${s['id']}.json',
+                                jsonEncode(bundle));
                           },
                         ),
                         IconButton(
                           tooltip: 'Revoke staff access',
-                          icon: const Icon(Icons.person_remove_outlined, size: 20),
+                          icon: const Icon(Icons.person_remove_outlined,
+                              size: 20),
                           onPressed: () async {
                             await widget.api.request(
                                 '/facilities/$id/staff/${s['id']}',
@@ -2057,12 +2223,15 @@ class _FacilityAdminState extends State<_FacilityAdmin> {
             if (devices.isEmpty)
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 8),
-                child: Text('No workstations enrolled yet. Devices must be explicitly enrolled with local encryption.'),
+                child: Text(
+                    'No workstations enrolled yet. Devices must be explicitly enrolled with local encryption.'),
               )
             else
               ...devices.map((d) {
-                final isRevoked = d['status'] == 'revoked' || d['revoked_at'] != null;
-                final status = isRevoked ? 'revoked' : (d['status'] ?? 'enrolled');
+                final isRevoked =
+                    d['status'] == 'revoked' || d['revoked_at'] != null;
+                final status =
+                    isRevoked ? 'revoked' : (d['status'] ?? 'enrolled');
                 return Container(
                   margin: const EdgeInsets.only(bottom: 8),
                   padding: const EdgeInsets.all(12),
@@ -2075,9 +2244,14 @@ class _FacilityAdminState extends State<_FacilityAdmin> {
                     children: [
                       CircleAvatar(
                         radius: 18,
-                        backgroundColor: isRevoked ? const Color(0xFFFEE2E2) : const Color(0xFFEFF6FF),
+                        backgroundColor: isRevoked
+                            ? const Color(0xFFFEE2E2)
+                            : const Color(0xFFEFF6FF),
                         child: Icon(Icons.devices,
-                            size: 20, color: isRevoked ? const Color(0xFFDC2626) : const Color(0xFF2563EB)),
+                            size: 20,
+                            color: isRevoked
+                                ? const Color(0xFFDC2626)
+                                : const Color(0xFF2563EB)),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -2087,12 +2261,17 @@ class _FacilityAdminState extends State<_FacilityAdmin> {
                             Row(
                               children: [
                                 Text(
-                                  d['display_name']?.toString() ?? d['label']?.toString() ?? 'Workstation',
-                                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                                  d['display_name']?.toString() ??
+                                      d['label']?.toString() ??
+                                      'Workstation',
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 14),
                                 ),
                                 const SizedBox(width: 8),
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 6, vertical: 2),
                                   decoration: BoxDecoration(
                                     color: isRevoked
                                         ? const Color(0xFFFEE2E2)
@@ -2104,7 +2283,9 @@ class _FacilityAdminState extends State<_FacilityAdmin> {
                                     style: TextStyle(
                                       fontSize: 10,
                                       fontWeight: FontWeight.bold,
-                                      color: isRevoked ? const Color(0xFFDC2626) : const Color(0xFF065F46),
+                                      color: isRevoked
+                                          ? const Color(0xFFDC2626)
+                                          : const Color(0xFF065F46),
                                     ),
                                   ),
                                 ),
@@ -2113,7 +2294,10 @@ class _FacilityAdminState extends State<_FacilityAdmin> {
                             const SizedBox(height: 2),
                             Text(
                               'Fingerprint: ${d['public_key_fingerprint'] ?? 'Pending key exchange'}',
-                              style: TextStyle(fontSize: 11, fontFamily: 'monospace', color: Colors.grey.shade600),
+                              style: TextStyle(
+                                  fontSize: 11,
+                                  fontFamily: 'monospace',
+                                  color: Colors.grey.shade600),
                             ),
                           ],
                         ),
@@ -2158,12 +2342,14 @@ class _FacilityAdminState extends State<_FacilityAdmin> {
           'Community access and backup',
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('Authorisation: ${licence?['status'] ?? 'awaiting approval'}'),
-            Text('Edition: ${(licence?['entitlements'] as Map?)?['plan'] ?? 'pending'}'),
-            const Text('Standard Community access does not require payment or licence renewal.'),
-            const Text('Patient registration, OPD, standard reports and full clinical recovery remain free.'),
+            Text(
+                'Edition: ${(licence?['entitlements'] as Map?)?['plan'] ?? 'pending'}'),
+            const Text(
+                'Standard Community access does not require payment or licence renewal.'),
+            const Text(
+                'Patient registration, OPD, standard reports and full clinical recovery remain free.'),
             const SizedBox(height: 10),
             ..._premiumTrialStatus(),
-
             const SizedBox(height: 8),
             Text(
                 'Backup policy: ${(backup?['enabled'] == true) ? 'cloud configured' : 'local-only'} · retention ${backup?['retention_days'] ?? 30} days'),
@@ -2172,23 +2358,27 @@ class _FacilityAdminState extends State<_FacilityAdmin> {
                 onPressed: _saveBackup,
                 icon: const Icon(Icons.cloud_outlined),
                 label: const Text('Configure backup policy')),
-            const Text('Full encrypted clinical backup and restore are performed in the native EMR, not this portal.')
+            const Text(
+                'Full encrypted clinical backup and restore are performed in the native EMR, not this portal.')
           ])),
       const SizedBox(height: 16),
       _card('Available modules', _moduleSection()),
       const SizedBox(height: 16),
-      _card('Deployment, training and customisation',
+      _card(
+          'Deployment, training and customisation',
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('Request onsite installation, staff training, custom forms, integrations or technical support. Payments are arranged separately. Do not include patient information.'),
-            if (serviceRequestsError != null) Text('Service requests unavailable: $serviceRequestsError'),
+            const Text(
+                'Request onsite installation, staff training, custom forms, integrations or technical support. Payments are arranged separately. Do not include patient information.'),
+            if (serviceRequestsError != null)
+              Text('Service requests unavailable: $serviceRequestsError'),
             const SizedBox(height: 8),
             ...serviceRequests.map((item) => ListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text((item['title']?.toString().isNotEmpty == true)
                     ? item['title'].toString()
-                    : (item['service_type']?.toString().replaceAll('_', ' ') ?? 'Service')),
-                subtitle: Text(
-                    'Status: ${item['status'] ?? 'new'}'
+                    : (item['service_type']?.toString().replaceAll('_', ' ') ??
+                        'Service')),
+                subtitle: Text('Status: ${item['status'] ?? 'new'}'
                     '${(item['owner_response']?.toString().isNotEmpty == true) ? '\\nOwner response: ${item['owner_response']}' : ''}'))),
             const SizedBox(height: 8),
             OutlinedButton.icon(
@@ -2213,7 +2403,9 @@ class _FacilityAdminState extends State<_FacilityAdmin> {
     final remaining = endsAt.difference(DateTime.now().toUtc());
     final days = remaining.isNegative ? 0 : (remaining.inHours / 24).ceil();
     final purchased = entitlements['premium_modules'] is List
-        ? (entitlements['premium_modules'] as List).map((e) => e.toString()).toSet()
+        ? (entitlements['premium_modules'] as List)
+            .map((e) => e.toString())
+            .toSet()
         : <String>{};
     const modules = <String, String>{
       'advanced_analytics': 'Advanced Analytics',
@@ -2227,13 +2419,17 @@ class _FacilityAdminState extends State<_FacilityAdmin> {
           ? '$days days remaining · Ends ${endsAt.toLocal().toString().split(' ').first}'
           : 'Evaluation ended · Standard clinical care is unaffected'),
       ...modules.entries.map((entry) => ListTile(
-        contentPadding: EdgeInsets.zero,
-        dense: true,
-        title: Text(entry.value),
-        trailing: Text(purchased.contains(entry.key)
-            ? 'Licensed' : days > 0 ? 'Trial' : 'Not active'),
-      )),
-      const Text('Professional extensions are requested through HealthOS support; payment is handled outside the app.'),
+            contentPadding: EdgeInsets.zero,
+            dense: true,
+            title: Text(entry.value),
+            trailing: Text(purchased.contains(entry.key)
+                ? 'Licensed'
+                : days > 0
+                    ? 'Trial'
+                    : 'Not active'),
+          )),
+      const Text(
+          'Professional extensions are requested through HealthOS support; payment is handled outside the app.'),
     ];
   }
 
@@ -2249,8 +2445,10 @@ class _FacilityAdminState extends State<_FacilityAdmin> {
   Widget _settings() => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Facility identifier: ${widget.facility['facility_identifier'] ?? 'Not assigned'}'),
-          Text('${widget.facility['region'] ?? ''} · ${widget.facility['district'] ?? ''}'),
+          Text(
+              'Facility identifier: ${widget.facility['facility_identifier'] ?? 'Not assigned'}'),
+          Text(
+              '${widget.facility['region'] ?? ''} · ${widget.facility['district'] ?? ''}'),
           Text('State: ${widget.facility['onboarding_state'] ?? 'pending'}'),
           const SizedBox(height: 12),
           OutlinedButton.icon(
@@ -2293,66 +2491,82 @@ class _FacilityAdminState extends State<_FacilityAdmin> {
 
   Widget _moduleSection() {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const Text('Community software modules are included at no cost. Clinical service use still requires approved facility capabilities, professional permissions and operational readiness.'),
+      const Text(
+          'Community software modules are included at no cost. Clinical service use still requires approved facility capabilities, professional permissions and operational readiness.'),
       const SizedBox(height: 10),
       Wrap(spacing: 8, runSpacing: 4, children: [
-        ChoiceChip(label: const Text('All'), selected: moduleFilter == 'all',
-          onSelected: (_) => setState(() => moduleFilter = 'all')),
-        ChoiceChip(label: const Text('Free Community'), selected: moduleFilter == 'community',
-          onSelected: (_) => setState(() => moduleFilter = 'community')),
-        ChoiceChip(label: const Text('Optional extensions'), selected: moduleFilter == 'optional',
-          onSelected: (_) => setState(() => moduleFilter = 'optional')),
+        ChoiceChip(
+            label: const Text('All'),
+            selected: moduleFilter == 'all',
+            onSelected: (_) => setState(() => moduleFilter = 'all')),
+        ChoiceChip(
+            label: const Text('Free Community'),
+            selected: moduleFilter == 'community',
+            onSelected: (_) => setState(() => moduleFilter = 'community')),
+        ChoiceChip(
+            label: const Text('Optional extensions'),
+            selected: moduleFilter == 'optional',
+            onSelected: (_) => setState(() => moduleFilter = 'optional')),
       ]),
       const SizedBox(height: 10),
       if (modulesError != null)
         Text('Module catalogue is unavailable: $modulesError'),
       if (modules.isEmpty && modulesError == null)
         const Text('No modules returned for this facility.'),
-      ...modules.where((module) => moduleFilter == 'all' ||
-          (moduleFilter == 'community' && module['group'] == 'Community') ||
-          (moduleFilter == 'optional' && module['group'] == 'Optional')).map((module) {
+      ...modules
+          .where((module) =>
+              moduleFilter == 'all' ||
+              (moduleFilter == 'community' && module['group'] == 'Community') ||
+              (moduleFilter == 'optional' && module['group'] == 'Optional'))
+          .map((module) {
         final id = module['id']?.toString() ?? '';
         final title = module['title']?.toString() ?? id;
         final status = module['status']?.toString() ?? 'available';
         final optional = module['group'] == 'Optional';
         final pending = serviceRequests.any((request) =>
-          request['module_id'] == id &&
-          !['completed', 'cancelled'].contains(request['status']));
-        final state = status == 'community' ? 'Included' :
-            status == 'active' ? 'Active' :
-            status == 'evaluation' ? 'Evaluation' : 'Available';
+            request['module_id'] == id &&
+            !['completed', 'cancelled'].contains(request['status']));
+        final state = status == 'community'
+            ? 'Included'
+            : status == 'active'
+                ? 'Active'
+                : status == 'evaluation'
+                    ? 'Evaluation'
+                    : 'Available';
         return ListTile(
           contentPadding: EdgeInsets.zero,
-          leading: Icon(optional ? Icons.extension_outlined : Icons.check_circle_outline,
+          leading: Icon(
+              optional ? Icons.extension_outlined : Icons.check_circle_outline,
               color: optional ? _ink : const Color(0xFF0D9488)),
           title: Text(title),
           subtitle: Text('${module['description'] ?? ''} · $state'
-            '${module['clinicalAuthorization'] == true ? ' · Facility authorization required' : ''}'
-            '${module['surface'] == 'scaffold' || module['surface'] == 'not_verified' ? ' · ${module['implementationNote'] ?? 'Not yet verified'}' : ''}'),
-          trailing: pending ? const Chip(label: Text('Requested'))
+              '${module['clinicalAuthorization'] == true ? ' · Facility authorization required' : ''}'
+              '${module['surface'] == 'scaffold' || module['surface'] == 'not_verified' ? ' · ${module['implementationNote'] ?? 'Not yet verified'}' : ''}'),
+          trailing: pending
+              ? const Chip(label: Text('Requested'))
               : optional && status != 'active'
-                ? Wrap(spacing: 4, children: [
-                    if (module['previewAvailable'] == true)
+                  ? Wrap(spacing: 4, children: [
+                      if (module['previewAvailable'] == true)
+                        TextButton(
+                            onPressed: () => _showBlankModulePreview(id, title),
+                            child: const Text('Preview')),
                       TextButton(
-                        onPressed: () => _showBlankModulePreview(id, title),
-                        child: const Text('Preview')),
-                    TextButton(
-                      onPressed: () => _requestModule(id, title),
-                      child: const Text('Request')),
-                  ])
-                : Chip(label: Text(state)),
+                          onPressed: () => _requestModule(id, title),
+                          child: const Text('Request')),
+                    ])
+                  : Chip(label: Text(state)),
         );
       }),
       const SizedBox(height: 10),
       FilledButton.tonalIcon(
-        onPressed: activationEnabled ? _redeemModuleCode : null,
-        icon: const Icon(Icons.vpn_key_outlined),
-        label: const Text('Enter a 16-digit activation code')),
+          onPressed: activationEnabled ? _redeemModuleCode : null,
+          icon: const Icon(Icons.vpn_key_outlined),
+          label: const Text('Enter a 16-digit activation code')),
       const SizedBox(height: 10),
       OutlinedButton.icon(
-        onPressed: () => _requestService(initialType: 'customisation'),
-        icon: const Icon(Icons.add_circle_outline),
-        label: const Text('Request a custom feature')),
+          onPressed: () => _requestService(initialType: 'customisation'),
+          icon: const Icon(Icons.add_circle_outline),
+          label: const Text('Request a custom feature')),
       const SizedBox(height: 8),
       Text(activationEnabled
           ? 'Codes are linked to this facility, can be redeemed once, and require an internet connection for activation.'
@@ -2364,14 +2578,34 @@ class _FacilityAdminState extends State<_FacilityAdmin> {
     // Illustrative empty field names only. This view has NO clinical data,
     // submit, save, PDF generation, or access to paid report generators.
     final fields = id == 'nhis_billing'
-        ? const ['Facility', 'Insurance member reference', 'Attendance date',
-            'Patient number', 'Diagnosis / service', 'Claim line items', 'Amount']
+        ? const [
+            'Facility',
+            'Insurance member reference',
+            'Attendance date',
+            'Patient number',
+            'Diagnosis / service',
+            'Claim line items',
+            'Amount'
+          ]
         : id == 'standard_registers'
-        ? const ['Facility', 'Register name', 'Reporting period',
-            'Record number', 'Date', 'Service details', 'Responsible worker']
-        : const ['Facility', 'Reporting period', 'Report name',
-            'Indicators', 'Female / Male totals', 'Age categories',
-            'Reviewed by'];
+            ? const [
+                'Facility',
+                'Register name',
+                'Reporting period',
+                'Record number',
+                'Date',
+                'Service details',
+                'Responsible worker'
+              ]
+            : const [
+                'Facility',
+                'Reporting period',
+                'Report name',
+                'Indicators',
+                'Female / Male totals',
+                'Age categories',
+                'Reviewed by'
+              ];
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -2379,28 +2613,34 @@ class _FacilityAdminState extends State<_FacilityAdmin> {
         content: SizedBox(
           width: 520,
           child: SingleChildScrollView(
-            child: Column(mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              const Text('Sample structure only. No actual patient records, calculated totals or generated statutory forms are shown.'),
-              const SizedBox(height: 12),
-              ...fields.map((field) => Padding(
-                padding: const EdgeInsets.symmetric(vertical: 5),
-                child: InputDecorator(
-                  decoration: InputDecoration(
-                    labelText: field,
-                    border: const OutlineInputBorder(),
-                  ),
-                  child: const Text(' ', style: TextStyle(fontSize: 16)),
-                ),
-              )),
-              const SizedBox(height: 10),
-              const Text('Activate the relevant module to use its implemented functions after acceptance testing.'),
-            ]),
+            child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text(
+                      'Sample structure only. No actual patient records, calculated totals or generated statutory forms are shown.'),
+                  const SizedBox(height: 12),
+                  ...fields.map((field) => Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 5),
+                        child: InputDecorator(
+                          decoration: InputDecoration(
+                            labelText: field,
+                            border: const OutlineInputBorder(),
+                          ),
+                          child:
+                              const Text(' ', style: TextStyle(fontSize: 16)),
+                        ),
+                      )),
+                  const SizedBox(height: 10),
+                  const Text(
+                      'Activate the relevant module to use its implemented functions after acceptance testing.'),
+                ]),
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Close preview')),
+          TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Close preview')),
         ],
       ),
     );
@@ -2438,7 +2678,8 @@ class _FacilityAdminState extends State<_FacilityAdmin> {
     }
   }
 
-  Future<void> _requestService({String initialType = 'onsite_deployment'}) async {
+  Future<void> _requestService(
+      {String initialType = 'onsite_deployment'}) async {
     final requested = await Navigator.push<bool>(
       context,
       MaterialPageRoute(
@@ -2493,7 +2734,8 @@ class _EditFacilityProfilePage extends StatefulWidget {
   final Map<String, dynamic> facility;
 
   @override
-  State<_EditFacilityProfilePage> createState() => _EditFacilityProfilePageState();
+  State<_EditFacilityProfilePage> createState() =>
+      _EditFacilityProfilePageState();
 }
 
 class _EditFacilityProfilePageState extends State<_EditFacilityProfilePage> {
@@ -2515,9 +2757,12 @@ class _EditFacilityProfilePageState extends State<_EditFacilityProfilePage> {
     _name = TextEditingController(text: f['display_name']?.toString() ?? '');
     _region = TextEditingController(text: f['region']?.toString() ?? '');
     _district = TextEditingController(text: f['district']?.toString() ?? '');
-    _subdistrict = TextEditingController(text: f['subdistrict']?.toString() ?? '');
-    _country = TextEditingController(text: loc['country']?.toString() ?? 'Ghana');
-    _community = TextEditingController(text: loc['community']?.toString() ?? '');
+    _subdistrict =
+        TextEditingController(text: f['subdistrict']?.toString() ?? '');
+    _country =
+        TextEditingController(text: loc['country']?.toString() ?? 'Ghana');
+    _community =
+        TextEditingController(text: loc['community']?.toString() ?? '');
   }
 
   @override
@@ -2532,23 +2777,24 @@ class _EditFacilityProfilePageState extends State<_EditFacilityProfilePage> {
   }
 
   InputDecoration _inputDec(String label) => InputDecoration(
-    labelText: label,
-    filled: true,
-    fillColor: Colors.white,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-    border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(8),
-      borderSide: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
-    ),
-    enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(8),
-      borderSide: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
-    ),
-    focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(8),
-      borderSide: const BorderSide(color: _orange, width: 2),
-    ),
-  );
+        labelText: label,
+        filled: true,
+        fillColor: Colors.white,
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: _orange, width: 2),
+        ),
+      );
 
   Future<void> _save() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
@@ -2613,37 +2859,43 @@ class _EditFacilityProfilePageState extends State<_EditFacilityProfilePage> {
                   TextFormField(
                     controller: _name,
                     decoration: _inputDec('Facility name *'),
-                    validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                    validator: (v) =>
+                        v == null || v.trim().isEmpty ? 'Required' : null,
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
                     controller: _country,
                     decoration: _inputDec('Country *'),
-                    validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                    validator: (v) =>
+                        v == null || v.trim().isEmpty ? 'Required' : null,
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
                     controller: _region,
                     decoration: _inputDec('Region / Province *'),
-                    validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                    validator: (v) =>
+                        v == null || v.trim().isEmpty ? 'Required' : null,
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
                     controller: _district,
                     decoration: _inputDec('District *'),
-                    validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                    validator: (v) =>
+                        v == null || v.trim().isEmpty ? 'Required' : null,
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
                     controller: _subdistrict,
                     decoration: _inputDec('Sub-district *'),
-                    validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                    validator: (v) =>
+                        v == null || v.trim().isEmpty ? 'Required' : null,
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
                     controller: _community,
                     decoration: _inputDec('Community / Location *'),
-                    validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                    validator: (v) =>
+                        v == null || v.trim().isEmpty ? 'Required' : null,
                   ),
                   if (_error != null) ...[
                     const SizedBox(height: 16),
@@ -2654,29 +2906,44 @@ class _EditFacilityProfilePageState extends State<_EditFacilityProfilePage> {
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(color: const Color(0xFFFECDD3)),
                       ),
-                      child: Text(_error!, style: const TextStyle(color: Color(0xFFB42318), fontWeight: FontWeight.w600)),
+                      child: Text(_error!,
+                          style: const TextStyle(
+                              color: Color(0xFFB42318),
+                              fontWeight: FontWeight.w600)),
                     ),
                   ],
                   const SizedBox(height: 24),
                   FilledButton(
                     style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(48),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8)),
                     ),
                     onPressed: _saving ? null : _save,
                     child: _saving
-                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                        : const Text('Save Profile', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                                color: Colors.white, strokeWidth: 2))
+                        : const Text('Save Profile',
+                            style: TextStyle(
+                                fontSize: 16, fontWeight: FontWeight.bold)),
                   ),
                   const SizedBox(height: 12),
                   OutlinedButton(
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size.fromHeight(48),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                      side: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8)),
+                      side: const BorderSide(
+                          color: Color(0xFFD1D5DB), width: 1.5),
                     ),
-                    onPressed: _saving ? null : () => Navigator.pop(context, false),
-                    child: const Text('Cancel', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                    onPressed:
+                        _saving ? null : () => Navigator.pop(context, false),
+                    child: const Text('Cancel',
+                        style: TextStyle(
+                            fontSize: 15, fontWeight: FontWeight.w600)),
                   ),
                 ],
               ),
@@ -2716,23 +2983,24 @@ class _InviteStaffPageState extends State<_InviteStaffPage> {
   }
 
   InputDecoration _inputDec(String label) => InputDecoration(
-    labelText: label,
-    filled: true,
-    fillColor: Colors.white,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-    border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(8),
-      borderSide: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
-    ),
-    enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(8),
-      borderSide: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
-    ),
-    focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(8),
-      borderSide: const BorderSide(color: _orange, width: 2),
-    ),
-  );
+        labelText: label,
+        filled: true,
+        fillColor: Colors.white,
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: _orange, width: 2),
+        ),
+      );
 
   Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
@@ -2743,7 +3011,8 @@ class _InviteStaffPageState extends State<_InviteStaffPage> {
     try {
       final isDelegatedAdmin = _selectedRole.contains('Administrator');
       final roleCode = isDelegatedAdmin ? 'administrator' : 'clinical_staff';
-      final expiry = DateTime.now().toUtc().add(const Duration(days: 2)).toIso8601String();
+      final expiry =
+          DateTime.now().toUtc().add(const Duration(days: 2)).toIso8601String();
       final response = await widget.api.request(
         '/facilities/${widget.facility['id']}/invitations',
         method: 'POST',
@@ -2774,14 +3043,16 @@ class _InviteStaffPageState extends State<_InviteStaffPage> {
           'expires_at': expiry,
         },
       );
-      final destination = response['invitation_url'] ?? response['invitation_token'];
+      final destination =
+          response['invitation_url'] ?? response['invitation_token'];
       if (destination is! String || destination.isEmpty) {
         throw const PortalException('invitation_destination_unavailable');
       }
       setState(() {
         _submitting = false;
         _token = destination;
-        _invitationUrl = 'https://apps.godsway-sackey.org/healthos/?invitation=$destination';
+        _invitationUrl =
+            'https://apps.godsway-sackey.org/healthos/?invitation=$destination';
       });
     } catch (e) {
       if (mounted) {
@@ -2815,9 +3086,11 @@ class _InviteStaffPageState extends State<_InviteStaffPage> {
           : 'https://apps.godsway-sackey.org/healthos',
       'invitation_token': _token ?? '',
       'issued_at': DateTime.now().toUtc().toIso8601String(),
-      'expires_at': DateTime.now().toUtc().add(const Duration(days: 2)).toIso8601String(),
+      'expires_at':
+          DateTime.now().toUtc().add(const Duration(days: 2)).toIso8601String(),
     };
-    downloadJson('healthos-provisioning-${widget.facility['id']}.json', jsonEncode(bundle));
+    downloadJson('healthos-provisioning-${widget.facility['id']}.json',
+        jsonEncode(bundle));
   }
 
   @override
@@ -2827,7 +3100,9 @@ class _InviteStaffPageState extends State<_InviteStaffPage> {
         title: const Text('Invite Staff & Workstations'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: _submitting ? null : () => Navigator.pop(context, _invitationUrl != null),
+          onPressed: _submitting
+              ? null
+              : () => Navigator.pop(context, _invitationUrl != null),
         ),
       ),
       body: Center(
@@ -2849,20 +3124,25 @@ class _InviteStaffPageState extends State<_InviteStaffPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
-                              children: const [
-                                Icon(Icons.check_circle, color: Color(0xFF059669), size: 28),
+                            const Row(
+                              children: [
+                                Icon(Icons.check_circle,
+                                    color: Color(0xFF059669), size: 28),
                                 SizedBox(width: 12),
                                 Text(
                                   'Invitation Generated Successfully',
-                                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF065F46)),
+                                  style: TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w800,
+                                      color: Color(0xFF065F46)),
                                 ),
                               ],
                             ),
                             const SizedBox(height: 12),
                             Text(
                               'Share this private link with ${_email.text}. The link expires in 48 hours and can be redeemed once.',
-                              style: const TextStyle(fontSize: 14, color: Color(0xFF1F2937)),
+                              style: const TextStyle(
+                                  fontSize: 14, color: Color(0xFF1F2937)),
                             ),
                             const SizedBox(height: 14),
                             Container(
@@ -2870,11 +3150,13 @@ class _InviteStaffPageState extends State<_InviteStaffPage> {
                               decoration: BoxDecoration(
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(6),
-                                border: Border.all(color: const Color(0xFFD1D5DB)),
+                                border:
+                                    Border.all(color: const Color(0xFFD1D5DB)),
                               ),
                               child: SelectableText(
                                 _invitationUrl!,
-                                style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
+                                style: const TextStyle(
+                                    fontFamily: 'monospace', fontSize: 13),
                               ),
                             ),
                           ],
@@ -2884,21 +3166,26 @@ class _InviteStaffPageState extends State<_InviteStaffPage> {
                       FilledButton.icon(
                         style: FilledButton.styleFrom(
                           minimumSize: const Size.fromHeight(48),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8)),
                           backgroundColor: _orange,
                         ),
                         onPressed: _exportProvisioningFile,
                         icon: const Icon(Icons.download),
-                        label: const Text('Export Workstation Provisioning File (.json)', style: TextStyle(fontWeight: FontWeight.bold)),
+                        label: const Text(
+                            'Export Workstation Provisioning File (.json)',
+                            style: TextStyle(fontWeight: FontWeight.bold)),
                       ),
                       const SizedBox(height: 12),
                       OutlinedButton(
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size.fromHeight(48),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8)),
                         ),
                         onPressed: () => Navigator.pop(context, true),
-                        child: const Text('Done', style: TextStyle(fontWeight: FontWeight.w600)),
+                        child: const Text('Done',
+                            style: TextStyle(fontWeight: FontWeight.w600)),
                       ),
                     ],
                   )
@@ -2909,36 +3196,54 @@ class _InviteStaffPageState extends State<_InviteStaffPage> {
                       children: [
                         const Text(
                           'Invite Staff & Delegate Administration',
-                          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: _ink),
+                          style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w800,
+                              color: _ink),
                         ),
                         const SizedBox(height: 6),
                         const Text(
                           'Issue a verified invitation. Staff verify email on geesackey-2, claim assigned facility roles, and configure their local 6-digit offline PIN. Passwords and PINs are never shared.',
-                          style: TextStyle(fontSize: 14, color: Color(0xFF4B5563)),
+                          style:
+                              TextStyle(fontSize: 14, color: Color(0xFF4B5563)),
                         ),
                         const SizedBox(height: 20),
                         TextFormField(
                           controller: _email,
                           keyboardType: TextInputType.emailAddress,
                           decoration: _inputDec('Staff Email Address *'),
-                          validator: (v) => v == null || !v.contains('@') ? 'Enter a valid email address' : null,
+                          validator: (v) => v == null || !v.contains('@')
+                              ? 'Enter a valid email address'
+                              : null,
                         ),
                         const SizedBox(height: 16),
                         DropdownButtonFormField<String>(
-                          value: _selectedRole,
-                          decoration: _inputDec('Professional Role & Delegation *'),
+                          initialValue: _selectedRole,
+                          decoration:
+                              _inputDec('Professional Role & Delegation *'),
                           items: const [
-                            DropdownMenuItem(value: 'Staff Nurse', child: Text('Staff Nurse')),
-                            DropdownMenuItem(value: 'Midwife', child: Text('Midwife')),
-                            DropdownMenuItem(value: 'Community Health Officer (CHO)', child: Text('Community Health Officer (CHO)')),
-                            DropdownMenuItem(value: 'Pharmacy / Dispenser', child: Text('Pharmacy / Dispenser')),
-                            DropdownMenuItem(value: 'Medical Assistant / Doctor', child: Text('Medical Assistant / Doctor')),
+                            DropdownMenuItem(
+                                value: 'Staff Nurse',
+                                child: Text('Staff Nurse')),
+                            DropdownMenuItem(
+                                value: 'Midwife', child: Text('Midwife')),
+                            DropdownMenuItem(
+                                value: 'Community Health Officer (CHO)',
+                                child: Text('Community Health Officer (CHO)')),
+                            DropdownMenuItem(
+                                value: 'Pharmacy / Dispenser',
+                                child: Text('Pharmacy / Dispenser')),
+                            DropdownMenuItem(
+                                value: 'Medical Assistant / Doctor',
+                                child: Text('Medical Assistant / Doctor')),
                             DropdownMenuItem(
                               value: 'Facility In-Charge / Administrator',
-                              child: Text('Facility In-Charge / Administrator (Delegated Admin)'),
+                              child: Text(
+                                  'Facility In-Charge / Administrator (Delegated Admin)'),
                             ),
                           ],
-                          onChanged: (v) => setState(() => _selectedRole = v ?? _selectedRole),
+                          onChanged: (v) => setState(
+                              () => _selectedRole = v ?? _selectedRole),
                         ),
                         if (_selectedRole.contains('Administrator')) ...[
                           const SizedBox(height: 10),
@@ -2947,11 +3252,13 @@ class _InviteStaffPageState extends State<_InviteStaffPage> {
                             decoration: BoxDecoration(
                               color: const Color(0xFFEFF6FF),
                               borderRadius: BorderRadius.circular(6),
-                              border: Border.all(color: const Color(0xFFBFDBFE)),
+                              border:
+                                  Border.all(color: const Color(0xFFBFDBFE)),
                             ),
                             child: const Text(
                               'Administrator Delegation: Appointing this user as administrator allows them to manage staff, workstations, and module assignments for this facility.',
-                              style: TextStyle(fontSize: 12, color: Color(0xFF1E40AF)),
+                              style: TextStyle(
+                                  fontSize: 12, color: Color(0xFF1E40AF)),
                             ),
                           ),
                         ],
@@ -2962,31 +3269,48 @@ class _InviteStaffPageState extends State<_InviteStaffPage> {
                             decoration: BoxDecoration(
                               color: const Color(0xFFFFF1F2),
                               borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: const Color(0xFFFECDD3)),
+                              border:
+                                  Border.all(color: const Color(0xFFFECDD3)),
                             ),
-                            child: Text(_error!, style: const TextStyle(color: Color(0xFFB42318), fontWeight: FontWeight.w600)),
+                            child: Text(_error!,
+                                style: const TextStyle(
+                                    color: Color(0xFFB42318),
+                                    fontWeight: FontWeight.w600)),
                           ),
                         ],
                         const SizedBox(height: 24),
                         FilledButton(
                           style: FilledButton.styleFrom(
                             minimumSize: const Size.fromHeight(48),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8)),
                           ),
                           onPressed: _submitting ? null : _submit,
                           child: _submitting
-                              ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                              : const Text('Generate Invitation & Provisioning', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                              ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                      color: Colors.white, strokeWidth: 2))
+                              : const Text('Generate Invitation & Provisioning',
+                                  style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold)),
                         ),
                         const SizedBox(height: 12),
                         OutlinedButton(
                           style: OutlinedButton.styleFrom(
                             minimumSize: const Size.fromHeight(48),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                            side: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8)),
+                            side: const BorderSide(
+                                color: Color(0xFFD1D5DB), width: 1.5),
                           ),
-                          onPressed: _submitting ? null : () => Navigator.pop(context),
-                          child: const Text('Cancel', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                          onPressed:
+                              _submitting ? null : () => Navigator.pop(context),
+                          child: const Text('Cancel',
+                              style: TextStyle(
+                                  fontSize: 15, fontWeight: FontWeight.w600)),
                         ),
                       ],
                     ),
@@ -3023,24 +3347,25 @@ class _RedeemModuleCodePageState extends State<_RedeemModuleCodePage> {
   }
 
   InputDecoration _inputDec(String label, {String? hint}) => InputDecoration(
-    labelText: label,
-    hintText: hint,
-    filled: true,
-    fillColor: Colors.white,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-    border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(8),
-      borderSide: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
-    ),
-    enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(8),
-      borderSide: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
-    ),
-    focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(8),
-      borderSide: const BorderSide(color: _orange, width: 2),
-    ),
-  );
+        labelText: label,
+        hintText: hint,
+        filled: true,
+        fillColor: Colors.white,
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: _orange, width: 2),
+        ),
+      );
 
   Future<void> _activate() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
@@ -3057,7 +3382,9 @@ class _RedeemModuleCodePageState extends State<_RedeemModuleCodePage> {
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Module activated: ${result['module_id'] ?? 'Optional module'}')),
+          SnackBar(
+              content: Text(
+                  'Module activated: ${result['module_id'] ?? 'Optional module'}')),
         );
         Navigator.pop(context, true);
       }
@@ -3100,8 +3427,11 @@ class _RedeemModuleCodePageState extends State<_RedeemModuleCodePage> {
                     controller: _codeCtrl,
                     maxLength: 19,
                     keyboardType: TextInputType.text,
-                    decoration: _inputDec('16-digit activation code *', hint: 'XXXX-XXXX-XXXX-XXXX'),
-                    validator: (v) => v == null || v.trim().isEmpty ? 'Please enter a valid activation code' : null,
+                    decoration: _inputDec('16-digit activation code *',
+                        hint: 'XXXX-XXXX-XXXX-XXXX'),
+                    validator: (v) => v == null || v.trim().isEmpty
+                        ? 'Please enter a valid activation code'
+                        : null,
                   ),
                   if (_error != null) ...[
                     const SizedBox(height: 16),
@@ -3112,29 +3442,45 @@ class _RedeemModuleCodePageState extends State<_RedeemModuleCodePage> {
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(color: const Color(0xFFFECDD3)),
                       ),
-                      child: Text(_error!, style: const TextStyle(color: Color(0xFFB42318), fontWeight: FontWeight.w600)),
+                      child: Text(_error!,
+                          style: const TextStyle(
+                              color: Color(0xFFB42318),
+                              fontWeight: FontWeight.w600)),
                     ),
                   ],
                   const SizedBox(height: 24),
                   FilledButton(
                     style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(48),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8)),
                     ),
                     onPressed: _activating ? null : _activate,
                     child: _activating
-                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                        : const Text('Activate Module', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                                color: Colors.white, strokeWidth: 2))
+                        : const Text('Activate Module',
+                            style: TextStyle(
+                                fontSize: 16, fontWeight: FontWeight.bold)),
                   ),
                   const SizedBox(height: 12),
                   OutlinedButton(
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size.fromHeight(48),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                      side: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8)),
+                      side: const BorderSide(
+                          color: Color(0xFFD1D5DB), width: 1.5),
                     ),
-                    onPressed: _activating ? null : () => Navigator.pop(context, false),
-                    child: const Text('Cancel', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                    onPressed: _activating
+                        ? null
+                        : () => Navigator.pop(context, false),
+                    child: const Text('Cancel',
+                        style: TextStyle(
+                            fontSize: 15, fontWeight: FontWeight.w600)),
                   ),
                 ],
               ),
@@ -3174,23 +3520,24 @@ class _RequestModulePageState extends State<_RequestModulePage> {
   }
 
   InputDecoration _inputDec(String label) => InputDecoration(
-    labelText: label,
-    filled: true,
-    fillColor: Colors.white,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-    border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(8),
-      borderSide: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
-    ),
-    enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(8),
-      borderSide: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
-    ),
-    focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(8),
-      borderSide: const BorderSide(color: _orange, width: 2),
-    ),
-  );
+        labelText: label,
+        filled: true,
+        fillColor: Colors.white,
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: _orange, width: 2),
+        ),
+      );
 
   Future<void> _submit() async {
     setState(() {
@@ -3251,7 +3598,8 @@ class _RequestModulePageState extends State<_RequestModulePage> {
                   controller: _details,
                   maxLines: 4,
                   maxLength: 1500,
-                  decoration: _inputDec('Additional requirements or deployment notes (optional)'),
+                  decoration: _inputDec(
+                      'Additional requirements or deployment notes (optional)'),
                 ),
                 if (_error != null) ...[
                   const SizedBox(height: 16),
@@ -3262,29 +3610,44 @@ class _RequestModulePageState extends State<_RequestModulePage> {
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(color: const Color(0xFFFECDD3)),
                     ),
-                    child: Text(_error!, style: const TextStyle(color: Color(0xFFB42318), fontWeight: FontWeight.w600)),
+                    child: Text(_error!,
+                        style: const TextStyle(
+                            color: Color(0xFFB42318),
+                            fontWeight: FontWeight.w600)),
                   ),
                 ],
                 const SizedBox(height: 24),
                 FilledButton(
                   style: FilledButton.styleFrom(
                     minimumSize: const Size.fromHeight(48),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8)),
                   ),
                   onPressed: _submitting ? null : _submit,
                   child: _submitting
-                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                      : const Text('Send Activation Request', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                              color: Colors.white, strokeWidth: 2))
+                      : const Text('Send Activation Request',
+                          style: TextStyle(
+                              fontSize: 16, fontWeight: FontWeight.bold)),
                 ),
                 const SizedBox(height: 12),
                 OutlinedButton(
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size.fromHeight(48),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                    side: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8)),
+                    side:
+                        const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
                   ),
-                  onPressed: _submitting ? null : () => Navigator.pop(context, false),
-                  child: const Text('Cancel', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                  onPressed:
+                      _submitting ? null : () => Navigator.pop(context, false),
+                  child: const Text('Cancel',
+                      style:
+                          TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
                 ),
               ],
             ),
@@ -3328,23 +3691,24 @@ class _RequestServicePageState extends State<_RequestServicePage> {
   }
 
   InputDecoration _inputDec(String label) => InputDecoration(
-    labelText: label,
-    filled: true,
-    fillColor: Colors.white,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-    border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(8),
-      borderSide: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
-    ),
-    enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(8),
-      borderSide: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
-    ),
-    focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(8),
-      borderSide: const BorderSide(color: _orange, width: 2),
-    ),
-  );
+        labelText: label,
+        filled: true,
+        fillColor: Colors.white,
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: _orange, width: 2),
+        ),
+      );
 
   Future<void> _submit() async {
     setState(() {
@@ -3410,17 +3774,22 @@ class _RequestServicePageState extends State<_RequestServicePage> {
                     'data_migration',
                     'integration',
                     'support'
-                  ].map((type) => DropdownMenuItem(
-                      value: type,
-                      child: Text(type.replaceAll('_', ' ')))).toList(),
-                  onChanged: _submitting ? null : (val) => setState(() => _serviceType = val ?? _serviceType),
+                  ]
+                      .map((type) => DropdownMenuItem(
+                          value: type, child: Text(type.replaceAll('_', ' '))))
+                      .toList(),
+                  onChanged: _submitting
+                      ? null
+                      : (val) =>
+                          setState(() => _serviceType = val ?? _serviceType),
                 ),
                 const SizedBox(height: 16),
                 TextField(
                   controller: _details,
                   maxLength: 1500,
                   maxLines: 4,
-                  decoration: _inputDec('Work required (no clinical or patient data)'),
+                  decoration:
+                      _inputDec('Work required (no clinical or patient data)'),
                 ),
                 if (_error != null) ...[
                   const SizedBox(height: 16),
@@ -3431,29 +3800,44 @@ class _RequestServicePageState extends State<_RequestServicePage> {
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(color: const Color(0xFFFECDD3)),
                     ),
-                    child: Text(_error!, style: const TextStyle(color: Color(0xFFB42318), fontWeight: FontWeight.w600)),
+                    child: Text(_error!,
+                        style: const TextStyle(
+                            color: Color(0xFFB42318),
+                            fontWeight: FontWeight.w600)),
                   ),
                 ],
                 const SizedBox(height: 24),
                 FilledButton(
                   style: FilledButton.styleFrom(
                     minimumSize: const Size.fromHeight(48),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8)),
                   ),
                   onPressed: _submitting ? null : _submit,
                   child: _submitting
-                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                      : const Text('Submit Request', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                              color: Colors.white, strokeWidth: 2))
+                      : const Text('Submit Request',
+                          style: TextStyle(
+                              fontSize: 16, fontWeight: FontWeight.bold)),
                 ),
                 const SizedBox(height: 12),
                 OutlinedButton(
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size.fromHeight(48),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                    side: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8)),
+                    side:
+                        const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
                   ),
-                  onPressed: _submitting ? null : () => Navigator.pop(context, false),
-                  child: const Text('Cancel', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                  onPressed:
+                      _submitting ? null : () => Navigator.pop(context, false),
+                  child: const Text('Cancel',
+                      style:
+                          TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
                 ),
               ],
             ),
@@ -3515,30 +3899,43 @@ class _FacilityFormState extends State<_FacilityForm> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     _field(name, 'Facility name'),
-                    _field(identifier, 'Unique facility identifier (official or assigned, optional)', required: false),
+                    _field(identifier,
+                        'Unique facility identifier (official or assigned, optional)',
+                        required: false),
                     _field(country, 'Country *'),
                     DropdownButtonFormField<String>(
                       key: const Key('facility_type'),
                       initialValue: facilityType,
                       decoration: InputDecoration(
                         labelText: 'Facility type *',
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                        border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8)),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
+                          borderSide: const BorderSide(
+                              color: Color(0xFFD1D5DB), width: 1.5),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(color: _orange, width: 2),
+                          borderSide:
+                              const BorderSide(color: _orange, width: 2),
                         ),
                       ),
                       items: const [
-                        DropdownMenuItem(value: 'CHPS_COMPOUND', child: Text('CHPS Compound')),
-                        DropdownMenuItem(value: 'HEALTH_CENTRE', child: Text('Health Centre')),
-                        DropdownMenuItem(value: 'CLINIC', child: Text('Clinic')),
-                        DropdownMenuItem(value: 'MATERNITY_HOME', child: Text('Maternity Home')),
+                        DropdownMenuItem(
+                            value: 'CHPS_COMPOUND',
+                            child: Text('CHPS Compound')),
+                        DropdownMenuItem(
+                            value: 'HEALTH_CENTRE',
+                            child: Text('Health Centre')),
+                        DropdownMenuItem(
+                            value: 'CLINIC', child: Text('Clinic')),
+                        DropdownMenuItem(
+                            value: 'MATERNITY_HOME',
+                            child: Text('Maternity Home')),
                       ],
-                      onChanged: (value) => setState(() => facilityType = value ?? facilityType),
+                      onChanged: (value) =>
+                          setState(() => facilityType = value ?? facilityType),
                     ),
                     const SizedBox(height: 16),
                     _field(region, 'Region', required: false),
@@ -3548,32 +3945,41 @@ class _FacilityFormState extends State<_FacilityForm> {
                     if (error != null)
                       Padding(
                         padding: const EdgeInsets.only(top: 12, bottom: 12),
-                        child: Text(error!, style: const TextStyle(color: Colors.red)),
+                        child: Text(error!,
+                            style: const TextStyle(color: Colors.red)),
                       ),
                     const SizedBox(height: 16),
                     FilledButton(
                       style: FilledButton.styleFrom(
                         minimumSize: const Size.fromHeight(48),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8)),
                       ),
                       onPressed: saving ? null : _save,
                       child: saving
                           ? const SizedBox(
                               width: 20,
                               height: 20,
-                              child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                              child: CircularProgressIndicator(
+                                  color: Colors.white, strokeWidth: 2),
                             )
-                          : const Text('Register', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                          : const Text('Register',
+                              style: TextStyle(
+                                  fontSize: 16, fontWeight: FontWeight.bold)),
                     ),
                     const SizedBox(height: 12),
                     OutlinedButton(
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size.fromHeight(48),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                        side: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8)),
+                        side: const BorderSide(
+                            color: Color(0xFFD1D5DB), width: 1.5),
                       ),
                       onPressed: saving ? null : () => Navigator.pop(context),
-                      child: const Text('Cancel', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                      child: const Text('Cancel',
+                          style: TextStyle(
+                              fontSize: 15, fontWeight: FontWeight.w600)),
                     ),
                   ],
                 ),
@@ -3596,15 +4002,20 @@ class _FacilityFormState extends State<_FacilityForm> {
         'region': region.text.trim(),
         'district': district.text.trim(),
         'subdistrict': subdistrict.text.trim(),
-        'location': {'country': country.text.trim(), 'community': community.text.trim()}
+        'location': {
+          'country': country.text.trim(),
+          'community': community.text.trim()
+        }
       };
       Map<String, dynamic> res;
       if (organisationId == null) {
         res = await widget.api
             .request('/facilities/self-onboarding', method: 'POST', body: body);
       } else {
-        res = await widget.api.request('/organisations/$organisationId/facilities',
-            method: 'POST', body: body);
+        res = await widget.api.request(
+            '/organisations/$organisationId/facilities',
+            method: 'POST',
+            body: body);
       }
       final createdFac = (res['facility'] is Map)
           ? Map<String, dynamic>.from(res['facility'] as Map)
@@ -3648,26 +4059,33 @@ class _FacilityFormState extends State<_FacilityForm> {
     super.dispose();
   }
 
-  Widget _field(TextEditingController c, String label, {bool required = true}) => Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: TextFormField(
-          controller: c,
-          decoration: InputDecoration(
-            labelText: label,
-            filled: true,
-            fillColor: Colors.white,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: _orange, width: 2),
-            ),
-          ),
-          validator: required ? (v) => v == null || v.trim().isEmpty ? 'Required' : null : null));
+  Widget _field(TextEditingController c, String label,
+          {bool required = true}) =>
+      Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: TextFormField(
+              controller: c,
+              decoration: InputDecoration(
+                labelText: label,
+                filled: true,
+                fillColor: Colors.white,
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                border:
+                    OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide:
+                      const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: const BorderSide(color: _orange, width: 2),
+                ),
+              ),
+              validator: required
+                  ? (v) => v == null || v.trim().isEmpty ? 'Required' : null
+                  : null));
 }
 
 class _EmailVerificationPending extends StatefulWidget {
@@ -3684,7 +4102,8 @@ class _EmailVerificationPending extends StatefulWidget {
   final PortalApi api;
 
   @override
-  State<_EmailVerificationPending> createState() => _EmailVerificationPendingState();
+  State<_EmailVerificationPending> createState() =>
+      _EmailVerificationPendingState();
 }
 
 class _EmailVerificationPendingState extends State<_EmailVerificationPending>
@@ -3696,7 +4115,8 @@ class _EmailVerificationPendingState extends State<_EmailVerificationPending>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _pollTimer = Timer.periodic(const Duration(milliseconds: 2500), (_) => _checkVerification());
+    _pollTimer = Timer.periodic(
+        const Duration(milliseconds: 2500), (_) => _checkVerification());
   }
 
   @override
@@ -3728,7 +4148,8 @@ class _EmailVerificationPendingState extends State<_EmailVerificationPending>
 
       final refreshToken = widget.api.ephemeralRefreshToken;
       if (refreshToken != null && refreshToken.isNotEmpty) {
-        final verified = await widget.api.checkEmailVerifiedWithRefreshToken(refreshToken);
+        final verified =
+            await widget.api.checkEmailVerifiedWithRefreshToken(refreshToken);
         if (verified && mounted) {
           _pollTimer?.cancel();
           widget.onVerified(widget.email);
@@ -3744,96 +4165,100 @@ class _EmailVerificationPendingState extends State<_EmailVerificationPending>
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: const Text('HealthOS'),
-      backgroundColor: const Color(0xFF0D9488),
-      foregroundColor: Colors.white,
-    ),
-    body: Center(
-      child: SingleChildScrollView(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 580),
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Icon(
-                  Icons.mark_email_read_outlined,
-                  size: 94,
-                  color: Color(0xFF0D9488),
-                ),
-                const SizedBox(height: 18),
-                Text(
-                  'Check your inbox',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  'We sent an email verification link to\n${widget.email}',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 16, height: 1.4),
-                ),
-                const SizedBox(height: 16),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFE6FFFA),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xFFA7F3D0)),
-                  ),
-                  child: const Row(
-                    children: [
-                      SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Color(0xFF0D9488),
-                        ),
+        appBar: AppBar(
+          title: const Text('HealthOS'),
+          backgroundColor: const Color(0xFF0D9488),
+          foregroundColor: Colors.white,
+        ),
+        body: Center(
+          child: SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 580),
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Icon(
+                      Icons.mark_email_read_outlined,
+                      size: 94,
+                      color: Color(0xFF0D9488),
+                    ),
+                    const SizedBox(height: 18),
+                    Text(
+                      'Check your inbox',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.headlineSmall,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'We sent an email verification link to\n${widget.email}',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 16, height: 1.4),
+                    ),
+                    const SizedBox(height: 16),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 14),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE6FFFA),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: const Color(0xFFA7F3D0)),
                       ),
-                      SizedBox(width: 14),
-                      Expanded(
-                        child: Text(
-                          'Waiting for verification… As soon as you open the link in your email, this screen will transition automatically.',
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: Color(0xFF065F46),
-                            fontWeight: FontWeight.w500,
+                      child: const Row(
+                        children: [
+                          SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Color(0xFF0D9488),
+                            ),
                           ),
-                        ),
+                          SizedBox(width: 14),
+                          Expanded(
+                            child: Text(
+                              'Waiting for verification… As soon as you open the link in your email, this screen will transition automatically.',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: Color(0xFF065F46),
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 24),
+                    OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8)),
+                        minimumSize: const Size.fromHeight(48),
+                        side: const BorderSide(
+                            color: Color(0xFFD1D5DB), width: 1.5),
+                      ),
+                      onPressed: widget.onBack,
+                      icon: const Icon(Icons.arrow_back, size: 20),
+                      label: const Text(
+                        'Back to sign in',
+                        style: TextStyle(
+                            fontSize: 15, fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    TextButton(
+                      onPressed: widget.onBack,
+                      child: const Text('Use a different email'),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 24),
-                OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                    minimumSize: const Size.fromHeight(48),
-                    side: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
-                  ),
-                  onPressed: widget.onBack,
-                  icon: const Icon(Icons.arrow_back, size: 20),
-                  label: const Text(
-                    'Back to sign in',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                TextButton(
-                  onPressed: widget.onBack,
-                  child: const Text('Use a different email'),
-                ),
-              ],
+              ),
             ),
           ),
         ),
-      ),
-    ),
-  );
+      );
 }
 
 class _SignIn extends StatefulWidget {
@@ -3846,7 +4271,8 @@ class _SignIn extends StatefulWidget {
   });
   final PortalApi api;
   final String? error;
-  final Future<void> Function(String email, String password, bool register) onSignIn;
+  final Future<void> Function(String email, String password, bool register)
+      onSignIn;
   final Future<void> Function(String email) onResetPassword;
   final VoidCallback? onReturningUser;
 
@@ -3873,7 +4299,8 @@ class _SignInState extends State<_SignIn> {
     if (verifiedStorageEmail != null && verifiedStorageEmail.isNotEmpty) {
       email.text = verifiedStorageEmail;
       browserLocalRemove('healthos_verified_email');
-      localSuccess = 'Email verified successfully! Please sign in with your password.';
+      localSuccess =
+          'Email verified successfully! Please sign in with your password.';
       return;
     }
 
@@ -3886,10 +4313,12 @@ class _SignInState extends State<_SignIn> {
         email.text = queryEmail;
       }
       if (params['verified'] == 'true') {
-        localSuccess = 'Email verified successfully! Please sign in with your password.';
+        localSuccess =
+            'Email verified successfully! Please sign in with your password.';
         browserReplacePath(browserPath());
       } else if (params['password_reset'] == 'true') {
-        localSuccess = 'Password updated successfully! Please sign in with your new password.';
+        localSuccess =
+            'Password updated successfully! Please sign in with your new password.';
         browserReplacePath(browserPath());
       } else if (params['mode'] == 'verifyEmail' && params['oobCode'] != null) {
         _verifyDirectOobCode(params['oobCode']!);
@@ -3903,7 +4332,8 @@ class _SignInState extends State<_SignIn> {
       final verifiedEmail = await widget.api.verifyEmailWithOobCode(oobCode);
       if (verifiedEmail.isNotEmpty) email.text = verifiedEmail;
       setState(() {
-        localSuccess = 'Email verified successfully! Please sign in with your password.';
+        localSuccess =
+            'Email verified successfully! Please sign in with your password.';
         localError = null;
       });
       browserReplacePath(browserPath());
@@ -3944,175 +4374,222 @@ class _SignInState extends State<_SignIn> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      backgroundColor: const Color(0xFF0D9488),
-      foregroundColor: Colors.white,
-      title: const Row(children: [
-        Icon(Icons.local_hospital_outlined, size: 28),
-        SizedBox(width: 10), Text('HealthOS',
-          style: TextStyle(fontWeight: FontWeight.bold)),
-      ]),
-    ),
-    body: Center(child: SingleChildScrollView(
-      child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 580),
-        child: Padding(padding: const EdgeInsets.all(24),
-          child: Column(mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const Icon(Icons.local_hospital_outlined,
-              size: 96, color: Color(0xFF0D9488)),
-            const SizedBox(height: 14),
-            Text('HealthOS', textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                fontWeight: FontWeight.w800)),
-            const SizedBox(height: 8),
-            Text(registering
-                ? 'Register your free HealthOS account'
-                : 'Sign in to your HealthOS account',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: 24),
-            TextField(key: const Key('client_portal_email_field'),
-              controller: email, keyboardType: TextInputType.emailAddress,
-              style: const TextStyle(fontSize: 16),
-              decoration: InputDecoration(
-                labelText: 'Email address',
-                labelStyle: const TextStyle(fontSize: 15),
-                prefixIcon: const Icon(Icons.email_outlined, size: 22),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
-                ),
-                focusedBorder: const OutlineInputBorder(
-                  borderRadius: BorderRadius.all(Radius.circular(8)),
-                  borderSide: BorderSide(color: Color(0xFF0D9488), width: 2),
-                ),
-              )),
-            const SizedBox(height: 16),
-            TextField(key: const Key('client_portal_password_field'),
-              controller: password, obscureText: true,
-              style: const TextStyle(fontSize: 16),
-              decoration: InputDecoration(
-                labelText: 'Password (at least 8 characters)',
-                labelStyle: const TextStyle(fontSize: 15),
-                prefixIcon: const Icon(Icons.lock_outlined, size: 22),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
-                ),
-                focusedBorder: const OutlineInputBorder(
-                  borderRadius: BorderRadius.all(Radius.circular(8)),
-                  borderSide: BorderSide(color: Color(0xFF0D9488), width: 2),
-                ),
-              ),
-              onSubmitted: (_) => _submit()),
-            const SizedBox(height: 16),
-            if (localSuccess != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFECFDF5),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xFFA7F3D0)),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.check_circle_outline, color: Color(0xFF065F46), size: 20),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          localSuccess!,
-                          style: const TextStyle(color: Color(0xFF065F46), fontSize: 14, fontWeight: FontWeight.w600),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            Builder(builder: (context) {
-              final displayError = localError ?? widget.error;
-              if (displayError == null) return const SizedBox.shrink();
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF1F2),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xFFFECDD3)),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.error_outline, color: Color(0xFFB42318), size: 20),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          displayError,
-                          style: const TextStyle(color: Color(0xFFB42318), fontSize: 14, fontWeight: FontWeight.w600),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            }),
-            FilledButton.icon(
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(48),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-              ),
-              onPressed: busy ? null : _submit,
-              icon: const Icon(Icons.verified_user_outlined, size: 22),
-              label: Text(
-                busy
-                    ? 'Please wait…'
-                    : registering
-                        ? 'Create Account & Verify Email'
-                        : 'Sign In',
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-              ),
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton(
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(48),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                side: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
-              ),
-              onPressed: busy ? null : () =>
-                setState(() {
-                  registering = !registering;
-                  localError = null;
-                }),
-              child: Text(
-                registering ? 'Already registered? Sign In' : 'New here? Create a free account',
-                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-              ),
-            ),
-            const SizedBox(height: 8),
-            TextButton(
-              onPressed: busy ? null : () => widget.onResetPassword(email.text.trim()),
-              child: const Text('Forgot password?', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600))),
-            const SizedBox(height: 10),
-            if (widget.onReturningUser != null) OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(48),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                side: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
-              ),
-              onPressed: widget.onReturningUser,
-              icon: const Icon(Icons.pin_outlined, size: 20),
-              label: const Text('Returning User — Offline PIN', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600))),
+        appBar: AppBar(
+          backgroundColor: const Color(0xFF0D9488),
+          foregroundColor: Colors.white,
+          title: const Row(children: [
+            Icon(Icons.local_hospital_outlined, size: 28),
+            SizedBox(width: 10),
+            Text('HealthOS', style: TextStyle(fontWeight: FontWeight.bold)),
           ]),
         ),
-      ),
-    )),
-  );
+        body: Center(
+            child: SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 580),
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Icon(Icons.local_hospital_outlined,
+                        size: 96, color: Color(0xFF0D9488)),
+                    const SizedBox(height: 14),
+                    Text('HealthOS',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context)
+                            .textTheme
+                            .displaySmall
+                            ?.copyWith(fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 8),
+                    Text(
+                        registering
+                            ? 'Register your free HealthOS account'
+                            : 'Sign in to your HealthOS account',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.titleMedium),
+                    const SizedBox(height: 24),
+                    TextField(
+                        key: const Key('client_portal_email_field'),
+                        controller: email,
+                        keyboardType: TextInputType.emailAddress,
+                        style: const TextStyle(fontSize: 16),
+                        decoration: InputDecoration(
+                          labelText: 'Email address',
+                          labelStyle: const TextStyle(fontSize: 15),
+                          prefixIcon:
+                              const Icon(Icons.email_outlined, size: 22),
+                          contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 16),
+                          border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8)),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: const BorderSide(
+                                color: Color(0xFFD1D5DB), width: 1.5),
+                          ),
+                          focusedBorder: const OutlineInputBorder(
+                            borderRadius: BorderRadius.all(Radius.circular(8)),
+                            borderSide:
+                                BorderSide(color: Color(0xFF0D9488), width: 2),
+                          ),
+                        )),
+                    const SizedBox(height: 16),
+                    TextField(
+                        key: const Key('client_portal_password_field'),
+                        controller: password,
+                        obscureText: true,
+                        style: const TextStyle(fontSize: 16),
+                        decoration: InputDecoration(
+                          labelText: 'Password (at least 8 characters)',
+                          labelStyle: const TextStyle(fontSize: 15),
+                          prefixIcon: const Icon(Icons.lock_outlined, size: 22),
+                          contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 16),
+                          border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8)),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: const BorderSide(
+                                color: Color(0xFFD1D5DB), width: 1.5),
+                          ),
+                          focusedBorder: const OutlineInputBorder(
+                            borderRadius: BorderRadius.all(Radius.circular(8)),
+                            borderSide:
+                                BorderSide(color: Color(0xFF0D9488), width: 2),
+                          ),
+                        ),
+                        onSubmitted: (_) => _submit()),
+                    const SizedBox(height: 16),
+                    if (localSuccess != null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFECFDF5),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: const Color(0xFFA7F3D0)),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.check_circle_outline,
+                                  color: Color(0xFF065F46), size: 20),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  localSuccess!,
+                                  style: const TextStyle(
+                                      color: Color(0xFF065F46),
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    Builder(builder: (context) {
+                      final displayError = localError ?? widget.error;
+                      if (displayError == null) return const SizedBox.shrink();
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFFF1F2),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: const Color(0xFFFECDD3)),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.error_outline,
+                                  color: Color(0xFFB42318), size: 20),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  displayError,
+                                  style: const TextStyle(
+                                      color: Color(0xFFB42318),
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }),
+                    FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size.fromHeight(48),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8)),
+                      ),
+                      onPressed: busy ? null : _submit,
+                      icon: const Icon(Icons.verified_user_outlined, size: 22),
+                      label: Text(
+                        busy
+                            ? 'Please wait…'
+                            : registering
+                                ? 'Create Account & Verify Email'
+                                : 'Sign In',
+                        style: const TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(48),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8)),
+                        side: const BorderSide(
+                            color: Color(0xFFD1D5DB), width: 1.5),
+                      ),
+                      onPressed: busy
+                          ? null
+                          : () => setState(() {
+                                registering = !registering;
+                                localError = null;
+                              }),
+                      child: Text(
+                        registering
+                            ? 'Already registered? Sign In'
+                            : 'New here? Create a free account',
+                        style: const TextStyle(
+                            fontSize: 15, fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    TextButton(
+                        onPressed: busy
+                            ? null
+                            : () => widget.onResetPassword(email.text.trim()),
+                        child: const Text('Forgot password?',
+                            style: TextStyle(
+                                fontSize: 15, fontWeight: FontWeight.w600))),
+                    const SizedBox(height: 10),
+                    if (widget.onReturningUser != null)
+                      OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size.fromHeight(48),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8)),
+                            side: const BorderSide(
+                                color: Color(0xFFD1D5DB), width: 1.5),
+                          ),
+                          onPressed: widget.onReturningUser,
+                          icon: const Icon(Icons.pin_outlined, size: 20),
+                          label: const Text('Returning User — Offline PIN',
+                              style: TextStyle(
+                                  fontSize: 15, fontWeight: FontWeight.w600))),
+                  ]),
+            ),
+          ),
+        )),
+      );
 }
 
 class _Loading extends StatelessWidget {
@@ -4196,7 +4673,8 @@ class _EnrollDevicePageState extends State<_EnrollDevicePage> {
                 children: [
                   const Text(
                     'Enroll a Clinical Workstation',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: _ink),
+                    style: TextStyle(
+                        fontSize: 20, fontWeight: FontWeight.w800, color: _ink),
                   ),
                   const SizedBox(height: 8),
                   const Text(
@@ -4208,26 +4686,37 @@ class _EnrollDevicePageState extends State<_EnrollDevicePage> {
                     controller: _labelCtrl,
                     decoration: InputDecoration(
                       labelText: 'Workstation Label / Name *',
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                      border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8)),
                       prefixIcon: const Icon(Icons.devices),
                     ),
-                    validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                    validator: (v) =>
+                        v == null || v.trim().isEmpty ? 'Required' : null,
                   ),
                   const SizedBox(height: 16),
                   DropdownButtonFormField<String>(
-                    value: _platform,
+                    initialValue: _platform,
                     decoration: InputDecoration(
                       labelText: 'Device Platform *',
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                      border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8)),
                     ),
                     items: const [
-                      DropdownMenuItem(value: 'Android Tablet', child: Text('Android Tablet')),
-                      DropdownMenuItem(value: 'Windows PC', child: Text('Windows PC')),
-                      DropdownMenuItem(value: 'macOS Workstation', child: Text('macOS Workstation')),
-                      DropdownMenuItem(value: 'Linux Desktop', child: Text('Linux Desktop')),
-                      DropdownMenuItem(value: 'Web PWA', child: Text('Web Browser / PWA')),
+                      DropdownMenuItem(
+                          value: 'Android Tablet',
+                          child: Text('Android Tablet')),
+                      DropdownMenuItem(
+                          value: 'Windows PC', child: Text('Windows PC')),
+                      DropdownMenuItem(
+                          value: 'macOS Workstation',
+                          child: Text('macOS Workstation')),
+                      DropdownMenuItem(
+                          value: 'Linux Desktop', child: Text('Linux Desktop')),
+                      DropdownMenuItem(
+                          value: 'Web PWA', child: Text('Web Browser / PWA')),
                     ],
-                    onChanged: (v) => setState(() => _platform = v ?? _platform),
+                    onChanged: (v) =>
+                        setState(() => _platform = v ?? _platform),
                   ),
                   if (_error != null) ...[
                     const SizedBox(height: 16),
@@ -4237,21 +4726,31 @@ class _EnrollDevicePageState extends State<_EnrollDevicePage> {
                   FilledButton(
                     style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(48),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8)),
                     ),
                     onPressed: _enrolling ? null : _enroll,
                     child: _enrolling
-                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                        : const Text('Complete Enrollment', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                                color: Colors.white, strokeWidth: 2))
+                        : const Text('Complete Enrollment',
+                            style: TextStyle(
+                                fontSize: 16, fontWeight: FontWeight.bold)),
                   ),
                   const SizedBox(height: 12),
                   OutlinedButton(
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size.fromHeight(48),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8)),
                     ),
                     onPressed: () => Navigator.pop(context),
-                    child: const Text('Cancel', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                    child: const Text('Cancel',
+                        style: TextStyle(
+                            fontSize: 15, fontWeight: FontWeight.w600)),
                   ),
                 ],
               ),
@@ -4269,7 +4768,8 @@ class _ChangeWorkstationPinPage extends StatefulWidget {
   final String email;
 
   @override
-  State<_ChangeWorkstationPinPage> createState() => _ChangeWorkstationPinPageState();
+  State<_ChangeWorkstationPinPage> createState() =>
+      _ChangeWorkstationPinPageState();
 }
 
 class _ChangeWorkstationPinPageState extends State<_ChangeWorkstationPinPage> {
@@ -4303,7 +4803,9 @@ class _ChangeWorkstationPinPageState extends State<_ChangeWorkstationPinPage> {
       final bytes = utf8.encode(pin);
       final hash = sha256.convert(bytes).toString();
       browserLocalSet('healthos_workstation_pinhash', hash);
-      widget.api.logActivity('PIN Updated', 'Workstation 6-digit access PIN was securely updated.', type: 'security');
+      widget.api.logActivity(
+          'PIN Updated', 'Workstation 6-digit access PIN was securely updated.',
+          type: 'security');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -4345,7 +4847,8 @@ class _ChangeWorkstationPinPageState extends State<_ChangeWorkstationPinPage> {
                 children: [
                   const Text(
                     'Set Your 6-Digit Station PIN',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: _ink),
+                    style: TextStyle(
+                        fontSize: 20, fontWeight: FontWeight.w800, color: _ink),
                   ),
                   const SizedBox(height: 8),
                   Text(
@@ -4361,15 +4864,19 @@ class _ChangeWorkstationPinPageState extends State<_ChangeWorkstationPinPage> {
                     maxLength: 6,
                     decoration: InputDecoration(
                       labelText: 'New 6-Digit PIN *',
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                      border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8)),
                       prefixIcon: const Icon(Icons.lock_outline),
                       suffixIcon: IconButton(
-                        icon: Icon(_obscure ? Icons.visibility_off : Icons.visibility),
+                        icon: Icon(
+                            _obscure ? Icons.visibility_off : Icons.visibility),
                         onPressed: () => setState(() => _obscure = !_obscure),
                       ),
                     ),
                     validator: (v) {
-                      if (v == null || v.trim().length != 6 || int.tryParse(v.trim()) == null) {
+                      if (v == null ||
+                          v.trim().length != 6 ||
+                          int.tryParse(v.trim()) == null) {
                         return 'Enter exactly 6 digits';
                       }
                       return null;
@@ -4383,7 +4890,8 @@ class _ChangeWorkstationPinPageState extends State<_ChangeWorkstationPinPage> {
                     maxLength: 6,
                     decoration: InputDecoration(
                       labelText: 'Confirm 6-Digit PIN *',
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                      border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8)),
                       prefixIcon: const Icon(Icons.lock_reset),
                     ),
                     validator: (v) {
@@ -4401,21 +4909,31 @@ class _ChangeWorkstationPinPageState extends State<_ChangeWorkstationPinPage> {
                   FilledButton(
                     style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(48),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8)),
                     ),
                     onPressed: _saving ? null : _savePin,
                     child: _saving
-                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                        : const Text('Save 6-Digit PIN', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                                color: Colors.white, strokeWidth: 2))
+                        : const Text('Save 6-Digit PIN',
+                            style: TextStyle(
+                                fontSize: 16, fontWeight: FontWeight.bold)),
                   ),
                   const SizedBox(height: 12),
                   OutlinedButton(
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size.fromHeight(48),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8)),
                     ),
                     onPressed: () => Navigator.pop(context),
-                    child: const Text('Cancel', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                    child: const Text('Cancel',
+                        style: TextStyle(
+                            fontSize: 15, fontWeight: FontWeight.w600)),
                   ),
                 ],
               ),

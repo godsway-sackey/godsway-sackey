@@ -1,6 +1,6 @@
 import 'package:health_centre_app/gs_domain_common.dart';
 import 'package:health_centre_app/gs_patient_identity.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:test/test.dart';
 
 void main() {
   MpiPatientIdentity sampleIdentity({
@@ -84,7 +84,7 @@ void main() {
         sampleIdentity(key: 'person-3', nationalId: 'GHA-0003'),
       );
       final duplicateFolder = await client.linkFacilityIdentifier(
-        universalPersonKey: EntityId('person-3'),
+        universalPersonKey: const EntityId('person-3'),
         facilityId: 'facility-a',
         localIdentifier: 'folder-001',
       );

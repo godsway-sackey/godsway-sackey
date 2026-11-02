@@ -7,7 +7,9 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('HealthOS Clinical Terminology & Widget Tests', () {
-    test('HealthOsIcdDictionary searches accurately across ICD-10, ICD-11 and synonyms', () {
+    test(
+        'HealthOsIcdDictionary searches accurately across ICD-10, ICD-11 and synonyms',
+        () {
       final malaria = HealthOsIcdDictionary.search('B54');
       expect(malaria, isNotEmpty);
       expect(malaria.first.label, contains('Malaria'));
@@ -17,7 +19,8 @@ void main() {
       expect(urti, isNotEmpty);
       expect(urti.first.icd10, 'J06.9');
 
-      final pregnancy = HealthOsIcdDictionary.search('pre-eclampsia', category: 'pregnancy');
+      final pregnancy =
+          HealthOsIcdDictionary.search('pre-eclampsia', category: 'pregnancy');
       expect(pregnancy, isNotEmpty);
       expect(pregnancy.first.isReportable, isTrue);
 
@@ -37,7 +40,9 @@ void main() {
       expect(pcm.any((m) => m.name.contains('Tabs')), isTrue);
     });
 
-    testWidgets('HealthOsVitalField renders full-width and triggers DSS physiological alert when abnormal', (tester) async {
+    testWidgets(
+        'HealthOsVitalField renders full-width and triggers DSS physiological alert when abnormal',
+        (tester) async {
       double? enteredValue;
       await tester.pumpWidget(
         MaterialApp(
@@ -64,7 +69,9 @@ void main() {
       expect(enteredValue, 38.5);
     });
 
-    testWidgets('HealthOsEncounterOutcomeCard renders vertically with all action buttons and switches outcomes', (tester) async {
+    testWidgets(
+        'HealthOsEncounterOutcomeCard renders vertically with all action buttons and switches outcomes',
+        (tester) async {
       String currentOutcome = 'COMPLETED';
       bool completeCalled = false;
 
@@ -94,7 +101,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('CLINICAL OUTCOME & COMPLETION'), findsOneWidget);
-      expect(find.text('Discharged / Completed at CHPS Compound'), findsOneWidget);
+      expect(
+          find.text('Discharged / Completed at CHPS Compound'), findsOneWidget);
       expect(find.text('Referred to Higher Level Facility'), findsOneWidget);
       expect(find.text('Complete & Save Encounter'), findsOneWidget);
       expect(find.text('Save as Draft'), findsOneWidget);
@@ -105,7 +113,9 @@ void main() {
       expect(completeCalled, isTrue);
     });
 
-    testWidgets('HealthOsLicenceGate renders child when active and locks when expired', (tester) async {
+    testWidgets(
+        'HealthOsLicenceGate renders child when active and locks when expired',
+        (tester) async {
       bool renewed = false;
       await tester.pumpWidget(
         MaterialApp(
@@ -142,15 +152,19 @@ void main() {
 
       expect(find.text('Clinical Content Visible'), findsNothing);
       expect(find.text('Operational Period Concluded'), findsOneWidget);
-      expect(find.text('Patient Data Safely Encrypted & Backed Up'), findsOneWidget);
+      expect(find.text('Patient Data Safely Encrypted & Backed Up'),
+          findsOneWidget);
 
-      await tester.ensureVisible(find.text('Evaluation Mode: Extend 7 Days Now'));
+      await tester
+          .ensureVisible(find.text('Evaluation Mode: Extend 7 Days Now'));
       await tester.tap(find.text('Evaluation Mode: Extend 7 Days Now'));
       await tester.pumpAndSettle();
       expect(renewed, isTrue);
     });
 
-    testWidgets('HealthOsExchangeWorkspace renders module selection, generates encrypted package, and executes import merge without raw JSON leak', (tester) async {
+    testWidgets(
+        'HealthOsExchangeWorkspace renders module selection, generates encrypted package, and executes import merge without raw JSON leak',
+        (tester) async {
       bool exported = false;
       bool imported = false;
 
@@ -175,7 +189,8 @@ void main() {
                 expect(passcode.isNotEmpty, isTrue);
                 return '{"\$schema":"urn:healthos:exchange:encrypted:v1","encryptedPayload":"sample"}';
               },
-              onImportEncrypted: ({required encryptedPayload, required passcode}) async {
+              onImportEncrypted: (
+                  {required encryptedPayload, required passcode}) async {
                 imported = true;
                 return const MergeSummary(
                   patientsInserted: 2,
@@ -208,14 +223,17 @@ void main() {
       expect(find.text('Encrypted Package Ready to Share'), findsOneWidget);
       expect(find.text('Copy Encrypted Package'), findsOneWidget);
       // No raw JSON dump shown
-      expect(find.textContaining('JSON EXCHANGE PAYLOAD PREVIEW'), findsNothing);
+      expect(
+          find.textContaining('JSON EXCHANGE PAYLOAD PREVIEW'), findsNothing);
 
       // Switch to Import / Receive tab
       final importTab = find.text('Import / Receive');
       await tester.ensureVisible(importTab);
       await tester.tap(importTab);
       await tester.pumpAndSettle();
-      ScaffoldMessenger.of(tester.element(find.byType(HealthOsExchangeWorkspace))).hideCurrentSnackBar();
+      ScaffoldMessenger.of(
+              tester.element(find.byType(HealthOsExchangeWorkspace)))
+          .hideCurrentSnackBar();
       await tester.pumpAndSettle();
 
       expect(find.text('ENCRYPTED PACKAGE PAYLOAD'), findsOneWidget);
@@ -223,7 +241,8 @@ void main() {
 
       // Enter payload and passcode
       await tester.enterText(
-        find.widgetWithText(TextField, 'Paste encrypted exchange package here...'),
+        find.widgetWithText(
+            TextField, 'Paste encrypted exchange package here...'),
         '{"\$schema":"urn:healthos:exchange:encrypted:v1","encryptedPayload":"sample"}',
       );
       await tester.enterText(
@@ -237,20 +256,27 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(imported, isTrue);
-      expect(find.text('Records Successfully Merged & Deduplicated'), findsOneWidget);
+      expect(find.text('Records Successfully Merged & Deduplicated'),
+          findsOneWidget);
       expect(find.text('Patients Added'), findsOneWidget);
       expect(find.text('Duplicates Skipped'), findsOneWidget);
     });
 
-    testWidgets('HealthOsBmiCard calculates BMI and triggers WHO standard alerts', (tester) async {
+    testWidgets(
+        'HealthOsBmiCard calculates BMI and triggers WHO standard alerts',
+        (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        const MaterialApp(
           home: Scaffold(
             body: Column(
-              children: const [
-                HealthOsBmiCard(weightKg: 70.0, heightCm: 170.0), // BMI ~24.2 (Normal)
-                HealthOsBmiCard(weightKg: 95.0, heightCm: 170.0), // BMI ~32.9 (Obesity Class I)
-                HealthOsBmiCard(weightKg: 45.0, heightCm: 170.0), // BMI ~15.6 (Underweight)
+              children: [
+                HealthOsBmiCard(
+                    weightKg: 70.0, heightCm: 170.0), // BMI ~24.2 (Normal)
+                HealthOsBmiCard(
+                    weightKg: 95.0,
+                    heightCm: 170.0), // BMI ~32.9 (Obesity Class I)
+                HealthOsBmiCard(
+                    weightKg: 45.0, heightCm: 170.0), // BMI ~15.6 (Underweight)
               ],
             ),
           ),
@@ -260,7 +286,8 @@ void main() {
 
       expect(find.textContaining('BMI: 24.2 kg/m²'), findsOneWidget);
       expect(find.text('Normal Weight'), findsOneWidget);
-      expect(find.textContaining('Healthy body weight per WHO'), findsOneWidget);
+      expect(
+          find.textContaining('Healthy body weight per WHO'), findsOneWidget);
 
       expect(find.textContaining('BMI: 32.9 kg/m²'), findsOneWidget);
       expect(find.text('Obesity Class I'), findsOneWidget);
@@ -269,12 +296,14 @@ void main() {
       expect(find.text('Underweight'), findsOneWidget);
     });
 
-    testWidgets('HealthOsBmiCard supports dual-unit normalization (163 cm vs 1.63 m) and custom labelPrefix', (tester) async {
+    testWidgets(
+        'HealthOsBmiCard supports dual-unit normalization (163 cm vs 1.63 m) and custom labelPrefix',
+        (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
+        const MaterialApp(
           home: Scaffold(
             body: Column(
-              children: const [
+              children: [
                 // Entered as 163 cm (User screenshot case)
                 HealthOsBmiCard(
                   weightKg: 72.0,
@@ -299,7 +328,9 @@ void main() {
       expect(find.text('Overweight'), findsNWidgets(2));
     });
 
-    testWidgets('HealthOsComplaintSearchPicker singleSelect mode allows selecting single chief complaint', (tester) async {
+    testWidgets(
+        'HealthOsComplaintSearchPicker singleSelect mode allows selecting single chief complaint',
+        (tester) async {
       List<String> selected = [];
       await tester.pumpWidget(
         MaterialApp(
@@ -314,13 +345,15 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Search & select primary chief complaint'), findsOneWidget);
+      expect(
+          find.text('Search & select primary chief complaint'), findsOneWidget);
 
       await tester.tap(find.text('Search & select primary chief complaint'));
       await tester.pumpAndSettle();
 
       expect(find.text('Select Primary Chief Complaint'), findsOneWidget);
-      expect(find.text('Done (0 selected)'), findsNothing); // Done button hidden in single-select
+      expect(find.text('Done (0 selected)'),
+          findsNothing); // Done button hidden in single-select
 
       await tester.tap(find.text('Fever and chills'));
       await tester.pumpAndSettle();
@@ -328,7 +361,9 @@ void main() {
       expect(selected, ['Fever and chills']);
     });
 
-    testWidgets('HealthOsMpiBanner displays read-only patient demographic labels', (tester) async {
+    testWidgets(
+        'HealthOsMpiBanner displays read-only patient demographic labels',
+        (tester) async {
       await tester.pumpWidget(
         MaterialApp(
           theme: HealthOSTheme.godsway(),
@@ -359,5 +394,3 @@ void main() {
     });
   });
 }
-
-

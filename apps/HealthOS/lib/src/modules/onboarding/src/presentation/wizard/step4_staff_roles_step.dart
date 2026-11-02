@@ -213,7 +213,7 @@ class _Step4StaffRolesStepState extends State<Step4StaffRolesStep> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          OnboardingHeader(
+          const OnboardingHeader(
             step: 4,
             title: 'Staff Roster & Professional Roles',
             subtitle:

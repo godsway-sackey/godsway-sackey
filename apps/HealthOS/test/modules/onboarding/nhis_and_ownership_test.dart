@@ -50,8 +50,10 @@ void main() {
     await tester.pumpAndSettle();
 
     // Verify presence of the two separate dropdown fields
-    expect(find.byKey(const Key('dropdown_nhis_classification')), findsOneWidget);
-    expect(find.byKey(const Key('dropdown_facility_ownership')), findsOneWidget);
+    expect(
+        find.byKey(const Key('dropdown_nhis_classification')), findsOneWidget);
+    expect(
+        find.byKey(const Key('dropdown_facility_ownership')), findsOneWidget);
     expect(find.text('NHIS Classification'), findsOneWidget);
     expect(find.text('Ownership'), findsOneWidget);
 
@@ -98,7 +100,7 @@ void main() {
   testWidgets(
       'FacilityAdminWorkspace NHIS tab displays both classification and ownership, and allows inline editing',
       (tester) async {
-    final admin = StaffMember(
+    final admin = const StaffMember(
       id: 'admin-1',
       name: 'Victoria Mensah',
       username: 'vmensah',
@@ -180,7 +182,8 @@ void main() {
     expect(find.text('Government'), findsOneWidget);
 
     // Verify persisted in service
-    expect(OnboardingService.instance.nhisConfig.claimsClassification, 'Health Centre');
+    expect(OnboardingService.instance.nhisConfig.claimsClassification,
+        'Health Centre');
     expect(OnboardingService.instance.nhisConfig.ownership, 'Government');
   });
 }

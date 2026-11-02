@@ -17,7 +17,8 @@ void main() {
     pmtct: false,
   );
 
-  test('Form A: 11 registrants + 4 subsequent visits = 15 ANC attendances; '
+  test(
+      'Form A: 11 registrants + 4 subsequent visits = 15 ANC attendances; '
       'age and trimester disaggregate only the 11 registrants', () {
     const ages = [13, 16, 22, 27, 32, 37, 25, 19, 30, 21, 34];
     const trimesters = [1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3];
@@ -92,14 +93,16 @@ void main() {
     for (final key in [...ageIndicators, ...trimesterIndicators]) {
       final ids = report.indicatorValues[key]!.sourceEventIds.toSet();
       expect(ids.difference(bookingIds), isEmpty,
-          reason: 'Registration disaggregations must exclude follow-up visits: $key');
+          reason:
+              'Registration disaggregations must exclude follow-up visits: $key');
       expect(ids.intersection(visitIds), isEmpty);
     }
   });
 
-  test('Form A: a subsequent visit from a pregnancy booked earlier is '
+  test(
+      'Form A: a subsequent visit from a pregnancy booked earlier is '
       'attendance, not a new registration or age/trimester entry', () {
-    final earlierBooking = AncBookingRecord(
+    final earlierBooking = const AncBookingRecord(
       id: 'older-booking',
       facilityId: 'synthetic-chps',
       patientId: 'synthetic-mother',
@@ -111,7 +114,7 @@ void main() {
       trimesterAtRegistration: 2,
     ).toRchRecord();
 
-    final returnVisit = AncSubsequentVisitRecord(
+    final returnVisit = const AncSubsequentVisitRecord(
       id: 'october-followup',
       facilityId: 'synthetic-chps',
       patientId: 'synthetic-mother',
@@ -133,6 +136,7 @@ void main() {
     expect(value('antenatal.indicators.registrants'), 0);
     expect(value('antenatal.indicators.attendances'), 1);
     expect(value('antenatal_profile.ageMotherAtRegistration.age20_24'), 0);
-    expect(value('antenatal.durationPregnancyAtRegistration.second_trimester'), 0);
+    expect(
+        value('antenatal.durationPregnancyAtRegistration.second_trimester'), 0);
   });
 }

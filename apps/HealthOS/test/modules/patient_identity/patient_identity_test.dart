@@ -1,13 +1,13 @@
 import 'package:health_centre_app/gs_domain_common.dart';
 import 'package:health_centre_app/gs_patient_identity.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:test/test.dart';
 
 void main() {
   group('MpiPatientIdentity', () {
     test('serializes and deserializes cleanly', () {
       final dob = DateTime.utc(1990, 5, 12);
       final id = MpiPatientIdentity(
-        universalPersonKey: EntityId('PER-001'),
+        universalPersonKey: const EntityId('PER-001'),
         nationalId: 'GHA-123456789-1',
         givenName: 'Kofi',
         familyName: 'Mensah',
@@ -28,7 +28,8 @@ void main() {
   });
 
   group('MockMpiClient', () {
-    test('creates offline temporary identity and supports retrieval and search', () async {
+    test('creates offline temporary identity and supports retrieval and search',
+        () async {
       final client = MockMpiClient();
 
       final offlinePerson = client.createTemporaryOfflineIdentity(
@@ -39,10 +40,12 @@ void main() {
       );
 
       expect(offlinePerson.isTemporaryOffline, isTrue);
-      expect(offlinePerson.universalPersonKey.value, startsWith('OFFLINE-PERSON-'));
+      expect(offlinePerson.universalPersonKey.value,
+          startsWith('OFFLINE-PERSON-'));
 
       // Search by phone
-      final searchResult = await client.searchOrMatch(phoneNumber: '+233201111111');
+      final searchResult =
+          await client.searchOrMatch(phoneNumber: '+233201111111');
       expect(searchResult.isSuccess, isTrue);
       expect(searchResult.valueOrNull!.length, equals(1));
       expect(searchResult.valueOrNull!.first.fullName, equals('Ama Serwaa'));
