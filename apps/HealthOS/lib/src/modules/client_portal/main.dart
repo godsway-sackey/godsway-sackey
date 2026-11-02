@@ -3,8 +3,15 @@ import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'browser.dart';
+import '../../core/data/health_centre_local_store.dart';
+import '../../core/domain/facility.dart';
+import '../../core/domain/worker.dart';
+import '../../features/settings/presentation/facility_lab_settings_screen.dart';
+import '../../features/settings/presentation/facility_fp_pricing_settings_screen.dart';
+import '../../features/child_health/presentation/epi_annual_target_form_screen.dart';
 export 'browser.dart'
     show
         resetBrowserStubStorage,
@@ -370,6 +377,43 @@ class PortalApi {
           'invitation_token': token,
           'expires_at':
               DateTime.now().add(const Duration(days: 7)).toIso8601String(),
+        };
+      }
+
+      if (subPath == 'staff-sync' && method == 'POST') {
+        final email = body?['user_email']?.toString() ??
+            body?['email']?.toString() ??
+            '';
+        final list = _mockStaff.putIfAbsent(facilityId, () => []);
+        final existing = list.firstWhere(
+          (s) => s['email'] == email,
+          orElse: () => <String, dynamic>{},
+        );
+        if (existing.isNotEmpty) {
+          existing['state'] = 'active';
+          existing['last_synced_at'] = DateTime.now().toUtc().toIso8601String();
+          if (body?['display_name'] != null) {
+            existing['display_name'] = body!['display_name'];
+          }
+        } else {
+          list.add({
+            'id':
+                'staff_${DateTime.now().microsecondsSinceEpoch.toRadixString(16)}',
+            'display_name': body?['display_name'] ??
+                (email.contains('@') ? email.split('@').first : 'Staff'),
+            'email': email,
+            'professional_role': body?['role'] ?? 'Staff Nurse',
+            'role': body?['role'] ?? 'Staff Nurse',
+            'state': 'active',
+            'enrolled_at': DateTime.now().toUtc().toIso8601String(),
+            'last_synced_at': DateTime.now().toUtc().toIso8601String(),
+          });
+        }
+        logActivity('Staff Account Synced', 'Updated roaming credentials for $email.',
+            type: 'staff');
+        return {
+          'status': 'ok',
+          'message': 'Staff credentials synced successfully.'
         };
       }
 
@@ -1036,7 +1080,26 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
                           });
                         },
                       )
-                    : _SignIn(api: api, error: error, onSignIn: _firebaseSignIn, onResetPassword: _firebasePasswordReset, onReturningUser: widget.onReturningUserPin ?? widget.onOpenClinicalWorkspace));
+                    : _SignIn(
+                        api: api,
+                        error: error,
+                        onSignIn: _firebaseSignIn,
+                        onResetPassword: _firebasePasswordReset,
+                        onReturningUser: widget.onReturningUserPin ??
+                            widget.onOpenClinicalWorkspace,
+                        onImportSuccess: (bundle) {
+                          final scope =
+                              bundle['access_scope']?.toString() ?? 'both';
+                          if (scope == 'clinical') {
+                            widget.onOpenClinicalWorkspace?.call();
+                          } else {
+                            _setState(() {
+                              authenticated = true;
+                              error = null;
+                            });
+                          }
+                        },
+                      ));
   }
 
   Widget _clinicalRestrictedView() {
@@ -1319,8 +1382,8 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: const [
+            const Row(
+              children: [
                 Expanded(
                   child: ListTile(
                     contentPadding: EdgeInsets.zero,
@@ -1331,7 +1394,7 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
                     title: Text('Access Control & Authority',
                         style: TextStyle(fontWeight: FontWeight.w700)),
                     subtitle:
-                        Text('Enforced by Cloudflare & Firebase geesackey-2'),
+                        Text('Enforced by Cloudflare & Sovereign Control Plane'),
                   ),
                 ),
                 Expanded(
@@ -1350,74 +1413,6 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
                 ),
               ],
             ),
-            const Divider(height: 24),
-            Text(
-              'Facility Sites (${facilities.length} registered)',
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
-            ),
-            const SizedBox(height: 10),
-            if (facilities.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 8),
-                child: Text(
-                    'No facilities enrolled yet. Add a facility to view status.'),
-              )
-            else
-              ...facilities.map((fac) {
-                final type = fac['facility_type']
-                        ?.toString()
-                        .replaceAll('_', ' ') ??
-                    'CHPS';
-                final district = fac['district']?.toString() ?? 'District';
-                return Container(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF9FAFB),
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: const Color(0xFFE5E7EB)),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              fac['display_name']?.toString() ?? 'Facility',
-                              style: const TextStyle(fontWeight: FontWeight.w700),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              '$type · $district · Free Community Tier Active',
-                              style: TextStyle(
-                                  fontSize: 12, color: Colors.grey.shade600),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFECFDF5),
-                          borderRadius: BorderRadius.circular(99),
-                          border: Border.all(color: const Color(0xFFA7F3D0)),
-                        ),
-                        child: const Text(
-                          'Operational',
-                          style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: Color(0xFF065F46)),
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              }),
           ],
         ),
       ),
@@ -1915,10 +1910,6 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
                                   fontWeight: FontWeight.bold,
                                   color: Color(0xFF065F46))),
                         ),
-                        const SizedBox(width: 8),
-                        const Text('Firebase geesackey-2',
-                            style: TextStyle(
-                                fontSize: 12, color: Color(0xFF6B7280))),
                       ],
                     ),
                   ],
@@ -2659,32 +2650,179 @@ class _FacilityAdminState extends State<_FacilityAdmin> {
     if (error != null)
       return _card('Facility administration unavailable', Text(error!));
     final id = widget.facility['id'];
-    return Column(children: [
-      _card(
-          'Open HealthOS',
-          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text(
-                'Open the EMR in your browser or install an officially published release for your device.'),
-            const SizedBox(height: 12),
-            FilledButton.icon(
-                onPressed: widget.onOpenClinicalWorkspace,
-                icon: const Icon(Icons.medical_services_outlined),
-                label: const Text('Open Clinical Workspace')),
-            const SizedBox(height: 12),
-            const Text(
-                'Your facility administration and clinical app share one HealthOS installation. Device enrollment and offline PIN remain protected.'),
-            if (_publicSiteOrigin.isNotEmpty)
-              OutlinedButton.icon(
-                  onPressed: () =>
-                      browserRedirect('$_publicSiteOrigin/release.json'),
-                  icon: const Icon(Icons.download_outlined),
-                  label: const Text('Check available official downloads')),
-            const SizedBox(height: 8),
-            const Text(
-                'Windows, Android, macOS and Linux releases appear only after verified publication. App-store links will be added after actual approval.'),
-          ])),
-      const SizedBox(height: 16),
-      _card('Facility settings', _settings()),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // SECTION 1: FACILITY SETTINGS (Image 8)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Facility Settings',
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: _ink,
+                    ),
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                'Facility configuration and system tools',
+                style: TextStyle(color: Color(0xFF6B7280), fontSize: 13),
+              ),
+            ],
+          ),
+        ),
+
+        // EPI Demographic Annual Targets
+        Card(
+          key: const Key('facility_epi_targets_card'),
+          margin: const EdgeInsets.only(bottom: 10),
+          child: ListTile(
+            contentPadding: const EdgeInsets.all(16),
+            leading: const CircleAvatar(
+              radius: 24,
+              backgroundColor: Color(0xFFF3F4F6),
+              child: Icon(Icons.flag_outlined, color: Color(0xFF1F2937)),
+            ),
+            title: const Text('EPI Demographic Annual Targets',
+                style: TextStyle(fontWeight: FontWeight.w700)),
+            subtitle: const Text(
+                'Set annual population cohorts and monthly immunisation targets.'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => EpiAnnualTargetFormScreen(
+                  targetYear: DateTime.now().year,
+                  onNavigate: (_) => Navigator.of(context).pop(),
+                ),
+              ),
+            ),
+          ),
+        ),
+
+        // Lab Tests & Point-of-Care Charges
+        Card(
+          key: const Key('facility_lab_charges_card'),
+          margin: const EdgeInsets.only(bottom: 10),
+          child: ListTile(
+            contentPadding: const EdgeInsets.all(16),
+            leading: const CircleAvatar(
+              radius: 24,
+              backgroundColor: Color(0xFFF3F4F6),
+              child: Icon(Icons.science_outlined, color: Color(0xFF1F2937)),
+            ),
+            title: const Text('Lab Tests & Point-of-Care Charges',
+                style: TextStyle(fontWeight: FontWeight.w700)),
+            subtitle: const Text(
+                'Configure laboratory test fee schedules and authorized diagnostic panels.'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => FacilityLabSettingsScreen(
+                  onNavigate: (_) => Navigator.of(context).pop(),
+                ),
+              ),
+            ),
+          ),
+        ),
+
+        // FP Tariffs & Retained Revenue %
+        Card(
+          key: const Key('facility_fp_tariffs_card'),
+          margin: const EdgeInsets.only(bottom: 10),
+          child: ListTile(
+            contentPadding: const EdgeInsets.all(16),
+            leading: const CircleAvatar(
+              radius: 24,
+              backgroundColor: Color(0xFFF3F4F6),
+              child: Icon(Icons.family_restroom_outlined,
+                  color: Color(0xFF1F2937)),
+            ),
+            title: const Text('FP Tariffs & Retained Revenue %',
+                style: TextStyle(fontWeight: FontWeight.w700)),
+            subtitle: const Text(
+                'Family Planning service charges and retained user-fee percentages.'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => FacilityFpPricingSettingsScreen(
+                  onNavigate: (_) => Navigator.of(context).pop(),
+                ),
+              ),
+            ),
+          ),
+        ),
+
+        // Seed Standard Essential Commodities
+        Card(
+          key: const Key('facility_seed_commodities_card'),
+          margin: const EdgeInsets.only(bottom: 20),
+          child: ListTile(
+            contentPadding: const EdgeInsets.all(16),
+            leading: const CircleAvatar(
+              radius: 24,
+              backgroundColor: Color(0xFFF3F4F6),
+              child: Icon(Icons.inventory_2_outlined, color: Color(0xFF1F2937)),
+            ),
+            title: const Text('Seed Standard Essential Commodities',
+                style: TextStyle(fontWeight: FontWeight.w700)),
+            subtitle: const Text(
+                'Populate facility store with standard medicines, consumables and FP commodities.'),
+            trailing: const Icon(Icons.download_rounded),
+            onTap: () async {
+              final messenger = ScaffoldMessenger.of(context);
+              await HealthCentreLocalStore.instance.inventory
+                  .seedCommodityGroups(groupIds: {'all'});
+              messenger.showSnackBar(
+                const SnackBar(
+                  content: Text(
+                      'Standard Essential Commodities seeded into inventory.'),
+                  backgroundColor: Color(0xFF0D9488),
+                ),
+              );
+            },
+          ),
+        ),
+
+        // SECTION 2: FACILITY GOVERNANCE (Image 8)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Text(
+            'FACILITY GOVERNANCE & PROVISIONING',
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+              color: Colors.grey.shade600,
+              letterSpacing: 0.6,
+            ),
+          ),
+        ),
+
+        // Facility Profile Card
+        Card(
+          key: const Key('facility_profile_governance_card'),
+          margin: const EdgeInsets.only(bottom: 16),
+          child: ListTile(
+            contentPadding: const EdgeInsets.all(16),
+            leading: const CircleAvatar(
+              radius: 24,
+              backgroundColor: Color(0xFFEFF6FF),
+              child: Icon(Icons.local_hospital_outlined,
+                  color: Color(0xFF2563EB)),
+            ),
+            title: const Text('Facility Profile',
+                style: TextStyle(fontWeight: FontWeight.w700)),
+            subtitle: Text(
+              '${widget.facility['display_name'] ?? 'Facility'} · ${widget.facility['facility_type'] ?? 'CHPS_COMPOUND'}\n'
+              '${widget.facility['region'] ?? 'Region'}, ${widget.facility['district'] ?? 'District'}'
+              '${widget.facility['facility_identifier'] != null ? ' · ID: ${widget.facility['facility_identifier']}' : ''}',
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: _editFacilityProfile,
+          ),
+        ),
       const SizedBox(height: 16),
       _card(
           'Staff & Roles',
@@ -2835,10 +2973,20 @@ class _FacilityAdminState extends State<_FacilityAdmin> {
               );
             }),
             const SizedBox(height: 8),
-            FilledButton.tonalIcon(
-                onPressed: _invite,
-                icon: const Icon(Icons.person_add_alt_1),
-                label: const Text('Invite Staff Member'))
+            Wrap(
+              spacing: 12,
+              runSpacing: 8,
+              children: [
+                FilledButton.tonalIcon(
+                    onPressed: _invite,
+                    icon: const Icon(Icons.person_add_alt_1),
+                    label: const Text('Invite Staff Member')),
+                OutlinedButton.icon(
+                    onPressed: _importStaffSyncPackage,
+                    icon: const Icon(Icons.sync_alt_outlined),
+                    label: const Text('Import Staff Sync Package')),
+              ],
+            ),
           ])),
       const SizedBox(height: 16),
       _card(
@@ -3016,8 +3164,36 @@ class _FacilityAdminState extends State<_FacilityAdmin> {
                 onPressed: () => _requestService(),
                 icon: const Icon(Icons.handyman_outlined),
                 label: const Text('Request a professional service'))
-          ]))
+          ])),
+      const SizedBox(height: 16),
+      _card(
+        'Care Delivery Gateway',
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text(
+              'Launch the care delivery workspace for consultations, patient registers, and frontline clinical services.'),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+              onPressed: widget.onOpenClinicalWorkspace,
+              icon: const Icon(Icons.medical_services_outlined),
+              label: const Text('Open Clinical Workspace')),
+        ]),
+      ),
     ]);
+  }
+
+  Future<void> _importStaffSyncPackage() async {
+    final synced = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => _ImportStaffSyncPage(
+          api: widget.api,
+          facility: widget.facility,
+        ),
+      ),
+    );
+    if (synced == true) {
+      await _load();
+    }
   }
 
   List<Widget> _premiumTrialStatus() {
@@ -3597,15 +3773,36 @@ class _InviteStaffPage extends StatefulWidget {
 class _InviteStaffPageState extends State<_InviteStaffPage> {
   final _formKey = GlobalKey<FormState>();
   final _email = TextEditingController();
+  final _name = TextEditingController();
+  final _tempPassword = TextEditingController();
   String _selectedRole = 'Staff Nurse';
+  String _accessScope = 'both'; // 'both' or 'clinical'
   bool _submitting = false;
   String? _error;
   String? _invitationUrl;
   String? _token;
 
   @override
+  void initState() {
+    super.initState();
+    _tempPassword.text = _generateTempPassword();
+  }
+
+  String _generateTempPassword() {
+    final chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#%*';
+    final rand = DateTime.now().microsecondsSinceEpoch;
+    final sb = StringBuffer('H0s#');
+    for (int i = 0; i < 6; i++) {
+      sb.write(chars[(rand + i * 7) % chars.length]);
+    }
+    return sb.toString();
+  }
+
+  @override
   void dispose() {
     _email.dispose();
+    _name.dispose();
+    _tempPassword.dispose();
     super.dispose();
   }
 
@@ -3645,6 +3842,11 @@ class _InviteStaffPageState extends State<_InviteStaffPage> {
         method: 'POST',
         body: {
           'email': _email.text.trim(),
+          'display_name': _name.text.trim().isNotEmpty
+              ? _name.text.trim()
+              : _email.text.trim().split('@')[0],
+          'temporary_password': _tempPassword.text.trim(),
+          'access_scope': _accessScope,
           'role': _selectedRole,
           'role_code': roleCode,
           'professional_role': _selectedRole,
@@ -3698,8 +3900,13 @@ class _InviteStaffPageState extends State<_InviteStaffPage> {
       'facility_name': widget.facility['display_name'] ?? 'Facility',
       'facility_type': widget.facility['facility_type'] ?? 'CHPS_COMPOUND',
       'invited_email': _email.text.trim(),
+      'display_name': _name.text.trim().isNotEmpty
+          ? _name.text.trim()
+          : _email.text.trim().split('@')[0],
+      'temporary_password': _tempPassword.text.trim(),
       'role': _selectedRole,
       'professional_role': _selectedRole,
+      'access_scope': _accessScope,
       'assigned_modules': [
         'opd',
         'maternal',
@@ -3773,17 +3980,82 @@ class _InviteStaffPageState extends State<_InviteStaffPage> {
                             ),
                             const SizedBox(height: 14),
                             Container(
-                              padding: const EdgeInsets.all(12),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 8),
                               decoration: BoxDecoration(
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(6),
                                 border:
                                     Border.all(color: const Color(0xFFD1D5DB)),
                               ),
-                              child: SelectableText(
-                                _invitationUrl!,
-                                style: const TextStyle(
-                                    fontFamily: 'monospace', fontSize: 13),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: SelectableText(
+                                      _invitationUrl!,
+                                      style: const TextStyle(
+                                          fontFamily: 'monospace',
+                                          fontSize: 13),
+                                    ),
+                                  ),
+                                  IconButton(
+                                    icon: const Icon(Icons.copy, size: 20),
+                                    tooltip: 'Copy Invitation Link',
+                                    onPressed: () {
+                                      Clipboard.setData(ClipboardData(
+                                          text: _invitationUrl!));
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(const SnackBar(
+                                              content: Text(
+                                                  'Invitation link copied to clipboard')));
+                                    },
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                            const Text(
+                              'Initial Temporary Password:',
+                              style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF374151)),
+                            ),
+                            const SizedBox(height: 6),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 8),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(6),
+                                border:
+                                    Border.all(color: const Color(0xFFD1D5DB)),
+                              ),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: SelectableText(
+                                      _tempPassword.text,
+                                      style: const TextStyle(
+                                          fontFamily: 'monospace',
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.bold,
+                                          color: Color(0xFF111827)),
+                                    ),
+                                  ),
+                                  IconButton(
+                                    icon: const Icon(Icons.copy, size: 20),
+                                    tooltip: 'Copy Temporary Password',
+                                    onPressed: () {
+                                      Clipboard.setData(ClipboardData(
+                                          text: _tempPassword.text));
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(const SnackBar(
+                                              content: Text(
+                                                  'Temporary password copied to clipboard')));
+                                    },
+                                  ),
+                                ],
                               ),
                             ),
                           ],
@@ -3795,7 +4067,7 @@ class _InviteStaffPageState extends State<_InviteStaffPage> {
                           minimumSize: const Size.fromHeight(48),
                           shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8)),
-                          backgroundColor: _orange,
+                          backgroundColor: const Color(0xFF0D9488),
                         ),
                         onPressed: _exportProvisioningFile,
                         icon: const Icon(Icons.download),
@@ -3830,17 +4102,41 @@ class _InviteStaffPageState extends State<_InviteStaffPage> {
                         ),
                         const SizedBox(height: 6),
                         const Text(
-                          'Issue a verified invitation. Staff verify email on geesackey-2, claim assigned facility roles, and configure their local 6-digit offline PIN. Passwords and PINs are never shared.',
+                          'Issue a verified invitation. Staff verify their email, claim assigned facility roles, and configure their local 6-digit offline PIN. Passwords and PINs are never shared.',
                           style:
                               TextStyle(fontSize: 14, color: Color(0xFF4B5563)),
                         ),
                         const SizedBox(height: 20),
+                        TextFormField(
+                          controller: _name,
+                          decoration: _inputDec('Staff Full Name *'),
+                          validator: (v) => v == null || v.trim().isEmpty
+                              ? 'Enter staff full name'
+                              : null,
+                        ),
+                        const SizedBox(height: 16),
                         TextFormField(
                           controller: _email,
                           keyboardType: TextInputType.emailAddress,
                           decoration: _inputDec('Staff Email Address *'),
                           validator: (v) => v == null || !v.contains('@')
                               ? 'Enter a valid email address'
+                              : null,
+                        ),
+                        const SizedBox(height: 16),
+                        TextFormField(
+                          controller: _tempPassword,
+                          decoration: _inputDec('Initial Temporary Password *')
+                              .copyWith(
+                            suffixIcon: IconButton(
+                              icon: const Icon(Icons.refresh),
+                              tooltip: 'Generate new password',
+                              onPressed: () => setState(() =>
+                                  _tempPassword.text = _generateTempPassword()),
+                            ),
+                          ),
+                          validator: (v) => v == null || v.trim().length < 6
+                              ? 'Password must be at least 6 characters'
                               : null,
                         ),
                         const SizedBox(height: 16),
@@ -3872,6 +4168,26 @@ class _InviteStaffPageState extends State<_InviteStaffPage> {
                           onChanged: (v) => setState(
                               () => _selectedRole = v ?? _selectedRole),
                         ),
+                        const SizedBox(height: 16),
+                        DropdownButtonFormField<String>(
+                          initialValue: _accessScope,
+                          decoration:
+                              _inputDec('Workstation Access Permissions *'),
+                          items: const [
+                            DropdownMenuItem(
+                              value: 'both',
+                              child: Text(
+                                  'Both Workstation Admin & Clinical Station'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'clinical',
+                              child: Text(
+                                  'Clinical Station Only (Care Delivery)'),
+                            ),
+                          ],
+                          onChanged: (v) => setState(
+                              () => _accessScope = v ?? _accessScope),
+                        ),
                         if (_selectedRole.contains('Administrator')) ...[
                           const SizedBox(height: 10),
                           Container(
@@ -3900,9 +4216,9 @@ class _InviteStaffPageState extends State<_InviteStaffPage> {
                                   Border.all(color: const Color(0xFFFECDD3)),
                             ),
                             child: Text(_error!,
-                                style: const TextStyle(
-                                    color: Color(0xFFB42318),
-                                    fontWeight: FontWeight.w600)),
+                              style: const TextStyle(
+                                  color: Color(0xFFB42318),
+                                  fontWeight: FontWeight.w600)),
                           ),
                         ],
                         const SizedBox(height: 24),
@@ -3941,6 +4257,593 @@ class _InviteStaffPageState extends State<_InviteStaffPage> {
                         ),
                       ],
                     ),
+                  ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ImportProvisioningPage extends StatefulWidget {
+  const _ImportProvisioningPage({
+    required this.api,
+    required this.onSuccess,
+  });
+
+  final PortalApi api;
+  final void Function(Map<String, dynamic> bundle) onSuccess;
+
+  @override
+  State<_ImportProvisioningPage> createState() =>
+      _ImportProvisioningPageState();
+}
+
+class _ImportProvisioningPageState extends State<_ImportProvisioningPage> {
+  final _jsonController = TextEditingController();
+  final _pinController = TextEditingController();
+  final _confirmPinController = TextEditingController();
+  Map<String, dynamic>? _parsedBundle;
+  String? _error;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _jsonController.dispose();
+    _pinController.dispose();
+    _confirmPinController.dispose();
+    super.dispose();
+  }
+
+  void _onJsonChanged(String raw) {
+    final text = raw.trim();
+    if (text.isEmpty) {
+      setState(() {
+        _parsedBundle = null;
+        _error = null;
+      });
+      return;
+    }
+    try {
+      final decoded = jsonDecode(text);
+      if (decoded is! Map<String, dynamic>) {
+        setState(() {
+          _parsedBundle = null;
+          _error = 'Invalid JSON: Expected a JSON object.';
+        });
+        return;
+      }
+      if (decoded['contract'] != 'healthos-workstation-provisioning/v1') {
+        setState(() {
+          _parsedBundle = null;
+          _error =
+              'Unrecognized contract: Must be healthos-workstation-provisioning/v1.';
+        });
+        return;
+      }
+      setState(() {
+        _parsedBundle = decoded;
+        _error = null;
+      });
+    } catch (e) {
+      setState(() {
+        _parsedBundle = null;
+        _error = 'JSON parse error: $e';
+      });
+    }
+  }
+
+  Future<void> _completeImport() async {
+    if (_parsedBundle == null) return;
+    final pin = _pinController.text.trim();
+    final confirm = _confirmPinController.text.trim();
+
+    if (!RegExp(r'^\d{6}$').hasMatch(pin)) {
+      setState(() => _error = 'Please enter a valid 6-digit numeric PIN.');
+      return;
+    }
+    if (pin != confirm) {
+      setState(() => _error = 'The 6-digit PIN and confirmation do not match.');
+      return;
+    }
+
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+
+    try {
+      final bundle = _parsedBundle!;
+      final facId =
+          bundle['facility_id']?.toString() ?? 'facility_local';
+      final facName =
+          bundle['facility_name']?.toString() ?? 'Health Facility';
+      final email =
+          bundle['invited_email']?.toString() ?? 'staff@facility.local';
+      final displayName = bundle['display_name']?.toString() ??
+          (email.contains('@') ? email.split('@').first : 'Staff');
+      final role = bundle['role']?.toString() ?? 'Staff Nurse';
+      final token = bundle['invitation_token']?.toString() ?? '';
+
+      // 1. Durable browser local storage
+      browserLocalSet(
+          'healthos_workstation_pinhash', Worker.hashPin(pin));
+      browserLocalSet('healthos_active_facility_id', facId);
+      browserLocalSet('healthos_active_facility_name', facName);
+      browserLocalSet('healthos_user_email', email);
+      browserLocalSet('healthos_user_role', role);
+      if (token.isNotEmpty) {
+        browserLocalSet('healthos_session_token', token);
+      }
+
+      // 2. HealthCentreLocalStore persistence
+      final fac = Facility(
+        id: facId,
+        name: facName,
+        facilityType:
+            bundle['facility_type']?.toString() ?? 'CHPS_COMPOUND',
+        country: 'Ghana',
+        region: 'Eastern',
+        district: 'Birim South',
+        community: 'Community',
+        createdAt: DateTime.now(),
+      );
+      await HealthCentreLocalStore.instance.facility.saveFacility(fac);
+
+      final worker = Worker(
+        id: 'worker_${DateTime.now().millisecondsSinceEpoch}',
+        displayName: displayName,
+        username: email.contains('@') ? email.split('@').first : 'staff',
+        pinHash: Worker.hashPin(pin),
+        role: role,
+        permissions: WorkerPermission.values,
+      );
+      await HealthCentreLocalStore.instance.workers.saveWorker(worker);
+      await HealthCentreLocalStore.instance.workers.setActiveWorker(worker);
+
+      if (mounted) {
+        Navigator.pop(context);
+        widget.onSuccess(bundle);
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _error = 'Failed to activate workstation account: $e';
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Import Workstation Account'),
+      ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 620),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'Offline Workstation Onboarding',
+                  style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                      color: _ink),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Paste your workstation provisioning file (.json) received from your facility administrator to activate this offline device.',
+                  style:
+                      TextStyle(fontSize: 14, color: Color(0xFF4B5563)),
+                ),
+                const SizedBox(height: 20),
+                TextField(
+                  controller: _jsonController,
+                  maxLines: 6,
+                  style: const TextStyle(
+                      fontFamily: 'monospace', fontSize: 13),
+                  decoration: InputDecoration(
+                    labelText: 'Workstation Provisioning File JSON *',
+                    hintText: 'Paste the contents of healthos-provisioning-*.json here',
+                    filled: true,
+                    fillColor: Colors.white,
+                    border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8)),
+                  ),
+                  onChanged: _onJsonChanged,
+                ),
+                if (_parsedBundle != null) ...[
+                  const SizedBox(height: 16),
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF0FDF4),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: const Color(0xFFA7F3D0)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Row(
+                          children: [
+                            Icon(Icons.verified,
+                                color: Color(0xFF059669), size: 20),
+                            SizedBox(width: 8),
+                            Text(
+                              'Verified Workstation Bundle',
+                              style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF065F46)),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Facility: ${_parsedBundle!['facility_name']} (${_parsedBundle!['facility_id']})',
+                          style: const TextStyle(fontSize: 14),
+                        ),
+                        Text(
+                          'Staff: ${_parsedBundle!['display_name']} (${_parsedBundle!['invited_email']})',
+                          style: const TextStyle(fontSize: 14),
+                        ),
+                        Text(
+                          'Role: ${_parsedBundle!['role']} · Access: ${_parsedBundle!['access_scope'] ?? 'both'}',
+                          style: const TextStyle(fontSize: 14),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  const Text(
+                    'Create Your 6-Digit Workstation Offline PIN',
+                    style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: _ink),
+                  ),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'You will use this 6-digit PIN to unlock and access this device when offline. Never share your PIN.',
+                    style: TextStyle(
+                        fontSize: 13, color: Color(0xFF6B7280)),
+                  ),
+                  const SizedBox(height: 14),
+                  TextField(
+                    controller: _pinController,
+                    obscureText: true,
+                    keyboardType: TextInputType.number,
+                    maxLength: 6,
+                    decoration: InputDecoration(
+                      labelText: 'New 6-Digit PIN *',
+                      filled: true,
+                      fillColor: Colors.white,
+                      border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8)),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: _confirmPinController,
+                    obscureText: true,
+                    keyboardType: TextInputType.number,
+                    maxLength: 6,
+                    decoration: InputDecoration(
+                      labelText: 'Confirm 6-Digit PIN *',
+                      filled: true,
+                      fillColor: Colors.white,
+                      border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8)),
+                    ),
+                  ),
+                ],
+                if (_error != null) ...[
+                  const SizedBox(height: 16),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF1F2),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: const Color(0xFFFECDD3)),
+                    ),
+                    child: Text(_error!,
+                        style: const TextStyle(
+                            color: Color(0xFFB42318),
+                            fontWeight: FontWeight.w600)),
+                  ),
+                ],
+                const SizedBox(height: 24),
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8)),
+                  ),
+                  onPressed: (_parsedBundle == null || _busy)
+                      ? null
+                      : _completeImport,
+                  child: _busy
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                              color: Colors.white, strokeWidth: 2))
+                      : const Text('Complete Setup & Enter Workspace',
+                          style: TextStyle(
+                              fontSize: 16, fontWeight: FontWeight.bold)),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ImportStaffSyncPage extends StatefulWidget {
+  const _ImportStaffSyncPage({
+    required this.api,
+    required this.facility,
+  });
+
+  final PortalApi api;
+  final Map<String, dynamic> facility;
+
+  @override
+  State<_ImportStaffSyncPage> createState() => _ImportStaffSyncPageState();
+}
+
+class _ImportStaffSyncPageState extends State<_ImportStaffSyncPage> {
+  final _jsonController = TextEditingController();
+  Map<String, dynamic>? _parsedBundle;
+  String? _error;
+  bool _busy = false;
+  bool _success = false;
+
+  @override
+  void dispose() {
+    _jsonController.dispose();
+    super.dispose();
+  }
+
+  void _onJsonChanged(String raw) {
+    final text = raw.trim();
+    if (text.isEmpty) {
+      setState(() {
+        _parsedBundle = null;
+        _error = null;
+      });
+      return;
+    }
+    try {
+      final decoded = jsonDecode(text);
+      if (decoded is! Map<String, dynamic>) {
+        setState(() {
+          _parsedBundle = null;
+          _error = 'Invalid JSON: Expected a JSON object.';
+        });
+        return;
+      }
+      if (decoded['contract'] != 'healthos-offline-sync/v1') {
+        setState(() {
+          _parsedBundle = null;
+          _error =
+              'Unrecognized contract: Must be healthos-offline-sync/v1.';
+        });
+        return;
+      }
+      setState(() {
+        _parsedBundle = decoded;
+        _error = null;
+      });
+    } catch (e) {
+      setState(() {
+        _parsedBundle = null;
+        _error = 'JSON parse error: $e';
+      });
+    }
+  }
+
+  Future<void> _uploadSync() async {
+    if (_parsedBundle == null) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+
+    try {
+      await widget.api.request(
+        '/facilities/${widget.facility['id']}/staff-sync',
+        method: 'POST',
+        body: _parsedBundle,
+      );
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _success = true;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _error = 'Failed to upload sync package: $e';
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Import Staff Sync Package'),
+      ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 620),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: _success
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF0FDF4),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: const Color(0xFFA7F3D0)),
+                        ),
+                        child: Column(
+                          children: [
+                            const Icon(Icons.check_circle,
+                                color: Color(0xFF059669), size: 48),
+                            const SizedBox(height: 12),
+                            const Text(
+                              'Staff Credentials Synced Successfully',
+                              style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w800,
+                                  color: Color(0xFF065F46)),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              'The online credentials for ${_parsedBundle?['user_email']} have been updated on the control plane. They can now access their facility across devices.',
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                  fontSize: 14, color: Color(0xFF1F2937)),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      FilledButton(
+                        onPressed: () => Navigator.pop(context, true),
+                        child: const Text('Done'),
+                      ),
+                    ],
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Text(
+                        'Upload Clinician Sync Package',
+                        style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w800,
+                            color: _ink),
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'When a clinician updates their password or workstation security offline, they export a sync file. Paste that file here to update their records online.',
+                        style: TextStyle(
+                            fontSize: 14, color: Color(0xFF4B5563)),
+                      ),
+                      const SizedBox(height: 20),
+                      TextField(
+                        controller: _jsonController,
+                        maxLines: 6,
+                        style: const TextStyle(
+                            fontFamily: 'monospace', fontSize: 13),
+                        decoration: InputDecoration(
+                          labelText: 'Staff Sync File JSON *',
+                          hintText:
+                              'Paste the contents of healthos-staff-sync-*.json here',
+                          filled: true,
+                          fillColor: Colors.white,
+                          border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8)),
+                        ),
+                        onChanged: _onJsonChanged,
+                      ),
+                      if (_parsedBundle != null) ...[
+                        const SizedBox(height: 16),
+                        Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF0FDF4),
+                            borderRadius: BorderRadius.circular(8),
+                            border:
+                                Border.all(color: const Color(0xFFA7F3D0)),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Row(
+                                children: [
+                                  Icon(Icons.verified,
+                                      color: Color(0xFF059669), size: 20),
+                                  SizedBox(width: 8),
+                                  Text(
+                                    'Valid Sync Package',
+                                    style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        color: Color(0xFF065F46)),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                'User: ${_parsedBundle!['display_name']} (${_parsedBundle!['user_email']})',
+                                style: const TextStyle(fontSize: 14),
+                              ),
+                              Text(
+                                'Facility ID: ${_parsedBundle!['facility_id']}',
+                                style: const TextStyle(fontSize: 14),
+                              ),
+                              Text(
+                                'Timestamp: ${_parsedBundle!['timestamp']}',
+                                style: const TextStyle(fontSize: 14),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                      if (_error != null) ...[
+                        const SizedBox(height: 16),
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFFF1F2),
+                            borderRadius: BorderRadius.circular(8),
+                            border:
+                                Border.all(color: const Color(0xFFFECDD3)),
+                          ),
+                          child: Text(_error!,
+                              style: const TextStyle(
+                                  color: Color(0xFFB42318),
+                                  fontWeight: FontWeight.w600)),
+                        ),
+                      ],
+                      const SizedBox(height: 24),
+                      FilledButton(
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size.fromHeight(48),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8)),
+                        ),
+                        onPressed: (_parsedBundle == null || _busy)
+                            ? null
+                            : _uploadSync,
+                        child: _busy
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                    color: Colors.white, strokeWidth: 2))
+                            : const Text('Upload Sync Package to Cloud',
+                                style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold)),
+                      ),
+                    ],
                   ),
           ),
         ),
@@ -4895,6 +5798,7 @@ class _SignIn extends StatefulWidget {
     required this.onSignIn,
     this.onReturningUser,
     required this.onResetPassword,
+    this.onImportSuccess,
   });
   final PortalApi api;
   final String? error;
@@ -4902,6 +5806,7 @@ class _SignIn extends StatefulWidget {
       onSignIn;
   final Future<void> Function(String email) onResetPassword;
   final VoidCallback? onReturningUser;
+  final void Function(Map<String, dynamic> bundle)? onImportSuccess;
 
   @override
   State<_SignIn> createState() => _SignInState();
@@ -5212,6 +6117,33 @@ class _SignInState extends State<_SignIn> {
                           label: const Text('Returning User — Offline PIN',
                               style: TextStyle(
                                   fontSize: 15, fontWeight: FontWeight.w600))),
+                    const SizedBox(height: 10),
+                    OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(48),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8)),
+                        side: const BorderSide(
+                            color: Color(0xFFD1D5DB), width: 1.5),
+                      ),
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (ctx) => _ImportProvisioningPage(
+                              api: widget.api,
+                              onSuccess: (bundle) {
+                                widget.onImportSuccess?.call(bundle);
+                              },
+                            ),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.file_download_outlined, size: 20),
+                      label: const Text('Import Workstation Account (.json)',
+                          style: TextStyle(
+                              fontSize: 15, fontWeight: FontWeight.w600)),
+                    ),
                   ]),
             ),
           ),

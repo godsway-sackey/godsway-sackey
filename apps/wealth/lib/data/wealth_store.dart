@@ -7,7 +7,7 @@ import '../services/calculator_service.dart';
 
 class WealthStore extends ChangeNotifier {
   WealthStore({
-    bool initiallyUnlocked = true,
+    bool initiallyUnlocked = false,
     String? enrolledCompany = 'Axis Pension Trust',
     GsStorageBackend? storageBackend,
   })  : _enrolledCompany = enrolledCompany,

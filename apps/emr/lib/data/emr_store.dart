@@ -12,7 +12,7 @@ class EmrStore extends ChangeNotifier {
     Facility? initialFacility,
     UserRole initialRole = UserRole.cho,
     String? initialPin,
-    bool initiallyUnlocked = true,
+    bool initiallyUnlocked = false,
     bool? hasAdminPin,
     String adminName = 'Administrator',
     GsStorageBackend? storageBackend,

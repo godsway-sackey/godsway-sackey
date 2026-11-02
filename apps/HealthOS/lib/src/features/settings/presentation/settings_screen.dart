@@ -7,10 +7,7 @@ import '../../../core/domain/facility.dart';
 import '../../../core/domain/worker.dart';
 import '../../../shared/widgets/responsive_scaffold.dart';
 import 'settings_tool_screens.dart';
-import 'facility_lab_settings_screen.dart';
-import 'facility_fp_pricing_settings_screen.dart';
-import '../../child_health/presentation/epi_annual_target_form_screen.dart';
-import '../../dashboard/presentation/module_activation_dialog.dart';
+import 'user_profile_screen.dart';
 
 import 'package:flutter/services.dart';
 import 'package:health_centre_app/gs_healthos_core.dart';
@@ -840,7 +837,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               padding: const EdgeInsets.all(GSSpacing.md),
               children: [
                 Text(
-                  'Facility Settings',
+                  'Settings & Profile',
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.w800,
                         color: brand.text,
@@ -848,187 +845,57 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Facility configuration and system tools',
+                  'Clinician profile, workstation offline PIN, and sovereign local data management',
                   style: TextStyle(color: brand.muted, fontSize: 13),
                 ),
                 const SizedBox(height: GSSpacing.md),
 
-                // SECTION 1: CLINICAL CONFIGURATION & TARIFFS
+                // INFORMATIONAL GUIDANCE CARD FOR FACILITY TARIFFS
                 Card(
-                  child: ListTile(
-                    contentPadding: const EdgeInsets.all(16),
-                    leading: const CircleAvatar(
-                      radius: 24,
-                      child: Icon(Icons.flag_outlined),
-                    ),
-                    title: const Text('EPI Demographic Annual Targets',
-                        style: TextStyle(fontWeight: FontWeight.w700)),
-                    subtitle: const Text('Set annual population cohorts and monthly immunisation targets.'),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => EpiAnnualTargetFormScreen(
-                          targetYear: DateTime.now().year,
-                          facility: _facility,
-                          worker: _worker,
-                          onNavigate: widget.onNavigate,
+                  color: const Color(0xFFF0FDF4),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    side: const BorderSide(color: Color(0xFFA7F3D0)),
+                  ),
+                  child: const Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(Icons.shield_outlined,
+                            color: Color(0xFF047857), size: 24),
+                        SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Facility Governance & Tariffs Provisioning',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 14,
+                                  color: Color(0xFF065F46),
+                                ),
+                              ),
+                              SizedBox(height: 4),
+                              Text(
+                                'Demographic annual targets, laboratory fee schedules, FP pricing tariffs, commodity seeding, and staff accounts are provisioned under HealthOS Administration → Facilities → [Manage].',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: Color(0xFF065F46),
+                                  height: 1.35,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
+                      ],
                     ),
-                  ),
-                ),
-                const SizedBox(height: GSSpacing.sm),
-                Card(
-                  child: ListTile(
-                    contentPadding: const EdgeInsets.all(16),
-                    leading: const CircleAvatar(
-                      radius: 24,
-                      child: Icon(Icons.science_outlined),
-                    ),
-                    title: const Text('Lab Tests & Point-of-Care Charges',
-                        style: TextStyle(fontWeight: FontWeight.w700)),
-                    subtitle: const Text('Configure laboratory test fee schedules and authorized diagnostic panels.'),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => FacilityLabSettingsScreen(onNavigate: widget.onNavigate),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: GSSpacing.sm),
-                Card(
-                  child: ListTile(
-                    contentPadding: const EdgeInsets.all(16),
-                    leading: const CircleAvatar(
-                      radius: 24,
-                      child: Icon(Icons.family_restroom_outlined),
-                    ),
-                    title: const Text('FP Tariffs & Retained Revenue %',
-                        style: TextStyle(fontWeight: FontWeight.w700)),
-                    subtitle: const Text('Family Planning service charges and retained user-fee percentages.'),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => FacilityFpPricingSettingsScreen(onNavigate: widget.onNavigate),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: GSSpacing.sm),
-                Card(
-                  child: ListTile(
-                    contentPadding: const EdgeInsets.all(16),
-                    leading: const CircleAvatar(
-                      radius: 24,
-                      child: Icon(Icons.inventory_2_outlined),
-                    ),
-                    title: const Text('Seed Standard Essential Commodities',
-                        style: TextStyle(fontWeight: FontWeight.w700)),
-                    subtitle: const Text('Populate facility store with standard medicines, consumables and FP commodities.'),
-                    trailing: const Icon(Icons.download_rounded),
-                    onTap: () async {
-                      final messenger = ScaffoldMessenger.of(context);
-                      await HealthCentreLocalStore.instance.inventory.seedCommodityGroups(groupIds: {'all'});
-                      messenger.showSnackBar(
-                        const SnackBar(content: Text('Standard Essential Commodities seeded into inventory.')),
-                      );
-                    },
                   ),
                 ),
                 const SizedBox(height: GSSpacing.md),
 
-                // SECTION 2: FACILITY GOVERNANCE
-                Text(
-                  'FACILITY GOVERNANCE',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                    color: brand.muted,
-                    letterSpacing: 0.6,
-                  ),
-                ),
-                const SizedBox(height: GSSpacing.sm),
-                Card(
-                  key: const Key('settings_governance_0'),
-                  child: ListTile(
-                    contentPadding: const EdgeInsets.all(16),
-                    leading: const CircleAvatar(
-                      radius: 24,
-                      child: Icon(Icons.local_hospital_outlined),
-                    ),
-                    title: const Text('Facility Profile',
-                        style: TextStyle(fontWeight: FontWeight.w700)),
-                    subtitle: Text(
-                      '${_facility?.name ?? "Your facility"} · ${_facility?.tierDisplayName ?? "Facility"}\n'
-                      '${_facility?.district ?? "District"}, ${_facility?.region ?? "Region"}',
-                    ),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const FacilityAdminWorkspace(initialTab: 0, showNavigation: false),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: GSSpacing.sm),
-                Card(
-                  key: const Key('settings_governance_1'),
-                  child: ListTile(
-                    contentPadding: const EdgeInsets.all(16),
-                    leading: const CircleAvatar(
-                      radius: 24,
-                      child: Icon(Icons.people_outline),
-                    ),
-                    title: const Text('Staff & User Accounts',
-                        style: TextStyle(fontWeight: FontWeight.w700)),
-                    subtitle: const Text('Manage clinician logins, roles, and 6-digit access PIN credentials.'),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const FacilityAdminWorkspace(initialTab: 1, showNavigation: false),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: GSSpacing.sm),
-                Card(
-                  key: const Key('settings_governance_2'),
-                  child: ListTile(
-                    contentPadding: const EdgeInsets.all(16),
-                    leading: const CircleAvatar(
-                      radius: 24,
-                      child: Icon(Icons.medical_services_outlined),
-                    ),
-                    title: const Text('Services & Capabilities',
-                        style: TextStyle(fontWeight: FontWeight.w700)),
-                    subtitle: const Text('Authorised clinical services and tier capabilities.'),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const FacilityAdminWorkspace(initialTab: 3, showNavigation: false),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: GSSpacing.sm),
-                Card(
-                  child: ListTile(
-                    contentPadding: const EdgeInsets.all(16),
-                    leading: const CircleAvatar(
-                      radius: 24,
-                      child: Icon(Icons.key_rounded),
-                    ),
-                    title: const Text('Licence & Module Activation',
-                        style: TextStyle(fontWeight: FontWeight.w700)),
-                    subtitle: const Text('Activate clinical groups with 16-digit codes or manage signed licenses.'),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => ModuleActivationDialog.show(context),
-                  ),
-                ),
-                const SizedBox(height: GSSpacing.md),
-
-                // SECTION 2: SYSTEM & DATA TOOLS
+                // SYSTEM & DATA TOOLS
                 Text(
                   'SYSTEM & DATA TOOLS',
                   style: TextStyle(
@@ -1045,12 +912,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     contentPadding: const EdgeInsets.all(16),
                     leading: const CircleAvatar(
                         radius: 24, child: Icon(Icons.person_outline)),
-                    title: const Text('User Profile',
+                    title: const Text('User Profile & Workstation Security',
                         style: TextStyle(fontWeight: FontWeight.w700)),
                     subtitle: Text(
                       '${_worker?.displayName ?? "Signed-in user"}\n'
                       '${_worker?.role ?? "Clinical staff"} · '
                       '${_facility?.name ?? "Facility not selected"}',
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => UserProfileScreen(
+                          onNavigate: widget.onNavigate,
+                          onLogout: widget.onLogout,
+                        ),
+                      ),
                     ),
                   ),
                 ),

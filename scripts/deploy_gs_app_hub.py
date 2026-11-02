@@ -250,42 +250,54 @@ def stage_app(stage: Path, slug: str, folder: str, name: str,
 
 
 def root_page(stage: Path, rev: str) -> None:
+    # Copy assets for consistent branding
+    assets_src = ROOT / "website" / "assets"
+    if assets_src.is_dir():
+        assets_dst = stage / "assets"
+        if assets_dst.exists():
+            shutil.rmtree(assets_dst)
+        shutil.copytree(assets_src, assets_dst)
+
     cards = []
     for slug, folder, name, status, description in APPS:
-        cards.append('<a class="card" href="/' + slug + '/">'
-            '<span class="pill">' + html.escape(status) + '</span>'
-            '<h2>' + html.escape(name) + '</h2>'
-            '<p>' + html.escape(description) + '</p>'
-            '<span class="path">/' + slug + '/</span></a>')
-    page = r"""<!doctype html><html lang="en"><head><meta charset="utf-8">
+        cards.append(f'''        <a class="hub-card" href="/{slug}/">
+          <span class="hub-pill">{html.escape(status)}</span>
+          <h2>{html.escape(name)}</h2>
+          <p>{html.escape(description)}</p>
+          <span class="hub-path">/{slug}/</span>
+        </a>''')
+
+    template_file = ROOT / "dist" / "applications" / "index.html"
+    if template_file.is_file():
+        page = template_file.read_text(encoding="utf-8")
+        # Replace the grid content with local paths
+        grid_start = '<div class="hub-grid">'
+        grid_end = '<!-- Consultancy and Customisation Section -->'
+        if grid_start in page and grid_end in page:
+            pre = page[:page.index(grid_start) + len(grid_start)]
+            post = page[page.index(grid_end):]
+            page = pre + "\n" + "\n".join(cards) + "\n      </div>\n\n      " + post
+    else:
+        page = r"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>GS Apps — Testing Hub</title>
+<title>Applications — Godsway Sackey</title>
+<link rel="stylesheet" href="/assets/css/site.css">
 <style>
-:root{font-family:system-ui,-apple-system,sans-serif;background:#f7f8fa;color:#1a3040}
-body{margin:0}main{max-width:1120px;margin:auto;padding:40px 20px}
-h1{font-size:clamp(2rem,5vw,3rem);margin:0}
-.lead{color:#526575;line-height:1.55;max-width:850px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:16px;margin-top:24px}
-.card{display:block;background:white;border:1px solid #dbe4e8;border-radius:16px;
-padding:22px;color:inherit;text-decoration:none;transition:box-shadow .2s ease,border-color .2s ease}
-.card:focus-visible,.card:hover{outline:2px solid #137184;outline-offset:2px;box-shadow:0 8px 24px rgba(19,113,132,.12);border-color:#137184}
-.card h2{margin:12px 0 8px;font-size:1.35rem}.card p{color:#526575;min-height:3em;line-height:1.45}
-.pill{border-radius:99px;background:#e8eff3;padding:5px 12px;font-size:.76rem;font-weight:600;color:#1e3a5f}
-.path{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:#116778;font-size:.85rem;display:inline-block;margin-top:8px}
-footer{margin-top:36px;color:#667;font-size:.9rem}
-footer a{color:#137184}
-</style></head><body><main>
+.hub-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:16px;margin:24px 0 32px}
+.hub-card{display:block;background:#fff;border:1px solid #dbe4e8;border-radius:16px;padding:22px;color:inherit;text-decoration:none;transition:box-shadow .2s ease,border-color .2s ease,transform .15s ease}
+.hub-card:focus-visible,.hub-card:hover{outline:2px solid #137184;outline-offset:2px;box-shadow:0 8px 24px rgba(19,113,132,.12);border-color:#137184;transform:translateY(-2px)}
+.hub-card h2{margin:12px 0 8px;font-size:1.35rem;color:#1a3040}
+.hub-card p{color:#526575;min-height:3em;line-height:1.45;margin:0;font-size:.95rem}
+.hub-pill{border-radius:99px;background:#e8eff3;padding:5px 12px;font-size:.76rem;font-weight:600;color:#1e3a5f;display:inline-block}
+.hub-path{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:#116778;font-size:.85rem;display:inline-block;margin-top:8px}
+</style></head><body><main style="max-width:1120px;margin:auto;padding:40px 20px">
 <h1>Godsway Sackey Applications</h1>
-<p class="lead">Eight independent application workspaces in controlled testing.
-Do not enter real patient, financial, research-participant, or other confidential records into this test environment.
-Offline device storage and encrypted local state are active on all applications.</p>
-<div class="grid">__CARDS__</div>
-<footer>GS application preview · <a href="https://godsway-sackey.org/applications/">
-Application information &amp; platform architecture</a></footer>
-</main></body></html>"""
-    (stage / "index.html").write_text(page.replace("__CARDS__", "\n".join(cards)),
-                                      encoding="utf-8")
+<p style="color:#526575;line-height:1.55;max-width:850px">Eight independent application workspaces in controlled testing. Do not enter real patient, financial, research-participant, or other confidential records into this test environment. Offline device storage and encrypted local state are active on all applications.</p>
+<div class="hub-grid">__CARDS__</div>
+</main></body></html>""".replace("__CARDS__", "\n".join(cards))
+
+    (stage / "index.html").write_text(page, encoding="utf-8")
     headers = [
         "/*",
         "  X-Content-Type-Options: nosniff",

@@ -194,12 +194,13 @@ void main() {
         await tester.tap(find.byTooltip('Facility Settings'));
         await tester.pumpAndSettle();
 
-        expect(find.text('Facility Settings'), findsWidgets);
-        expect(find.text('EPI Demographic Annual Targets'), findsOneWidget);
-        expect(find.text('Lab Tests & Point-of-Care Charges'), findsOneWidget);
-        expect(find.text('FP Tariffs & Retained Revenue %'), findsOneWidget);
-        expect(
-            find.text('Seed Standard Essential Commodities'), findsOneWidget);
+        expect(find.text('Settings & Profile'), findsWidgets);
+        expect(find.text('Facility Governance & Tariffs Provisioning'),
+            findsOneWidget);
+        expect(find.text('User Profile & Workstation Security'),
+            findsOneWidget);
+        expect(find.text('Data Management'), findsOneWidget);
+        expect(find.text('Training & Evaluation Sandbox'), findsOneWidget);
 
         // Scroll down to reveal Data & Training navigation cards
         for (int i = 0; i < 3; i++) {
