@@ -1,0 +1,172 @@
+source,page,fieldPath,printedLabel,type,reviewStatus
+fp_client_register.form.json,,fields.fpRegNo,FP Reg. No.,string,source_transcribed_photo_to_verify
+fp_client_register.form.json,,fields.nhisCardNo,NHIS Card No.,string,source_transcribed_photo_to_verify
+fp_client_register.form.json,,fields.date,Date,date,source_transcribed_photo_to_verify
+fp_client_register.form.json,,fields.name,Name,string,source_transcribed_photo_to_verify
+fp_client_register.form.json,,fields.address,Address,string,source_transcribed_photo_to_verify
+fp_client_register.form.json,,fields.phoneNo,Phone No.,string,source_transcribed_photo_to_verify
+fp_client_register.form.json,,fields.newAcceptor,New Acceptor (Y/N),boolean,source_transcribed_photo_to_verify
+fp_client_register.form.json,,fields.lastMethodUsed,Last Method Used,string,source_transcribed_photo_to_verify
+fp_client_register.form.json,,fields.currentMethod,Current Method,string,source_transcribed_photo_to_verify
+fp_client_register.form.json,,fields.postpartumFp,Postpartum FP (0 day–12 months),boolean,source_transcribed_photo_to_verify
+fp_client_register.form.json,,fields.levelOfEducation,Level of Education,string,source_transcribed_photo_to_verify
+fp_client_register.form.json,,fields.maritalStatus,Marital Status,string,source_transcribed_photo_to_verify
+fp_client_register.form.json,,fields.ageYears,Age (years),integer,source_transcribed_photo_to_verify
+fp_client_register.form.json,,fields.parity,Parity,integer,source_transcribed_photo_to_verify
+fp_client_register.form.json,,fields.monthlyFollowUpMarks,Month,object,source_transcribed_photo_to_verify
+fp_client_register.form.json,,fields.monthlyFollowUpMarks.jan,Jan,"['string', 'null']",source_transcribed_photo_to_verify
+fp_client_register.form.json,,fields.monthlyFollowUpMarks.feb,Feb,"['string', 'null']",source_transcribed_photo_to_verify
+fp_client_register.form.json,,fields.monthlyFollowUpMarks.mar,Mar,"['string', 'null']",source_transcribed_photo_to_verify
+fp_client_register.form.json,,fields.monthlyFollowUpMarks.apr,Apr,"['string', 'null']",source_transcribed_photo_to_verify
+fp_client_register.form.json,,fields.monthlyFollowUpMarks.may,May,"['string', 'null']",source_transcribed_photo_to_verify
+fp_client_register.form.json,,fields.monthlyFollowUpMarks.jun,Jun,"['string', 'null']",source_transcribed_photo_to_verify
+fp_client_register.form.json,,fields.monthlyFollowUpMarks.jul,Jul,"['string', 'null']",source_transcribed_photo_to_verify
+fp_client_register.form.json,,fields.monthlyFollowUpMarks.aug,Aug,"['string', 'null']",source_transcribed_photo_to_verify
+fp_client_register.form.json,,fields.monthlyFollowUpMarks.sep,Sep,"['string', 'null']",source_transcribed_photo_to_verify
+fp_client_register.form.json,,fields.monthlyFollowUpMarks.oct,Oct,"['string', 'null']",source_transcribed_photo_to_verify
+fp_client_register.form.json,,fields.monthlyFollowUpMarks.nov,Nov,"['string', 'null']",source_transcribed_photo_to_verify
+fp_client_register.form.json,,fields.monthlyFollowUpMarks.dec,Dec,"['string', 'null']",source_transcribed_photo_to_verify
+fp_client_register.form.json,,fields.dateOfRemoval,Date of Removal where applicable,"['date', 'null']",source_transcribed_photo_to_verify
+fp_client_register.form.json,,fields.sourceOfFpInformation,Source of FP Information,"['string', 'null']",source_transcribed_photo_to_verify
+fp_client_register.form.json,,fields.remarks,Remarks,"['string', 'null']",source_transcribed_photo_to_verify
+fp_daily_logbook.form.json,,header.facilityName,Facility Name,string,source_transcribed_photo_to_verify
+fp_daily_logbook.form.json,,header.region,Region,string,source_transcribed_photo_to_verify
+fp_daily_logbook.form.json,,header.district,District,string,source_transcribed_photo_to_verify
+fp_daily_logbook.form.json,,header.month,Month,integer,source_transcribed_photo_to_verify
+fp_daily_logbook.form.json,,header.year,Year,integer,source_transcribed_photo_to_verify
+fp_daily_logbook.form.json,,header.bookSerialNumber,Book Serial Number,string,source_transcribed_photo_to_verify
+fp_daily_logbook.form.json,,rowFields.date,Date,date,source_transcribed_photo_to_verify
+fp_daily_logbook.form.json,,rowFields.clientRegNo,Client Reg. No.,string,source_transcribed_photo_to_verify
+fp_daily_logbook.form.json,,rowFields.nhisNumber,NHIS Number,string,source_transcribed_photo_to_verify
+fp_daily_logbook.form.json,,rowFields.maleInvolvement,Male Involvement,boolean,source_transcribed_photo_to_verify
+fp_daily_logbook.form.json,,rowFields.ageYears,Age,integer,source_transcribed_photo_to_verify
+fp_daily_logbook.form.json,,rowFields.status,Status (Tick as appropriate),multi-enum,source_transcribed_photo_to_verify
+fp_daily_logbook.form.json,,rowFields.commoditiesGiven,Indicate the quantity given to client per commodity where applicable,object,source_transcribed_photo_to_verify
+fp_daily_logbook.form.json,,rowFields.commoditiesGiven.microgynon,Microgynon,integer,source_transcribed_photo_to_verify
+fp_daily_logbook.form.json,,rowFields.commoditiesGiven.microlut,Microlut,integer,source_transcribed_photo_to_verify
+fp_daily_logbook.form.json,,rowFields.commoditiesGiven.maleCondom,Male Condom,integer,source_transcribed_photo_to_verify
+fp_daily_logbook.form.json,,rowFields.commoditiesGiven.femaleCondom,Female Condom,integer,source_transcribed_photo_to_verify
+fp_daily_logbook.form.json,,rowFields.commoditiesGiven.depoProvera,Depo Provera,integer,source_transcribed_photo_to_verify
+fp_daily_logbook.form.json,,rowFields.commoditiesGiven.dmpaScProviderAdministered,DMPA-SC (Provider Administered),integer,source_transcribed_photo_to_verify
+fp_daily_logbook.form.json,,rowFields.commoditiesGiven.dmpaScSelfInjection,DMPA-SC (Self-Injection),integer,source_transcribed_photo_to_verify
+fp_daily_logbook.form.json,,rowFields.commoditiesGiven.norigynon,Norigynon,integer,source_transcribed_photo_to_verify
+fp_daily_logbook.form.json,,rowFields.commoditiesGiven.jadelle,Jadelle (J),integer,source_transcribed_photo_to_verify
+fp_daily_logbook.form.json,,rowFields.commoditiesGiven.sinoImplant,Sino-implant (S),integer,source_transcribed_photo_to_verify
+fp_daily_logbook.form.json,,rowFields.commoditiesGiven.implanonNxt,Implanon NXT (I),integer,source_transcribed_photo_to_verify
+fp_daily_logbook.form.json,,rowFields.commoditiesGiven.implantRemoval,Removal (indicate method),object,source_transcribed_photo_to_verify
+fp_daily_logbook.form.json,,rowFields.commoditiesGiven.copperT,Copper T (C),integer,source_transcribed_photo_to_verify
+fp_daily_logbook.form.json,,rowFields.commoditiesGiven.lngIus,LNG-IUS (L),integer,source_transcribed_photo_to_verify
+fp_daily_logbook.form.json,,rowFields.commoditiesGiven.iudRemoval,Removal (indicate method),object,source_transcribed_photo_to_verify
+fp_daily_logbook.form.json,,rowFields.commoditiesGiven.emergencyContraceptivePill,Emergency Contraceptive Pill,integer,source_transcribed_photo_to_verify
+fp_daily_logbook.form.json,,rowFields.commoditiesGiven.ecMicrolut,Microlut,integer,source_transcribed_photo_to_verify
+fp_daily_logbook.form.json,,rowFields.commoditiesGiven.ecMicrogynon,Microgynon,integer,source_transcribed_photo_to_verify
+fp_daily_logbook.form.json,,rowFields.servicesProvided,Tick the appropriate service provided,object,source_transcribed_photo_to_verify
+fp_daily_logbook.form.json,,rowFields.servicesProvided.iudService,IUD,boolean,source_transcribed_photo_to_verify
+fp_daily_logbook.form.json,,rowFields.servicesProvided.lactationalAmenorrhoea,Lactational Amenorrhoea (LAM),boolean,source_transcribed_photo_to_verify
+fp_daily_logbook.form.json,,rowFields.servicesProvided.cycleBeads,Cycle Beads,boolean,source_transcribed_photo_to_verify
+fp_daily_logbook.form.json,,rowFields.servicesProvided.otherNaturalFamilyPlanning,Other Natural Family Planning,boolean,source_transcribed_photo_to_verify
+fp_daily_logbook.form.json,,rowFields.servicesProvided.bilateralTubalLigation,Bilateral Tubal Ligation (BTL),boolean,source_transcribed_photo_to_verify
+fp_daily_logbook.form.json,,rowFields.servicesProvided.cesareanSectionWithBtl,Cesarean Section with BTL,boolean,source_transcribed_photo_to_verify
+fp_daily_logbook.form.json,,rowFields.servicesProvided.vasectomy,Vasectomy,boolean,source_transcribed_photo_to_verify
+fp_daily_logbook.form.json,,rowFields.review,Review,string,source_transcribed_photo_to_verify
+fp_daily_logbook.form.json,,rowFields.remarks,Remarks,string,source_transcribed_photo_to_verify
+fp_daily_logbook.form.json,,rowFields.providerInitials,Provider's Initials,string,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,,header.facility,Facility,string,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,,header.district,District,string,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,,header.region,Region,string,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,,header.month,Month,integer,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,,header.year,Year,integer,source_transcribed_photo_to_verify
+fp_form_b2_monthly_services_statistics.form.json,,header.facilityName,Facility Name,string,source_transcribed_photo_to_verify
+fp_form_b2_monthly_services_statistics.form.json,,header.district,District,string,source_transcribed_photo_to_verify
+fp_form_b2_monthly_services_statistics.form.json,,header.region,Region,string,source_transcribed_photo_to_verify
+fp_form_b2_monthly_services_statistics.form.json,,header.month,Month,integer,source_transcribed_photo_to_verify
+fp_form_b2_monthly_services_statistics.form.json,,header.year,Year,integer,source_transcribed_photo_to_verify
+fp_client_register.form.json,,referenceLegends.maritalStatus.neverMarried,Never Married,source legend,source_transcribed_photo_to_verify
+fp_client_register.form.json,,referenceLegends.maritalStatus.married,Married,source legend,source_transcribed_photo_to_verify
+fp_client_register.form.json,,referenceLegends.maritalStatus.cohabiting,Living together/Cohabiting,source legend,source_transcribed_photo_to_verify
+fp_client_register.form.json,,referenceLegends.maritalStatus.divorcedSeparated,Divorced/Separated,source legend,source_transcribed_photo_to_verify
+fp_client_register.form.json,,referenceLegends.maritalStatus.widowed,Widowed,source legend,source_transcribed_photo_to_verify
+fp_client_register.form.json,,referenceLegends.education.primary,Primary,source legend,source_transcribed_photo_to_verify
+fp_client_register.form.json,,referenceLegends.education.jhs,JHS/JSS,source legend,source_transcribed_photo_to_verify
+fp_client_register.form.json,,referenceLegends.education.shsVocationalTechnical,SHS/SSS/Vocational/Technical,source legend,source_transcribed_photo_to_verify
+fp_client_register.form.json,,referenceLegends.education.tertiary,Tertiary,source legend,source_transcribed_photo_to_verify
+fp_client_register.form.json,,referenceLegends.education.none,None,source legend,source_transcribed_photo_to_verify
+fp_client_register.form.json,,referenceLegends.dmpaSc.providerAdministered,DMPA-SC Provider Administered,source legend,source_transcribed_photo_to_verify
+fp_client_register.form.json,,referenceLegends.dmpaSc.selfInject,DMPA-SC Self Inject,source legend,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,1,page1CommodityReturn.commodities.male_condom_latex,Male Condom (Latex),commodity,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,1,page1CommodityReturn.commodities.female_condom,Female Condom,commodity,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,1,page1CommodityReturn.commodities.jadelle,Levonorgestrel 75 mg 2 rod (Jadelle),commodity,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,1,page1CommodityReturn.commodities.implanon_nxt,Etonogestrel 68 mg 1 rod (Implanon NXT),commodity,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,1,page1CommodityReturn.commodities.sino_implant_zarin,Sino-implant (Zarin),commodity,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,1,page1CommodityReturn.commodities.natural_cycle_beads,Natural — Cycle Beads,commodity,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,1,page1CommodityReturn.commodities.natural_others,Natural — Others,commodity,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,1,page1CommodityReturn.commodities.dmpa_150_depo_provera,DMPA 150 mg (Depo Provera),commodity,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,1,page1CommodityReturn.commodities.dmpa_sc_provider_admin,DMPA-SC (Sayana Press) — Provider Admin,commodity,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,1,page1CommodityReturn.commodities.dmpa_sc_self_inject,DMPA-SC (Sayana Press) — Self-Inject,commodity,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,1,page1CommodityReturn.commodities.cic_norigynon,CIC (Norigynon),commodity,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,1,page1CommodityReturn.commodities.copper_tcu380a_iud,Copper TCu380A Intrauterine Device,commodity,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,1,page1CommodityReturn.commodities.lng_ius,Levonorgestrel Intra-uterine System (LNG-IUS),commodity,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,1,page1CommodityReturn.commodities.cs_btl,C/S BTL,commodity,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,1,page1CommodityReturn.commodities.btl,BTL,commodity,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,1,page1CommodityReturn.commodities.vasectomy,Vasectomy,commodity,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,1,page1CommodityReturn.commodities.lam,LAM,commodity,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,1,page1CommodityReturn.commodities.microgynon,Ethinylestradiol/Levonorgestrel 0.03/0.15 mg (Microgynon),commodity,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,1,page1CommodityReturn.commodities.emergency_contraceptive_pills,Levonorgestrel 0.75 mg (All Emergency Contraceptive Pills),commodity,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,1,page1CommodityReturn.commodities.microlut,Levonorgestrel 30 mcg (Microlut),commodity,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,2,page2TypesOfClients.commodities.male_condom_latex,Male Condom (Latex),commodity,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,2,page2TypesOfClients.commodities.female_condom,Female Condom,commodity,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,2,page2TypesOfClients.commodities.jadelle,Levonorgestrel 75 mg 2 rod (Jadelle),commodity,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,2,page2TypesOfClients.commodities.implanon_nxt,Etonogestrel 68 mg 1 rod (Implanon NXT),commodity,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,2,page2TypesOfClients.commodities.sino_implant_zarin,Sino-implant (Zarin),commodity,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,2,page2TypesOfClients.commodities.natural_cycle_beads,Natural — Cycle Beads,commodity,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,2,page2TypesOfClients.commodities.natural_others,Natural — Others,commodity,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,2,page2TypesOfClients.commodities.dmpa_150_depo_provera,DMPA 150 mg (Depo Provera),commodity,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,2,page2TypesOfClients.commodities.dmpa_sc_provider_admin,DMPA-SC (Sayana Press) — Provider Admin,commodity,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,2,page2TypesOfClients.commodities.dmpa_sc_self_inject,DMPA-SC (Sayana Press) — Self-Inject,commodity,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,2,page2TypesOfClients.commodities.cic_norigynon,CIC (Norigynon),commodity,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,2,page2TypesOfClients.commodities.copper_tcu380a_iud,Copper TCu380A Intrauterine Device,commodity,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,2,page2TypesOfClients.commodities.lng_ius,Levonorgestrel Intra-uterine System (LNG-IUS),commodity,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,2,page2TypesOfClients.commodities.cs_btl,C/S BTL,commodity,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,2,page2TypesOfClients.commodities.btl,BTL,commodity,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,2,page2TypesOfClients.commodities.vasectomy,Vasectomy,commodity,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,2,page2TypesOfClients.commodities.lam,LAM,commodity,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,2,page2TypesOfClients.commodities.microgynon,Ethinylestradiol/Levonorgestrel 0.03/0.15 mg (Microgynon),commodity,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,2,page2TypesOfClients.commodities.emergency_contraceptive_pills,Levonorgestrel 0.75 mg (All Emergency Contraceptive Pills),commodity,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,2,page2TypesOfClients.commodities.microlut,Levonorgestrel 30 mcg (Microlut),commodity,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,2,page2TypesOfClients.clientTypes.newAcceptors,New Acceptors,client type,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,2,page2TypesOfClients.clientTypes.continuingAcceptors,Continuing Acceptors,client type,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,2,page2TypesOfClients.clientTypes.visits,Visits,client type,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,2,page2TypesOfClients.ageGroups.age10_14,10–14 yrs,age band,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,2,page2TypesOfClients.ageGroups.age15_19,15–19 yrs,age band,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,2,page2TypesOfClients.ageGroups.age20_24,20–24 yrs,age band,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,2,page2TypesOfClients.ageGroups.age25_29,25–29 yrs,age band,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,2,page2TypesOfClients.ageGroups.age30_34,30–34 yrs,age band,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,2,page2TypesOfClients.ageGroups.age35_plus,35 yrs & Above,age band,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,2,maritalStatus.statuses.neverMarried,Never Married,marital status,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,2,maritalStatus.statuses.married,Married,marital status,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,2,maritalStatus.statuses.cohabiting,Co-Habiting,marital status,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,2,maritalStatus.statuses.divorced,Divorced,marital status,source_transcribed_photo_to_verify
+fp_form_b_monthly_returns.form.json,2,maritalStatus.statuses.widowed,Widowed,marital status,source_transcribed_photo_to_verify
+fp_form_b2_monthly_services_statistics.form.json,1,methods.combined_oral_pill_lo_femenal,Combined Oral Pill (Lo-Femenal),FP method,source_transcribed_photo_to_verify
+fp_form_b2_monthly_services_statistics.form.json,1,methods.progesterone_only_pill_ovrette,Progesterone Only Pill (Ovrette),FP method,source_transcribed_photo_to_verify
+fp_form_b2_monthly_services_statistics.form.json,1,methods.source_c_female_condom,Female Condom,FP method,source_transcribed_photo_to_verify
+fp_form_b2_monthly_services_statistics.form.json,1,methods.source_d_female_condom,Female Condom,FP method,source_transcribed_photo_to_verify
+fp_form_b2_monthly_services_statistics.form.json,1,methods.iud,IUD,FP method,source_transcribed_photo_to_verify
+fp_form_b2_monthly_services_statistics.form.json,1,methods.microgynon,Microgynon,FP method,source_transcribed_photo_to_verify
+fp_form_b2_monthly_services_statistics.form.json,1,methods.microlut,Microlut,FP method,source_transcribed_photo_to_verify
+fp_form_b2_monthly_services_statistics.form.json,1,methods.emergency_contraceptives_postinor_2,Emergency contraceptives (Postinor 2),FP method,source_transcribed_photo_to_verify
+fp_form_b2_monthly_services_statistics.form.json,1,methods.spermicides,Spermicides,FP method,source_transcribed_photo_to_verify
+fp_form_b2_monthly_services_statistics.form.json,1,methods.depo_provera,Depo Provera,FP method,source_transcribed_photo_to_verify
+fp_form_b2_monthly_services_statistics.form.json,1,methods.bilateral_tubal_ligation,Bilateral tubal Ligation,FP method,source_transcribed_photo_to_verify
+fp_form_b2_monthly_services_statistics.form.json,1,methods.cesarean_section_with_btl,Cesarean Section with BTL,FP method,source_transcribed_photo_to_verify
+fp_form_b2_monthly_services_statistics.form.json,1,methods.vasectomy,Vasectomy,FP method,source_transcribed_photo_to_verify
+fp_form_b2_monthly_services_statistics.form.json,1,methods.lactational_amenorrhea,Lactational Amenorrhea,FP method,source_transcribed_photo_to_verify
+fp_form_b2_monthly_services_statistics.form.json,1,methods.natural_family_planning,Natural Family Planning,FP method,source_transcribed_photo_to_verify
+fp_form_b2_monthly_services_statistics.form.json,1,methods.norigynon,Norigynon,FP method,source_transcribed_photo_to_verify
+fp_form_b2_monthly_services_statistics.form.json,1,methods.implants,Implants,FP method,source_transcribed_photo_to_verify
+fp_form_b2_monthly_services_statistics.form.json,1,otherStatistics.iud_removals,IUD Removals,other service,source_transcribed_photo_to_verify
+fp_form_b2_monthly_services_statistics.form.json,1,otherStatistics.implants_removals,Implants Removals,other service,source_transcribed_photo_to_verify
+fp_form_b2_monthly_services_statistics.form.json,1,otherStatistics.interval_btl,Interval BTL,other service,source_transcribed_photo_to_verify
+fp_form_b2_monthly_services_statistics.form.json,1,otherStatistics.postpartum_btl,Postpartum BTL,other service,source_transcribed_photo_to_verify
+fp_form_b2_monthly_services_statistics.form.json,1,columns.firstEver,1ST EVER,report type,source_transcribed_photo_to_verify
+fp_form_b2_monthly_services_statistics.form.json,1,columns.continuing,CONTINUING,report type,source_transcribed_photo_to_verify

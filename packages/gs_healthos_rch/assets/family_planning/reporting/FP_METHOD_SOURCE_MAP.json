@@ -1,0 +1,392 @@
+[
+  {
+    "form": "B",
+    "sourceRowId": "male_condom_latex",
+    "sourceLabel": "Male Condom (Latex)",
+    "catalogCode": null,
+    "mappingStatus": "requires_verification",
+    "note": "Do not infer commodity equivalence from similar display names; mapping must distinguish item, formulation, unit, programme and service type.",
+    "sourceRowUniqueId": "B.commodity.male_condom_latex"
+  },
+  {
+    "form": "B",
+    "sourceRowId": "female_condom",
+    "sourceLabel": "Female Condom",
+    "catalogCode": null,
+    "mappingStatus": "requires_verification",
+    "note": "Do not infer commodity equivalence from similar display names; mapping must distinguish item, formulation, unit, programme and service type.",
+    "sourceRowUniqueId": "B.commodity.female_condom"
+  },
+  {
+    "form": "B",
+    "sourceRowId": "jadelle",
+    "sourceLabel": "Levonorgestrel 75 mg 2 rod (Jadelle)",
+    "catalogCode": null,
+    "mappingStatus": "requires_verification",
+    "note": "Do not infer commodity equivalence from similar display names; mapping must distinguish item, formulation, unit, programme and service type.",
+    "sourceRowUniqueId": "B.commodity.jadelle"
+  },
+  {
+    "form": "B",
+    "sourceRowId": "implanon_nxt",
+    "sourceLabel": "Etonogestrel 68 mg 1 rod (Implanon NXT)",
+    "catalogCode": null,
+    "mappingStatus": "requires_verification",
+    "note": "Do not infer commodity equivalence from similar display names; mapping must distinguish item, formulation, unit, programme and service type.",
+    "sourceRowUniqueId": "B.commodity.implanon_nxt"
+  },
+  {
+    "form": "B",
+    "sourceRowId": "sino_implant_zarin",
+    "sourceLabel": "Sino-implant (Zarin)",
+    "catalogCode": null,
+    "mappingStatus": "requires_verification",
+    "note": "Do not infer commodity equivalence from similar display names; mapping must distinguish item, formulation, unit, programme and service type.",
+    "sourceRowUniqueId": "B.commodity.sino_implant_zarin"
+  },
+  {
+    "form": "B",
+    "sourceRowId": "natural_cycle_beads",
+    "sourceLabel": "Natural — Cycle Beads",
+    "catalogCode": null,
+    "mappingStatus": "requires_verification",
+    "note": "Do not infer commodity equivalence from similar display names; mapping must distinguish item, formulation, unit, programme and service type.",
+    "sourceRowUniqueId": "B.commodity.natural_cycle_beads"
+  },
+  {
+    "form": "B",
+    "sourceRowId": "natural_others",
+    "sourceLabel": "Natural — Others",
+    "catalogCode": null,
+    "mappingStatus": "requires_verification",
+    "note": "Do not infer commodity equivalence from similar display names; mapping must distinguish item, formulation, unit, programme and service type.",
+    "sourceRowUniqueId": "B.commodity.natural_others"
+  },
+  {
+    "form": "B",
+    "sourceRowId": "dmpa_150_depo_provera",
+    "sourceLabel": "DMPA 150 mg (Depo Provera)",
+    "catalogCode": null,
+    "mappingStatus": "requires_verification",
+    "note": "Do not infer commodity equivalence from similar display names; mapping must distinguish item, formulation, unit, programme and service type.",
+    "sourceRowUniqueId": "B.commodity.dmpa_150_depo_provera"
+  },
+  {
+    "form": "B",
+    "sourceRowId": "dmpa_sc_provider_admin",
+    "sourceLabel": "DMPA-SC (Sayana Press) — Provider Admin",
+    "catalogCode": null,
+    "mappingStatus": "requires_verification",
+    "note": "Do not infer commodity equivalence from similar display names; mapping must distinguish item, formulation, unit, programme and service type.",
+    "sourceRowUniqueId": "B.commodity.dmpa_sc_provider_admin"
+  },
+  {
+    "form": "B",
+    "sourceRowId": "dmpa_sc_self_inject",
+    "sourceLabel": "DMPA-SC (Sayana Press) — Self-Inject",
+    "catalogCode": null,
+    "mappingStatus": "requires_verification",
+    "note": "Do not infer commodity equivalence from similar display names; mapping must distinguish item, formulation, unit, programme and service type.",
+    "sourceRowUniqueId": "B.commodity.dmpa_sc_self_inject"
+  },
+  {
+    "form": "B",
+    "sourceRowId": "cic_norigynon",
+    "sourceLabel": "CIC (Norigynon)",
+    "catalogCode": null,
+    "mappingStatus": "requires_verification",
+    "note": "Do not infer commodity equivalence from similar display names; mapping must distinguish item, formulation, unit, programme and service type.",
+    "sourceRowUniqueId": "B.commodity.cic_norigynon"
+  },
+  {
+    "form": "B",
+    "sourceRowId": "copper_tcu380a_iud",
+    "sourceLabel": "Copper TCu380A Intrauterine Device",
+    "catalogCode": null,
+    "mappingStatus": "requires_verification",
+    "note": "Do not infer commodity equivalence from similar display names; mapping must distinguish item, formulation, unit, programme and service type.",
+    "sourceRowUniqueId": "B.commodity.copper_tcu380a_iud"
+  },
+  {
+    "form": "B",
+    "sourceRowId": "lng_ius",
+    "sourceLabel": "Levonorgestrel Intra-uterine System (LNG-IUS)",
+    "catalogCode": null,
+    "mappingStatus": "requires_verification",
+    "note": "Do not infer commodity equivalence from similar display names; mapping must distinguish item, formulation, unit, programme and service type.",
+    "sourceRowUniqueId": "B.commodity.lng_ius"
+  },
+  {
+    "form": "B",
+    "sourceRowId": "cs_btl",
+    "sourceLabel": "C/S BTL",
+    "catalogCode": null,
+    "mappingStatus": "requires_verification",
+    "note": "Do not infer commodity equivalence from similar display names; mapping must distinguish item, formulation, unit, programme and service type.",
+    "sourceRowUniqueId": "B.commodity.cs_btl"
+  },
+  {
+    "form": "B",
+    "sourceRowId": "btl",
+    "sourceLabel": "BTL",
+    "catalogCode": null,
+    "mappingStatus": "requires_verification",
+    "note": "Do not infer commodity equivalence from similar display names; mapping must distinguish item, formulation, unit, programme and service type.",
+    "sourceRowUniqueId": "B.commodity.btl"
+  },
+  {
+    "form": "B",
+    "sourceRowId": "vasectomy",
+    "sourceLabel": "Vasectomy",
+    "catalogCode": null,
+    "mappingStatus": "requires_verification",
+    "note": "Do not infer commodity equivalence from similar display names; mapping must distinguish item, formulation, unit, programme and service type.",
+    "sourceRowUniqueId": "B.commodity.vasectomy"
+  },
+  {
+    "form": "B",
+    "sourceRowId": "lam",
+    "sourceLabel": "LAM",
+    "catalogCode": null,
+    "mappingStatus": "requires_verification",
+    "note": "Do not infer commodity equivalence from similar display names; mapping must distinguish item, formulation, unit, programme and service type.",
+    "sourceRowUniqueId": "B.commodity.lam"
+  },
+  {
+    "form": "B",
+    "sourceRowId": "microgynon",
+    "sourceLabel": "Ethinylestradiol/Levonorgestrel 0.03/0.15 mg (Microgynon)",
+    "catalogCode": null,
+    "mappingStatus": "requires_verification",
+    "note": "Do not infer commodity equivalence from similar display names; mapping must distinguish item, formulation, unit, programme and service type.",
+    "sourceRowUniqueId": "B.commodity.microgynon"
+  },
+  {
+    "form": "B",
+    "sourceRowId": "emergency_contraceptive_pills",
+    "sourceLabel": "Levonorgestrel 0.75 mg (All Emergency Contraceptive Pills)",
+    "catalogCode": null,
+    "mappingStatus": "requires_verification",
+    "note": "Do not infer commodity equivalence from similar display names; mapping must distinguish item, formulation, unit, programme and service type.",
+    "sourceRowUniqueId": "B.commodity.emergency_contraceptive_pills"
+  },
+  {
+    "form": "B",
+    "sourceRowId": "microlut",
+    "sourceLabel": "Levonorgestrel 30 mcg (Microlut)",
+    "catalogCode": null,
+    "mappingStatus": "requires_verification",
+    "note": "Do not infer commodity equivalence from similar display names; mapping must distinguish item, formulation, unit, programme and service type.",
+    "sourceRowUniqueId": "B.commodity.microlut"
+  },
+  {
+    "form": "B2",
+    "sourceRowId": "A",
+    "sourceLabel": "Combined Oral Pill (Lo-Femenal)",
+    "category": "service_method",
+    "catalogCode": null,
+    "mappingStatus": "requires_verification",
+    "note": "",
+    "sourceRowUniqueId": "B2.service_method.A"
+  },
+  {
+    "form": "B2",
+    "sourceRowId": "B",
+    "sourceLabel": "Progesterone Only Pill (Ovrette)",
+    "category": "service_method",
+    "catalogCode": null,
+    "mappingStatus": "requires_verification",
+    "note": "",
+    "sourceRowUniqueId": "B2.service_method.B"
+  },
+  {
+    "form": "B2",
+    "sourceRowId": "C",
+    "sourceLabel": "Female Condom",
+    "category": "service_method",
+    "catalogCode": null,
+    "mappingStatus": "requires_verification",
+    "note": "C/D both Female Condom on photograph; preserve separate until source correction approved",
+    "sourceRowUniqueId": "B2.service_method.C"
+  },
+  {
+    "form": "B2",
+    "sourceRowId": "D",
+    "sourceLabel": "Female Condom",
+    "category": "service_method",
+    "catalogCode": null,
+    "mappingStatus": "requires_verification",
+    "note": "C/D both Female Condom on photograph; preserve separate until source correction approved",
+    "sourceRowUniqueId": "B2.service_method.D"
+  },
+  {
+    "form": "B2",
+    "sourceRowId": "E",
+    "sourceLabel": "IUD",
+    "category": "service_method",
+    "catalogCode": null,
+    "mappingStatus": "requires_verification",
+    "note": "",
+    "sourceRowUniqueId": "B2.service_method.E"
+  },
+  {
+    "form": "B2",
+    "sourceRowId": "F",
+    "sourceLabel": "Microgynon",
+    "category": "service_method",
+    "catalogCode": null,
+    "mappingStatus": "requires_verification",
+    "note": "",
+    "sourceRowUniqueId": "B2.service_method.F"
+  },
+  {
+    "form": "B2",
+    "sourceRowId": "G",
+    "sourceLabel": "Microlut",
+    "category": "service_method",
+    "catalogCode": null,
+    "mappingStatus": "requires_verification",
+    "note": "",
+    "sourceRowUniqueId": "B2.service_method.G"
+  },
+  {
+    "form": "B2",
+    "sourceRowId": "H",
+    "sourceLabel": "Emergency contraceptives (Postinor 2)",
+    "category": "service_method",
+    "catalogCode": null,
+    "mappingStatus": "requires_verification",
+    "note": "",
+    "sourceRowUniqueId": "B2.service_method.H"
+  },
+  {
+    "form": "B2",
+    "sourceRowId": "I",
+    "sourceLabel": "Spermicides",
+    "category": "service_method",
+    "catalogCode": null,
+    "mappingStatus": "requires_verification",
+    "note": "",
+    "sourceRowUniqueId": "B2.service_method.I"
+  },
+  {
+    "form": "B2",
+    "sourceRowId": "J",
+    "sourceLabel": "Depo Provera",
+    "category": "service_method",
+    "catalogCode": null,
+    "mappingStatus": "requires_verification",
+    "note": "",
+    "sourceRowUniqueId": "B2.service_method.J"
+  },
+  {
+    "form": "B2",
+    "sourceRowId": "K1",
+    "sourceLabel": "Bilateral tubal Ligation",
+    "category": "service_method",
+    "catalogCode": null,
+    "mappingStatus": "requires_verification",
+    "note": "",
+    "sourceRowUniqueId": "B2.service_method.K1"
+  },
+  {
+    "form": "B2",
+    "sourceRowId": "K2",
+    "sourceLabel": "Cesarean Section with BTL",
+    "category": "service_method",
+    "catalogCode": null,
+    "mappingStatus": "requires_verification",
+    "note": "",
+    "sourceRowUniqueId": "B2.service_method.K2"
+  },
+  {
+    "form": "B2",
+    "sourceRowId": "L",
+    "sourceLabel": "Vasectomy",
+    "category": "service_method",
+    "catalogCode": null,
+    "mappingStatus": "requires_verification",
+    "note": "",
+    "sourceRowUniqueId": "B2.service_method.L"
+  },
+  {
+    "form": "B2",
+    "sourceRowId": "M",
+    "sourceLabel": "Lactational Amenorrhea",
+    "category": "service_method",
+    "catalogCode": null,
+    "mappingStatus": "requires_verification",
+    "note": "",
+    "sourceRowUniqueId": "B2.service_method.M"
+  },
+  {
+    "form": "B2",
+    "sourceRowId": "N",
+    "sourceLabel": "Natural Family Planning",
+    "category": "service_method",
+    "catalogCode": null,
+    "mappingStatus": "requires_verification",
+    "note": "",
+    "sourceRowUniqueId": "B2.service_method.N"
+  },
+  {
+    "form": "B2",
+    "sourceRowId": "O",
+    "sourceLabel": "Norigynon",
+    "category": "service_method",
+    "catalogCode": null,
+    "mappingStatus": "requires_verification",
+    "note": "",
+    "sourceRowUniqueId": "B2.service_method.O"
+  },
+  {
+    "form": "B2",
+    "sourceRowId": "P",
+    "sourceLabel": "Implants",
+    "category": "service_method",
+    "catalogCode": null,
+    "mappingStatus": "requires_verification",
+    "note": "",
+    "sourceRowUniqueId": "B2.service_method.P"
+  },
+  {
+    "form": "B2",
+    "sourceRowId": "M",
+    "sourceLabel": "IUD Removals",
+    "category": "other_statistics",
+    "catalogCode": null,
+    "mappingStatus": "requires_verification",
+    "note": "",
+    "sourceRowUniqueId": "B2.other_statistics.M"
+  },
+  {
+    "form": "B2",
+    "sourceRowId": "N",
+    "sourceLabel": "Implants Removals",
+    "category": "other_statistics",
+    "catalogCode": null,
+    "mappingStatus": "requires_verification",
+    "note": "",
+    "sourceRowUniqueId": "B2.other_statistics.N"
+  },
+  {
+    "form": "B2",
+    "sourceRowId": "O",
+    "sourceLabel": "Interval BTL",
+    "category": "other_statistics",
+    "catalogCode": null,
+    "mappingStatus": "requires_verification",
+    "note": "",
+    "sourceRowUniqueId": "B2.other_statistics.O"
+  },
+  {
+    "form": "B2",
+    "sourceRowId": "P",
+    "sourceLabel": "Postpartum BTL",
+    "category": "other_statistics",
+    "catalogCode": null,
+    "mappingStatus": "requires_verification",
+    "note": "",
+    "sourceRowUniqueId": "B2.other_statistics.P"
+  }
+]

@@ -1,0 +1,2 @@
+code_id,label,definition,include_when,exclude_when,parent_code,status,created_by,version
+C001,Service delay,References to waiting or service delay,Discussion of time to access service,Discussion only of travel distance,,draft,researcher_01,1

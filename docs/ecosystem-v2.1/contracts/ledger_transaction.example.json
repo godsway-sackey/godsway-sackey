@@ -1,0 +1,15 @@
+{
+  "schema_version": "2.0-draft",
+  "transaction_id": "tx_demo_00001",
+  "idempotency_key": "demo_device_x_op_00001",
+  "transaction_type": "sandbox_transfer",
+  "asset": "OC",
+  "state": "settled",
+  "created_at": "2026-10-15T12:00:00Z",
+  "policy_version": "sandbox-v0",
+  "sandbox_only": true,
+  "postings": [
+    {"account_id": "wallet:demo_sender", "side": "debit", "amount_moc": 1250},
+    {"account_id": "wallet:demo_receiver", "side": "credit", "amount_moc": 1250}
+  ]
+}

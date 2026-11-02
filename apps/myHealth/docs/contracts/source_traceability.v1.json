@@ -1,0 +1,39 @@
+{
+  "sources": [
+    {
+      "id": "USR-20261020",
+      "title": "Current user product decisions",
+      "status": "user-directed product requirements"
+    },
+    {
+      "id": "COM-PROTOTYPE",
+      "title": "Earlier shared interactive companion HTML prototype",
+      "status": "design reference, demo only"
+    },
+    {
+      "id": "CONSENT-EDPB",
+      "url": "https://www.edpb.europa.eu/documents/guideline/guidelines-052020-on-consent-under-regulation-2016679_en"
+    },
+    {
+      "id": "CENT-2015",
+      "url": "https://www.bmj.com/content/350/bmj.h1738.full"
+    },
+    {
+      "id": "CHEERS-2022",
+      "url": "https://www.bmj.com/content/376/bmj-2021-067975"
+    },
+    {
+      "id": "OWASP-MASVS",
+      "url": "https://mas.owasp.org/MASVS/"
+    },
+    {
+      "id": "APPLE-KEYCHAIN",
+      "url": "https://developer.apple.com/documentation/localauthentication/accessing-keychain-items-with-face-id-or-touch-id"
+    },
+    {
+      "id": "ANDROID-BIOMETRIC",
+      "url": "https://developer.android.com/identity/sign-in/biometric-auth"
+    }
+  ],
+  "note": "See 13 source register for full clinical and privacy review responsibilities."
+}

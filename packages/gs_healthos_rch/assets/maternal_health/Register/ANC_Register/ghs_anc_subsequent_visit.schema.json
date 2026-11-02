@@ -1,0 +1,590 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://healthos.local/schemas/ghs/anc-subsequent-visit-v1.schema.json",
+  "title": "GHS ANC Subsequent Attendance (Visit 2 onwards)",
+  "description": "ANC Visit 2 or later, reusing the same pregnancy ID and allowing all clinically indicated services offered at Visit 1 (except height normally carried forward from prior verified measurement). Repeat BP, weight, gestation, laboratory tests, PMTCT and preventive services when actually performed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "recordType",
+    "visitId",
+    "pregnancyId",
+    "patientId",
+    "facilityId",
+    "visitNumber",
+    "visitDate",
+    "status"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "enum": [
+        "1.0.0",
+        "1.1.0"
+      ]
+    },
+    "recordType": {
+      "const": "anc_subsequent_visit"
+    },
+    "visitId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "pregnancyId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "patientId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "facilityId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ancRegistrationNumber": {
+      "anyOf": [
+        {
+          "type": "string",
+          "description": "Original ANC REG. NO. for the linked pregnancy; no new registration number"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "visitNumber": {
+      "type": "integer",
+      "minimum": 2,
+      "description": "2, 3, 4 ... with no arbitrary maximum; sequence validated within pregnancy"
+    },
+    "visitDate": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "completed",
+        "corrected",
+        "voided"
+      ]
+    },
+    "providerId": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "bloodPressure": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/bloodPressure"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "weightKg": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 300
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "gestationalAge": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/gestationalAge"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "fundalHeightCm": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 65
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "foetalHeartFinding": {
+      "anyOf": [
+        {
+          "type": "string",
+          "description": "Preserve BF/FHR wording from source; use beats/minute only when measured"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "foetalHeartRateBpm": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 300
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "haemoglobinGdl": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "haemoglobinAt36Weeks": {
+      "anyOf": [
+        {
+          "type": "boolean",
+          "description": "Whether this measurement represents HB AT 36 WEEKS; null if not yet assessed"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "labEventIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "pmtct": {
+      "$ref": "#/$defs/pmtct"
+    },
+    "preventiveCare": {
+      "$ref": "#/$defs/preventiveCare"
+    },
+    "referred": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "referralId": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "complaintsRemarks": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "nextAppointmentDate": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "completedAt": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "sourceEventIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "importProvenance": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "labProfile": {
+      "$ref": "#/$defs/labProfile",
+      "description": "Repeat/new laboratory findings only when assessed on this visit. Earlier lab values may be shown as history without new recording."
+    },
+    "heightMetres": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3,
+          "description": "Optional new measurement only if height is actually re-measured; normally display prior verified height as historical data."
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "edd": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Updated EDD only if reassessed; otherwise use prior pregnancy estimate as read-only contextual value."
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "eddBasis": {
+      "enum": [
+        "lmp",
+        "ultrasound",
+        "clinical_estimate",
+        "unknown"
+      ]
+    },
+    "initialLabProfile": {
+      "$ref": "#/$defs/labProfile",
+      "deprecated": true,
+      "description": "Only for backward compatibility with old imports; use labProfile on new visits."
+    }
+  },
+  "$defs": {
+    "bloodPressure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "systolic",
+        "diastolic"
+      ],
+      "properties": {
+        "systolic": {
+          "type": "integer",
+          "minimum": 30,
+          "maximum": 300
+        },
+        "diastolic": {
+          "type": "integer",
+          "minimum": 20,
+          "maximum": 200
+        },
+        "originalText": {
+          "anyOf": [
+            {
+              "type": "string",
+              "description": "Original paper value if transcribed; leave null for direct digital recording"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "gestationalAge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "weeks",
+        "days"
+      ],
+      "properties": {
+        "weeks": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 45
+        },
+        "days": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "derivation": {
+          "enum": [
+            "measured",
+            "calculated_from_lmp",
+            "clinical_estimate",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "pmtct": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Restricted PMTCT summary/provenance. Individual HIV test records belong in confidential HTS service; no inferred diagnosis.",
+      "properties": {
+        "preTestCounselling": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "testResultSourceLabel": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "htsEventId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "postTestCounselling": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "arvStatusSourceLabel": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "clinicalReviewStatus": {
+          "enum": [
+            "not_reviewed",
+            "reviewed",
+            "not_applicable"
+          ]
+        }
+      }
+    },
+    "preventiveCare": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "protectiveTetanusStatus": {
+          "enum": [
+            "protected",
+            "not_protected",
+            "unknown",
+            "not_assessed"
+          ]
+        },
+        "notDosedTetanus": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ipt1EvidenceId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ipt2EvidenceId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ipt3EvidenceId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "itnUse": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "itnIssuedEventId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "description": "Actual TT/Td, IPT and ITN observations/actions linked to their service evidence; a blank is not NO."
+    },
+    "labProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "haemoglobinAtRegistrationGdl": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 30
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Legacy field retained for prior Visit 1 records. Prefer haemoglobinGdl on new dated visit records; map registration Hb from actual Visit 1 result."
+        },
+        "bloodGroupAbo": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sicklingStatus": {
+          "enum": [
+            "positive",
+            "negative",
+            "indeterminate",
+            "unknown",
+            "not_tested"
+          ]
+        },
+        "sicklingType": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "vdrlStatus": {
+          "enum": [
+            "positive",
+            "negative",
+            "indeterminate",
+            "unknown",
+            "not_tested"
+          ]
+        },
+        "labEventIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "haemoglobinGdl": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 30
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "haemoglobinAt36Weeks": {
+          "anyOf": [
+            {
+              "type": "boolean",
+              "description": "Set true only when recorded Hb measurement corresponds to the 36-week timing requirement; late booking may occur at 36 weeks."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "description": "Dated ANC visit laboratory observations and references; may be entered on Visit 1 or any subsequent visit when actually tested. Do not infer repeat testing."
+    }
+  },
+  "not": {
+    "required": [
+      "initialLabProfile",
+      "labProfile"
+    ]
+  },
+  "$comment": "Use same dated visit evidence model as Visit 1; old follow-up haemoglobinGdl/labEventIds fields remain for backwards compatibility and must not be counted twice if labProfile also used."
+}

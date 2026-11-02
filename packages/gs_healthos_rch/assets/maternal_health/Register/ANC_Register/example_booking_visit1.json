@@ -1,0 +1,91 @@
+{
+  "schemaVersion": "1.1.0",
+  "recordType": "anc_registration_visit1",
+  "pregnancyId": "0199c12e-4b21-7ea1-a111-000000000001",
+  "patientId": "0199c12d-4b21-7ea1-a111-000000000001",
+  "facilityId": "facility-demo-001",
+  "facilityMetadataSnapshot": {
+    "facilityName": "Demo CHPS Compound",
+    "facilityZone": "Zone A",
+    "subDistrict": "Test Subdistrict",
+    "district": "Test District",
+    "region": "Test Region",
+    "sourceEffectiveDate": null
+  },
+  "registration": {
+    "registrationDate": "2026-10-10",
+    "ancRegistrationNumber": "ANC-2026-001",
+    "registerSerialNumber": 1,
+    "registerYear": 2026,
+    "womanSnapshot": {
+      "nameAtRegistration": "Fictional Test Client",
+      "residentialAddress": "Fictional Community, House 1",
+      "phoneE164": null,
+      "phoneAsRecorded": null,
+      "ageYearsAtRegistration": 24,
+      "paritySourceText": "1",
+      "gravidity": 2,
+      "patientFolderNumber": "123/26",
+      "patientDateOfBirth": null
+    },
+    "registeredByWorkerId": "synthetic-worker-1",
+    "sourceReference": "digital_entry",
+    "originalPaperReference": null
+  },
+  "firstVisit": {
+    "visitId": "0199c12f-4b21-7ea1-a111-000000000001",
+    "visitNumber": 1,
+    "visitDate": "2026-10-10",
+    "attendanceType": "anc_registration_visit",
+    "status": "completed",
+    "providerId": "synthetic-worker-1",
+    "bloodPressure": {
+      "systolic": 110,
+      "diastolic": 70,
+      "originalText": null
+    },
+    "weightKg": 63.5,
+    "heightMetres": 1.63,
+    "gestationalAge": {
+      "weeks": 14,
+      "days": 0,
+      "derivation": "clinical_estimate"
+    },
+    "fundalHeightCm": null,
+    "edd": "2027-04-10",
+    "eddBasis": "clinical_estimate",
+    "pmtct": {
+      "preTestCounselling": null,
+      "testResultSourceLabel": null,
+      "htsEventId": null,
+      "postTestCounselling": null,
+      "arvStatusSourceLabel": null,
+      "clinicalReviewStatus": "not_reviewed"
+    },
+    "preventiveCare": {
+      "protectiveTetanusStatus": "not_assessed",
+      "notDosedTetanus": null,
+      "ipt1EvidenceId": null,
+      "ipt2EvidenceId": null,
+      "ipt3EvidenceId": null,
+      "itnUse": null,
+      "itnIssuedEventId": null
+    },
+    "complaintsRemarks": null,
+    "referralId": null,
+    "nextAppointmentDate": "2026-11-07",
+    "completedAt": null,
+    "sourceEventIds": [],
+    "labProfile": {
+      "bloodGroupAbo": null,
+      "sicklingStatus": "not_tested",
+      "sicklingType": null,
+      "vdrlStatus": "not_tested",
+      "labEventIds": [],
+      "haemoglobinGdl": 11.1
+    },
+    "foetalHeartFinding": null,
+    "foetalHeartRateBpm": null
+  },
+  "recordedAt": null
+}

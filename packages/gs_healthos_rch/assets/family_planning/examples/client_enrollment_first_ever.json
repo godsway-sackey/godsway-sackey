@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "1.0.0",
+  "enrollmentId": "fp-enroll-demo-01",
+  "patientId": "patient-demo-01",
+  "facilityId": "facility-demo-CHPS",
+  "fpRegistrationNumber": "FP-101/26",
+  "firstRegistrationDate": "2026-10-10",
+  "registerBookYear": 2026,
+  "patientSnapshot": {
+    "displayName": "Demo Client One",
+    "nhisNumber": null,
+    "address": "Fictional District",
+    "phoneE164": null,
+    "sexAtRegistration": "female",
+    "dateOfBirth": "2000-04-01",
+    "ageYearsAtRegistration": 26,
+    "maritalStatus": "married",
+    "parity": 1
+  },
+  "fpHistory": {
+    "priorModernMethodUse": "no",
+    "previousMethods": [],
+    "firstEverAttestation": "confirmed_first_ever",
+    "lastMethodUsed": null,
+    "currentMethod": {
+      "system": "urn:healthos:fp:ghana:method-catalog-pending",
+      "version": "source-v1",
+      "code": "depo_provera",
+      "display": "DMPA-IM"
+    },
+    "postpartumFpAtRegistration": false
+  },
+  "registeredByWorkerId": "worker-demo-01",
+  "sourceForm": "ghs-fp-client-register",
+  "createdAt": "2026-10-10T08:30:00Z",
+  "recordStatus": "active"
+}

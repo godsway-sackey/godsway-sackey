@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.soos.example/v2/ledger-transaction.schema.json",
+  "title": "SoOS openCoins proposed ledger transaction representation",
+  "description": "Draft schema for sandbox data only; deployment forbidden until release gates pass.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "transaction_id", "idempotency_key", "transaction_type", "asset", "state", "created_at", "postings", "policy_version"],
+  "properties": {
+    "schema_version": {"const": "2.0-draft"},
+    "transaction_id": {"type": "string", "minLength": 8},
+    "idempotency_key": {"type": "string", "minLength": 8},
+    "transaction_type": {"enum": ["sandbox_transfer", "issuance", "merchant_payment", "refund", "reversal"]},
+    "asset": {"const": "OC"},
+    "state": {"enum": ["draft", "submitted", "authorized", "settled", "rejected"]},
+    "created_at": {"type": "string", "format": "date-time"},
+    "policy_version": {"type": "string", "minLength": 1},
+    "related_transaction_id": {"type": "string"},
+    "sandbox_only": {"const": true},
+    "postings": {
+      "type": "array", "minItems": 2,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["account_id", "side", "amount_moc"],
+        "properties": {
+          "account_id": {"type": "string", "minLength": 3},
+          "side": {"enum": ["debit", "credit"]},
+          "amount_moc": {"type": "integer", "minimum": 1}
+        }
+      }
+    }
+  }
+}

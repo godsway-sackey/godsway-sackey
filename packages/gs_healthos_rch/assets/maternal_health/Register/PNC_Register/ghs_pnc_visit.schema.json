@@ -1,0 +1,278 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://healthos.local/schemas/maternal/ghs_pnc_visit.schema.json",
+  "title": "Derived Form A Maternal PNC Register — visit",
+  "description": "One maternal postpartum contact; the first completed visit is a PNC registration and single attendance. PNC first-visit timing categories are derived only from reliable delivery date.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "recordType",
+    "pncVisitId",
+    "facilityId",
+    "patientId",
+    "pregnancyId",
+    "visitDate",
+    "visitNumber",
+    "recordedByWorkerId",
+    "status",
+    "recordedAt"
+  ],
+  "properties": {
+    "recordType": {
+      "type": "string",
+      "description": "One postpartum encounter linked to pregnancy, visit count and maternal patient",
+      "enum": [
+        "maternal_pnc_visit"
+      ]
+    },
+    "pncVisitId": {
+      "type": "string",
+      "description": "Unique postpartum encounter ID"
+    },
+    "schemaVersion": {
+      "type": "string",
+      "description": "This proposed schema edition",
+      "enum": [
+        "1.0.0"
+      ]
+    },
+    "facilityId": {
+      "type": "string",
+      "description": "Canonical facility ID from shared facility registry",
+      "minLength": 1
+    },
+    "patientId": {
+      "type": "string",
+      "description": "Canonical maternal patient ID from shared patient service",
+      "minLength": 1
+    },
+    "pregnancyId": {
+      "type": "string",
+      "description": "Stable pregnancy ID linking ANC, delivery, postnatal and newborn records",
+      "minLength": 1
+    },
+    "recordedByWorkerId": {
+      "type": "string",
+      "description": "Authenticated worker ID"
+    },
+    "status": {
+      "type": "string",
+      "description": "Only qualifying completed records may contribute to final report",
+      "enum": [
+        "draft",
+        "completed",
+        "voided"
+      ]
+    },
+    "recordedAt": {
+      "type": "string",
+      "description": "Timestamp with UTC offset",
+      "format": "date-time"
+    },
+    "sourceDocumentReference": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Optional reference for digitised historical register evidence"
+    },
+    "sourceEventIds": {
+      "type": "array",
+      "description": "Linked original service events; avoid rewriting source measurements or dispensing events",
+      "items": {
+        "type": "string",
+        "description": "Stable ID of the already recorded source event"
+      },
+      "uniqueItems": true,
+      "default": []
+    },
+    "importProvenance": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": true,
+      "description": "Historical register digitisation source and operator audit metadata"
+    },
+    "visitDate": {
+      "type": "string",
+      "description": "Actual PNC attendance date, not scheduled date",
+      "format": "date"
+    },
+    "visitNumber": {
+      "type": "integer",
+      "description": "Visit number within postpartum episode; one first PNC only",
+      "minimum": 1
+    },
+    "pncRegistrationDate": {
+      "oneOf": [
+        {
+          "type": "string",
+          "description": "First PNC date, must be identical to first completed PNC visit",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "deliveryDate": {
+      "oneOf": [
+        {
+          "type": "string",
+          "description": "True delivery date, needed to compute day 1–2, 3–7 or 8+ bands",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "deliveryEventId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "May be external; use actual source if known"
+    },
+    "maternalAgeAtFirstPncYears": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "Age at first PNC for Form A registration age bands"
+    },
+    "postpartumDaysAtVisit": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "Derived from delivery date and PNC visit date; do not trust typed category"
+    },
+    "bloodPressure": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "systolicMmHg": {
+          "type": "integer",
+          "description": "Systolic BP",
+          "minimum": 0
+        },
+        "diastolicMmHg": {
+          "type": "integer",
+          "description": "Diastolic BP",
+          "minimum": 0
+        }
+      }
+    },
+    "temperatureC": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "Actually measured temperature"
+    },
+    "weightKg": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "Measured maternal weight this visit"
+    },
+    "maternalAssessmentNotes": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Actual assessment documented by worker"
+    },
+    "ifaGivenEventId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Link to actual IFA dispensing/administration; quantity in stock ledger"
+    },
+    "postpartumFpServiceEventId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Link to confirmed FP service, never count counselling alone as acceptance"
+    },
+    "maleInvolvementDocumented": {
+      "type": "string",
+      "description": "Record only a confirmed response or unknown; never preselect yes/no",
+      "enum": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "motherInfantExclusiveBreastfeedingAtDischarge": {
+      "type": "string",
+      "description": "Record only a confirmed response or unknown; never preselect yes/no",
+      "enum": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "linkedNewbornPatientIds": {
+      "type": "array",
+      "description": "Identifiers for newborns assessed or linked at PNC",
+      "items": {
+        "type": "string",
+        "description": "Stable ID of the already recorded source event"
+      },
+      "uniqueItems": true,
+      "default": []
+    },
+    "linkedNewbornFollowupEventIds": {
+      "type": "array",
+      "description": "Newborn events from a given PNC visit",
+      "items": {
+        "type": "string",
+        "description": "Stable ID of the already recorded source event"
+      },
+      "uniqueItems": true,
+      "default": []
+    },
+    "referralEventIds": {
+      "type": "array",
+      "description": "PNC referrals linked via shared referral service",
+      "items": {
+        "type": "string",
+        "description": "Stable ID of the already recorded source event"
+      },
+      "uniqueItems": true,
+      "default": []
+    },
+    "nextAppointmentDate": {
+      "oneOf": [
+        {
+          "type": "string",
+          "description": "Scheduled return, not a performed event",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "remarks": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Documented postpartum observations"
+    }
+  }
+}

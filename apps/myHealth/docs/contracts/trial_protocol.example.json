@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "1.0",
+  "syntheticOnly": true,
+  "protocolId": "synthetic-trial-0001",
+  "subjectId": "synthetic-subject-001",
+  "type": "observational_pattern",
+  "goal": "explore bedtime routine",
+  "interventions": [
+    {
+      "arm": "A",
+      "description": "usual routine"
+    },
+    {
+      "arm": "B",
+      "description": "consistent bedtime reminder"
+    }
+  ],
+  "primaryOutcome": {
+    "metric": "sleep_duration",
+    "unit": "hours",
+    "direction": "higher_is_better"
+  },
+  "baselineDays": 7,
+  "periods": [
+    {
+      "arm": "A",
+      "days": 7
+    },
+    {
+      "arm": "B",
+      "days": 7
+    }
+  ],
+  "washout": {
+    "required": false,
+    "rationale": "observational illustrative only; not a randomized crossover"
+  },
+  "preRegistered": false,
+  "adaptive": false,
+  "analysisStatus": "descriptive_only",
+  "careActivityRecording": "actual_yes_no_partial_and_when",
+  "costPerspective": "user_out_of_pocket",
+  "safetyReview": "synthetic_example_not_clinically_approved"
+}

@@ -1,0 +1,4430 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'browser.dart';
+export 'browser.dart'
+    show
+        resetBrowserStubStorage,
+        browserLocalGet,
+        browserLocalSet,
+        browserLocalRemove,
+        browserSessionGet,
+        browserSessionSet,
+        browserSessionRemove,
+        downloadJson;
+
+
+const _ink = Color(0xFF111827);
+const _orange = Color(0xFF0D9488);
+const _publicSiteOrigin = String.fromEnvironment('HEALTHOS_PUBLIC_SITE_ORIGIN');
+const _canvas = Color(0xFFF7F8FA);
+
+class PortalException implements Exception {
+  const PortalException(this.message, [this.status]);
+  final String message;
+  final int? status;
+  @override
+  String toString() => message;
+}
+
+class PortalApi {
+  PortalApi({
+    http.Client? client,
+    String? origin,
+    String? firebaseApiKey,
+    String? firebaseProjectId,
+  })  : _client = client ?? http.Client(),
+        origin = origin ??
+            const String.fromEnvironment('HEALTHOS_API_ORIGIN',
+                defaultValue: String.fromEnvironment(
+                  'HEALTHOS_CONTROL_PLANE_ORIGIN',
+                  defaultValue: '')),
+        firebaseApiKey = firebaseApiKey ??
+            const String.fromEnvironment(
+              'HEALTHOS_FIREBASE_API_KEY',
+              defaultValue: 'AIzaSyDA92NGmCKygf_W0F9ZACjCwMduIz5ivgQ',
+            ),
+        firebaseProjectId = firebaseProjectId ??
+            const String.fromEnvironment(
+              'HEALTHOS_FIREBASE_PROJECT_ID',
+              defaultValue: 'geesackey-2',
+            );
+
+  final http.Client _client;
+  final String origin;
+  final String firebaseApiKey;
+  final String firebaseProjectId;
+  String? token;
+  String? uid;
+  DateTime? tokenExpiresAt;
+  bool emailVerified = false;
+  String? ephemeralRefreshToken;
+  final Map<String, List<Map<String, dynamic>>> _mockStaff = {};
+  final Map<String, List<Map<String, dynamic>>> _mockDevices = {};
+
+  Future<String> verifyEmailWithOobCode(String oobCode) async {
+    Map<String, dynamic> result;
+    try {
+      result = await _firebaseAuthCall(
+        endpoint: 'update',
+        body: {'oobCode': oobCode},
+      );
+    } catch (_) {
+      result = await _firebaseAuthCall(
+        endpoint: 'setAccountInfo',
+        body: {'oobCode': oobCode},
+      );
+    }
+    final verifiedEmail = result['email']?.toString() ?? '';
+    if (verifiedEmail.isNotEmpty) {
+      emailVerified = true;
+    }
+    return verifiedEmail;
+  }
+
+  Future<bool> checkEmailVerifiedWithRefreshToken(String refreshToken) async {
+    if (firebaseApiKey.isEmpty) return false;
+    try {
+      final uri = Uri.parse(
+          'https://securetoken.googleapis.com/v1/token?key=$firebaseApiKey');
+      final response = await _client.post(
+        uri,
+        headers: const {'content-type': 'application/x-www-form-urlencoded'},
+        body: {
+          'grant_type': 'refresh_token',
+          'refresh_token': refreshToken,
+        },
+      );
+      if (response.statusCode >= 200 && response.statusCode < 300) {
+        final data = jsonDecode(response.body) as Map;
+        final idToken = data['id_token']?.toString();
+        if (idToken != null && idToken.isNotEmpty) {
+          readFirebaseTokenHints(idToken);
+          if (emailVerified) {
+            token = idToken;
+            browserSessionSet('healthos_client_token', idToken);
+            return true;
+          }
+        }
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  void readFirebaseTokenHints(String idToken) {
+    // Hints are ONLY used to hand the token to the EMR. Cloudflare verifies
+    // the full Firebase signature, issuer, email and facility membership.
+    try {
+      final part = base64Url.normalize(idToken.split('.')[1]);
+      final data = Map<String, dynamic>.from(
+        jsonDecode(utf8.decode(base64Url.decode(part))) as Map);
+      uid = data['sub']?.toString();
+      emailVerified = data['email_verified'] == true;
+      tokenExpiresAt = DateTime.fromMillisecondsSinceEpoch(
+        (data['exp'] as num).toInt() * 1000, isUtc: true);
+    } catch (_) { uid = null; tokenExpiresAt = null; emailVerified = false; }
+  }
+
+  Uri _uri(String path) => Uri.parse('$origin/v1$path');
+
+  Future<Map<String, dynamic>> _firebaseAuthCall({
+    required String endpoint,
+    required Map<String, dynamic> body,
+  }) async {
+    if (firebaseApiKey.isEmpty) {
+      throw const PortalException(
+          'Build misconfiguration: Firebase API key is not configured.');
+    }
+    final uri = Uri.parse(
+        'https://identitytoolkit.googleapis.com/v1/accounts:$endpoint?key=$firebaseApiKey');
+    http.Response response;
+    try {
+      response = await _client.post(
+        uri,
+        headers: const {'content-type': 'application/json'},
+        body: jsonEncode(body),
+      );
+    } on http.ClientException catch (e) {
+      throw PortalException(e.message);
+    } catch (e) {
+      throw PortalException(e.toString());
+    }
+
+    Map<String, dynamic> data = <String, dynamic>{};
+    if (response.body.isNotEmpty) {
+      try {
+        data = Map<String, dynamic>.from(jsonDecode(response.body) as Map);
+      } catch (_) {}
+    }
+
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      final err = data['error'];
+      final message = err is Map ? err['message']?.toString() : null;
+      throw PortalException(
+        message ?? 'request_failed_${response.statusCode}',
+        response.statusCode,
+      );
+    }
+    return data;
+  }
+
+  List<Map<String, dynamic>> getLocalFacilities() {
+    final raw = browserLocalGet('healthos_facilities');
+    if (raw == null || raw.isEmpty) return [];
+    try {
+      final list = jsonDecode(raw) as List;
+      return list
+          .whereType<Map>()
+          .map((m) => Map<String, dynamic>.from(m))
+          .toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  void saveLocalFacilities(List<Map<String, dynamic>> list) {
+    browserLocalSet('healthos_facilities', jsonEncode(list));
+  }
+
+  List<Map<String, dynamic>> getRecentActivities() {
+    final raw = browserLocalGet('healthos_activities');
+    if (raw == null || raw.isEmpty) return [];
+    try {
+      final list = jsonDecode(raw) as List;
+      return list
+          .whereType<Map>()
+          .map((m) => Map<String, dynamic>.from(m))
+          .toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  void logActivity(String title, String description, {String type = 'info'}) {
+    final list = getRecentActivities();
+    list.insert(0, {
+      'id': 'act_${DateTime.now().millisecondsSinceEpoch}',
+      'title': title,
+      'description': description,
+      'type': type,
+      'timestamp': DateTime.now().toUtc().toIso8601String(),
+    });
+    if (list.length > 50) list.removeRange(50, list.length);
+    browserLocalSet('healthos_activities', jsonEncode(list));
+  }
+
+  Map<String, dynamic> _createLocalFacilityFrom(Map<String, dynamic> body) {
+    final identifier = body['facility_identifier']?.toString() ?? '';
+    final facId = identifier.isNotEmpty
+        ? 'fac_${identifier.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '_')}'
+        : 'fac_${DateTime.now().millisecondsSinceEpoch}';
+    return {
+      'id': facId,
+      'display_name': body['display_name'] ?? 'Health Facility',
+      'facility_identifier': identifier.isNotEmpty ? identifier : facId,
+      'facility_type': body['facility_type'] ?? 'CHPS_COMPOUND',
+      'region': body['region'] ?? '',
+      'district': body['district'] ?? '',
+      'subdistrict': body['subdistrict'] ?? '',
+      'location': body['location'] ?? {'country': 'Ghana', 'community': ''},
+      'onboarding_state': 'configured',
+      'created_at': DateTime.now().toUtc().toIso8601String(),
+    };
+  }
+
+  Future<Map<String, dynamic>> request(String path,
+      {String method = 'GET', Map<String, dynamic>? body}) async {
+    if (origin.isNotEmpty) {
+      final headers = <String, String>{'accept': 'application/json'};
+      if (token != null) headers['authorization'] = 'Bearer $token';
+      if (body != null) headers['content-type'] = 'application/json';
+      final request = http.Request(method, _uri(path))..headers.addAll(headers);
+      if (body != null) request.body = jsonEncode(body);
+      final response = await _client.send(request);
+      final text = await response.stream.bytesToString();
+      Map<String, dynamic> data = <String, dynamic>{};
+      if (text.isNotEmpty) {
+        try {
+          data = Map<String, dynamic>.from(jsonDecode(text) as Map);
+        } catch (_) {}
+      }
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        throw PortalException(
+            (data['error'] as Map?)?['code']?.toString() ??
+                'request_failed_${response.statusCode}',
+            response.statusCode);
+      }
+      if (method == 'POST' &&
+          (path == '/facilities/self-onboarding' ||
+              path.contains('/facilities'))) {
+        final fac = (data['facility'] is Map)
+            ? Map<String, dynamic>.from(data['facility'] as Map)
+            : _createLocalFacilityFrom(body ?? {});
+        final list = getLocalFacilities();
+        list.removeWhere((f) => f['id'] == fac['id']);
+        list.insert(0, fac);
+        saveLocalFacilities(list);
+        logActivity(
+          'Facility Registered',
+          '${fac['display_name']} registered successfully.',
+          type: 'facility',
+        );
+      }
+      return data;
+    }
+
+    if (path == '/organisations') {
+      return {
+        'items': [
+          {'id': 'org_ghana_health', 'display_name': 'Ghana Health Service'}
+        ]
+      };
+    }
+
+    if (path == '/onboarding/status') {
+      final cachedFacilities = getLocalFacilities();
+      return {'facilities': cachedFacilities, 'source': 'local_cache'};
+    }
+
+    if (path == '/activities') {
+      return {'items': getRecentActivities()};
+    }
+
+    if (method == 'POST' &&
+        (path == '/facilities/self-onboarding' ||
+            (path.startsWith('/organisations/') && path.endsWith('/facilities')))) {
+      final fac = _createLocalFacilityFrom(body ?? {});
+      final list = getLocalFacilities();
+      list.removeWhere((f) =>
+          f['id'] == fac['id'] ||
+          (f['facility_identifier'] != null &&
+              f['facility_identifier'] == fac['facility_identifier']));
+      list.insert(0, fac);
+      saveLocalFacilities(list);
+      logActivity(
+        'Facility Registered',
+        '${fac['display_name']} (${fac['facility_type']}) registered in ${fac['district'] ?? 'district'}.',
+        type: 'facility',
+      );
+      return {'facility': fac};
+    }
+
+    final match = RegExp(r'^/facilities/([^/]+)/(.+)$').firstMatch(path);
+    if (match != null) {
+      final facilityId = match.group(1)!;
+      final subPath = match.group(2)!;
+
+      if (subPath == 'staff') {
+        final list = _mockStaff[facilityId];
+        if (list != null && list.isNotEmpty) {
+          return {'items': list};
+        }
+        final email =
+            browserLocalGet('healthos_user_email') ?? (uid != null ? 'admin@facility.local' : '');
+        if (email.isEmpty) {
+          return {'items': <Map<String, dynamic>>[]};
+        }
+        return {
+          'items': [
+            {
+              'id': uid ?? 'staff_admin',
+              'display_name': 'Facility In-Charge',
+              'email': email,
+              'professional_role': 'Facility In-Charge / Administrator',
+              'role': 'Facility In-Charge / Administrator',
+              'state': 'active',
+              'enrolled_at': DateTime.now().toUtc().toIso8601String(),
+            }
+          ]
+        };
+      }
+
+      if (subPath == 'invitations' && method == 'POST') {
+        final email = body?['email']?.toString() ?? 'staff@facility';
+        final role = body?['role']?.toString() ?? 'Staff Nurse';
+        final token = 'tok_${DateTime.now().microsecondsSinceEpoch.toRadixString(16)}';
+        final staffList = _mockStaff.putIfAbsent(facilityId, () => []);
+        staffList.add({
+          'id': 'staff_${DateTime.now().microsecondsSinceEpoch.toRadixString(16)}',
+          'display_name': email.split('@').first,
+          'email': email,
+          'professional_role': role,
+          'role': role,
+          'state': 'invited',
+          'invitation_token': token,
+          'enrolled_at': DateTime.now().toUtc().toIso8601String(),
+        });
+        logActivity('Staff Invited', 'Sent invitation to $email as $role.',
+            type: 'staff');
+        return {
+          'invitation_token': token,
+          'expires_at':
+              DateTime.now().add(const Duration(days: 7)).toIso8601String(),
+        };
+      }
+
+      if (subPath == 'devices') {
+        if (method == 'GET') {
+          final list = _mockDevices[facilityId];
+          return {'items': list ?? <Map<String, dynamic>>[]};
+        }
+        if (method == 'POST') {
+          final label = body?['label']?.toString() ?? 'Workstation';
+          final devId = 'dev_${DateTime.now().microsecondsSinceEpoch.toRadixString(16)}';
+          final newDev = {
+            'id': devId,
+            'display_name': label,
+            'label': label,
+            'public_key_fingerprint':
+                'sha256_${devId.hashCode.abs().toRadixString(16)}',
+            'status': 'enrolled',
+            'enrolled_at': DateTime.now().toUtc().toIso8601String(),
+          };
+          final devList = _mockDevices.putIfAbsent(facilityId, () => []);
+          devList.add(newDev);
+          logActivity('Workstation Enrolled',
+              'Workstation "$label" enrolled for offline clinical use.',
+              type: 'device');
+          return {'id': devId, 'status': 'enrolled'};
+        }
+      }
+
+      if (subPath == 'licence') {
+        return {
+          'status': 'community_tier_active',
+          'tier': 'community',
+          'valid_until':
+              DateTime.now().add(const Duration(days: 365)).toIso8601String(),
+          'features': [
+            'opd',
+            'maternal',
+            'child_health',
+            'family_planning',
+            'screening',
+            'stores',
+            'reporting'
+          ],
+        };
+      }
+
+      if (subPath == 'backup-settings') {
+        if (method == 'GET') {
+          final raw = browserLocalGet('healthos_backup_settings_$facilityId');
+          if (raw != null) {
+            try {
+              return jsonDecode(raw) as Map<String, dynamic>;
+            } catch (_) {}
+          }
+          return {
+            'enabled': true,
+            'encryption_enabled': true,
+            'frequency': 'daily',
+            'auto_download': true,
+            'retention_days': 30,
+            'last_backup': null,
+          };
+        }
+        if (method == 'PUT' || method == 'POST') {
+          browserLocalSet(
+              'healthos_backup_settings_$facilityId', jsonEncode(body ?? {}));
+          logActivity('Backup Settings Updated',
+              'Configured encrypted backup policy.',
+              type: 'backup');
+          return body ?? {};
+        }
+      }
+
+      if (subPath == 'licence-renewal') {
+        if (method == 'POST') {
+          logActivity('Licence Renewal Requested',
+              'Renewal request submitted.',
+              type: 'licence');
+          return {'status': 'requested'};
+        }
+        return {'status': 'none'};
+      }
+
+      if (subPath == 'modules') {
+        return {
+          'modules': [
+            {'code': 'opd', 'name': 'Outpatient Department (OPD)', 'active': true},
+            {'code': 'maternal', 'name': 'Maternal & Child Health (RCH)', 'active': true},
+            {'code': 'cwc_epi', 'name': 'Child Welfare & Immunisation (CWC/EPI)', 'active': true},
+            {'code': 'fp', 'name': 'Family Planning', 'active': true},
+            {'code': 'screening', 'name': 'Health Screening & NCDs', 'active': true},
+            {'code': 'stores', 'name': 'Stores & Dispensing', 'active': true},
+            {'code': 'reports', 'name': 'Monthly Summary & DHIMS-2 Reporting', 'active': true},
+          ]
+        };
+      }
+
+      if (subPath == 'service-requests') {
+        if (method == 'POST') {
+          logActivity('Service Requested',
+              'Service request submitted: ${body?['service'] ?? 'module'}.',
+              type: 'service');
+          return {'status': 'submitted'};
+        }
+        return {'items': []};
+      }
+    }
+
+    return {};
+  }
+
+  /// Firebase's email/password method; direct to Google Identity Toolkit REST API.
+  Future<bool> signInWithEmail(String email, String password,
+      {bool register = false}) async {
+    final trimmedEmail = email.trim();
+    if (trimmedEmail.isEmpty || !trimmedEmail.contains('@')) {
+      throw const PortalException('INVALID_EMAIL');
+    }
+    if (password.length < 8) {
+      throw const PortalException('WEAK_PASSWORD');
+    }
+
+    if (register) {
+      final result = await _firebaseAuthCall(
+        endpoint: 'signUp',
+        body: {
+          'email': trimmedEmail,
+          'password': password,
+          'returnSecureToken': true,
+        },
+      );
+      final idToken = result['idToken']?.toString();
+      if (idToken == null || idToken.isEmpty) {
+        throw const PortalException('Sign-in service did not return an ID token.');
+      }
+      token = idToken;
+      ephemeralRefreshToken = result['refreshToken']?.toString();
+      try {
+        await _firebaseAuthCall(
+          endpoint: 'sendOobCode',
+          body: {
+            'requestType': 'VERIFY_EMAIL',
+            'idToken': idToken,
+            'continueUrl': 'https://apps.godsway-sackey.org/auth/action',
+          },
+        );
+      } catch (e) {
+        throw PortalException('VERIFICATION_EMAIL_FAILED: $e');
+      } finally {
+        signOut();
+      }
+      return false; // Must verify email before accessing a facility.
+    }
+
+    final result = await _firebaseAuthCall(
+      endpoint: 'signInWithPassword',
+      body: {
+        'email': trimmedEmail,
+        'password': password,
+        'returnSecureToken': true,
+      },
+    );
+    final idToken = result['idToken']?.toString();
+    if (idToken == null || idToken.isEmpty) {
+      throw const PortalException('Sign-in service did not return an ID token.');
+    }
+    token = idToken;
+    readFirebaseTokenHints(idToken);
+    if (!emailVerified) {
+      ephemeralRefreshToken = result['refreshToken']?.toString();
+      try {
+        await _firebaseAuthCall(
+          endpoint: 'sendOobCode',
+          body: {
+            'requestType': 'VERIFY_EMAIL',
+            'idToken': idToken,
+            'continueUrl': 'https://apps.godsway-sackey.org/auth/action',
+          },
+        );
+      } finally {
+        signOut();
+      }
+      return false;
+    }
+    browserSessionSet('healthos_client_token', idToken);
+    browserLocalSet('healthos_user_email', trimmedEmail);
+    logActivity('Signed In', 'User $trimmedEmail signed in successfully.',
+        type: 'auth');
+    return true;
+  }
+
+  Future<void> resetPassword(String email) async {
+    final trimmedEmail = email.trim();
+    if (trimmedEmail.isEmpty || !trimmedEmail.contains('@')) {
+      throw const PortalException('INVALID_EMAIL');
+    }
+    await _firebaseAuthCall(
+      endpoint: 'sendOobCode',
+      body: {
+        'requestType': 'PASSWORD_RESET',
+        'email': trimmedEmail,
+        'continueUrl': 'https://apps.godsway-sackey.org/auth/action',
+      },
+    );
+  }
+
+  Future<bool> restoreOrExchange() async {
+    token = browserSessionGet('healthos_client_token');
+    if (token != null) readFirebaseTokenHints(token!);
+    if (tokenExpiresAt != null &&
+        !tokenExpiresAt!.isAfter(DateTime.now().toUtc())) signOut();
+    return token != null && token!.isNotEmpty;
+  }
+
+  void signOut() {
+    token = null; uid = null; tokenExpiresAt = null; emailVerified = false;
+    browserSessionRemove('healthos_client_token');
+  }
+}
+
+class ClientPortalApp extends StatefulWidget {
+  const ClientPortalApp({
+    super.key,
+    this.api,
+    this.initiallyAuthenticated = false,
+    this.onOpenClinicalWorkspace,
+    this.onVerifiedClinicalEntry,
+    this.onOpenClinical,
+    this.onReturningUserPin,
+    this.onFacilityRegistered,
+    this.onSignOut,
+  });
+  final PortalApi? api;
+  /// Integrated HealthOS app: transition to secure device enrollment/PIN.
+  final VoidCallback? onOpenClinicalWorkspace;
+  final Future<void> Function(String idToken, String firebaseUid,
+      DateTime expiresAt)? onVerifiedClinicalEntry;
+  final Future<void> Function(Map<String, dynamic>? facility)? onOpenClinical;
+  final VoidCallback? onReturningUserPin;
+  final Future<void> Function(Map<String, dynamic> facility)? onFacilityRegistered;
+  final VoidCallback? onSignOut;
+
+  /// Used by integration tests and the native shell after a verified handoff.
+  final bool initiallyAuthenticated;
+  @override
+  State<ClientPortalApp> createState() => _ClientPortalAppState();
+}
+
+class _ClientPortalAppState extends State<ClientPortalApp> {
+  final _navigatorKey = GlobalKey<NavigatorState>();
+  late final PortalApi api;
+  bool loading = true;
+  bool authenticated = false;
+  String? error;
+  String? verifyingEmail;
+  List<Map<String, dynamic>> facilities = [];
+  List<Map<String, dynamic>> organisations = [];
+  int section = 0;
+  String? selectedFacility;
+
+  @override
+  void initState() {
+    super.initState();
+    api = widget.api ?? PortalApi();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      authenticated =
+          widget.initiallyAuthenticated || await api.restoreOrExchange();
+    } catch (e) {
+      error = e.toString();
+      api.signOut();
+      authenticated = false;
+    }
+    if (authenticated) {
+      try {
+        await _refresh();
+        error = null;
+      } on PortalException catch (e) {
+        if (e.status == 401) {
+          api.signOut();
+          authenticated = false;
+          error = 'Session expired. Please sign in again.';
+        } else {
+          error = 'Signed in, but facility data could not load: $e';
+        }
+      } catch (e) {
+        error = 'Signed in, but facility data could not load: $e';
+      }
+    }
+    if (mounted) setState(() => loading = false);
+  }
+
+  String _formatErrorMessage(Object e) {
+    final raw = e.toString()
+        .replaceFirst('Exception: ', '')
+        .replaceFirst('StateError: ', '')
+        .replaceFirst('Bad state: ', '')
+        .replaceFirst('PortalException: ', '')
+        .trim();
+
+    // 1. Build misconfiguration
+    if (raw.contains('Firebase API key is not configured') ||
+        raw.contains('Firebase Project ID is not configured') ||
+        raw.contains('Registration service is not configured') ||
+        raw.contains('Sign-in service is not configured') ||
+        raw.startsWith('Build misconfiguration:')) {
+      return raw.startsWith('Build misconfiguration:')
+          ? raw
+          : 'Build misconfiguration: $raw';
+    }
+
+    // 2. Duplicate registration
+    if (raw.contains('EMAIL_EXISTS') || raw.contains('email_exists')) {
+      return 'An account with this email already exists. Please sign in or reset your password.';
+    }
+
+    // 3. Invalid credentials
+    if (raw.contains('INVALID_LOGIN_CREDENTIALS') ||
+        raw.contains('INVALID_PASSWORD') ||
+        raw.contains('EMAIL_NOT_FOUND') ||
+        raw.contains('user-not-found') ||
+        raw.contains('wrong-password')) {
+      return 'Incorrect email or password.';
+    }
+
+    // 4. Invalid email format
+    if (raw.contains('INVALID_EMAIL') || raw.contains('invalid_email')) {
+      return 'Please enter a valid email address.';
+    }
+
+    // 5. Password policy failure
+    if (raw.contains('WEAK_PASSWORD') ||
+        raw.contains('invalid_password') ||
+        raw.contains('Password should be at least')) {
+      return 'Password must be at least 8 characters.';
+    }
+
+    // 6. Verification email dispatch failure
+    if (raw.contains('VERIFICATION_EMAIL_FAILED')) {
+      return 'Account created, but the verification email could not be sent. Please sign in to retry.';
+    }
+
+    // 7. Rate limiting
+    if (raw.contains('TOO_MANY_ATTEMPTS_TRY_LATER') ||
+        raw.contains('rate_limited') ||
+        raw.contains('429')) {
+      return 'Too many attempts. Please wait a moment and try again.';
+    }
+
+    // 8. User disabled
+    if (raw.contains('USER_DISABLED')) {
+      return 'This account has been disabled. Please contact support.';
+    }
+
+    // 9. Actual network down
+    if (raw.contains('Network is unreachable') ||
+        raw.contains('network_offline') ||
+        raw.contains('No internet connection')) {
+      return 'No internet connection. Please check your network and try again.';
+    }
+
+    // 10. Server unreachable / DNS / firewall
+    if (raw.contains('ClientException') ||
+        raw.contains('Failed to fetch') ||
+        raw.contains('SocketException') ||
+        raw.contains('Connection refused') ||
+        raw.contains('Connection reset') ||
+        raw.contains('Failed host lookup') ||
+        raw.contains('NetworkError')) {
+      return 'Unable to reach the sign-in server. Please verify your connection or try again shortly.';
+    }
+
+    return raw;
+  }
+
+  Future<void> _firebaseSignIn(String email, String password, bool register) async {
+    try {
+      final ready = await api.signInWithEmail(email, password, register: register);
+      if (!ready) {
+        _setState(() {
+          verifyingEmail = email.trim();
+          error = null;
+        });
+        return;
+      }
+      try {
+        await _refresh();
+      } catch (e) {
+        debugPrint('Facility metadata could not load: $e');
+      }
+      _setState(() { authenticated = true; verifyingEmail = null; error = null; });
+    } catch (e) {
+      api.signOut();
+      _setState(() => error = _formatErrorMessage(e));
+    }
+  }
+
+  Future<void> _firebasePasswordReset(String email) async {
+    try {
+      await api.resetPassword(email);
+      _setState(() => error = 'If the account exists, password reset instructions have been emailed.');
+    } catch (e) {
+      _setState(() => error = 'Could not request password reset: ${_formatErrorMessage(e)}');
+    }
+  }
+
+  Future<void> _refresh() async {
+    final localFacs = api.getLocalFacilities();
+    List<Map<String, dynamic>> serverFacs = [];
+
+    if (api.origin.isNotEmpty) {
+      final orgs = await api.request('/organisations');
+      organisations = (orgs['items'] as List? ?? [])
+          .whereType<Map>()
+          .map(Map<String, dynamic>.from)
+          .toList();
+      try {
+        final status = await api.request('/onboarding/status');
+        serverFacs = (status['facilities'] as List? ?? [])
+            .whereType<Map>()
+            .map(Map<String, dynamic>.from)
+            .toList();
+      } catch (_) {}
+    } else {
+      organisations = [
+        {'id': 'org_ghana_health', 'display_name': 'Ghana Health Service'}
+      ];
+    }
+
+    final combined = <String, Map<String, dynamic>>{};
+    for (final f in [...localFacs, ...serverFacs]) {
+      final id = f['id']?.toString() ?? f['facility_identifier']?.toString() ?? '';
+      if (id.isNotEmpty) combined[id] = f;
+    }
+    facilities = combined.values.toList();
+    if (facilities.isNotEmpty) {
+      api.saveLocalFacilities(facilities);
+    }
+    selectedFacility ??=
+        facilities.isNotEmpty ? facilities.first['id']?.toString() : null;
+  }
+
+  void _setState(VoidCallback action) {
+    if (mounted) setState(action);
+  }
+
+  Future<void> _openClinical([Map<String, dynamic>? targetFacility]) async {
+    final facility = targetFacility ??
+        (selectedFacility != null
+            ? facilities
+                .where((f) => f['id']?.toString() == selectedFacility)
+                .firstOrNull
+            : facilities.firstOrNull);
+    if (widget.onOpenClinical != null) {
+      try {
+        await widget.onOpenClinical!(facility);
+      } catch (e) {
+        _setState(() => error = 'Cannot open clinical workspace: $e');
+      }
+      return;
+    }
+    if (authenticated &&
+        api.token != null &&
+        api.uid != null &&
+        api.tokenExpiresAt != null &&
+        widget.onVerifiedClinicalEntry != null) {
+      try {
+        await widget.onVerifiedClinicalEntry!(
+            api.token!, api.uid!, api.tokenExpiresAt!);
+      } catch (e) {
+        _setState(() => error = 'Cannot open clinical workspace: $e');
+      }
+      return;
+    }
+    widget.onOpenClinicalWorkspace?.call();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+        navigatorKey: _navigatorKey,
+        title: 'HealthOS',
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(
+            useMaterial3: true,
+            colorScheme:
+                ColorScheme.fromSeed(seedColor: _orange, primary: _orange),
+            scaffoldBackgroundColor: _canvas,
+            textTheme: const TextTheme(
+                headlineSmall:
+                    TextStyle(color: _ink, fontWeight: FontWeight.w800),
+                titleLarge: TextStyle(color: _ink, fontWeight: FontWeight.w800),
+                bodyLarge: TextStyle(color: _ink, height: 1.4)),
+            inputDecorationTheme: InputDecorationTheme(
+                filled: true,
+                fillColor: Colors.white,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                labelStyle: const TextStyle(fontSize: 15, color: Color(0xFF4B5563)),
+                border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5)),
+                enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5)),
+                focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: const BorderSide(color: _orange, width: 2)),
+                errorBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: const BorderSide(color: Color(0xFFB42318), width: 1.5)),
+                focusedErrorBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: const BorderSide(color: Color(0xFFB42318), width: 2))),
+            filledButtonTheme: FilledButtonThemeData(
+                style: FilledButton.styleFrom(
+                    minimumSize: const Size(64, 48),
+                    backgroundColor: _orange,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700))),
+            outlinedButtonTheme: OutlinedButtonThemeData(
+                style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(64, 48),
+                    foregroundColor: _ink,
+                    side: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600))),
+            cardTheme: CardThemeData(
+                color: Colors.white,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    side: const BorderSide(color: Color(0xFFE0E4E9))))),
+        home: loading
+            ? const _Loading()
+            : authenticated
+                ? _shell()
+                : verifyingEmail != null
+                    ? _EmailVerificationPending(
+                        email: verifyingEmail!,
+                        api: api,
+                        onBack: () => _setState(() => verifyingEmail = null),
+                        onVerified: (verifiedEmail) {
+                          _setState(() {
+                            verifyingEmail = null;
+                            error = null;
+                          });
+                        },
+                      )
+                    : _SignIn(
+                        api: api,
+                        error: error,
+                        onSignIn: _firebaseSignIn,
+                        onResetPassword: _firebasePasswordReset,
+                        onReturningUser: widget.onReturningUserPin ??
+                            widget.onOpenClinicalWorkspace));
+  }
+
+  Widget _shell() {
+    final wide = MediaQuery.sizeOf(context).width >= 900;
+    final destinations = const [
+      NavigationRailDestination(
+          icon: Icon(Icons.dashboard_outlined),
+          selectedIcon: Icon(Icons.dashboard),
+          label: Text('Overview')),
+      NavigationRailDestination(
+          icon: Icon(Icons.apartment_outlined),
+          selectedIcon: Icon(Icons.apartment),
+          label: Text('Facilities')),
+      NavigationRailDestination(
+          icon: Icon(Icons.analytics_outlined),
+          selectedIcon: Icon(Icons.analytics),
+          label: Text('Analytics')),
+      NavigationRailDestination(
+          icon: Icon(Icons.settings_outlined),
+          selectedIcon: Icon(Icons.settings),
+          label: Text('Settings')),
+    ];
+    final content = section == 0
+        ? _overview()
+        : section == 1
+            ? _facilities()
+            : section == 2
+                ? _analytics()
+                : _settings();
+    return Scaffold(
+        appBar: AppBar(title: const Text('HealthOS'), actions: [
+          IconButton(
+              tooltip: 'Refresh',
+              onPressed: () async {
+                try {
+                  await _refresh();
+                  _setState(() {});
+                } catch (e) {
+                  _setState(() => error = e.toString());
+                }
+              },
+              icon: const Icon(Icons.refresh)),
+          const SizedBox(width: 12)
+        ]),
+        body: Column(children: [
+          if (error != null)
+            MaterialBanner(
+              content: Text(error!),
+              leading: const Icon(Icons.warning_amber_rounded),
+              actions: [
+                TextButton(
+                  onPressed: () => _setState(() => error = null),
+                  child: const Text('Dismiss')),
+              ]),
+          Expanded(
+            child: wide
+                ? Row(children: [
+                    NavigationRail(
+                        selectedIndex: section,
+                        onDestinationSelected: (value) =>
+                            _setState(() => section = value),
+                        labelType: NavigationRailLabelType.all,
+                        destinations: destinations),
+                    const VerticalDivider(width: 1),
+                    Expanded(child: _content(content))
+                  ])
+                : _content(content)),
+        ]),
+        bottomNavigationBar: wide
+            ? null
+            : NavigationBar(
+                selectedIndex: section,
+                onDestinationSelected: (value) =>
+                    _setState(() => section = value),
+                destinations: destinations
+                    .map((d) => NavigationDestination(
+                        icon: d.icon,
+                        selectedIcon: d.selectedIcon,
+                        label: (d.label as Text).data!))
+                    .toList()));
+  }
+
+  Widget _content(Widget child) => Center(
+      child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1180),
+          child: Padding(padding: const EdgeInsets.all(24), child: child)));
+  Widget _overview() {
+    final activities = api.getRecentActivities();
+
+    return ListView(children: [
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'HealthOS Overview',
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'One secure workspace for your health facility and community clinical services.',
+                  style: TextStyle(color: Color(0xFF6B7280)),
+                ),
+              ],
+            ),
+          ),
+          FilledButton.icon(
+            key: const Key('btn_add_facility_overview'),
+            onPressed: _showFacilityForm,
+            icon: const Icon(Icons.add),
+            label: const Text('Add facility'),
+          ),
+        ],
+      ),
+      const SizedBox(height: 18),
+      LayoutBuilder(
+        builder: (context, constraints) {
+          final isNarrow = constraints.maxWidth < 640;
+          final width = isNarrow ? constraints.maxWidth : (constraints.maxWidth - 36) / 4;
+          return Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              _metricTile(
+                title: 'Facilities',
+                value: '${facilities.length}',
+                subtitle: facilities.isEmpty ? 'None registered' : 'Active healthcare sites',
+                icon: Icons.apartment,
+                color: const Color(0xFF0D9488),
+                width: width,
+              ),
+              _metricTile(
+                title: 'Staff & Roles',
+                value: facilities.isEmpty ? '0' : '1+',
+                subtitle: 'Verified credentials',
+                icon: Icons.people_outline,
+                color: const Color(0xFF2563EB),
+                width: width,
+              ),
+              _metricTile(
+                title: 'Workstations',
+                value: facilities.isEmpty ? '0' : 'Offline ready',
+                subtitle: 'Enrolled devices',
+                icon: Icons.devices,
+                color: const Color(0xFF7C3AED),
+                width: width,
+              ),
+              _metricTile(
+                title: 'Community Modules',
+                value: '7 Included',
+                subtitle: 'Free Community access',
+                icon: Icons.check_circle_outline,
+                color: const Color(0xFF059669),
+                width: width,
+              ),
+            ],
+          );
+        },
+      ),
+      if (facilities.isNotEmpty) ...[
+        const SizedBox(height: 18),
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: const Color(0xFFF0FDF4),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: const Color(0xFFA7F3D0)),
+          ),
+          child: Row(
+            children: [
+              const CircleAvatar(
+                backgroundColor: Color(0xFFCCFBF1),
+                child: Icon(Icons.local_hospital, color: _orange),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      facilities.first['display_name']?.toString() ?? 'HealthOS Facility',
+                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${facilities.first['facility_type'] ?? 'CHPS Compound'} · ${facilities.first['district'] ?? 'District'}',
+                      style: TextStyle(fontSize: 13, color: Colors.grey.shade700),
+                    ),
+                  ],
+                ),
+              ),
+              FilledButton.icon(
+                key: const Key('btn_open_clinical_overview'),
+                style: FilledButton.styleFrom(
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                ),
+                onPressed: () => _openClinical(facilities.first),
+                icon: const Icon(Icons.medical_services_outlined, size: 18),
+                label: const Text('Open Clinical Workspace'),
+              ),
+            ],
+          ),
+        ),
+      ],
+      const SizedBox(height: 24),
+      _card(
+        'Recent activities',
+        activities.isEmpty
+            ? Padding(
+                padding: const EdgeInsets.symmetric(vertical: 24),
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.history, size: 40, color: Colors.grey.shade400),
+                      const SizedBox(height: 10),
+                      Text(
+                        'No recent activities yet',
+                        style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: Colors.grey.shade700),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Use the "+ Add facility" button above to register your CHPS compound, clinic, or health centre.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: Colors.grey.shade500, fontSize: 13),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            : Column(
+                children: activities.take(15).map(_activityTile).toList(),
+              ),
+      ),
+      const SizedBox(height: 18),
+    ]);
+  }
+
+  Widget _activityTile(Map<String, dynamic> item) {
+    final type = item['type']?.toString() ?? 'info';
+    IconData icon = Icons.info_outline;
+    Color iconColor = const Color(0xFF4B5563);
+    if (type == 'facility') {
+      icon = Icons.local_hospital_outlined;
+      iconColor = _orange;
+    } else if (type == 'staff') {
+      icon = Icons.person_add_outlined;
+      iconColor = const Color(0xFF2563EB);
+    } else if (type == 'device') {
+      icon = Icons.devices_outlined;
+      iconColor = const Color(0xFF7C3AED);
+    } else if (type == 'backup') {
+      icon = Icons.security_outlined;
+      iconColor = const Color(0xFF059669);
+    } else if (type == 'auth') {
+      icon = Icons.login_outlined;
+      iconColor = const Color(0xFFD97706);
+    }
+
+    String timeStr = '';
+    final ts = item['timestamp']?.toString();
+    if (ts != null) {
+      try {
+        final dt = DateTime.parse(ts).toLocal();
+        timeStr =
+            '${dt.year}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')} ${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
+      } catch (_) {
+        timeStr = ts;
+      }
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: Color(0xFFF3F4F6))),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: iconColor.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: Icon(icon, color: iconColor, size: 18),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item['title']?.toString() ?? 'Activity',
+                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  item['description']?.toString() ?? '',
+                  style: TextStyle(fontSize: 13, color: Colors.grey.shade700),
+                ),
+              ],
+            ),
+          ),
+          if (timeStr.isNotEmpty)
+            Text(
+              timeStr,
+              style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _metricTile({
+    required String title,
+    required String value,
+    required String subtitle,
+    required IconData icon,
+    required Color color,
+    required double width,
+  }) {
+    return Container(
+      width: width,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFFE5E7EB)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF6B7280),
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              CircleAvatar(
+                radius: 16,
+                backgroundColor: color.withValues(alpha: 0.1),
+                child: Icon(icon, size: 18, color: color),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w800,
+              color: Color(0xFF111827),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            subtitle,
+            style: TextStyle(
+              fontSize: 12,
+              color: Colors.grey.shade600,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _card(String title, Widget child) => Card(
+      child: Padding(
+          padding: const EdgeInsets.all(20),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title, style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 14),
+            child
+          ])));
+
+
+  void _selectFacility(String? facilityId) {
+    if (facilityId == null) return;
+    // Drop all selected-facility data synchronously. The keyed panel below
+    // cannot render Facility A while requests for Facility B are in flight.
+    _setState(() {
+      selectedFacility = facilityId;
+      section = 1;
+    });
+  }
+
+  Widget _facilities() {
+    final facility = facilities
+        .where((f) => f['id']?.toString() == selectedFacility)
+        .firstOrNull ?? facilities.firstOrNull;
+    return ListView(children: [
+      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+        Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Facilities and administration',
+                    style: Theme.of(context).textTheme.headlineSmall),
+                const SizedBox(height: 4),
+                const Text(
+                  'Manage your health facilities, staff members, and workstations.',
+                  style: TextStyle(color: Color(0xFF6B7280)),
+                ),
+              ],
+            )),
+        FilledButton.icon(
+            key: const Key('btn_add_facility_tab'),
+            onPressed: _showFacilityForm,
+            icon: const Icon(Icons.add),
+            label: const Text('Add facility'))
+      ]),
+      const SizedBox(height: 20),
+      if (facilities.isEmpty)
+        _card(
+            'No facilities',
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 20),
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.local_hospital_outlined, size: 44, color: Color(0xFF9CA3AF)),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'No facilities registered yet',
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: _ink),
+                    ),
+                    const SizedBox(height: 6),
+                    const Text(
+                      'Register a facility to unlock staff, device, licence, and clinical operations.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Color(0xFF6B7280), fontSize: 14),
+                    ),
+                    const SizedBox(height: 16),
+                    FilledButton.icon(
+                      onPressed: _showFacilityForm,
+                      icon: const Icon(Icons.add),
+                      label: const Text('Register a Facility'),
+                    ),
+                  ],
+                ),
+              ),
+            ))
+      else ...[
+        DropdownButtonFormField<String>(
+          key: const Key('facility_select_dropdown'),
+          value: selectedFacility,
+          decoration: const InputDecoration(labelText: 'Selected facility'),
+          items: facilities
+              .map((f) => DropdownMenuItem(
+                  value: f['id']?.toString(),
+                  child: Text(f['display_name']?.toString() ?? 'Unnamed')))
+              .toList(),
+          onChanged: _selectFacility,
+        ),
+        const SizedBox(height: 16),
+        _card(
+          'Your registered facilities (${facilities.length})',
+          Column(
+            children: facilities.map((f) {
+              final isManaging = f['id']?.toString() == (selectedFacility ?? facilities.first['id']?.toString());
+              return Container(
+                margin: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: isManaging ? const Color(0xFFF0FDF4) : const Color(0xFFF9FAFB),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: isManaging ? _orange : const Color(0xFFE5E7EB),
+                    width: isManaging ? 2 : 1,
+                  ),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    CircleAvatar(
+                      backgroundColor: isManaging ? const Color(0xFFCCFBF1) : const Color(0xFFFFE8DF),
+                      child: Icon(Icons.local_hospital, color: isManaging ? _orange : const Color(0xFFE05206)),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Wrap(
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 8,
+                            runSpacing: 4,
+                            children: [
+                              Text(
+                                '${f['display_name'] ?? 'Unnamed'} · ${f['facility_type'] ?? 'Facility'}',
+                                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+                              ),
+                              if (isManaging)
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                  decoration: BoxDecoration(
+                                    color: _orange.withValues(alpha: 0.1),
+                                    borderRadius: BorderRadius.circular(4),
+                                  ),
+                                  child: const Text('Active',
+                                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: _orange)),
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${f['facility_type'] ?? 'Facility'} · ${f['district'] ?? 'District'}',
+                            style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        FilledButton.icon(
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size(40, 40),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                            textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                          ),
+                          onPressed: () => _openClinical(f),
+                          icon: const Icon(Icons.medical_services_outlined, size: 18),
+                          label: const Text('Open Clinical Workspace'),
+                        ),
+                        OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size(40, 40),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                            textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                          ),
+                          onPressed: () => _selectFacility(f['id']?.toString()),
+                          icon: const Icon(Icons.settings_outlined, size: 18),
+                          label: Text(isManaging ? 'Managing' : 'Manage'),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              );
+            }).toList(),
+          ),
+        ),
+        const SizedBox(height: 18),
+        if (facility != null)
+          _FacilityAdmin(
+              key: ValueKey(selectedFacility ?? facility['id']?.toString()),
+              onOpenClinicalWorkspace: () => _openClinical(facility),
+              api: api,
+              facility: facility,
+              onChanged: () async {
+                await _refresh();
+                _setState(() {});
+              })
+      ]
+    ]);
+  }
+
+  Widget _analytics() {
+    final facilityCount = facilities.length;
+    final activities = api.getRecentActivities();
+    return ListView(children: [
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Operating & Administrative Analytics',
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'Facility-level operating and administrative metrics, respecting organisation access.',
+                  style: TextStyle(color: Color(0xFF6B7280)),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 20),
+      _card(
+        'Administration Readiness & Sovereign Data Protection',
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: const [
+                Expanded(
+                  child: ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: CircleAvatar(
+                      backgroundColor: Color(0xFFCCFBF1),
+                      child: Icon(Icons.check_circle, color: _orange),
+                    ),
+                    title: Text('Access Control & Authority',
+                        style: TextStyle(fontWeight: FontWeight.w700)),
+                    subtitle: Text('Enforced by Cloudflare & Firebase geesackey-2'),
+                  ),
+                ),
+                Expanded(
+                  child: ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: CircleAvatar(
+                      backgroundColor: Color(0xFFEFF6FF),
+                      child: Icon(Icons.shield_outlined, color: Color(0xFF2563EB)),
+                    ),
+                    title: Text('Encrypted Clinical Boundary',
+                        style: TextStyle(fontWeight: FontWeight.w700)),
+                    subtitle: Text('Clinical patient data isolated from admin control plane'),
+                  ),
+                ),
+              ],
+            ),
+            const Divider(height: 24),
+            Text(
+              'Facility Sites ($facilityCount registered)',
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+            ),
+            const SizedBox(height: 10),
+            if (facilities.isEmpty)
+              const Text('No facilities enrolled yet. Add a facility to view analytics.')
+            else
+              ...facilities.map((fac) {
+                final type = fac['facility_type']?.toString().replaceAll('_', ' ') ?? 'CHPS';
+                final district = fac['district']?.toString() ?? 'District';
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF9FAFB),
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: const Color(0xFFE5E7EB)),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            fac['display_name']?.toString() ?? 'Facility',
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                          Text(
+                            '$type · $district · Free Community Tier Active',
+                            style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                          ),
+                        ],
+                      ),
+                      const Chip(
+                        label: Text('Operational', style: TextStyle(fontSize: 12)),
+                        backgroundColor: Color(0xFFECFDF5),
+                      ),
+                    ],
+                  ),
+                );
+              }),
+          ],
+        ),
+      ),
+      const SizedBox(height: 16),
+      _card(
+        'Community Core Capability Adoptions',
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: const [
+            Text('Standard clinical capabilities enabled across all registered facilities:'),
+            SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                Chip(avatar: Icon(Icons.check, size: 16, color: _orange), label: Text('Master Patient Index (MPI)')),
+                Chip(avatar: Icon(Icons.check, size: 16, color: _orange), label: Text('Standard OPD Register')),
+                Chip(avatar: Icon(Icons.check, size: 16, color: _orange), label: Text('Maternal & Delivery (ANC/PNC)')),
+                Chip(avatar: Icon(Icons.check, size: 16, color: _orange), label: Text('Child Health & Immunisation (EPI)')),
+                Chip(avatar: Icon(Icons.check, size: 16, color: _orange), label: Text('Family Planning & Screening')),
+                Chip(avatar: Icon(Icons.check, size: 16, color: _orange), label: Text('Stores & Logistics Inventory')),
+                Chip(avatar: Icon(Icons.check, size: 16, color: _orange), label: Text('DHIMS2 Standard Reporting')),
+              ],
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(height: 16),
+      _card(
+        'Administrative Audit History',
+        activities.isEmpty
+            ? const Text('No audit events recorded.')
+            : Column(
+                children: activities.take(10).map(_activityTile).toList(),
+              ),
+      ),
+    ]);
+  }
+
+  Widget _settings() {
+    final userEmail = browserLocalGet('healthos_user_email') ?? (api.uid != null ? 'admin@facility.local' : 'Authorized Administrator');
+    return ListView(children: [
+      Text('Settings & Security',
+          style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+      const SizedBox(height: 4),
+      const Text(
+          'Manage administrator identity, workstation offline PIN, security policies, and session preferences.'),
+      const SizedBox(height: 20),
+      _card(
+        'Administrator Profile',
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(
+            children: [
+              const CircleAvatar(
+                radius: 20,
+                backgroundColor: Color(0xFFCCFBF1),
+                child: Icon(Icons.person, color: _orange),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(userEmail, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                    const SizedBox(height: 2),
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFECFDF5),
+                            borderRadius: BorderRadius.circular(4),
+                            border: Border.all(color: const Color(0xFFA7F3D0)),
+                          ),
+                          child: const Text('Verified Identity',
+                              style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF065F46))),
+                        ),
+                        const SizedBox(width: 8),
+                        const Text('Firebase geesackey-2',
+                            style: TextStyle(fontSize: 12, color: Color(0xFF6B7280))),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          const Text('Permissions: Organisation & Facility Administrator (can delegate administrators and manage staff).',
+              style: TextStyle(fontSize: 13, color: Color(0xFF4B5563))),
+        ]),
+      ),
+      const SizedBox(height: 16),
+      _card(
+        'Workstation Offline PIN Management',
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text(
+            'Each enrolled workstation requires a personal 6-digit offline PIN for clinical staff access. '
+            'The PIN is securely salted and hashed on this device and is never sent to or stored on cloud servers. '
+            'Administrators cannot view or set PINs for other clinicians.',
+            style: TextStyle(fontSize: 13, color: Color(0xFF4B5563)),
+          ),
+          const SizedBox(height: 16),
+          FilledButton.tonalIcon(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => _ChangeWorkstationPinPage(
+                    api: api,
+                    email: userEmail,
+                  ),
+                ),
+              );
+            },
+            icon: const Icon(Icons.pin_outlined),
+            label: const Text('Set or Change 6-Digit Workstation PIN'),
+          ),
+        ]),
+      ),
+      const SizedBox(height: 16),
+      _card(
+        'Security & Sovereign Data Policy',
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: const [
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(Icons.lock_outline, color: _orange),
+            title: Text('Encrypted Local Clinical Store'),
+            subtitle: Text('Frontline patient records remain encrypted on enrolled workstations.'),
+          ),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(Icons.cloud_off_outlined, color: Color(0xFF4B5563)),
+            title: Text('No Cloud Patient Exposure'),
+            subtitle: Text('Control plane stores only facility metadata, role grants, and workstation public keys.'),
+          ),
+        ]),
+      ),
+      const SizedBox(height: 16),
+      _card(
+        'Session & Sign Out',
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('This administration session is authenticated with your verified HealthOS account.'),
+          const SizedBox(height: 14),
+          OutlinedButton.icon(
+            onPressed: () {
+              api.signOut();
+              _setState(() {
+                authenticated = false;
+                error = null;
+              });
+              widget.onSignOut?.call();
+            },
+            icon: const Icon(Icons.logout),
+            label: const Text('Sign out of HealthOS'),
+          ),
+        ]),
+      ),
+    ]);
+  }
+  void _showFacilityForm() {
+    final nav = _navigatorKey.currentState;
+    if (nav == null) return;
+    nav.push(
+      MaterialPageRoute(
+        builder: (_) => _FacilityForm(
+            api: api,
+            organisations: organisations,
+            onSaved: (fac) async {
+              await _refresh();
+              _setState(() {
+                selectedFacility = fac['id']?.toString();
+                section = 1;
+              });
+              if (widget.onFacilityRegistered != null) {
+                await widget.onFacilityRegistered!(fac);
+              }
+            }),
+      ),
+    );
+  }
+}
+
+class _FacilityAdmin extends StatefulWidget {
+  const _FacilityAdmin(
+      {super.key,
+      required this.api,
+      required this.facility,
+      required this.onChanged, this.onOpenClinicalWorkspace});
+  final PortalApi api;
+  final Map<String, dynamic> facility;
+  final Future<void> Function() onChanged;
+  final VoidCallback? onOpenClinicalWorkspace;
+  @override
+  State<_FacilityAdmin> createState() => _FacilityAdminState();
+}
+
+class _FacilityAdminState extends State<_FacilityAdmin> {
+  bool loading = true;
+  String? error;
+  List<Map<String, dynamic>> staff = [], devices = [], serviceRequests = [], modules = [];
+  String? modulesError;
+  bool activationEnabled = false;
+  String moduleFilter = 'all';
+  String? serviceRequestsError;
+  Map<String, dynamic>? licence, backup, renewal;
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void didUpdateWidget(covariant _FacilityAdmin oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.facility['id'] != widget.facility['id']) _resetAndLoad();
+  }
+
+  Future<void> _resetAndLoad() async {
+    setState(() {
+      loading = true;
+      error = null;
+      staff = [];
+      devices = [];
+      serviceRequests = [];
+      modules = [];
+      modulesError = null;
+      activationEnabled = false;
+      licence = null;
+      backup = null;
+      renewal = null;
+    });
+    await _load();
+  }
+
+  Future<void> _load() async {
+    final facilityId = widget.facility['id']?.toString();
+    if (facilityId == null) return;
+    try {
+      final results = await Future.wait([
+        widget.api.request('/facilities/$facilityId/staff'),
+        widget.api.request('/facilities/$facilityId/devices'),
+        widget.api.request('/facilities/$facilityId/licence'),
+        widget.api.request('/facilities/$facilityId/backup-settings'),
+        widget.api.request('/facilities/$facilityId/licence-renewal')
+      ]);
+      // A late response from an earlier facility must be ignored even if a
+      // parent keeps this state alive in a future layout refactor.
+      if (!mounted || widget.facility['id']?.toString() != facilityId) return;
+      staff = _items(results[0]);
+      devices = _items(results[1]);
+      licence = results[2];
+      backup = results[3];
+      renewal = results[4];
+      try {
+        serviceRequests = _items(await widget.api.request('/facilities/$facilityId/service-requests'));
+        serviceRequestsError = null;
+      } catch (e) {
+        serviceRequestsError = e.toString();
+      }
+      try {
+        final catalogue = await widget.api.request('/facilities/$facilityId/modules');
+        modules = _items(catalogue);
+        activationEnabled = catalogue['activation_enabled'] == true;
+        modulesError = null;
+      } catch (e) {
+        modulesError = e.toString();
+      }
+    } catch (e) {
+      if (!mounted || widget.facility['id']?.toString() != facilityId) return;
+      error = e.toString();
+    }
+    if (mounted && widget.facility['id']?.toString() == facilityId) {
+      setState(() => loading = false);
+    }
+  }
+
+  List<Map<String, dynamic>> _items(Map<String, dynamic> value) =>
+      (value['items'] as List? ?? [])
+          .whereType<Map>()
+          .map(Map<String, dynamic>.from)
+          .toList();
+  @override
+  Widget build(BuildContext context) {
+    if (loading)
+      return const Center(
+          child: Padding(
+              padding: EdgeInsets.all(30), child: CircularProgressIndicator()));
+    if (error != null)
+      return _card('Facility administration unavailable', Text(error!));
+    final id = widget.facility['id'];
+    return Column(children: [
+      _card('Open HealthOS', Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('Open the EMR in your browser or install an officially published release for your device.'),
+        const SizedBox(height: 12),
+        FilledButton.icon(
+          onPressed: widget.onOpenClinicalWorkspace,
+          icon: const Icon(Icons.medical_services_outlined),
+          label: const Text('Open Clinical Workspace')),
+        const SizedBox(height: 12),
+        const Text('Your facility administration and clinical app share one HealthOS installation. Device enrollment and offline PIN remain protected.'),
+        if (_publicSiteOrigin.isNotEmpty)
+          OutlinedButton.icon(
+            onPressed: () => browserRedirect('$_publicSiteOrigin/release.json'),
+            icon: const Icon(Icons.download_outlined),
+            label: const Text('Check available official downloads')),
+        const SizedBox(height: 8),
+        const Text('Windows, Android, macOS and Linux releases appear only after verified publication. App-store links will be added after actual approval.'),
+      ])),
+      const SizedBox(height: 16),
+      _card('Facility settings', _settings()),
+      const SizedBox(height: 16),
+      _card(
+          'Staff & Roles',
+          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('${staff.length} active memberships'),
+            const SizedBox(height: 10),
+            ...staff.map((s) {
+              final isStaffAdmin = (s['role']?.toString().toLowerCase().contains('admin') ?? false) ||
+                                  (s['professional_role']?.toString().toLowerCase().contains('admin') ?? false) ||
+                                  (s['professional_role']?.toString().toLowerCase().contains('in-charge') ?? false);
+              return Container(
+                margin: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF9FAFB),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: const Color(0xFFE5E7EB)),
+                ),
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 18,
+                      backgroundColor: isStaffAdmin ? const Color(0xFFCCFBF1) : const Color(0xFFEFF6FF),
+                      child: Icon(isStaffAdmin ? Icons.shield : Icons.person_outline,
+                          size: 20, color: isStaffAdmin ? _orange : const Color(0xFF2563EB)),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            s['professional_role']?.toString() ??
+                                s['role_code']?.toString() ??
+                                s['display_name']?.toString() ??
+                                'Staff',
+                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                          ),
+                          Text(
+                            '${s['display_name'] ?? s['email'] ?? s['id'] ?? ''}'
+                            '${s['state'] != null ? ' · ${s['state']}' : ''}',
+                            style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Wrap(
+                      spacing: 4,
+                      children: [
+                        if (!isStaffAdmin)
+                          TextButton.icon(
+                            style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+                            icon: const Icon(Icons.admin_panel_settings_outlined, size: 16),
+                            label: const Text('Delegate Admin', style: TextStyle(fontSize: 12)),
+                            onPressed: () async {
+                              setState(() {
+                                s['professional_role'] = 'Facility In-Charge / Administrator';
+                                s['role'] = 'Facility In-Charge / Administrator';
+                              });
+                              widget.api.logActivity('Admin Delegated',
+                                  'Appointed ${s['email'] ?? s['id']} as delegated administrator for ${widget.facility['display_name']}.',
+                                  type: 'staff');
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text('Appointed ${s['email'] ?? 'staff'} as delegated administrator.'),
+                                  backgroundColor: const Color(0xFF059669),
+                                ),
+                              );
+                            },
+                          ),
+                        IconButton(
+                          tooltip: 'Export Provisioning File (.json)',
+                          icon: const Icon(Icons.download_outlined, size: 20),
+                          onPressed: () {
+                            final bundle = {
+                              'contract': 'healthos-workstation-provisioning/v1',
+                              'facility_id': widget.facility['id'],
+                              'facility_name': widget.facility['display_name'] ?? 'Facility',
+                              'facility_type': widget.facility['facility_type'] ?? 'CHPS_COMPOUND',
+                              'staff_id': s['id'],
+                              'staff_email': s['email'],
+                              'role': s['role'] ?? s['professional_role'] ?? 'Staff',
+                              'assigned_modules': [
+                                'opd',
+                                'maternal',
+                                'child_health',
+                                'family_planning',
+                                'stores',
+                                'reporting'
+                              ],
+                              'control_plane_origin': widget.api.origin.isNotEmpty
+                                  ? widget.api.origin
+                                  : 'https://apps.godsway-sackey.org/healthos',
+                              'enrolled_at': DateTime.now().toUtc().toIso8601String(),
+                            };
+                            downloadJson('healthos-provisioning-${s['id']}.json', jsonEncode(bundle));
+                          },
+                        ),
+                        IconButton(
+                          tooltip: 'Revoke staff access',
+                          icon: const Icon(Icons.person_remove_outlined, size: 20),
+                          onPressed: () async {
+                            await widget.api.request(
+                                '/facilities/$id/staff/${s['id']}',
+                                method: 'DELETE');
+                            await _load();
+                          },
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              );
+            }),
+            const SizedBox(height: 8),
+            FilledButton.tonalIcon(
+                onPressed: _invite,
+                icon: const Icon(Icons.person_add_alt_1),
+                label: const Text('Invite Staff Member'))
+          ])),
+      const SizedBox(height: 16),
+      _card(
+          'Workstations & Devices',
+          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(
+                '${devices.where((d) => d['status'] != 'revoked' && d['revoked_at'] == null).length} active devices'),
+            const SizedBox(height: 10),
+            if (devices.isEmpty)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 8),
+                child: Text('No workstations enrolled yet. Devices must be explicitly enrolled with local encryption.'),
+              )
+            else
+              ...devices.map((d) {
+                final isRevoked = d['status'] == 'revoked' || d['revoked_at'] != null;
+                final status = isRevoked ? 'revoked' : (d['status'] ?? 'enrolled');
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF9FAFB),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: const Color(0xFFE5E7EB)),
+                  ),
+                  child: Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 18,
+                        backgroundColor: isRevoked ? const Color(0xFFFEE2E2) : const Color(0xFFEFF6FF),
+                        child: Icon(Icons.devices,
+                            size: 20, color: isRevoked ? const Color(0xFFDC2626) : const Color(0xFF2563EB)),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Text(
+                                  d['display_name']?.toString() ?? d['label']?.toString() ?? 'Workstation',
+                                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                                ),
+                                const SizedBox(width: 8),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                  decoration: BoxDecoration(
+                                    color: isRevoked
+                                        ? const Color(0xFFFEE2E2)
+                                        : const Color(0xFFECFDF5),
+                                    borderRadius: BorderRadius.circular(4),
+                                  ),
+                                  child: Text(
+                                    status.toUpperCase(),
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.bold,
+                                      color: isRevoked ? const Color(0xFFDC2626) : const Color(0xFF065F46),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              'Fingerprint: ${d['public_key_fingerprint'] ?? 'Pending key exchange'}',
+                              style: TextStyle(fontSize: 11, fontFamily: 'monospace', color: Colors.grey.shade600),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (!isRevoked)
+                        IconButton(
+                          tooltip: 'Revoke workstation',
+                          icon: const Icon(Icons.phonelink_erase, size: 20),
+                          onPressed: () async {
+                            await widget.api.request(
+                                '/facilities/$id/devices/${d['id']}',
+                                method: 'DELETE');
+                            await _load();
+                          },
+                        ),
+                    ],
+                  ),
+                );
+              }),
+            const SizedBox(height: 8),
+            FilledButton.tonalIcon(
+              onPressed: () async {
+                final enrolled = await Navigator.push<bool>(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => _EnrollDevicePage(
+                      api: widget.api,
+                      facility: widget.facility,
+                    ),
+                  ),
+                );
+                if (enrolled == true) {
+                  await _load();
+                }
+              },
+              icon: const Icon(Icons.add_to_queue),
+              label: const Text('Enroll Workstation'),
+            ),
+          ])),
+      const SizedBox(height: 16),
+      _card(
+          'Community access and backup',
+          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Authorisation: ${licence?['status'] ?? 'awaiting approval'}'),
+            Text('Edition: ${(licence?['entitlements'] as Map?)?['plan'] ?? 'pending'}'),
+            const Text('Standard Community access does not require payment or licence renewal.'),
+            const Text('Patient registration, OPD, standard reports and full clinical recovery remain free.'),
+            const SizedBox(height: 10),
+            ..._premiumTrialStatus(),
+
+            const SizedBox(height: 8),
+            Text(
+                'Backup policy: ${(backup?['enabled'] == true) ? 'cloud configured' : 'local-only'} · retention ${backup?['retention_days'] ?? 30} days'),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+                onPressed: _saveBackup,
+                icon: const Icon(Icons.cloud_outlined),
+                label: const Text('Configure backup policy')),
+            const Text('Full encrypted clinical backup and restore are performed in the native EMR, not this portal.')
+          ])),
+      const SizedBox(height: 16),
+      _card('Available modules', _moduleSection()),
+      const SizedBox(height: 16),
+      _card('Deployment, training and customisation',
+          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('Request onsite installation, staff training, custom forms, integrations or technical support. Payments are arranged separately. Do not include patient information.'),
+            if (serviceRequestsError != null) Text('Service requests unavailable: $serviceRequestsError'),
+            const SizedBox(height: 8),
+            ...serviceRequests.map((item) => ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text((item['title']?.toString().isNotEmpty == true)
+                    ? item['title'].toString()
+                    : (item['service_type']?.toString().replaceAll('_', ' ') ?? 'Service')),
+                subtitle: Text(
+                    'Status: ${item['status'] ?? 'new'}'
+                    '${(item['owner_response']?.toString().isNotEmpty == true) ? '\\nOwner response: ${item['owner_response']}' : ''}'))),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+                onPressed: () => _requestService(initialType: 'customisation'),
+                icon: const Icon(Icons.lightbulb_outline),
+                label: const Text('Request a custom feature')),
+            FilledButton.tonalIcon(
+                onPressed: () => _requestService(),
+                icon: const Icon(Icons.handyman_outlined),
+                label: const Text('Request a professional service'))
+          ]))
+    ]);
+  }
+
+  List<Widget> _premiumTrialStatus() {
+    final entitlements = licence?['entitlements'];
+    if (entitlements is! Map) return [];
+    final trial = entitlements['premium_trial'];
+    if (trial is! Map) return [];
+    final endsAt = DateTime.tryParse(trial['ends_at']?.toString() ?? '');
+    if (endsAt == null) return [];
+    final remaining = endsAt.difference(DateTime.now().toUtc());
+    final days = remaining.isNegative ? 0 : (remaining.inHours / 24).ceil();
+    final purchased = entitlements['premium_modules'] is List
+        ? (entitlements['premium_modules'] as List).map((e) => e.toString()).toSet()
+        : <String>{};
+    const modules = <String, String>{
+      'advanced_analytics': 'Advanced Analytics',
+      'advanced_inventory': 'Advanced Inventory & Procurement',
+      'custom_reporting': 'Custom Reporting Tools',
+    };
+    return [
+      Text('Optional modules: 30-day evaluation',
+          style: Theme.of(context).textTheme.titleMedium),
+      Text(days > 0
+          ? '$days days remaining · Ends ${endsAt.toLocal().toString().split(' ').first}'
+          : 'Evaluation ended · Standard clinical care is unaffected'),
+      ...modules.entries.map((entry) => ListTile(
+        contentPadding: EdgeInsets.zero,
+        dense: true,
+        title: Text(entry.value),
+        trailing: Text(purchased.contains(entry.key)
+            ? 'Licensed' : days > 0 ? 'Trial' : 'Not active'),
+      )),
+      const Text('Professional extensions are requested through HealthOS support; payment is handled outside the app.'),
+    ];
+  }
+
+  Widget _card(String title, Widget child) => Card(
+      child: Padding(
+          padding: const EdgeInsets.all(20),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title, style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 12),
+            child
+          ])));
+  Widget _settings() => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Facility identifier: ${widget.facility['facility_identifier'] ?? 'Not assigned'}'),
+          Text('${widget.facility['region'] ?? ''} · ${widget.facility['district'] ?? ''}'),
+          Text('State: ${widget.facility['onboarding_state'] ?? 'pending'}'),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: _editFacilityProfile,
+            icon: const Icon(Icons.edit_outlined),
+            label: const Text('Edit facility profile'),
+          )
+        ],
+      );
+
+  Future<void> _editFacilityProfile() async {
+    final saved = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => _EditFacilityProfilePage(
+          api: widget.api,
+          facility: widget.facility,
+        ),
+      ),
+    );
+    if (saved == true) {
+      await widget.onChanged();
+      await _load();
+    }
+  }
+
+  Future<void> _invite() async {
+    final result = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => _InviteStaffPage(
+          api: widget.api,
+          facility: widget.facility,
+        ),
+      ),
+    );
+    if (!mounted || result != true) return;
+    await _load();
+  }
+
+  Widget _moduleSection() {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const Text('Community software modules are included at no cost. Clinical service use still requires approved facility capabilities, professional permissions and operational readiness.'),
+      const SizedBox(height: 10),
+      Wrap(spacing: 8, runSpacing: 4, children: [
+        ChoiceChip(label: const Text('All'), selected: moduleFilter == 'all',
+          onSelected: (_) => setState(() => moduleFilter = 'all')),
+        ChoiceChip(label: const Text('Free Community'), selected: moduleFilter == 'community',
+          onSelected: (_) => setState(() => moduleFilter = 'community')),
+        ChoiceChip(label: const Text('Optional extensions'), selected: moduleFilter == 'optional',
+          onSelected: (_) => setState(() => moduleFilter = 'optional')),
+      ]),
+      const SizedBox(height: 10),
+      if (modulesError != null)
+        Text('Module catalogue is unavailable: $modulesError'),
+      if (modules.isEmpty && modulesError == null)
+        const Text('No modules returned for this facility.'),
+      ...modules.where((module) => moduleFilter == 'all' ||
+          (moduleFilter == 'community' && module['group'] == 'Community') ||
+          (moduleFilter == 'optional' && module['group'] == 'Optional')).map((module) {
+        final id = module['id']?.toString() ?? '';
+        final title = module['title']?.toString() ?? id;
+        final status = module['status']?.toString() ?? 'available';
+        final optional = module['group'] == 'Optional';
+        final pending = serviceRequests.any((request) =>
+          request['module_id'] == id &&
+          !['completed', 'cancelled'].contains(request['status']));
+        final state = status == 'community' ? 'Included' :
+            status == 'active' ? 'Active' :
+            status == 'evaluation' ? 'Evaluation' : 'Available';
+        return ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: Icon(optional ? Icons.extension_outlined : Icons.check_circle_outline,
+              color: optional ? _ink : const Color(0xFF0D9488)),
+          title: Text(title),
+          subtitle: Text('${module['description'] ?? ''} · $state'
+            '${module['clinicalAuthorization'] == true ? ' · Facility authorization required' : ''}'
+            '${module['surface'] == 'scaffold' || module['surface'] == 'not_verified' ? ' · ${module['implementationNote'] ?? 'Not yet verified'}' : ''}'),
+          trailing: pending ? const Chip(label: Text('Requested'))
+              : optional && status != 'active'
+                ? Wrap(spacing: 4, children: [
+                    if (module['previewAvailable'] == true)
+                      TextButton(
+                        onPressed: () => _showBlankModulePreview(id, title),
+                        child: const Text('Preview')),
+                    TextButton(
+                      onPressed: () => _requestModule(id, title),
+                      child: const Text('Request')),
+                  ])
+                : Chip(label: Text(state)),
+        );
+      }),
+      const SizedBox(height: 10),
+      FilledButton.tonalIcon(
+        onPressed: activationEnabled ? _redeemModuleCode : null,
+        icon: const Icon(Icons.vpn_key_outlined),
+        label: const Text('Enter a 16-digit activation code')),
+      const SizedBox(height: 10),
+      OutlinedButton.icon(
+        onPressed: () => _requestService(initialType: 'customisation'),
+        icon: const Icon(Icons.add_circle_outline),
+        label: const Text('Request a custom feature')),
+      const SizedBox(height: 8),
+      Text(activationEnabled
+          ? 'Codes are linked to this facility, can be redeemed once, and require an internet connection for activation.'
+          : 'Activation codes are temporarily unavailable. You can request a module and the owner can grant it directly.'),
+    ]);
+  }
+
+  Future<void> _showBlankModulePreview(String id, String title) async {
+    // Illustrative empty field names only. This view has NO clinical data,
+    // submit, save, PDF generation, or access to paid report generators.
+    final fields = id == 'nhis_billing'
+        ? const ['Facility', 'Insurance member reference', 'Attendance date',
+            'Patient number', 'Diagnosis / service', 'Claim line items', 'Amount']
+        : id == 'standard_registers'
+        ? const ['Facility', 'Register name', 'Reporting period',
+            'Record number', 'Date', 'Service details', 'Responsible worker']
+        : const ['Facility', 'Reporting period', 'Report name',
+            'Indicators', 'Female / Male totals', 'Age categories',
+            'Reviewed by'];
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text('Blank preview — $title'),
+        content: SizedBox(
+          width: 520,
+          child: SingleChildScrollView(
+            child: Column(mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              const Text('Sample structure only. No actual patient records, calculated totals or generated statutory forms are shown.'),
+              const SizedBox(height: 12),
+              ...fields.map((field) => Padding(
+                padding: const EdgeInsets.symmetric(vertical: 5),
+                child: InputDecorator(
+                  decoration: InputDecoration(
+                    labelText: field,
+                    border: const OutlineInputBorder(),
+                  ),
+                  child: const Text(' ', style: TextStyle(fontSize: 16)),
+                ),
+              )),
+              const SizedBox(height: 10),
+              const Text('Activate the relevant module to use its implemented functions after acceptance testing.'),
+            ]),
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Close preview')),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _redeemModuleCode() async {
+    final activated = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => _RedeemModuleCodePage(
+          api: widget.api,
+          facility: widget.facility,
+        ),
+      ),
+    );
+    if (activated == true) {
+      await _load();
+    }
+  }
+
+  Future<void> _requestModule(String moduleId, String moduleTitle) async {
+    final requested = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => _RequestModulePage(
+          api: widget.api,
+          facility: widget.facility,
+          moduleId: moduleId,
+          moduleTitle: moduleTitle,
+        ),
+      ),
+    );
+    if (requested == true) {
+      await _load();
+    }
+  }
+
+  Future<void> _requestService({String initialType = 'onsite_deployment'}) async {
+    final requested = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => _RequestServicePage(
+          api: widget.api,
+          facility: widget.facility,
+          initialType: initialType,
+        ),
+      ),
+    );
+    if (requested == true) {
+      await _load();
+    }
+  }
+
+  Future<void> _saveBackup() async {
+    final enabled = await showDialog<bool>(
+        context: context,
+        builder: (_) => AlertDialog(
+                title: const Text('Encrypted cloud backup'),
+                content: const Text(
+                    'Enable encrypted Cloudflare backup for this facility? The recovery key stays under facility control.'),
+                actions: [
+                  TextButton(
+                      onPressed: () => Navigator.pop(context, false),
+                      child: const Text('Keep local-only')),
+                  FilledButton(
+                      onPressed: () => Navigator.pop(context, true),
+                      child: const Text('Enable'))
+                ]));
+    if (enabled == null) return;
+    try {
+      await widget.api.request(
+          '/facilities/${widget.facility['id']}/backup-settings',
+          method: 'PATCH',
+          body: {'enabled': enabled, 'retention_days': 30});
+      await _load();
+    } catch (e) {
+      if (mounted)
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(e.toString())));
+    }
+  }
+}
+
+class _EditFacilityProfilePage extends StatefulWidget {
+  const _EditFacilityProfilePage({
+    required this.api,
+    required this.facility,
+  });
+  final PortalApi api;
+  final Map<String, dynamic> facility;
+
+  @override
+  State<_EditFacilityProfilePage> createState() => _EditFacilityProfilePageState();
+}
+
+class _EditFacilityProfilePageState extends State<_EditFacilityProfilePage> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _name;
+  late final TextEditingController _country;
+  late final TextEditingController _region;
+  late final TextEditingController _district;
+  late final TextEditingController _subdistrict;
+  late final TextEditingController _community;
+  bool _saving = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    final f = widget.facility;
+    final loc = (f['location'] as Map?) ?? const {};
+    _name = TextEditingController(text: f['display_name']?.toString() ?? '');
+    _region = TextEditingController(text: f['region']?.toString() ?? '');
+    _district = TextEditingController(text: f['district']?.toString() ?? '');
+    _subdistrict = TextEditingController(text: f['subdistrict']?.toString() ?? '');
+    _country = TextEditingController(text: loc['country']?.toString() ?? 'Ghana');
+    _community = TextEditingController(text: loc['community']?.toString() ?? '');
+  }
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _country.dispose();
+    _region.dispose();
+    _district.dispose();
+    _subdistrict.dispose();
+    _community.dispose();
+    super.dispose();
+  }
+
+  InputDecoration _inputDec(String label) => InputDecoration(
+    labelText: label,
+    filled: true,
+    fillColor: Colors.white,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(color: _orange, width: 2),
+    ),
+  );
+
+  Future<void> _save() async {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      final current = widget.facility;
+      final loc = (current['location'] as Map?) ?? const {};
+      await widget.api.request(
+        '/facilities/${current['id']}',
+        method: 'PATCH',
+        body: {
+          'display_name': _name.text.trim(),
+          'region': _region.text.trim(),
+          'district': _district.text.trim(),
+          'subdistrict': _subdistrict.text.trim(),
+          'location': {
+            ...loc.cast<String, dynamic>(),
+            'country': _country.text.trim(),
+            'community': _community.text.trim(),
+          },
+        },
+      );
+      if (mounted) Navigator.pop(context, true);
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _saving = false;
+          _error = 'Facility update failed: $e';
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Facility Profile'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: _saving ? null : () => Navigator.pop(context, false),
+        ),
+      ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 600),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text(
+                    'Update facility profile and geographical location. Internal facility identifier and authorised service tier cannot be changed here.',
+                    style: TextStyle(fontSize: 14, color: Color(0xFF4B5563)),
+                  ),
+                  const SizedBox(height: 20),
+                  TextFormField(
+                    controller: _name,
+                    decoration: _inputDec('Facility name *'),
+                    validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _country,
+                    decoration: _inputDec('Country *'),
+                    validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _region,
+                    decoration: _inputDec('Region / Province *'),
+                    validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _district,
+                    decoration: _inputDec('District *'),
+                    validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _subdistrict,
+                    decoration: _inputDec('Sub-district *'),
+                    validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _community,
+                    decoration: _inputDec('Community / Location *'),
+                    validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                  ),
+                  if (_error != null) ...[
+                    const SizedBox(height: 16),
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFF1F2),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: const Color(0xFFFECDD3)),
+                      ),
+                      child: Text(_error!, style: const TextStyle(color: Color(0xFFB42318), fontWeight: FontWeight.w600)),
+                    ),
+                  ],
+                  const SizedBox(height: 24),
+                  FilledButton(
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    ),
+                    onPressed: _saving ? null : _save,
+                    child: _saving
+                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                        : const Text('Save Profile', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      side: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
+                    ),
+                    onPressed: _saving ? null : () => Navigator.pop(context, false),
+                    child: const Text('Cancel', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _InviteStaffPage extends StatefulWidget {
+  const _InviteStaffPage({
+    required this.api,
+    required this.facility,
+  });
+  final PortalApi api;
+  final Map<String, dynamic> facility;
+
+  @override
+  State<_InviteStaffPage> createState() => _InviteStaffPageState();
+}
+
+class _InviteStaffPageState extends State<_InviteStaffPage> {
+  final _formKey = GlobalKey<FormState>();
+  final _email = TextEditingController();
+  String _selectedRole = 'Staff Nurse';
+  bool _submitting = false;
+  String? _error;
+  String? _invitationUrl;
+  String? _token;
+
+  @override
+  void dispose() {
+    _email.dispose();
+    super.dispose();
+  }
+
+  InputDecoration _inputDec(String label) => InputDecoration(
+    labelText: label,
+    filled: true,
+    fillColor: Colors.white,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(color: _orange, width: 2),
+    ),
+  );
+
+  Future<void> _submit() async {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    setState(() {
+      _submitting = true;
+      _error = null;
+    });
+    try {
+      final isDelegatedAdmin = _selectedRole.contains('Administrator');
+      final roleCode = isDelegatedAdmin ? 'administrator' : 'clinical_staff';
+      final expiry = DateTime.now().toUtc().add(const Duration(days: 2)).toIso8601String();
+      final response = await widget.api.request(
+        '/facilities/${widget.facility['id']}/invitations',
+        method: 'POST',
+        body: {
+          'email': _email.text.trim(),
+          'role': _selectedRole,
+          'role_code': roleCode,
+          'professional_role': _selectedRole,
+          'permissions': isDelegatedAdmin
+              ? [
+                  'facility.manage',
+                  'facility.read',
+                  'staff.invite',
+                  'patient.read',
+                  'patient.write',
+                  'encounter.read',
+                  'encounter.write',
+                  'reports.read'
+                ]
+              : [
+                  'facility.read',
+                  'patient.read',
+                  'patient.write',
+                  'encounter.read',
+                  'encounter.write',
+                  'reports.read'
+                ],
+          'expires_at': expiry,
+        },
+      );
+      final destination = response['invitation_url'] ?? response['invitation_token'];
+      if (destination is! String || destination.isEmpty) {
+        throw const PortalException('invitation_destination_unavailable');
+      }
+      setState(() {
+        _submitting = false;
+        _token = destination;
+        _invitationUrl = 'https://apps.godsway-sackey.org/healthos/?invitation=$destination';
+      });
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _submitting = false;
+          _error = e.toString();
+        });
+      }
+    }
+  }
+
+  void _exportProvisioningFile() {
+    final bundle = {
+      'contract': 'healthos-workstation-provisioning/v1',
+      'facility_id': widget.facility['id'],
+      'facility_name': widget.facility['display_name'] ?? 'Facility',
+      'facility_type': widget.facility['facility_type'] ?? 'CHPS_COMPOUND',
+      'invited_email': _email.text.trim(),
+      'role': _selectedRole,
+      'professional_role': _selectedRole,
+      'assigned_modules': [
+        'opd',
+        'maternal',
+        'child_health',
+        'family_planning',
+        'stores',
+        'reporting'
+      ],
+      'control_plane_origin': widget.api.origin.isNotEmpty
+          ? widget.api.origin
+          : 'https://apps.godsway-sackey.org/healthos',
+      'invitation_token': _token ?? '',
+      'issued_at': DateTime.now().toUtc().toIso8601String(),
+      'expires_at': DateTime.now().toUtc().add(const Duration(days: 2)).toIso8601String(),
+    };
+    downloadJson('healthos-provisioning-${widget.facility['id']}.json', jsonEncode(bundle));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Invite Staff & Workstations'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: _submitting ? null : () => Navigator.pop(context, _invitationUrl != null),
+        ),
+      ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 600),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: _invitationUrl != null
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF0FDF4),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: const Color(0xFFA7F3D0)),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: const [
+                                Icon(Icons.check_circle, color: Color(0xFF059669), size: 28),
+                                SizedBox(width: 12),
+                                Text(
+                                  'Invitation Generated Successfully',
+                                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF065F46)),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              'Share this private link with ${_email.text}. The link expires in 48 hours and can be redeemed once.',
+                              style: const TextStyle(fontSize: 14, color: Color(0xFF1F2937)),
+                            ),
+                            const SizedBox(height: 14),
+                            Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(6),
+                                border: Border.all(color: const Color(0xFFD1D5DB)),
+                              ),
+                              child: SelectableText(
+                                _invitationUrl!,
+                                style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      FilledButton.icon(
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size.fromHeight(48),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          backgroundColor: _orange,
+                        ),
+                        onPressed: _exportProvisioningFile,
+                        icon: const Icon(Icons.download),
+                        label: const Text('Export Workstation Provisioning File (.json)', style: TextStyle(fontWeight: FontWeight.bold)),
+                      ),
+                      const SizedBox(height: 12),
+                      OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size.fromHeight(48),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        ),
+                        onPressed: () => Navigator.pop(context, true),
+                        child: const Text('Done', style: TextStyle(fontWeight: FontWeight.w600)),
+                      ),
+                    ],
+                  )
+                : Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const Text(
+                          'Invite Staff & Delegate Administration',
+                          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: _ink),
+                        ),
+                        const SizedBox(height: 6),
+                        const Text(
+                          'Issue a verified invitation. Staff verify email on geesackey-2, claim assigned facility roles, and configure their local 6-digit offline PIN. Passwords and PINs are never shared.',
+                          style: TextStyle(fontSize: 14, color: Color(0xFF4B5563)),
+                        ),
+                        const SizedBox(height: 20),
+                        TextFormField(
+                          controller: _email,
+                          keyboardType: TextInputType.emailAddress,
+                          decoration: _inputDec('Staff Email Address *'),
+                          validator: (v) => v == null || !v.contains('@') ? 'Enter a valid email address' : null,
+                        ),
+                        const SizedBox(height: 16),
+                        DropdownButtonFormField<String>(
+                          value: _selectedRole,
+                          decoration: _inputDec('Professional Role & Delegation *'),
+                          items: const [
+                            DropdownMenuItem(value: 'Staff Nurse', child: Text('Staff Nurse')),
+                            DropdownMenuItem(value: 'Midwife', child: Text('Midwife')),
+                            DropdownMenuItem(value: 'Community Health Officer (CHO)', child: Text('Community Health Officer (CHO)')),
+                            DropdownMenuItem(value: 'Pharmacy / Dispenser', child: Text('Pharmacy / Dispenser')),
+                            DropdownMenuItem(value: 'Medical Assistant / Doctor', child: Text('Medical Assistant / Doctor')),
+                            DropdownMenuItem(
+                              value: 'Facility In-Charge / Administrator',
+                              child: Text('Facility In-Charge / Administrator (Delegated Admin)'),
+                            ),
+                          ],
+                          onChanged: (v) => setState(() => _selectedRole = v ?? _selectedRole),
+                        ),
+                        if (_selectedRole.contains('Administrator')) ...[
+                          const SizedBox(height: 10),
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFEFF6FF),
+                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(color: const Color(0xFFBFDBFE)),
+                            ),
+                            child: const Text(
+                              'Administrator Delegation: Appointing this user as administrator allows them to manage staff, workstations, and module assignments for this facility.',
+                              style: TextStyle(fontSize: 12, color: Color(0xFF1E40AF)),
+                            ),
+                          ),
+                        ],
+                        if (_error != null) ...[
+                          const SizedBox(height: 16),
+                          Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFFFF1F2),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: const Color(0xFFFECDD3)),
+                            ),
+                            child: Text(_error!, style: const TextStyle(color: Color(0xFFB42318), fontWeight: FontWeight.w600)),
+                          ),
+                        ],
+                        const SizedBox(height: 24),
+                        FilledButton(
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size.fromHeight(48),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          ),
+                          onPressed: _submitting ? null : _submit,
+                          child: _submitting
+                              ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                              : const Text('Generate Invitation & Provisioning', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                        ),
+                        const SizedBox(height: 12),
+                        OutlinedButton(
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size.fromHeight(48),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                            side: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
+                          ),
+                          onPressed: _submitting ? null : () => Navigator.pop(context),
+                          child: const Text('Cancel', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                        ),
+                      ],
+                    ),
+                  ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RedeemModuleCodePage extends StatefulWidget {
+  const _RedeemModuleCodePage({
+    required this.api,
+    required this.facility,
+  });
+  final PortalApi api;
+  final Map<String, dynamic> facility;
+
+  @override
+  State<_RedeemModuleCodePage> createState() => _RedeemModuleCodePageState();
+}
+
+class _RedeemModuleCodePageState extends State<_RedeemModuleCodePage> {
+  final _formKey = GlobalKey<FormState>();
+  final _codeCtrl = TextEditingController();
+  bool _activating = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _codeCtrl.dispose();
+    super.dispose();
+  }
+
+  InputDecoration _inputDec(String label, {String? hint}) => InputDecoration(
+    labelText: label,
+    hintText: hint,
+    filled: true,
+    fillColor: Colors.white,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(color: _orange, width: 2),
+    ),
+  );
+
+  Future<void> _activate() async {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    setState(() {
+      _activating = true;
+      _error = null;
+    });
+    try {
+      final code = _codeCtrl.text.trim();
+      final result = await widget.api.request(
+        '/facilities/${widget.facility['id']}/activate-module',
+        method: 'POST',
+        body: {'activation_code': code},
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Module activated: ${result['module_id'] ?? 'Optional module'}')),
+        );
+        Navigator.pop(context, true);
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _activating = false;
+          _error = 'Activation failed: $e';
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Activate Optional Module'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: _activating ? null : () => Navigator.pop(context, false),
+        ),
+      ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 600),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text(
+                    'Enter the facility activation code supplied by HealthOS. This requires an active connection for verification. No payment is processed in the app.',
+                    style: TextStyle(fontSize: 14, color: Color(0xFF4B5563)),
+                  ),
+                  const SizedBox(height: 20),
+                  TextFormField(
+                    controller: _codeCtrl,
+                    maxLength: 19,
+                    keyboardType: TextInputType.text,
+                    decoration: _inputDec('16-digit activation code *', hint: 'XXXX-XXXX-XXXX-XXXX'),
+                    validator: (v) => v == null || v.trim().isEmpty ? 'Please enter a valid activation code' : null,
+                  ),
+                  if (_error != null) ...[
+                    const SizedBox(height: 16),
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFF1F2),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: const Color(0xFFFECDD3)),
+                      ),
+                      child: Text(_error!, style: const TextStyle(color: Color(0xFFB42318), fontWeight: FontWeight.w600)),
+                    ),
+                  ],
+                  const SizedBox(height: 24),
+                  FilledButton(
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    ),
+                    onPressed: _activating ? null : _activate,
+                    child: _activating
+                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                        : const Text('Activate Module', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      side: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
+                    ),
+                    onPressed: _activating ? null : () => Navigator.pop(context, false),
+                    child: const Text('Cancel', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RequestModulePage extends StatefulWidget {
+  const _RequestModulePage({
+    required this.api,
+    required this.facility,
+    required this.moduleId,
+    required this.moduleTitle,
+  });
+  final PortalApi api;
+  final Map<String, dynamic> facility;
+  final String moduleId;
+  final String moduleTitle;
+
+  @override
+  State<_RequestModulePage> createState() => _RequestModulePageState();
+}
+
+class _RequestModulePageState extends State<_RequestModulePage> {
+  final _details = TextEditingController();
+  bool _submitting = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _details.dispose();
+    super.dispose();
+  }
+
+  InputDecoration _inputDec(String label) => InputDecoration(
+    labelText: label,
+    filled: true,
+    fillColor: Colors.white,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(color: _orange, width: 2),
+    ),
+  );
+
+  Future<void> _submit() async {
+    setState(() {
+      _submitting = true;
+      _error = null;
+    });
+    try {
+      await widget.api.request(
+        '/facilities/${widget.facility['id']}/service-requests',
+        method: 'POST',
+        body: {
+          'service_type': 'customisation',
+          'module_id': widget.moduleId,
+          'title': 'Activate ${widget.moduleTitle}',
+          'details': _details.text.trim(),
+        },
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Module activation request submitted.')),
+        );
+        Navigator.pop(context, true);
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _submitting = false;
+          _error = 'Request failed: $e';
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Request ${widget.moduleTitle}'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: _submitting ? null : () => Navigator.pop(context, false),
+        ),
+      ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 600),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'A HealthOS representative will contact your facility to arrange optional activation. Do not include patient records or identifiable data.',
+                  style: TextStyle(fontSize: 14, color: Color(0xFF4B5563)),
+                ),
+                const SizedBox(height: 20),
+                TextField(
+                  controller: _details,
+                  maxLines: 4,
+                  maxLength: 1500,
+                  decoration: _inputDec('Additional requirements or deployment notes (optional)'),
+                ),
+                if (_error != null) ...[
+                  const SizedBox(height: 16),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF1F2),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: const Color(0xFFFECDD3)),
+                    ),
+                    child: Text(_error!, style: const TextStyle(color: Color(0xFFB42318), fontWeight: FontWeight.w600)),
+                  ),
+                ],
+                const SizedBox(height: 24),
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  ),
+                  onPressed: _submitting ? null : _submit,
+                  child: _submitting
+                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                      : const Text('Send Activation Request', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    side: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
+                  ),
+                  onPressed: _submitting ? null : () => Navigator.pop(context, false),
+                  child: const Text('Cancel', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RequestServicePage extends StatefulWidget {
+  const _RequestServicePage({
+    required this.api,
+    required this.facility,
+    this.initialType = 'onsite_deployment',
+  });
+  final PortalApi api;
+  final Map<String, dynamic> facility;
+  final String initialType;
+
+  @override
+  State<_RequestServicePage> createState() => _RequestServicePageState();
+}
+
+class _RequestServicePageState extends State<_RequestServicePage> {
+  late String _serviceType;
+  final _details = TextEditingController();
+  bool _submitting = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _serviceType = widget.initialType;
+  }
+
+  @override
+  void dispose() {
+    _details.dispose();
+    super.dispose();
+  }
+
+  InputDecoration _inputDec(String label) => InputDecoration(
+    labelText: label,
+    filled: true,
+    fillColor: Colors.white,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(color: _orange, width: 2),
+    ),
+  );
+
+  Future<void> _submit() async {
+    setState(() {
+      _submitting = true;
+      _error = null;
+    });
+    try {
+      await widget.api.request(
+        '/facilities/${widget.facility['id']}/service-requests',
+        method: 'POST',
+        body: {
+          'service_type': _serviceType,
+          'title': _serviceType.replaceAll('_', ' '),
+          'details': _details.text.trim(),
+        },
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Service request submitted.')),
+        );
+        Navigator.pop(context, true);
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _submitting = false;
+          _error = 'Could not submit service request: $e';
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Request Professional Service'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: _submitting ? null : () => Navigator.pop(context, false),
+        ),
+      ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 600),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'Standard clinical software is free. Onsite deployment and custom integrations may be quoted separately. Never enter patient information.',
+                  style: TextStyle(fontSize: 14, color: Color(0xFF4B5563)),
+                ),
+                const SizedBox(height: 20),
+                DropdownButtonFormField<String>(
+                  initialValue: _serviceType,
+                  decoration: _inputDec('Service type'),
+                  items: const [
+                    'onsite_deployment',
+                    'training',
+                    'customisation',
+                    'data_migration',
+                    'integration',
+                    'support'
+                  ].map((type) => DropdownMenuItem(
+                      value: type,
+                      child: Text(type.replaceAll('_', ' ')))).toList(),
+                  onChanged: _submitting ? null : (val) => setState(() => _serviceType = val ?? _serviceType),
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: _details,
+                  maxLength: 1500,
+                  maxLines: 4,
+                  decoration: _inputDec('Work required (no clinical or patient data)'),
+                ),
+                if (_error != null) ...[
+                  const SizedBox(height: 16),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF1F2),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: const Color(0xFFFECDD3)),
+                    ),
+                    child: Text(_error!, style: const TextStyle(color: Color(0xFFB42318), fontWeight: FontWeight.w600)),
+                  ),
+                ],
+                const SizedBox(height: 24),
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  ),
+                  onPressed: _submitting ? null : _submit,
+                  child: _submitting
+                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                      : const Text('Submit Request', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    side: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
+                  ),
+                  onPressed: _submitting ? null : () => Navigator.pop(context, false),
+                  child: const Text('Cancel', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FacilityForm extends StatefulWidget {
+  const _FacilityForm(
+      {required this.api, required this.organisations, required this.onSaved});
+  final PortalApi api;
+  final List<Map<String, dynamic>> organisations;
+  final Future<void> Function(Map<String, dynamic> facility) onSaved;
+  @override
+  State<_FacilityForm> createState() => _FacilityFormState();
+}
+
+class _FacilityFormState extends State<_FacilityForm> {
+  final form = GlobalKey<FormState>();
+  final name = TextEditingController(),
+      identifier = TextEditingController(),
+      country = TextEditingController(text: 'Ghana'),
+      region = TextEditingController(),
+      district = TextEditingController(),
+      subdistrict = TextEditingController(),
+      community = TextEditingController();
+  String facilityType = 'CHPS_COMPOUND';
+  bool saving = false;
+  String? error;
+  String? organisationId;
+  @override
+  void initState() {
+    super.initState();
+    organisationId = widget.organisations.length == 1
+        ? widget.organisations.first['id']?.toString()
+        : null;
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(
+          title: const Text('Register a facility'),
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: saving ? null : () => Navigator.pop(context),
+          ),
+        ),
+        body: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: Form(
+                key: form,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _field(name, 'Facility name'),
+                    _field(identifier, 'Unique facility identifier (official or assigned, optional)', required: false),
+                    _field(country, 'Country *'),
+                    DropdownButtonFormField<String>(
+                      key: const Key('facility_type'),
+                      initialValue: facilityType,
+                      decoration: InputDecoration(
+                        labelText: 'Facility type *',
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(color: _orange, width: 2),
+                        ),
+                      ),
+                      items: const [
+                        DropdownMenuItem(value: 'CHPS_COMPOUND', child: Text('CHPS Compound')),
+                        DropdownMenuItem(value: 'HEALTH_CENTRE', child: Text('Health Centre')),
+                        DropdownMenuItem(value: 'CLINIC', child: Text('Clinic')),
+                        DropdownMenuItem(value: 'MATERNITY_HOME', child: Text('Maternity Home')),
+                      ],
+                      onChanged: (value) => setState(() => facilityType = value ?? facilityType),
+                    ),
+                    const SizedBox(height: 16),
+                    _field(region, 'Region', required: false),
+                    _field(district, 'District', required: false),
+                    _field(subdistrict, 'Subdistrict *'),
+                    _field(community, 'Facility Community/Town *'),
+                    if (error != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 12, bottom: 12),
+                        child: Text(error!, style: const TextStyle(color: Colors.red)),
+                      ),
+                    const SizedBox(height: 16),
+                    FilledButton(
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size.fromHeight(48),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      ),
+                      onPressed: saving ? null : _save,
+                      child: saving
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                            )
+                          : const Text('Register', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                    ),
+                    const SizedBox(height: 12),
+                    OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(48),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        side: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
+                      ),
+                      onPressed: saving ? null : () => Navigator.pop(context),
+                      child: const Text('Cancel', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+  Future<void> _save() async {
+    if (!form.currentState!.validate()) return;
+    setState(() {
+      saving = true;
+      error = null;
+    });
+    try {
+      final body = {
+        'display_name': name.text.trim(),
+        'facility_identifier': identifier.text.trim(),
+        'facility_type': facilityType,
+        'region': region.text.trim(),
+        'district': district.text.trim(),
+        'subdistrict': subdistrict.text.trim(),
+        'location': {'country': country.text.trim(), 'community': community.text.trim()}
+      };
+      Map<String, dynamic> res;
+      if (organisationId == null) {
+        res = await widget.api
+            .request('/facilities/self-onboarding', method: 'POST', body: body);
+      } else {
+        res = await widget.api.request('/organisations/$organisationId/facilities',
+            method: 'POST', body: body);
+      }
+      final createdFac = (res['facility'] is Map)
+          ? Map<String, dynamic>.from(res['facility'] as Map)
+          : {
+              'id': 'fac_${DateTime.now().millisecondsSinceEpoch}',
+              ...body,
+              'state': 'active',
+              'created_at': DateTime.now().toUtc().toIso8601String(),
+            };
+      final list = widget.api.getLocalFacilities();
+      list.removeWhere((f) =>
+          f['id'] == createdFac['id'] ||
+          (f['facility_identifier'] != null &&
+              f['facility_identifier'] == createdFac['facility_identifier']));
+      list.insert(0, createdFac);
+      widget.api.saveLocalFacilities(list);
+      widget.api.logActivity(
+        'Facility Registered',
+        '${createdFac['display_name']} (${createdFac['facility_type']}) registered in ${createdFac['district'] ?? 'district'}.',
+        type: 'facility',
+      );
+      await widget.onSaved(createdFac);
+      if (mounted) Navigator.pop(context);
+    } catch (e) {
+      setState(() {
+        saving = false;
+        error = e.toString();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    name.dispose();
+    identifier.dispose();
+    country.dispose();
+    region.dispose();
+    district.dispose();
+    subdistrict.dispose();
+    community.dispose();
+    super.dispose();
+  }
+
+  Widget _field(TextEditingController c, String label, {bool required = true}) => Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: TextFormField(
+          controller: c,
+          decoration: InputDecoration(
+            labelText: label,
+            filled: true,
+            fillColor: Colors.white,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: const BorderSide(color: _orange, width: 2),
+            ),
+          ),
+          validator: required ? (v) => v == null || v.trim().isEmpty ? 'Required' : null : null));
+}
+
+class _EmailVerificationPending extends StatefulWidget {
+  const _EmailVerificationPending({
+    required this.email,
+    required this.onBack,
+    required this.onVerified,
+    required this.api,
+  });
+
+  final String email;
+  final VoidCallback onBack;
+  final void Function(String verifiedEmail) onVerified;
+  final PortalApi api;
+
+  @override
+  State<_EmailVerificationPending> createState() => _EmailVerificationPendingState();
+}
+
+class _EmailVerificationPendingState extends State<_EmailVerificationPending>
+    with WidgetsBindingObserver {
+  Timer? _pollTimer;
+  bool _checking = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _pollTimer = Timer.periodic(const Duration(milliseconds: 2500), (_) => _checkVerification());
+  }
+
+  @override
+  void dispose() {
+    _pollTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _checkVerification();
+    }
+  }
+
+  Future<void> _checkVerification() async {
+    if (_checking || !mounted) return;
+    _checking = true;
+
+    try {
+      final localEmail = browserLocalGet('healthos_verified_email');
+      if (localEmail != null && localEmail.isNotEmpty) {
+        browserLocalRemove('healthos_verified_email');
+        _pollTimer?.cancel();
+        widget.onVerified(localEmail);
+        return;
+      }
+
+      final refreshToken = widget.api.ephemeralRefreshToken;
+      if (refreshToken != null && refreshToken.isNotEmpty) {
+        final verified = await widget.api.checkEmailVerifiedWithRefreshToken(refreshToken);
+        if (verified && mounted) {
+          _pollTimer?.cancel();
+          widget.onVerified(widget.email);
+          return;
+        }
+      }
+    } catch (_) {
+      // Ignore background check transient errors
+    } finally {
+      if (mounted) _checking = false;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: const Text('HealthOS'),
+      backgroundColor: const Color(0xFF0D9488),
+      foregroundColor: Colors.white,
+    ),
+    body: Center(
+      child: SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 580),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Icon(
+                  Icons.mark_email_read_outlined,
+                  size: 94,
+                  color: Color(0xFF0D9488),
+                ),
+                const SizedBox(height: 18),
+                Text(
+                  'Check your inbox',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'We sent an email verification link to\n${widget.email}',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 16, height: 1.4),
+                ),
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE6FFFA),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: const Color(0xFFA7F3D0)),
+                  ),
+                  child: const Row(
+                    children: [
+                      SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Color(0xFF0D9488),
+                        ),
+                      ),
+                      SizedBox(width: 14),
+                      Expanded(
+                        child: Text(
+                          'Waiting for verification… As soon as you open the link in your email, this screen will transition automatically.',
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Color(0xFF065F46),
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    minimumSize: const Size.fromHeight(48),
+                    side: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
+                  ),
+                  onPressed: widget.onBack,
+                  icon: const Icon(Icons.arrow_back, size: 20),
+                  label: const Text(
+                    'Back to sign in',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TextButton(
+                  onPressed: widget.onBack,
+                  child: const Text('Use a different email'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _SignIn extends StatefulWidget {
+  const _SignIn({
+    required this.api,
+    this.error,
+    required this.onSignIn,
+    this.onReturningUser,
+    required this.onResetPassword,
+  });
+  final PortalApi api;
+  final String? error;
+  final Future<void> Function(String email, String password, bool register) onSignIn;
+  final Future<void> Function(String email) onResetPassword;
+  final VoidCallback? onReturningUser;
+
+  @override
+  State<_SignIn> createState() => _SignInState();
+}
+
+class _SignInState extends State<_SignIn> {
+  final email = TextEditingController();
+  final password = TextEditingController();
+  bool registering = false;
+  bool busy = false;
+  String? localError;
+  String? localSuccess;
+
+  @override
+  void initState() {
+    super.initState();
+    _handleIncomingVerification();
+  }
+
+  void _handleIncomingVerification() {
+    final verifiedStorageEmail = browserLocalGet('healthos_verified_email');
+    if (verifiedStorageEmail != null && verifiedStorageEmail.isNotEmpty) {
+      email.text = verifiedStorageEmail;
+      browserLocalRemove('healthos_verified_email');
+      localSuccess = 'Email verified successfully! Please sign in with your password.';
+      return;
+    }
+
+    final search = browserSearch();
+    if (search.isNotEmpty) {
+      final q = search.startsWith('?') ? search.substring(1) : search;
+      final params = Uri.splitQueryString(q);
+      final queryEmail = params['email'];
+      if (queryEmail != null && queryEmail.isNotEmpty) {
+        email.text = queryEmail;
+      }
+      if (params['verified'] == 'true') {
+        localSuccess = 'Email verified successfully! Please sign in with your password.';
+        browserReplacePath(browserPath());
+      } else if (params['password_reset'] == 'true') {
+        localSuccess = 'Password updated successfully! Please sign in with your new password.';
+        browserReplacePath(browserPath());
+      } else if (params['mode'] == 'verifyEmail' && params['oobCode'] != null) {
+        _verifyDirectOobCode(params['oobCode']!);
+      }
+    }
+  }
+
+  Future<void> _verifyDirectOobCode(String oobCode) async {
+    setState(() => busy = true);
+    try {
+      final verifiedEmail = await widget.api.verifyEmailWithOobCode(oobCode);
+      if (verifiedEmail.isNotEmpty) email.text = verifiedEmail;
+      setState(() {
+        localSuccess = 'Email verified successfully! Please sign in with your password.';
+        localError = null;
+      });
+      browserReplacePath(browserPath());
+    } catch (e) {
+      setState(() {
+        localError = e.toString();
+      });
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    email.dispose();
+    password.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    setState(() => localError = null);
+    final trimmedEmail = email.text.trim();
+    if (trimmedEmail.isEmpty || !trimmedEmail.contains('@')) {
+      setState(() => localError = 'Please enter a valid email address.');
+      return;
+    }
+    if (password.text.length < 8) {
+      setState(() => localError = 'Password must be at least 8 characters.');
+      return;
+    }
+    setState(() => busy = true);
+    try {
+      await widget.onSignIn(trimmedEmail, password.text, registering);
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      backgroundColor: const Color(0xFF0D9488),
+      foregroundColor: Colors.white,
+      title: const Row(children: [
+        Icon(Icons.local_hospital_outlined, size: 28),
+        SizedBox(width: 10), Text('HealthOS',
+          style: TextStyle(fontWeight: FontWeight.bold)),
+      ]),
+    ),
+    body: Center(child: SingleChildScrollView(
+      child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 580),
+        child: Padding(padding: const EdgeInsets.all(24),
+          child: Column(mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            const Icon(Icons.local_hospital_outlined,
+              size: 96, color: Color(0xFF0D9488)),
+            const SizedBox(height: 14),
+            Text('HealthOS', textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                fontWeight: FontWeight.w800)),
+            const SizedBox(height: 8),
+            Text(registering
+                ? 'Register your free HealthOS account'
+                : 'Sign in to your HealthOS account',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 24),
+            TextField(key: const Key('client_portal_email_field'),
+              controller: email, keyboardType: TextInputType.emailAddress,
+              style: const TextStyle(fontSize: 16),
+              decoration: InputDecoration(
+                labelText: 'Email address',
+                labelStyle: const TextStyle(fontSize: 15),
+                prefixIcon: const Icon(Icons.email_outlined, size: 22),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
+                ),
+                focusedBorder: const OutlineInputBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(8)),
+                  borderSide: BorderSide(color: Color(0xFF0D9488), width: 2),
+                ),
+              )),
+            const SizedBox(height: 16),
+            TextField(key: const Key('client_portal_password_field'),
+              controller: password, obscureText: true,
+              style: const TextStyle(fontSize: 16),
+              decoration: InputDecoration(
+                labelText: 'Password (at least 8 characters)',
+                labelStyle: const TextStyle(fontSize: 15),
+                prefixIcon: const Icon(Icons.lock_outlined, size: 22),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
+                ),
+                focusedBorder: const OutlineInputBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(8)),
+                  borderSide: BorderSide(color: Color(0xFF0D9488), width: 2),
+                ),
+              ),
+              onSubmitted: (_) => _submit()),
+            const SizedBox(height: 16),
+            if (localSuccess != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFECFDF5),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: const Color(0xFFA7F3D0)),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.check_circle_outline, color: Color(0xFF065F46), size: 20),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          localSuccess!,
+                          style: const TextStyle(color: Color(0xFF065F46), fontSize: 14, fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            Builder(builder: (context) {
+              final displayError = localError ?? widget.error;
+              if (displayError == null) return const SizedBox.shrink();
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFF1F2),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: const Color(0xFFFECDD3)),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.error_outline, color: Color(0xFFB42318), size: 20),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          displayError,
+                          style: const TextStyle(color: Color(0xFFB42318), fontSize: 14, fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }),
+            FilledButton.icon(
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(48),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              ),
+              onPressed: busy ? null : _submit,
+              icon: const Icon(Icons.verified_user_outlined, size: 22),
+              label: Text(
+                busy
+                    ? 'Please wait…'
+                    : registering
+                        ? 'Create Account & Verify Email'
+                        : 'Sign In',
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              ),
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(48),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                side: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
+              ),
+              onPressed: busy ? null : () =>
+                setState(() {
+                  registering = !registering;
+                  localError = null;
+                }),
+              child: Text(
+                registering ? 'Already registered? Sign In' : 'New here? Create a free account',
+                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextButton(
+              onPressed: busy ? null : () => widget.onResetPassword(email.text.trim()),
+              child: const Text('Forgot password?', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600))),
+            const SizedBox(height: 10),
+            if (widget.onReturningUser != null) OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(48),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                side: const BorderSide(color: Color(0xFFD1D5DB), width: 1.5),
+              ),
+              onPressed: widget.onReturningUser,
+              icon: const Icon(Icons.pin_outlined, size: 20),
+              label: const Text('Returning User — Offline PIN', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600))),
+          ]),
+        ),
+      ),
+    )),
+  );
+}
+
+class _Loading extends StatelessWidget {
+  const _Loading();
+  @override
+  Widget build(BuildContext context) =>
+      const Scaffold(body: Center(child: CircularProgressIndicator()));
+}
+
+class _EnrollDevicePage extends StatefulWidget {
+  const _EnrollDevicePage({required this.api, required this.facility});
+  final PortalApi api;
+  final Map<String, dynamic> facility;
+
+  @override
+  State<_EnrollDevicePage> createState() => _EnrollDevicePageState();
+}
+
+class _EnrollDevicePageState extends State<_EnrollDevicePage> {
+  final _formKey = GlobalKey<FormState>();
+  final _labelCtrl = TextEditingController(text: 'Consultation Station');
+  String _platform = 'Android Tablet';
+  bool _enrolling = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _labelCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _enroll() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() {
+      _enrolling = true;
+      _error = null;
+    });
+
+    try {
+      final facId = widget.facility['id'];
+      await widget.api.request(
+        '/facilities/$facId/devices',
+        method: 'POST',
+        body: {
+          'label': _labelCtrl.text.trim(),
+          'platform': _platform,
+        },
+      );
+      if (mounted) {
+        Navigator.pop(context, true);
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _enrolling = false;
+          _error = e.toString();
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Enroll Workstation'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Navigator.pop(context),
+        ),
+      ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text(
+                    'Enroll a Clinical Workstation',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: _ink),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Authorized workstations generate local encryption keys and store clinical offline data securely. Enrolled devices require local 6-digit PIN authentication.',
+                    style: TextStyle(fontSize: 14, color: Color(0xFF4B5563)),
+                  ),
+                  const SizedBox(height: 24),
+                  TextFormField(
+                    controller: _labelCtrl,
+                    decoration: InputDecoration(
+                      labelText: 'Workstation Label / Name *',
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                      prefixIcon: const Icon(Icons.devices),
+                    ),
+                    validator: (v) => v == null || v.trim().isEmpty ? 'Required' : null,
+                  ),
+                  const SizedBox(height: 16),
+                  DropdownButtonFormField<String>(
+                    value: _platform,
+                    decoration: InputDecoration(
+                      labelText: 'Device Platform *',
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                    ),
+                    items: const [
+                      DropdownMenuItem(value: 'Android Tablet', child: Text('Android Tablet')),
+                      DropdownMenuItem(value: 'Windows PC', child: Text('Windows PC')),
+                      DropdownMenuItem(value: 'macOS Workstation', child: Text('macOS Workstation')),
+                      DropdownMenuItem(value: 'Linux Desktop', child: Text('Linux Desktop')),
+                      DropdownMenuItem(value: 'Web PWA', child: Text('Web Browser / PWA')),
+                    ],
+                    onChanged: (v) => setState(() => _platform = v ?? _platform),
+                  ),
+                  if (_error != null) ...[
+                    const SizedBox(height: 16),
+                    Text(_error!, style: const TextStyle(color: Colors.red)),
+                  ],
+                  const SizedBox(height: 24),
+                  FilledButton(
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    ),
+                    onPressed: _enrolling ? null : _enroll,
+                    child: _enrolling
+                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                        : const Text('Complete Enrollment', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    ),
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text('Cancel', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ChangeWorkstationPinPage extends StatefulWidget {
+  const _ChangeWorkstationPinPage({required this.api, required this.email});
+  final PortalApi api;
+  final String email;
+
+  @override
+  State<_ChangeWorkstationPinPage> createState() => _ChangeWorkstationPinPageState();
+}
+
+class _ChangeWorkstationPinPageState extends State<_ChangeWorkstationPinPage> {
+  final _formKey = GlobalKey<FormState>();
+  final _newPinCtrl = TextEditingController();
+  final _confirmPinCtrl = TextEditingController();
+  bool _obscure = true;
+  bool _saving = false;
+  String? _message;
+
+  @override
+  void dispose() {
+    _newPinCtrl.dispose();
+    _confirmPinCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _savePin() async {
+    if (!_formKey.currentState!.validate()) return;
+    final pin = _newPinCtrl.text.trim();
+    if (pin.length != 6 || int.tryParse(pin) == null) {
+      setState(() => _message = 'PIN must be exactly 6 numeric digits.');
+      return;
+    }
+    setState(() {
+      _saving = true;
+      _message = null;
+    });
+
+    try {
+      final bytes = utf8.encode(pin);
+      final hash = sha256.convert(bytes).toString();
+      browserLocalSet('healthos_workstation_pinhash', hash);
+      widget.api.logActivity('PIN Updated', 'Workstation 6-digit access PIN was securely updated.', type: 'security');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('6-digit workstation PIN updated successfully.'),
+            backgroundColor: Color(0xFF059669),
+          ),
+        );
+        Navigator.pop(context);
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _saving = false;
+          _message = e.toString();
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Workstation Offline PIN'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Navigator.pop(context),
+        ),
+      ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Text(
+                    'Set Your 6-Digit Station PIN',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: _ink),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Choose a personal 6-digit numeric PIN for offline unlocking on this device. '
+                    'This PIN is hashed on your workstation and is never uploaded or shared.',
+                    style: TextStyle(fontSize: 14, color: Colors.grey.shade700),
+                  ),
+                  const SizedBox(height: 24),
+                  TextFormField(
+                    controller: _newPinCtrl,
+                    obscureText: _obscure,
+                    keyboardType: TextInputType.number,
+                    maxLength: 6,
+                    decoration: InputDecoration(
+                      labelText: 'New 6-Digit PIN *',
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                      prefixIcon: const Icon(Icons.lock_outline),
+                      suffixIcon: IconButton(
+                        icon: Icon(_obscure ? Icons.visibility_off : Icons.visibility),
+                        onPressed: () => setState(() => _obscure = !_obscure),
+                      ),
+                    ),
+                    validator: (v) {
+                      if (v == null || v.trim().length != 6 || int.tryParse(v.trim()) == null) {
+                        return 'Enter exactly 6 digits';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _confirmPinCtrl,
+                    obscureText: _obscure,
+                    keyboardType: TextInputType.number,
+                    maxLength: 6,
+                    decoration: InputDecoration(
+                      labelText: 'Confirm 6-Digit PIN *',
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                      prefixIcon: const Icon(Icons.lock_reset),
+                    ),
+                    validator: (v) {
+                      if (v != _newPinCtrl.text) {
+                        return 'PINs do not match';
+                      }
+                      return null;
+                    },
+                  ),
+                  if (_message != null) ...[
+                    const SizedBox(height: 12),
+                    Text(_message!, style: const TextStyle(color: Colors.red)),
+                  ],
+                  const SizedBox(height: 24),
+                  FilledButton(
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    ),
+                    onPressed: _saving ? null : _savePin,
+                    child: _saving
+                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                        : const Text('Save 6-Digit PIN', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    ),
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text('Cancel', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+void main() => runApp(const ClientPortalApp());

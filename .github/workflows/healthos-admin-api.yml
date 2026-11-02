@@ -1,0 +1,33 @@
+name: HealthOS control-plane API tests
+
+on:
+  push:
+    branches:
+      - feat/healthos-admin-control-plane-contract
+    paths:
+      - 'services/gs-api/**'
+      - '.github/workflows/healthos-admin-api.yml'
+  pull_request:
+    paths:
+      - 'services/gs-api/**'
+      - '.github/workflows/healthos-admin-api.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/gs-api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: services/gs-api/package.json
+      - run: npm install --no-audit --no-fund
+      - run: npm run check
+      - run: npm test

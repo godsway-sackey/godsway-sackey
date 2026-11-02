@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SoOS openExtract extraction profile",
+  "type": "object",
+  "required": [
+    "id",
+    "label",
+    "mode",
+    "sensitivity",
+    "columns",
+    "ai_default",
+    "review_policy"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,63}$"
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "mode": {
+      "enum": [
+        "table",
+        "key_value",
+        "plain_text"
+      ]
+    },
+    "sensitivity": {
+      "enum": [
+        "standard",
+        "confidential",
+        "medical"
+      ]
+    },
+    "output_format": {
+      "enum": [
+        "csv",
+        "json",
+        "txt"
+      ]
+    },
+    "ai_default": {
+      "const": "off"
+    },
+    "locale": {
+      "type": "string"
+    },
+    "review_policy": {
+      "enum": [
+        "review_every_record",
+        "review_every_field",
+        "review_every_paragraph"
+      ]
+    },
+    "include_only_selected_columns": {
+      "type": "boolean"
+    },
+    "instructions": {
+      "type": "string",
+      "maxLength": 1000
+    },
+    "columns": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "type"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,63}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "enum": [
+              "text",
+              "integer",
+              "decimal",
+              "date",
+              "time",
+              "boolean",
+              "enum"
+            ]
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "roi": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "x",
+                  "y",
+                  "width",
+                  "height"
+                ],
+                "properties": {
+                  "x": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "y": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "width": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "height": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                }
+              }
+            ]
+          },
+          "validation": {
+            "type": "object"
+          },
+          "normalization": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": true
+}

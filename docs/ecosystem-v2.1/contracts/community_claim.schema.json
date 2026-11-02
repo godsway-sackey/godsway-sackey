@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.soos.community/community_claim.v1.schema.json",
+  "title": "SoOS community contribution claim v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "claim_id",
+    "program_id",
+    "category",
+    "description",
+    "status",
+    "submitter_id",
+    "policy_version",
+    "evidence"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "claim_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "program_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "category": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Open-ended, not an exclusive enum."
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 3000
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "submitted",
+        "under_review",
+        "needs_more_evidence",
+        "verified",
+        "rejected",
+        "appealed",
+        "superseded"
+      ]
+    },
+    "submitter_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "policy_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evidence": {
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "reference"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "organizer_attestation",
+              "witness",
+              "photo",
+              "document",
+              "self_report",
+              "other"
+            ]
+          },
+          "reference": {
+            "type": "string",
+            "minLength": 1
+          },
+          "contains_personal_data": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "reviewed_by": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reviewed_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "recognition_cc": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Non-transferable recognition only; not a monetary unit"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "consent_record_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "verified"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "reviewed_by",
+          "reviewed_at"
+        ]
+      }
+    }
+  ]
+}

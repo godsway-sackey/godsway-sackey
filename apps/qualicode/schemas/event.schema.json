@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "openQual Audio / Pause Event",
+  "type": "object",
+  "required": [
+    "event_id",
+    "session_id",
+    "event_type",
+    "wall_time_utc",
+    "session_elapsed_ms",
+    "recorded_elapsed_ms"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string"
+    },
+    "session_id": {
+      "type": "string"
+    },
+    "event_type": {
+      "enum": [
+        "start",
+        "pause",
+        "resume",
+        "stop",
+        "interruption",
+        "recovery",
+        "speaker_marker",
+        "unknown_marker",
+        "overlap_marker",
+        "note_marker"
+      ]
+    },
+    "wall_time_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "session_elapsed_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "recorded_elapsed_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "segment_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "segment_offset_ms": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "speaker_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "note": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "source": {
+      "enum": [
+        "manual",
+        "system"
+      ]
+    }
+  },
+  "additionalProperties": false
+}

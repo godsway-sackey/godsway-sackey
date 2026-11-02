@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:healthos:ghana:fp:fp_inventory_reference:v1",
+  "title": "Fp Inventory Reference",
+  "description": "Reference contract / adapter ONLY. Do not create another stock ledger: reuse existing HealthOS Stores transactions and their FEFO/lot rules.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "movementId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "facilityId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "catalogItemId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "movementDate": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "transactionType": {
+      "type": "string",
+      "enum": [
+        "opening_balance",
+        "receipt",
+        "issue_to_client",
+        "transfer_out",
+        "transfer_in",
+        "damage",
+        "expiry",
+        "loss",
+        "demonstration",
+        "adjustment"
+      ]
+    },
+    "quantity": {
+      "type": "number",
+      "minimum": 0
+    },
+    "unit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "lotId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "expiryDate": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "sourceChannel": {
+      "type": "string",
+      "enum": [
+        "ghs",
+        "other",
+        "unspecified"
+      ]
+    },
+    "linkedContactId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "linkedFacilityId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "stockLedgerTransactionId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "performedBy": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reason": {
+      "type": "string"
+    },
+    "idempotencyKey": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "movementId",
+    "facilityId",
+    "catalogItemId",
+    "movementDate",
+    "transactionType",
+    "quantity",
+    "unit",
+    "sourceChannel",
+    "stockLedgerTransactionId",
+    "performedBy",
+    "idempotencyKey"
+  ]
+}

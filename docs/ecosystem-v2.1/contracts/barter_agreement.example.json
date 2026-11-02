@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0",
+  "exchange_id": "barter-demo-001",
+  "type": "barter",
+  "status": "mutually_accepted",
+  "party_a": "subject-demo-a",
+  "party_b": "subject-demo-b",
+  "offer_a": [
+    {
+      "kind": "service",
+      "description": "Repair a wooden stool",
+      "quantity": 1,
+      "unit": "job"
+    }
+  ],
+  "offer_b": [
+    {
+      "kind": "service",
+      "description": "Two tutoring sessions",
+      "quantity": 2,
+      "unit": "session"
+    }
+  ],
+  "terms_version": 1,
+  "consents": [
+    {
+      "party": "subject-demo-a",
+      "accepted_terms_version": 1,
+      "accepted_at": "2026-10-15T12:00:00Z"
+    },
+    {
+      "party": "subject-demo-b",
+      "accepted_terms_version": 1,
+      "accepted_at": "2026-10-15T12:03:00Z"
+    }
+  ],
+  "updated_at": "2026-10-15T12:03:00Z",
+  "fulfillment_status": "not_started",
+  "linked_payment_id": null
+}

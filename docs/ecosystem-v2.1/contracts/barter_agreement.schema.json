@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.soos.community/barter_agreement.v1.schema.json",
+  "title": "SoOS barter agreement v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "exchange_id",
+    "type",
+    "status",
+    "party_a",
+    "party_b",
+    "offer_a",
+    "offer_b",
+    "terms_version",
+    "consents"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "exchange_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "type": {
+      "const": "barter"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "proposed",
+        "counteroffered",
+        "mutually_accepted",
+        "in_progress",
+        "completed",
+        "partially_completed",
+        "cancelled",
+        "disputed",
+        "resolved"
+      ]
+    },
+    "party_a": {
+      "type": "string",
+      "minLength": 1
+    },
+    "party_b": {
+      "type": "string",
+      "minLength": 1
+    },
+    "offer_a": {
+      "$ref": "#/$defs/offers"
+    },
+    "offer_b": {
+      "$ref": "#/$defs/offers"
+    },
+    "terms_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "consents": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/consent"
+      },
+      "maxItems": 2
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "fulfillment_status": {
+      "enum": [
+        "not_started",
+        "partly_done",
+        "completed",
+        "cancelled",
+        "disputed"
+      ]
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 4000
+    },
+    "linked_payment_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Future approved OC add-on only; never implies settlement."
+    }
+  },
+  "$defs": {
+    "offers": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "description"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "good",
+              "service",
+              "time",
+              "skill"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "quantity": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "unit": {
+            "type": "string",
+            "maxLength": 40
+          }
+        }
+      }
+    },
+    "consent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "party",
+        "accepted_terms_version",
+        "accepted_at"
+      ],
+      "properties": {
+        "party": {
+          "type": "string",
+          "minLength": 1
+        },
+        "accepted_terms_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "accepted_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "mutually_accepted",
+              "in_progress",
+              "completed",
+              "partially_completed",
+              "disputed",
+              "resolved"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "consents": {
+            "minItems": 2
+          }
+        }
+      }
+    }
+  ]
+}

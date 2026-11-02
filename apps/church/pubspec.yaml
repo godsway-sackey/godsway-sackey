@@ -1,0 +1,24 @@
+name: soos_church
+description: Church — Offline-first Member Management, Attendance & Cashbook PWA.
+publish_to: none
+version: 1.0.0+1
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  gs_brand:
+    path: ../../packages/gs_brand
+  gs_storage:
+    path: ../../packages/gs_storage
+  gs_ui:
+    path: ../../packages/gs_ui
+  gs_admin:
+    path: ../../packages/gs_admin
+  image_picker: ^1.2.4
+  web: ^1.1.1
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+flutter:
+  uses-material-design: true

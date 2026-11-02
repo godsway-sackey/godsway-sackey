@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:healthos:ghana:fp:fp_monthly_report_projection:v1",
+  "title": "Fp Monthly Report Projection",
+  "description": "Frozen, auditable report projection. Source cells null=missing/not-applicable, 0=confirmed zero. Forms B and B2 derive from same FP contacts and inventory ledger.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "reportId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "facilityId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "month": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 12
+    },
+    "year": {
+      "type": "integer",
+      "minimum": 2000
+    },
+    "reportType": {
+      "type": "string",
+      "enum": [
+        "ghs-fp-form-b-monthly-returns",
+        "ghs-fp-form-b2-monthly-services-statistics"
+      ]
+    },
+    "sourceDefinitionVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "facilityMetadataSnapshot": {
+      "type": "object",
+      "properties": {
+        "facilityName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "region": {
+          "type": "string",
+          "minLength": 1
+        },
+        "district": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subdistrict": {
+          "type": "string"
+        },
+        "facilityCode": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "facilityName",
+        "region",
+        "district"
+      ],
+      "additionalProperties": false
+    },
+    "indicatorCells": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "indicatorId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "calculated",
+              "confirmed_zero",
+              "missing",
+              "not_applicable",
+              "unverified"
+            ]
+          },
+          "value": {
+            "type": [
+              "integer",
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "sourceEventIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "reviewNote": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "indicatorId",
+          "status",
+          "value",
+          "sourceEventIds"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "sourceEventIds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "sourceLedgerTransactionIds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "validationIssues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "indicatorId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "info",
+              "warning",
+              "error"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "indicatorId",
+          "severity",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "reviewed",
+        "approved",
+        "voided"
+      ]
+    },
+    "approvedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "approvedBy": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "generatedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "reportId",
+    "facilityId",
+    "month",
+    "year",
+    "reportType",
+    "sourceDefinitionVersion",
+    "facilityMetadataSnapshot",
+    "indicatorCells",
+    "sourceEventIds",
+    "sourceLedgerTransactionIds",
+    "validationIssues",
+    "status",
+    "generatedAt"
+  ]
+}

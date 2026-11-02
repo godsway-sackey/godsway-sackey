@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://healthos.local/schemas/maternal/ghs_pregnancy_loss_care_event.schema.json",
+  "title": "Pregnancy Loss / Post-abortion Source Event",
+  "description": "For Form A abortion/post-abortion indicators, retaining clinical authorization and confidentiality checks. Not an independent permission to perform a procedure.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "recordType",
+    "episodeId",
+    "facilityId",
+    "patientId",
+    "pregnancyId",
+    "careDate",
+    "recordedByWorkerId",
+    "status",
+    "recordedAt"
+  ],
+  "properties": {
+    "recordType": {
+      "type": "string",
+      "description": "One documented pregnancy loss/post-abortion episode",
+      "enum": [
+        "pregnancy_loss_care_event"
+      ]
+    },
+    "episodeId": {
+      "type": "string",
+      "description": "Stable unique clinical episode ID"
+    },
+    "schemaVersion": {
+      "type": "string",
+      "description": "This proposed schema edition",
+      "enum": [
+        "1.0.0"
+      ]
+    },
+    "facilityId": {
+      "type": "string",
+      "description": "Canonical facility ID from shared facility registry",
+      "minLength": 1
+    },
+    "patientId": {
+      "type": "string",
+      "description": "Canonical maternal patient ID from shared patient service",
+      "minLength": 1
+    },
+    "pregnancyId": {
+      "type": "string",
+      "description": "Stable pregnancy ID linking ANC, delivery, postnatal and newborn records",
+      "minLength": 1
+    },
+    "recordedByWorkerId": {
+      "type": "string",
+      "description": "Authenticated worker ID"
+    },
+    "status": {
+      "type": "string",
+      "description": "Only qualifying completed records may contribute to final report",
+      "enum": [
+        "draft",
+        "completed",
+        "voided"
+      ]
+    },
+    "recordedAt": {
+      "type": "string",
+      "description": "Timestamp with UTC offset",
+      "format": "date-time"
+    },
+    "sourceDocumentReference": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Optional reference for digitised historical register evidence"
+    },
+    "sourceEventIds": {
+      "type": "array",
+      "description": "Linked original service events; avoid rewriting source measurements or dispensing events",
+      "items": {
+        "type": "string",
+        "description": "Stable ID of the already recorded source event"
+      },
+      "uniqueItems": true,
+      "default": []
+    },
+    "importProvenance": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": true,
+      "description": "Historical register digitisation source and operator audit metadata"
+    },
+    "careDate": {
+      "type": "string",
+      "description": "Clinical care event date for period attribution",
+      "format": "date"
+    },
+    "lossType": {
+      "type": "string",
+      "description": "Form A source categories; clinically sensitive, do not assume from circumstances",
+      "enum": [
+        "elective",
+        "spontaneous",
+        "induced",
+        "unknown"
+      ]
+    },
+    "procedureMethod": {
+      "type": "string",
+      "description": "Recorded only if actually provided; subject to legal and licensed-care controls",
+      "enum": [
+        "electric_or_manual_vacuum_aspiration",
+        "d_and_c",
+        "medical",
+        "none",
+        "other",
+        "unknown"
+      ]
+    },
+    "procedurePerformed": {
+      "type": "string",
+      "description": "Record only a confirmed response or unknown; never preselect yes/no",
+      "enum": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "procedureEventId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Actual authorised clinical procedure evidence"
+    },
+    "complications": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "description": "Source Form A complication groups",
+        "enum": [
+          "haemorrhage",
+          "sepsis",
+          "perforation",
+          "other"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "outcome": {
+      "type": "string",
+      "description": "Recorded clinical outcome",
+      "enum": [
+        "alive",
+        "deceased",
+        "unknown"
+      ]
+    },
+    "postAbortionFamilyPlanningCounsellingEventId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Linked documented FP counselling only"
+    },
+    "postAbortionFamilyPlanningAcceptanceEventId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Linked confirmed acceptance, not automatically from counselling"
+    },
+    "ageYearsAtEvent": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "referralEventIds": {
+      "type": "array",
+      "description": "Linked shared referral events",
+      "items": {
+        "type": "string",
+        "description": "Stable ID of the already recorded source event"
+      },
+      "uniqueItems": true,
+      "default": []
+    },
+    "remarks": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Restricted clinical notes; access controls outside schema"
+    }
+  }
+}

@@ -1,0 +1,34 @@
+name: openextract
+description: "SoOS openExtract — privacy-first, offline-first document text extraction (session-only demo build)."
+publish_to: 'none'
+
+version: 0.1.0+1
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+# Dependency policy (root AGENTS.md): only vetted packages. image_picker is the
+# Flutter-team plugin already used by openshop; it does not save photos to the
+# public gallery. No network, analytics or AI packages are included.
+dependencies:
+  flutter:
+    sdk: flutter
+  gs_brand:
+    path: ../../packages/gs_brand
+  gs_storage:
+    path: ../../packages/gs_storage
+  gs_ui:
+    path: ../../packages/gs_ui
+  gs_admin:
+    path: ../../packages/gs_admin
+  image_picker: ^1.1.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - resources/profiles/default_profiles.json

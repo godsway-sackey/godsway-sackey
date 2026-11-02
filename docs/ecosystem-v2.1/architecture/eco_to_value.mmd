@@ -1,0 +1,11 @@
+flowchart LR
+  C[Voluntary community activity: education, care, environment, repairs, culture, more] --> D{Evidence / policy / safety checks}
+  D -->|needs review| X[Return for revision or reject with appeal]
+  D -->|passes| V[Independent verifier]
+  V -->|accepted| P[Record contribution and non-transferable CC]
+  V -->|rejected| X
+  P -. not automatically convertible .-> G{Future OC program approved?}
+  G -->|no| N[No coin issuance]
+  G -->|yes; legal and policy approval| L[Equitable, capped issuance authorization]
+  L --> A[Atomic double-entry settlement]
+  A --> R[Auditable OC receipt]

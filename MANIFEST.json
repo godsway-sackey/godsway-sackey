@@ -1,0 +1,80 @@
+{
+  "package": "Godsway Sackey Software Portfolio v1.0",
+  "owner": "Godsway Sackey",
+  "primary_domain": "https://godsway-sackey.org",
+  "repository": "godsway-sackey",
+  "created": "2026-10-13",
+  "updated": "2026-10-31",
+  "applications": {
+    "church": {
+      "name": "Church",
+      "domain": "church.godsway-sackey.org",
+      "path": "apps/church"
+    },
+    "store": {
+      "name": "Store",
+      "domain": "store.godsway-sackey.org",
+      "path": "apps/store"
+    },
+    "qualicode": {
+      "name": "QualiCode",
+      "domain": "qualicode.godsway-sackey.org",
+      "path": "apps/qualicode"
+    },
+    "extract": {
+      "name": "Extract",
+      "domain": "extract.godsway-sackey.org",
+      "path": "apps/extract"
+    },
+    "emr": {
+      "name": "EMR",
+      "domain": "emr.godsway-sackey.org",
+      "path": "apps/emr"
+    },
+    "wealth": {
+      "name": "Wealth",
+      "domain": "wealth.godsway-sackey.org",
+      "path": "apps/wealth"
+    }
+  },
+  "files": {
+    "README.md": "c10c910eedcc8d3e01d1b0d1af6bc9f480e54a38d9c129ce05852e774a06c5f9",
+    "AGENTS.md": "97bdcaa649152ba1635e756efb1b21aa28ecf0306f22526947ba32a81dc7d937",
+    "GEMINI.md": "c05a4998bfd49c6c649e9ba9bcf3d9a556cf1d8df3bd788ecde845c8a75d5947",
+    ".gitignore": "502917931e590440deaa23c3b59786f41eb63886b963b5af12bef659b7223377",
+    "profile/brand.md": "141429850b16305dbf10168a3c9e13a751c64b89a0ad82466996273b1f94a363",
+    "profile/index.html": "38d2df5fe05c5557079b52a07f9b766d4e418d7a5bbf3a076f12bf432511bd33",
+    "website/index.html": "a660f68e9c47745c71bdabb32ec5a15c0fce1ed7e82048f147aea5158c4d0f3b",
+    "website/assets/css/site.css": "2a98335c0a9781e56f1a02aba02f097f92d79c3e478966fede5c811bbc665522",
+    "website/manifesto/index.html": "f717f33fcb294f5737045ea56bf7307a2a0ca8e7f878b95494cf00a94a575101",
+    "website/church/index.html": "84768b764bf80fd23ea75aff3c3c7069984c4d1a6db463fb7859f662d0b86269",
+    "website/store/index.html": "e12e97c6324131e89943640fa4261517d23f768777fff2d70449bd0217ca62d7",
+    "website/qualicode/index.html": "e646634c18393f60f3533a44acd337bc76b6b608436183e4a81b7a51c836f04e",
+    "website/extract/index.html": "a532270b0e8d88c0c2e6aaa2829cfc99938bbc8a45e4f1f2700036d5ff402780",
+    "apps/church/pubspec.yaml": "2b28d1f30ce6825bab0cfdcb1e4fb99fbee2ab16ee9d173ef893b5aa0ff54736",
+    "apps/church/lib/app.dart": "53081ba33281850e1944edbddc65d212cdefc625fcfc1d835dc5d611b6683ee3",
+    "apps/church/lib/main.dart": "da81e879acc23dd63a4abf88c7349c333a3e795485d451fa4bad6acc8d719e36",
+    "apps/store/pubspec.yaml": "1bde274ecf033d7e62d6543abe5b6613917236d3ee013f4cdcdd4bc89d23033f",
+    "apps/store/lib/app.dart": "5855886154cf40070925d5bb5c70f8c2690214081fbdb1c99af702e9024f3fad",
+    "apps/store/lib/main.dart": "dd552c571938a3f046dfcbc160e28597fa866c2e2c6c237033f194468bffb984",
+    "apps/qualicode/pubspec.yaml": "aa0090028163cdcd38a45b96a214543b9a115c260c7bf43a6772a7c99f509c82",
+    "apps/qualicode/lib/main.dart": "2af0dc32253dcdcb0e39f66fc9085c846896e94d0c17ad3bfefaa55d94d08cfa",
+    "apps/extract/pubspec.yaml": "715748f3e1fe6b3edbb84bf09f3494537cd549c731b67bec9dd2678b8bb4775c",
+    "apps/extract/lib/app.dart": "91c91e932a5974f734ef21fc4e4e4034e83f9810b90fb951ce115f421688e33c",
+    "apps/extract/lib/main.dart": "b3d06431db0cf43e9665acbdb3ec5a934894a201a65e09dfa2c9972c99324f21",
+    "packages/gs_brand/pubspec.yaml": "caecbb349719910c99a74dce4af4da77dad8f8c79a97a64bf652b86ff451cf87",
+    "packages/gs_brand/tokens/soos.tokens.json": "7b10c6d1fff60b6c83d7b0731a6c02b045bf324fd604c415e3422fcfc566017d",
+    "packages/gs_brand/lib/src/generated_tokens.dart": "a3d4687b9661c57594947e7adba2f589794fd7bec294b9c90d9c431d47226461",
+    "packages/gs_ui/pubspec.yaml": "fcfa6b892d06bfdf411b1372be5248d2b5e63c32de0ae4562fa87ec06a16fd96",
+    "packages/gs_ui/lib/src/soos_bottom_nav.dart": "dab05bfa05b7139626e54d0d5d7e563e332074f69c46fc8378b81ccd111a47cb",
+    "packages/gs_ui/lib/src/soos_components.dart": "7de59aa8ea1faeb3f92362dc5ecad16f9c55c9bf9fa445a502469c2c3d461a51",
+    "packages/gs_admin/pubspec.yaml": "37fcd5f23273182190d0a8e1e0fde66cd91e11f8a353a8f57cd093b5e133ac9a",
+    "packages/gs_app_contracts/pubspec.yaml": "d536f52e33304afea8e713d69d6c59d934f3ce1fda6d30121832e762932196b9",
+    "cloudflare/wrangler.toml": "ab554264ff9884a6c93b3008a8906a718d0fdb702e0c53a08fa705a9bcc7d52e",
+    "cloudflare/config.yml.example": "3b38b74257a3c78b78187f0ba73859aa9529ce71703a48454c1515ab8318d1b1",
+    "scripts/verify_structure.py": "8f04bf53626231019bd2abe6b1265141596720fe83032e1d2db05edb4a02014d",
+    "scripts/bootstrap.sh": "ff739fbee84264fddc857c9026e2a54097a5ff635d34d18999438ac02a5ba443",
+    "scripts/build_selected_app.sh": "3eca5cc132a4510a2f6fd62726e2791ae3ed3529f12256060676079a36d959e8",
+    "scripts/preview_app.sh": "44e396a90e48e30a98d3fdbb9d058416ff7de03859c88d21efdcab63568edad6"
+  }
+}

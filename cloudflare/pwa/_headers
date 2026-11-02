@@ -1,0 +1,44 @@
+# Cloudflare Pages headers for Godsway Sackey Flutter PWAs.
+# Copied into each app's build/web by scripts/deploy_apps.py.
+# Static requests on Pages are free; these rules are for freshness, offline
+# correctness and security, not cost.
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Permissions-Policy: geolocation=(), microphone=(), payment=(), usb=(), interest-cohort=()
+  Cross-Origin-Opener-Policy: same-origin
+
+# Entry points must always revalidate so a new release is picked up.
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/gs-sw.js
+  Cache-Control: no-cache
+/flutter_service_worker.js
+  Cache-Control: no-cache
+/flutter_bootstrap.js
+  Cache-Control: no-cache
+/main.dart.js
+  Cache-Control: no-cache
+/main.dart.wasm
+  Cache-Control: no-cache
+/main.dart.mjs
+  Cache-Control: no-cache
+/version.json
+  Cache-Control: no-cache
+/manifest.json
+  Cache-Control: no-cache
+
+# Engine runtime and assets are not content-hashed by Flutter, so use a
+# day-long cache with background revalidation instead of "immutable".
+/canvaskit/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/assets/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/icons/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "1.0.0",
+  "enrollmentId": "fp-enroll-demo-02",
+  "patientId": "patient-demo-02",
+  "facilityId": "facility-demo-CHPS",
+  "fpRegistrationNumber": "FP-102/26",
+  "firstRegistrationDate": "2026-10-10",
+  "patientSnapshot": {
+    "displayName": "Demo Client Two"
+  },
+  "fpHistory": {
+    "priorModernMethodUse": "yes",
+    "previousMethods": [
+      {
+        "system": "urn:healthos:fp:ghana:method-catalog-pending",
+        "version": "source-v1",
+        "code": "male_condom_latex",
+        "display": "Male Condom"
+      }
+    ],
+    "firstEverAttestation": "not_first_ever",
+    "lastMethodUsed": {
+      "system": "urn:healthos:fp:ghana:method-catalog-pending",
+      "version": "source-v1",
+      "code": "male_condom_latex",
+      "display": "Male Condom"
+    },
+    "currentMethod": {
+      "system": "urn:healthos:fp:ghana:method-catalog-pending",
+      "version": "source-v1",
+      "code": "male_condom_latex",
+      "display": "Male Condom"
+    },
+    "postpartumFpAtRegistration": null
+  },
+  "registeredByWorkerId": "worker-demo-01",
+  "sourceForm": "ghs-fp-client-register",
+  "createdAt": "2026-10-10T08:30:00Z",
+  "recordStatus": "active"
+}

@@ -1,0 +1,74 @@
+name: Selected app test build
+
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: "Standalone app to build"
+        required: true
+        type: choice
+        default: church
+        options:
+          - church
+          - store
+          - qualicode
+          - extract
+          - openchurch
+          - openshop
+          - openqual
+          - openextract
+      target:
+        description: "Review-only output (web zip or debug APK)"
+        required: true
+        type: choice
+        default: web
+        options:
+          - web
+          - android
+
+permissions:
+  contents: read
+
+concurrency:
+  group: review-build-${{ github.ref }}-${{ inputs.app }}-${{ inputs.target }}
+  cancel-in-progress: true
+
+jobs:
+  selected-app:
+    name: Build ${{ inputs.app }} for ${{ inputs.target }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure Java for Android debug builds
+        if: inputs.target == 'android'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Validate script syntax
+        run: bash -n scripts/build_selected_app.sh
+      - name: Analyze, test, and compile selected app
+        shell: bash
+        run: bash scripts/build_selected_app.sh "${{ inputs.app }}" "${{ inputs.target }}"
+      - name: Stage only the selected compiled output for artifact download
+        shell: bash
+        run: |
+          set -euo pipefail
+          SRC=".local-preview/${{ inputs.app }}/${{ inputs.target }}"
+          test -f "$SRC/BUILD_INFO.txt"
+          STAGE_DIR="build_artifacts/${{ inputs.app }}-${{ inputs.target }}"
+          rm -rf "$STAGE_DIR"
+          mkdir -p "$STAGE_DIR"
+          cp -R "$SRC/." "$STAGE_DIR/"
+      - name: Archive compiled preview artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: "${{ inputs.app }}-${{ inputs.target }}-preview"
+          path: "build_artifacts/${{ inputs.app }}-${{ inputs.target }}"
+          retention-days: 7
+          if-no-files-found: error

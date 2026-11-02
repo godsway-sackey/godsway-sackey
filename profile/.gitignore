@@ -1,0 +1,63 @@
+# Operating System Files
+.DS_Store
+Thumbs.db
+
+# Editor & IDE Directories
+.vscode/
+.idea/
+
+# Dependencies & Package Stores
+node_modules/
+.pnpm-store/
+
+# Build & Deployment Outputs
+dist/
+build/
+.wrangler/
+
+# Environment Variables
+.env
+.env.*
+!.env.example
+
+# Logs
+*.pdf & Temporary Files
+*.log
+*.tmp
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Gee baseline generated-artifact ignores
+.DS_Store
+
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Generated output
+dist/
+build/
+.next/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# Logs
+*.pdf
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Local secrets
+.env
+.env.*
+!.env.example
+!.env.sample

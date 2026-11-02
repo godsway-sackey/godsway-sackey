@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "openQual Coder Decision",
+  "type": "object",
+  "required": [
+    "decision_id",
+    "actor_id",
+    "project_id",
+    "source_id",
+    "transcript_revision_id",
+    "turn_id",
+    "code_id",
+    "decision",
+    "provenance",
+    "decided_at_utc"
+  ],
+  "properties": {
+    "decision_id": {
+      "type": "string"
+    },
+    "actor_id": {
+      "type": "string"
+    },
+    "project_id": {
+      "type": "string"
+    },
+    "source_id": {
+      "type": "string"
+    },
+    "transcript_revision_id": {
+      "type": "string"
+    },
+    "turn_id": {
+      "type": "string"
+    },
+    "range_start": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "range_end": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "code_id": {
+      "type": "string"
+    },
+    "decision": {
+      "enum": [
+        "propose",
+        "accept",
+        "modify",
+        "reject",
+        "revoke"
+      ]
+    },
+    "provenance": {
+      "enum": [
+        "human",
+        "ai_suggestion"
+      ]
+    },
+    "reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "decided_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "related_ai_job_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": false
+}

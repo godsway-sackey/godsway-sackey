@@ -1,0 +1,8 @@
+{
+  "$schema": "../../website/node_modules/wrangler/config-schema.json",
+  "name": "healthos-owner-console",
+  "account_id": "930640a26589ff959255c8fa0d26586f",
+  "compatibility_date": "2026-10-08",
+  // Built by `npm run build:web`; this remains a separate owner-only origin.
+  "assets": { "directory": "./build/web" }
+}

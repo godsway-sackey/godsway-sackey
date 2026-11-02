@@ -1,0 +1,341 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:healthos:ghana:fp:fp_client_enrollment:v1",
+  "title": "Fp Client Enrollment",
+  "description": "One stable client enrollment; individual service contacts are separate. Registration does not create a second patient.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "enrollmentId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "patientId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "facilityId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "fpRegistrationNumber": {
+      "type": "string",
+      "minLength": 1
+    },
+    "firstRegistrationDate": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "registerBookYear": {
+      "type": "integer",
+      "minimum": 2000
+    },
+    "patientSnapshot": {
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nhisNumber": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "address": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "phoneE164": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "phoneOriginal": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sexAtRegistration": {
+          "type": "string"
+        },
+        "dateOfBirth": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "ageYearsAtRegistration": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "education": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "system": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "version": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "display": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "sourceText": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "system",
+                "code",
+                "display"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "maritalStatus": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "parity": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "sourceOfFpInformation": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "displayName"
+      ],
+      "additionalProperties": true
+    },
+    "fpHistory": {
+      "type": "object",
+      "properties": {
+        "priorModernMethodUse": {
+          "type": "string",
+          "enum": [
+            "yes",
+            "no",
+            "unknown"
+          ]
+        },
+        "previousMethods": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "system": {
+                "type": "string",
+                "minLength": 1
+              },
+              "version": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string",
+                "minLength": 1
+              },
+              "display": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sourceText": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "system",
+              "code",
+              "display"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "firstEverAttestation": {
+          "type": "string",
+          "enum": [
+            "confirmed_first_ever",
+            "not_first_ever",
+            "insufficient_history"
+          ]
+        },
+        "lastMethodUsed": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "system": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "version": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "display": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "sourceText": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "system",
+                "code",
+                "display"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "currentMethod": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "system": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "version": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "display": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "sourceText": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "system",
+                "code",
+                "display"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "postpartumFpAtRegistration": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "postpartumDeliveryDate": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        }
+      },
+      "required": [
+        "priorModernMethodUse",
+        "firstEverAttestation"
+      ],
+      "additionalProperties": false
+    },
+    "registeredByWorkerId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "dateOfMethodRemoval": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "sourceForm": {
+      "type": "string",
+      "const": "ghs-fp-client-register"
+    },
+    "remarks": {
+      "type": "string"
+    },
+    "sourcePatientIdentifier": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "recordStatus": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "active",
+        "closed",
+        "voided"
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "enrollmentId",
+    "patientId",
+    "facilityId",
+    "fpRegistrationNumber",
+    "firstRegistrationDate",
+    "patientSnapshot",
+    "fpHistory",
+    "registeredByWorkerId",
+    "sourceForm",
+    "createdAt",
+    "recordStatus"
+  ]
+}

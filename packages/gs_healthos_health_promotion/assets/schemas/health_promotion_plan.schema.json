@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "$id": "https://healthos.local/schemas/health-promotion-plan.v1.json",
+  "title": "Health Promotion Plan",
+  "description": "One planned activity; never an actual session or report attendance. Missing/missed requires explicit completion status and reason.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Stable UUIDv7 or existing canonical ID"
+    },
+    "facilityId": {
+      "type": "string"
+    },
+    "recordedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "createdByWorkerId": {
+      "type": "string"
+    },
+    "plannedDate": {
+      "type": "string",
+      "format": "date"
+    },
+    "plannedStartTime": {
+      "type": "string"
+    },
+    "plannedEndTime": {
+      "type": "string"
+    },
+    "plannedLocation": {
+      "type": "string"
+    },
+    "communityId": {
+      "type": "string"
+    },
+    "sessionType": {
+      "type": "string",
+      "enum": [
+        "advocacy",
+        "health_education",
+        "other_community_engagement"
+      ]
+    },
+    "activityKind": {
+      "type": "string",
+      "enum": [
+        "standalone_education",
+        "community_durbar",
+        "committee_meeting",
+        "home_visit",
+        "social_group_meeting",
+        "wellness_clinic",
+        "community_screening",
+        "other"
+      ]
+    },
+    "topicCodes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "assignedWorkerIds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "estimatedParticipants": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "planned",
+        "in_progress",
+        "conducted",
+        "missed",
+        "postponed",
+        "cancelled"
+      ]
+    },
+    "reasonNotConducted": {
+      "type": "string"
+    },
+    "rescheduledToPlanId": {
+      "type": "string"
+    },
+    "parentCommunityPlanId": {
+      "type": "string"
+    },
+    "sourceApp": {
+      "type": "string",
+      "enum": [
+        "chps",
+        "health_centre"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "facilityId",
+    "plannedDate",
+    "activityKind",
+    "status",
+    "topicCodes",
+    "assignedWorkerIds"
+  ]
+}

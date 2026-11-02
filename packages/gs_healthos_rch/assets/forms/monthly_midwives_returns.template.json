@@ -1,0 +1,316 @@
+{
+  "schemaVersion": "1.0.0",
+  "formId": "ghs-monthly-midwives-returns-form-a",
+  "status": "draft",
+  "header": {
+    "facilityName": null,
+    "district": null,
+    "region": null,
+    "month": null,
+    "year": null
+  },
+  "facilityCapabilities": {
+    "emoncService": null,
+    "bloodTransfusionServices": null,
+    "pmtct": null,
+    "eidServices": null,
+    "conductDelivery": null,
+    "babyFriendlyServices": null
+  },
+  "data": {
+    "antenatal": {
+      "registrants": null,
+      "attendances": null,
+      "making_4th_visit": null,
+      "making_8th_visit": null,
+      "td2_plus": null,
+      "mothers_below_150cm": null,
+      "pregnant_women_seen_36_weeks": null,
+      "ipt": {
+        "ipt1": null,
+        "ipt2": null,
+        "ipt3": null,
+        "ipt4": null,
+        "ipt5": null,
+        "with_reaction": null
+      },
+      "ifaSupplementation": {
+        "ifa3": null,
+        "ifa6": null
+      },
+      "durationPregnancyAtRegistration": {
+        "first_trimester": null,
+        "second_trimester": null,
+        "third_trimester": null
+      }
+    },
+    "antenatalProfile": {
+      "ageMotherAtRegistration": {
+        "age10_14": null,
+        "age15_19": null,
+        "age20_24": null,
+        "age25_29": null,
+        "age30_34": null,
+        "age35_plus": null
+      },
+      "parity": {
+        "parity0": null,
+        "parity1_2": null,
+        "parity3_4": null,
+        "parity5_plus": null
+      },
+      "syphilisScreening": {
+        "tested": null,
+        "positive": null,
+        "treated": null
+      },
+      "tbScreening": {
+        "screened": null,
+        "positive": null,
+        "treated": null
+      },
+      "itnDistributed": null
+    },
+    "anaemia": {
+      "hb_checked_registration": null,
+      "hb_less_11_registration": null,
+      "hb_less_7_registration": null,
+      "hb_checked_36_weeks": null,
+      "hb_less_11_36_weeks": null,
+      "hb_less_7_36_weeks": null,
+      "primigravidae_hb_checked_36_weeks": null,
+      "primigravidae_hb_less_7_36_weeks": null
+    },
+    "pmtct": {
+      "mothers_counselled_registration": null,
+      "mothers_tested_registration": null,
+      "mothers_positive_registration": null,
+      "mothers_on_arv": null,
+      "mothers_retested_34_weeks": null,
+      "positive_mothers_34_weeks": null,
+      "babies_on_arv": null,
+      "babies_eid_6_weeks": null,
+      "positive_6_weeks": null
+    },
+    "deliveries": {
+      "ageMotherAtDelivery": {
+        "age10_14": null,
+        "age15_19": null,
+        "age20_24": null,
+        "age25_29": null,
+        "age30_34": null,
+        "age35_plus": null
+      },
+      "essentialNewbornCare": {
+        "breastfeeding_within_30min": null,
+        "eye_prophylaxis_at_birth": null,
+        "cord_care_chlorhexidine": null,
+        "cord_care_methylated_spirit": null,
+        "exclusive_breastfeeding_discharge": null
+      },
+      "birthWeight": {
+        "below2_5kg": {
+          "primipara": null,
+          "multipara": null,
+          "total": null
+        },
+        "weight2_5kg_plus": null
+      },
+      "primigravidaeOutcomes": {
+        "live_births_male": null,
+        "live_births_female": null,
+        "still_births": null
+      }
+    },
+    "deliveryOutcomes": {
+      "outcomeOfDelivery": {
+        "single": {
+          "mothers": null,
+          "children": null
+        },
+        "twins": {
+          "mothers": null,
+          "children": null
+        },
+        "triplet": {
+          "mothers": null,
+          "children": null
+        },
+        "others": {
+          "mothers": null,
+          "children": null
+        },
+        "total": {
+          "mothers": null,
+          "children": null
+        }
+      },
+      "eligibleWomenCorticosteroids": null,
+      "vesicoVaginalFistula": {
+        "seen": null,
+        "repaired": null,
+        "referred": null
+      },
+      "otherMorbidities": {
+        "drop_foot_cases": null,
+        "puerperal_psychosis": null,
+        "endometritis": null,
+        "mastitis": null
+      },
+      "totalBirths": {
+        "live": {
+          "male": null,
+          "female": null
+        },
+        "still": {
+          "macerated": null,
+          "fresh": null,
+          "total": null
+        }
+      }
+    },
+    "maternalNeonatalDeaths": {
+      "ageGroupMaternalDeaths": {
+        "age10_14": null,
+        "age15_19": null,
+        "age20_24": null,
+        "age25_29": null,
+        "age30_34": null,
+        "age35_plus": null
+      },
+      "total_maternal_deaths": null,
+      "maternal_deaths_audited": null,
+      "early_neonatal_deaths": null,
+      "late_neonatal_deaths": null,
+      "total_neonatal_deaths": null,
+      "post_neonatal_deaths": null,
+      "babyWeight6_10Days": {
+        "below2_5kg": null,
+        "atLeast2_5kg": null
+      }
+    },
+    "postnatal": {
+      "typeOfDelivery": {
+        "normal": null,
+        "c_section": null,
+        "vacuum": null,
+        "forceps": null,
+        "total": null
+      },
+      "registrants": {
+        "first_pnc_day1_2": null,
+        "first_pnc_day3_7": null,
+        "first_pnc_day8_plus": null
+      },
+      "ageGroupPostnatalRegistrants": {
+        "age10_14": null,
+        "age15_19": null,
+        "age20_24": null,
+        "age25_29": null,
+        "age30_34": null,
+        "age35_plus": null
+      },
+      "postpartum_fp_acceptors": null,
+      "mother_infant_exclusive_bf_discharge": null,
+      "ifa_given": null
+    },
+    "siteOfDelivery": {
+      "tba": null,
+      "government_hc_hp": null,
+      "teaching_hospital": null,
+      "government_hospital": null,
+      "private_hospital": null,
+      "private_midwife": null,
+      "chag": null,
+      "quasi_government": null,
+      "mines": null
+    },
+    "maleInvolvement": {
+      "anc": null,
+      "delivery": null,
+      "pnc": null,
+      "fp": null,
+      "cwc": null
+    },
+    "birthAbnormalities": {
+      "hare_lip_cleft_palate": null,
+      "anencephaly": null,
+      "talipes": null,
+      "hydrocephalus": null,
+      "undescended_testes": null,
+      "spina_bifida": null,
+      "exomphalos": null,
+      "downs_syndrome": null,
+      "imperforate_anus": null,
+      "others": null
+    },
+    "newbornComplications": {
+      "asphyxia": null,
+      "jaundice": null,
+      "sepsis_of_cord": null,
+      "ophthalmia_neonatorum": null,
+      "others": null
+    },
+    "referrals": {
+      "antenatal": {
+        "in": null,
+        "out": null
+      },
+      "labour": {
+        "in": null,
+        "out": null
+      },
+      "postnatal": {
+        "in": null,
+        "out": null
+      },
+      "ageGroupForReferrals": {
+        "age10_14": null,
+        "age15_19": null,
+        "age20_24": null,
+        "age25_29": null,
+        "age30_34": null,
+        "age35_plus": null
+      }
+    },
+    "abortions": {
+      "type": {
+        "elective": null,
+        "spontaneous": null,
+        "induced": null
+      },
+      "method": {
+        "electric_manual_vacuum_aspiration": null,
+        "d_and_c": null,
+        "medical": null
+      },
+      "deathsPostAbortion": null,
+      "complications": {
+        "haemorrhage": null,
+        "sepsis": null,
+        "perforations": null
+      },
+      "postAbortionFamilyPlanning": {
+        "counselled": null,
+        "acceptors": null
+      },
+      "ageGroupMothers": {
+        "age10_14": null,
+        "age15_19": null,
+        "age20_24": null,
+        "age25_29": null,
+        "age30_34": null,
+        "age35_plus": null
+      }
+    }
+  },
+  "signOff": {
+    "completedBy": null,
+    "authorisedBy": null
+  },
+  "validation": {
+    "status": "not_validated",
+    "errors": [],
+    "warnings": []
+  }
+}

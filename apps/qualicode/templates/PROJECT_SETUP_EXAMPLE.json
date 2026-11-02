@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "PROJECT-DEMO-001",
+  "title": "Fictional Community Experience Study",
+  "study_types": [
+    "IDI",
+    "FGD"
+  ],
+  "methodology": "codebook_thematic",
+  "languages": [
+    "en"
+  ],
+  "ai_mode": "off",
+  "review_required": true
+}

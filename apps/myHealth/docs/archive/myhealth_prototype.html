@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>myHealth App Prototype</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            bg: '#f8f9fa', // Light gray background similar to screenshots
+                            card: '#ffffff',
+                            text: '#111827', // Dark gray for text
+                            subtext: '#6b7280',
+                            accent: '#ffcc00', // MTN yellow style accent
+                            dark: '#1f2937', // Darker elements
+                            yellow: '#fde047',
+                            yellowLight: '#fef08a'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'], // Assuming a clean sans-serif like the screenshots
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Using Phosphor Icons for a clean, modern look similar to the reference -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa; /* Match app background */
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+            color: #111827;
+        }
+        body::-webkit-scrollbar {
+            display: none;
+        }
+        .mobile-container {
+            max-width: 414px;
+            margin: 0 auto;
+            min-height: 100vh;
+            position: relative;
+            background-color: #f8f9fa;
+            box-shadow: 0 0 20px rgba(0,0,0,0.05);
+            overflow-x: hidden;
+            padding-bottom: 80px; /* Space for bottom nav */
+        }
+        .page-section {
+            display: none;
+            animation: fadeIn 0.2s ease-in-out;
+        }
+        .page-section.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        /* Utility styles mimicking the provided screenshots */
+        .card {
+            background-color: #ffffff;
+            border-radius: 1.25rem; /* ~20px rounding */
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        .card-dark {
+            background-color: #1a1a1a;
+            color: white;
+            border-radius: 1.25rem;
+        }
+        .icon-box {
+            width: 48px;
+            height: 48px;
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f3f4f6;
+        }
+        .icon-box-dark {
+            background-color: #1a1a1a;
+            color: white;
+        }
+        
+        /* Bottom Nav Styles */
+        .bottom-nav {
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.03);
+            border-top: 1px solid #f3f4f6;
+        }
+        .nav-item {
+            color: #9ca3af; /* Inactive color */
+        }
+        .nav-item.active {
+            color: #111827; /* Active color */
+        }
+        .nav-indicator {
+            width: 4px;
+            height: 4px;
+            background-color: #111827;
+            border-radius: 50%;
+            margin-top: 2px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .nav-item.active .nav-indicator {
+            opacity: 1;
+        }
+
+        /* UUID Masking Transition */
+        .uuid-text {
+            transition: all 0.3s ease;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="mobile-container">
+    
+    <!-- ========================================== -->
+    <!-- HOME SECTION -->
+    <!-- ========================================== -->
+    <div id="home-view" class="page-section active pb-6">
+        
+        <!-- Header Profile Area (Similar to screenshot 1 & 3) -->
+        <div class="flex justify-between items-center px-5 pt-4 pb-2 bg-white rounded-b-3xl shadow-sm mb-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-gray-200 rounded-full overflow-hidden">
+                    <i class="ph-fill ph-user text-gray-400 text-3xl mt-1 ml-1"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-base flex items-center gap-1">
+                        Alex Johnson! <i class="ph ph-caret-down text-xs text-gray-500"></i>
+                    </h1>
+                    <p class="text-brand-subtext text-xs">ID Verified</p>
+                </div>
+            </div>
+            <button class="p-2 relative">
+                <i class="ph ph-bell text-xl text-gray-600"></i>
+                <span class="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border border-white"></span>
+            </button>
+        </div>
+
+        <!-- Universal Patient ID Card (Styled like Loyalty Points card) -->
+        <div class="px-4 mb-5">
+            <div class="bg-brand-yellowLight rounded-2xl p-4 flex justify-between items-center relative overflow-hidden">
+                <!-- Decorative background elements -->
+                <div class="absolute -right-4 -bottom-4 w-24 h-24 rounded-full border-4 border-brand-yellow opacity-50"></div>
+                <div class="absolute -right-10 -top-10 w-32 h-32 rounded-full border-4 border-brand-yellow opacity-30"></div>
+                
+                <div class="flex items-center gap-3 relative z-10">
+                    <div class="w-10 h-10 bg-brand-yellow rounded-full flex items-center justify-center text-gray-800">
+                        <i class="ph-fill ph-identification-card text-xl"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-600 font-medium mb-0.5">Universal Patient ID (FHIR)</p>
+                        <div class="flex items-center gap-2">
+                            <!-- ID Display with data attributes for masking -->
+                            <span id="home-uuid" class="font-bold text-base tracking-wide uuid-text" data-full="UUID-84A-92F-11C" data-masked="UUID-***-***-11C">UUID-***-***-11C</span>
+                            <button onclick="toggleHomeUUID()" class="text-gray-500 hover:text-gray-800 focus:outline-none">
+                                <i id="home-uuid-icon" class="ph ph-eye-closed"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <button onclick="showQRCode()" class="bg-brand-accent text-brand-dark px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1 relative z-10 shadow-sm">
+                    Show QR <i class="ph ph-qr-code"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Health Snapshot (Styled like Balances cards) -->
+        <div class="px-4 mb-6">
+            <div class="flex justify-between items-center mb-3">
+                <h2 class="font-bold text-lg">Health Snapshot</h2>
+                <button class="bg-white border border-gray-200 px-3 py-1 rounded-full text-xs font-semibold text-gray-600 flex items-center gap-1">
+                    Update <i class="ph ph-arrows-clockwise"></i>
+                </button>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-3">
+                <!-- Card 1 -->
+                <div class="card-dark p-4 relative overflow-hidden">
+                    <div class="absolute -right-4 -bottom-4 w-24 h-24 rounded-full border-[8px] border-gray-700 opacity-30"></div>
+                    <div class="absolute -right-8 -bottom-8 w-32 h-32 rounded-full border-[8px] border-gray-700 opacity-20"></div>
+                    
+                    <div class="flex justify-between items-start mb-2 relative z-10">
+                        <span class="text-gray-400 text-xs">Wellness Score</span>
+                        <i class="ph ph-caret-right text-gray-500 text-xs"></i>
+                    </div>
+                    <div class="font-bold text-xl mb-1 relative z-10">85 / 100</div>
+                    <div class="text-gray-400 text-xs mb-4 relative z-10">Good standing</div>
+                    
+                    <button class="bg-brand-accent text-black text-xs font-bold px-4 py-1.5 rounded-full relative z-10">
+                        Details
+                    </button>
+                </div>
+                
+                <!-- Card 2 -->
+                <div class="card-dark p-4 relative overflow-hidden">
+                    <div class="absolute -right-4 -bottom-4 w-24 h-24 rounded-full border-[8px] border-gray-700 opacity-30"></div>
+                    
+                    <div class="flex justify-between items-start mb-2 relative z-10">
+                        <span class="text-gray-400 text-xs">Vitals (BP)</span>
+                        <i class="ph ph-caret-right text-gray-500 text-xs"></i>
+                    </div>
+                    <div class="font-bold text-xl mb-1 relative z-10">118/75</div>
+                    <div class="text-gray-400 text-xs mb-4 relative z-10">Recorded Today</div>
+                    
+                    <button class="bg-brand-accent text-black text-xs font-bold px-4 py-1.5 rounded-full relative z-10">
+                        Log Vitals
+                    </button>
+                    
+                    <!-- Decorative Icon bottom right -->
+                    <div class="absolute bottom-3 right-3 w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-lg text-red-500 text-xl z-20">
+                        <i class="ph-fill ph-heartbeat"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center mt-3">
+                <p class="text-gray-400 text-xs">Last Updated</p>
+                <p class="font-bold text-xs">Sep 19 2026; 8:38:26 AM</p>
+            </div>
+        </div>
+
+        <!-- Ecosystem Apps (Styled like "Buy" category in screenshot 3) -->
+        <div class="px-4 mb-2">
+            <div class="flex justify-between items-center mb-3">
+                <h2 class="font-bold text-lg">My Ecosystem</h2>
+                <button class="flex items-center gap-1 text-xs font-bold text-gray-600 bg-gray-200 px-3 py-1 rounded-full">
+                    View All <i class="ph ph-arrow-right"></i>
+                </button>
+            </div>
+            
+            <div class="flex gap-3 overflow-x-auto hide-scroll pb-2">
+                <!-- Ecosystem Card 1 -->
+                <div class="card-dark min-w-[100px] h-28 flex flex-col items-center justify-center gap-2 flex-shrink-0 cursor-pointer">
+                    <div class="w-12 h-12 bg-gray-800 rounded-full flex items-center justify-center text-blue-400">
+                        <i class="ph-fill ph-hospital text-2xl"></i>
+                    </div>
+                    <span class="text-xs font-semibold text-center">ClinicOS</span>
+                </div>
+                
+                <!-- Ecosystem Card 2 -->
+                <div class="card-dark min-w-[100px] h-28 flex flex-col items-center justify-center gap-2 flex-shrink-0 cursor-pointer">
+                    <div class="w-12 h-12 bg-gray-800 rounded-full flex items-center justify-center text-emerald-400">
+                        <i class="ph-fill ph-pill text-2xl"></i>
+                    </div>
+                    <span class="text-xs font-semibold text-center">PharmacyOS</span>
+                </div>
+                
+                <!-- Ecosystem Card 3 -->
+                <div class="card-dark min-w-[100px] h-28 flex flex-col items-center justify-center gap-2 flex-shrink-0 cursor-pointer">
+                    <div class="w-12 h-12 bg-gray-800 rounded-full flex items-center justify-center text-purple-400">
+                        <i class="ph-fill ph-microscope text-2xl"></i>
+                    </div>
+                    <span class="text-xs font-semibold text-center leading-tight">Diagnostics<br>OS</span>
+                </div>
+                
+                <!-- Ecosystem Card 4 -->
+                <div class="card-dark min-w-[100px] h-28 flex flex-col items-center justify-center gap-2 flex-shrink-0 cursor-pointer">
+                    <div class="w-12 h-12 bg-gray-800 rounded-full flex items-center justify-center text-orange-400">
+                        <i class="ph-fill ph-activity text-2xl"></i>
+                    </div>
+                    <span class="text-xs font-semibold text-center">WellReach</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Promo Banner (Styled like screenshot 1 bottom) -->
+        <div class="px-4 mt-2">
+             <div class="w-full h-24 bg-gray-800 rounded-2xl overflow-hidden relative flex items-center">
+                <div class="absolute inset-0 bg-gradient-to-r from-blue-900 to-transparent z-10"></div>
+                <img src="https://placehold.co/400x150/1e293b/334155?text=." class="absolute inset-0 w-full h-full object-cover opacity-60" alt="Promo">
+                <div class="px-4 relative z-20 w-2/3">
+                    <h3 class="text-brand-accent font-black italic text-lg leading-tight mb-1">Upgrade Your<br>Health Plan!</h3>
+                    <p class="text-white text-[10px]">Access premium telehealth.</p>
+                </div>
+             </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- RECORDS SECTION (Placeholder for structure) -->
+    <!-- ========================================== -->
+    <div id="records-view" class="page-section pb-6">
+        <div class="px-5 py-4 bg-white sticky top-0 z-40 border-b border-gray-100 shadow-sm flex items-center gap-3 mb-4">
+             <i class="ph ph-arrow-left text-xl cursor-pointer" onclick="switchTab('home-view', document.getElementById('nav-home'))"></i>
+             <h2 class="text-xl font-bold">Medical Records</h2>
+        </div>
+        
+        <div class="px-4">
+            <p class="text-sm text-gray-500 mb-4 px-1">Access your FHIR compliant medical history across all connected services.</p>
+            
+            <!-- List style similar to screenshot 2/4 -->
+            <div class="card mb-3 p-4 flex items-center cursor-pointer">
+                <div class="icon-box-dark icon-box mr-4 flex-shrink-0">
+                    <i class="ph-fill ph-file-text text-xl"></i>
+                </div>
+                <div class="flex-grow">
+                    <h4 class="font-bold text-sm">Lab Results</h4>
+                    <p class="text-xs text-gray-500 mt-0.5">View recent bloodwork and diagnostics</p>
+                </div>
+                <i class="ph ph-caret-right text-gray-400"></i>
+            </div>
+            
+             <div class="card mb-3 p-4 flex items-center cursor-pointer">
+                <div class="icon-box-dark icon-box mr-4 flex-shrink-0">
+                    <i class="ph-fill ph-pill text-xl"></i>
+                </div>
+                <div class="flex-grow">
+                    <h4 class="font-bold text-sm">Prescriptions</h4>
+                    <p class="text-xs text-gray-500 mt-0.5">Active medications and refill history</p>
+                </div>
+                <i class="ph ph-caret-right text-gray-400"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- SERVICES SECTION (Placeholder for structure) -->
+    <!-- ========================================== -->
+    <div id="services-view" class="page-section pb-6">
+        <div class="px-5 py-4 bg-white sticky top-0 z-40 border-b border-gray-100 shadow-sm flex items-center gap-3 mb-4">
+            <h2 class="text-xl font-bold">Digital Services</h2>
+        </div>
+        <div class="px-4 text-center mt-10">
+            <i class="ph-fill ph-stethoscope text-6xl text-gray-300 mb-4"></i>
+            <h3 class="font-bold text-lg mb-2">Service Directory</h3>
+            <p class="text-sm text-gray-500">Connect with providers, book appointments, and access telemedicine here.</p>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- PROFILE & SETTINGS (Similar to screenshot 2 & 4) -->
+    <!-- ========================================== -->
+    <div id="profile-view" class="page-section pb-6">
+        
+        <!-- Profile Header (Like screenshot 4) -->
+        <div class="pt-6 pb-4 flex flex-col items-center">
+            <div class="relative mb-2">
+                <div class="w-20 h-20 bg-gray-400 rounded-full flex items-center justify-center text-white overflow-hidden shadow-sm">
+                    <i class="ph-fill ph-user text-5xl mt-2"></i>
+                </div>
+                <div class="absolute bottom-0 right-0 w-7 h-7 bg-gray-800 rounded-full flex items-center justify-center text-white border-2 border-brand-bg cursor-pointer">
+                    <i class="ph ph-camera text-xs"></i>
+                </div>
+            </div>
+            <h2 class="text-xl font-bold">Alex Johnson</h2>
+            <p class="text-gray-500 text-sm">UUID-84A-92F-11C</p>
+        </div>
+
+        <div class="px-4 space-y-3">
+            
+            <div class="card p-4 flex items-center cursor-pointer">
+                <div class="icon-box-dark icon-box mr-4 flex-shrink-0">
+                    <i class="ph-fill ph-user-circle text-xl"></i>
+                </div>
+                <div class="flex-grow">
+                    <h4 class="font-bold text-sm">My Account</h4>
+                    <p class="text-xs text-gray-500 mt-0.5">Manage personal info and linked family</p>
+                </div>
+                <i class="ph ph-caret-right text-gray-400"></i>
+            </div>
+            
+            <div class="card p-4 flex items-center cursor-pointer">
+                <div class="icon-box-dark icon-box mr-4 flex-shrink-0">
+                    <i class="ph-fill ph-shield-check text-xl"></i>
+                </div>
+                <div class="flex-grow">
+                    <h4 class="font-bold text-sm">Privacy & Security</h4>
+                    <p class="text-xs text-gray-500 mt-0.5">Access controls and consent management</p>
+                </div>
+                <i class="ph ph-caret-right text-gray-400"></i>
+            </div>
+
+            <!-- Offline Data Portability Section -->
+            <div class="mt-6 mb-2 px-1">
+                <h3 class="font-bold text-lg">Offline Portability</h3>
+                <p class="text-xs text-gray-500 mb-3">Manage data without internet access</p>
+            </div>
+
+            <!-- Share Data (Triggers Modal) -->
+            <div class="card p-4 flex items-center cursor-pointer border-l-4 border-blue-500" onclick="openShareModal()">
+                <div class="icon-box bg-blue-50 text-blue-600 mr-4 flex-shrink-0">
+                    <i class="ph-fill ph-share-network text-xl"></i>
+                </div>
+                <div class="flex-grow">
+                    <h4 class="font-bold text-sm">Share via Bluetooth/NFC</h4>
+                    <p class="text-[11px] text-gray-500 mt-0.5">Securely transfer records to a local provider</p>
+                </div>
+                <i class="ph ph-caret-right text-gray-400"></i>
+            </div>
+
+            <!-- Export -->
+            <div class="card p-4 flex items-center cursor-pointer">
+                <div class="icon-box bg-gray-100 text-gray-700 mr-4 flex-shrink-0">
+                    <i class="ph-fill ph-download-simple text-xl"></i>
+                </div>
+                <div class="flex-grow">
+                    <h4 class="font-bold text-sm">Export Data Vault</h4>
+                    <p class="text-[11px] text-gray-500 mt-0.5">Download an encrypted backup file</p>
+                </div>
+                <i class="ph ph-caret-right text-gray-400"></i>
+            </div>
+            
+            <!-- Import/Restore -->
+            <div class="card p-4 flex items-center cursor-pointer mb-6">
+                <div class="icon-box bg-gray-100 text-gray-700 mr-4 flex-shrink-0">
+                    <i class="ph-fill ph-upload-simple text-xl"></i>
+                </div>
+                <div class="flex-grow">
+                    <h4 class="font-bold text-sm">Restore Data</h4>
+                    <p class="text-[11px] text-gray-500 mt-0.5">Import records from a backup file</p>
+                </div>
+                <i class="ph ph-caret-right text-gray-400"></i>
+            </div>
+
+            <div class="card p-4 flex items-center cursor-pointer mt-6 mb-8">
+                <div class="icon-box bg-red-50 text-red-500 mr-4 flex-shrink-0">
+                    <i class="ph-fill ph-sign-out text-xl"></i>
+                </div>
+                <div class="flex-grow">
+                    <h4 class="font-bold text-sm text-red-600">Log out</h4>
+                </div>
+            </div>
+            
+            <div class="text-center text-gray-400 text-[10px] pb-6">
+                App Version 3.2.1 (FHIR R4)
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- ========================================== -->
+    <!-- BOTTOM NAVIGATION (Exactly 4 icons) -->
+    <!-- ========================================== -->
+    <div class="bottom-nav fixed bottom-0 w-full max-w-[414px] bg-white flex justify-around px-2 py-3 z-30">
+        
+        <div id="nav-home" class="nav-item active flex flex-col items-center justify-center w-16 cursor-pointer transition-colors" onclick="switchTab('home-view', this)">
+            <i class="ph-fill ph-house text-2xl mb-1"></i>
+            <span class="text-[10px] font-semibold">Home</span>
+            <div class="nav-indicator"></div>
+        </div>
+        
+        <div id="nav-records" class="nav-item flex flex-col items-center justify-center w-16 cursor-pointer transition-colors" onclick="switchTab('records-view', this)">
+            <i class="ph ph-file-text text-2xl mb-1"></i>
+            <span class="text-[10px] font-semibold">Records</span>
+            <div class="nav-indicator"></div>
+        </div>
+        
+        <div id="nav-services" class="nav-item flex flex-col items-center justify-center w-16 cursor-pointer transition-colors" onclick="switchTab('services-view', this)">
+            <i class="ph ph-squares-four text-2xl mb-1"></i>
+            <span class="text-[10px] font-semibold">Services</span>
+            <div class="nav-indicator"></div>
+        </div>
+        
+        <div id="nav-profile" class="nav-item flex flex-col items-center justify-center w-16 cursor-pointer transition-colors" onclick="switchTab('profile-view', this)">
+            <i class="ph ph-dots-three-circle text-2xl mb-1"></i>
+            <span class="text-[10px] font-semibold">More</span>
+            <div class="nav-indicator"></div>
+        </div>
+        
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODALS -->
+    <!-- ========================================== -->
+
+    <!-- Simple QR Modal for Home Screen -->
+    <div id="qr-modal" class="fixed inset-0 bg-black/50 z-[60] hidden flex flex-col items-center justify-center px-4 opacity-0 transition-opacity duration-300">
+        <div class="bg-brand-yellowLight rounded-3xl p-6 w-full max-w-[320px] flex flex-col items-center transform scale-95 transition-transform duration-300 relative shadow-2xl" id="qr-modal-content">
+            <button onclick="hideQRCode()" class="absolute top-4 right-4 text-gray-600 bg-white/50 rounded-full p-1.5 hover:bg-white transition">
+                <i class="ph ph-x text-lg"></i>
+            </button>
+            
+            <h3 class="font-bold text-lg mb-1 mt-2 text-gray-800">Scan Patient ID</h3>
+            <p class="text-xs text-gray-600 text-center mb-6">Present this at connected clinics.</p>
+            
+            <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm mb-4">
+                <img src="https://placehold.co/200x200/fff/000?text=QR+Code" alt="QR Code" class="w-48 h-48">
+            </div>
+            
+            <p class="font-mono text-sm font-bold tracking-widest text-gray-800">UUID-84A-92F-11C</p>
+        </div>
+    </div>
+
+    <!-- Advanced Share Modal Flow (Triggered from Profile) -->
+    <div id="share-modal" class="fixed inset-0 bg-black/60 z-[70] hidden flex items-end justify-center opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-t-3xl p-6 w-full max-w-[414px] h-[85vh] flex flex-col transform translate-y-full transition-transform duration-300" id="share-modal-content">
+            
+            <!-- Step 1: Select Data -->
+            <div id="share-step-1" class="flex flex-col h-full">
+                <div class="flex justify-between items-center mb-2">
+                    <h3 class="font-bold text-xl">Select Data to Share</h3>
+                    <button onclick="closeShareModal()" class="text-gray-400 hover:text-gray-700 bg-gray-100 rounded-full p-1.5">
+                        <i class="ph ph-x text-lg"></i>
+                    </button>
+                </div>
+                <p class="text-xs text-gray-500 mb-4">Choose which records to include in this offline transfer.</p>
+                
+                <div class="overflow-y-auto flex-grow space-y-3 hide-scroll pb-4">
+                    <!-- Checkbox Item -->
+                    <label class="flex items-start gap-3 p-3 bg-gray-50 border border-gray-200 rounded-xl cursor-pointer">
+                        <div class="mt-0.5">
+                            <input type="checkbox" checked class="w-5 h-5 text-blue-600 rounded border-gray-300 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <span class="block text-sm font-bold text-gray-800">Demographics & Vitals</span>
+                            <span class="block text-[11px] text-gray-500 mt-1">Name, DOB, Blood Type, latest vitals.</span>
+                        </div>
+                    </label>
+
+                    <label class="flex items-start gap-3 p-3 bg-gray-50 border border-gray-200 rounded-xl cursor-pointer">
+                        <div class="mt-0.5">
+                            <input type="checkbox" checked class="w-5 h-5 text-blue-600 rounded border-gray-300 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <span class="block text-sm font-bold text-gray-800">Active Medications</span>
+                            <span class="block text-[11px] text-gray-500 mt-1">Current prescriptions from PharmacyOS.</span>
+                        </div>
+                    </label>
+
+                    <label class="flex items-start gap-3 p-3 bg-gray-50 border border-gray-200 rounded-xl cursor-pointer">
+                        <div class="mt-0.5">
+                            <input type="checkbox" class="w-5 h-5 text-blue-600 rounded border-gray-300 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <span class="block text-sm font-bold text-gray-800">Allergies</span>
+                            <span class="block text-[11px] text-gray-500 mt-1">Known drug and environmental allergens.</span>
+                        </div>
+                    </label>
+                    
+                    <label class="flex items-start gap-3 p-3 bg-gray-50 border border-gray-200 rounded-xl cursor-pointer">
+                        <div class="mt-0.5">
+                            <input type="checkbox" class="w-5 h-5 text-blue-600 rounded border-gray-300 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <span class="block text-sm font-bold text-gray-800">Recent Diagnostics</span>
+                            <span class="block text-[11px] text-gray-500 mt-1">Last 3 months of lab results.</span>
+                        </div>
+                    </label>
+                </div>
+
+                <div class="mt-4 pt-4 border-t border-gray-100">
+                    <button onclick="goToShareStep2()" class="w-full bg-brand-dark text-white font-bold py-3.5 rounded-xl hover:bg-gray-800 transition">
+                        Connect Provider Device
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2: Scan Provider QR -->
+            <div id="share-step-2" class="hidden flex-col h-full">
+                <div class="flex justify-between items-center mb-6">
+                    <button onclick="goToShareStep1()" class="text-gray-500 bg-gray-100 rounded-full p-2">
+                        <i class="ph ph-arrow-left text-lg"></i>
+                    </button>
+                    <h3 class="font-bold text-lg">Scan Provider Code</h3>
+                    <button onclick="closeShareModal()" class="text-gray-400 hover:text-gray-700 bg-gray-100 rounded-full p-2">
+                        <i class="ph ph-x text-lg"></i>
+                    </button>
+                </div>
+
+                <p class="text-sm text-center text-gray-500 mb-6">Scan the QR code on the clinic's device to establish a secure Bluetooth/NFC link.</p>
+
+                <!-- Simulated Camera View -->
+                <div class="flex-grow flex flex-col items-center justify-center">
+                    <div class="relative w-64 h-64 bg-gray-900 rounded-2xl overflow-hidden mb-6 shadow-inner">
+                        <img src="https://placehold.co/400x400/1e293b/334155?text=Camera" class="absolute inset-0 w-full h-full object-cover opacity-50" alt="Camera">
+                        <!-- Corner Markers -->
+                        <div class="absolute top-4 left-4 w-8 h-8 border-t-4 border-l-4 border-white rounded-tl"></div>
+                        <div class="absolute top-4 right-4 w-8 h-8 border-t-4 border-r-4 border-white rounded-tr"></div>
+                        <div class="absolute bottom-4 left-4 w-8 h-8 border-b-4 border-l-4 border-white rounded-bl"></div>
+                        <div class="absolute bottom-4 right-4 w-8 h-8 border-b-4 border-r-4 border-white rounded-br"></div>
+                        
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <p class="text-white text-xs bg-black/50 px-3 py-1 rounded-full">Align QR in frame</p>
+                        </div>
+                    </div>
+                    
+                    <button onclick="simulateConnection()" class="bg-gray-100 text-gray-800 font-bold py-2 px-6 rounded-full text-sm border border-gray-200">
+                        Simulate Scan Success
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 3: Transferring -->
+            <div id="share-step-3" class="hidden flex-col h-full items-center justify-center text-center">
+                <div class="w-20 h-20 relative mb-6">
+                    <!-- Spin Animation -->
+                    <svg class="animate-spin text-blue-500 w-full h-full" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <i class="ph-fill ph-bluetooth-connected absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-blue-600 text-xl"></i>
+                </div>
+                
+                <h3 class="font-bold text-xl mb-2">Transferring Data</h3>
+                <p class="text-sm text-gray-500 mb-6">Sending selected FHIR payloads to<br><span class="font-bold text-gray-800">City General Clinic Tablet</span></p>
+                
+                <div class="w-3/4 bg-gray-100 rounded-full h-2 mb-2 overflow-hidden">
+                    <div class="bg-blue-500 h-2 rounded-full transition-all duration-[2000ms] ease-out w-0" id="progress-bar"></div>
+                </div>
+                <p class="text-[10px] text-gray-400 font-mono" id="progress-text">Encrypting...</p>
+            </div>
+
+            <!-- Step 4: Success -->
+            <div id="share-step-4" class="hidden flex-col h-full items-center justify-center text-center">
+                <div class="w-24 h-24 bg-green-50 rounded-full flex items-center justify-center text-green-500 mb-6">
+                    <i class="ph-fill ph-check-circle text-6xl"></i>
+                </div>
+                <h3 class="font-bold text-2xl mb-2 text-gray-800">Transfer Complete</h3>
+                <p class="text-sm text-gray-500 mb-10 px-4">Your selected records have been securely shared.</p>
+                
+                <button onclick="closeShareModal()" class="w-full bg-gray-100 text-gray-800 font-bold py-3.5 rounded-xl hover:bg-gray-200 transition">
+                    Done
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // Tab switching logic mimicking the clean bottom nav
+    function switchTab(tabId, element) {
+        // Hide all sections
+        document.querySelectorAll('.page-section').forEach(el => {
+            el.classList.remove('active');
+        });
+        
+        // Show target
+        document.getElementById(tabId).classList.add('active');
+        
+        // Reset nav items
+        document.querySelectorAll('.nav-item').forEach(el => {
+            el.classList.remove('active');
+            // Change to outline icon
+            const icon = el.querySelector('i');
+            if (icon) {
+                icon.className = icon.className.replace('ph-fill', 'ph');
+            }
+        });
+        
+        // Set active nav item
+        element.classList.add('active');
+        // Change to filled icon
+        const activeIcon = element.querySelector('i');
+        if (activeIcon) {
+            activeIcon.className = activeIcon.className.replace('ph ', 'ph-fill ');
+        }
+    }
+
+    // Home ID Masking Toggle
+    function toggleHomeUUID() {
+        const display = document.getElementById('home-uuid');
+        const icon = document.getElementById('home-uuid-icon');
+        const isMasked = display.innerText === display.dataset.masked;
+
+        if (isMasked) {
+            display.innerText = display.dataset.full;
+            icon.classList.remove('ph-eye-closed');
+            icon.classList.add('ph-eye');
+        } else {
+            display.innerText = display.dataset.masked;
+            icon.classList.remove('ph-eye');
+            icon.classList.add('ph-eye-closed');
+        }
+    }
+
+    // Simple QR Modal Logic
+    function showQRCode() {
+        const modal = document.getElementById('qr-modal');
+        const content = document.getElementById('qr-modal-content');
+        modal.classList.remove('hidden');
+        setTimeout(() => {
+            modal.classList.remove('opacity-0');
+            content.classList.remove('scale-95');
+        }, 10);
+    }
+
+    function hideQRCode() {
+        const modal = document.getElementById('qr-modal');
+        const content = document.getElementById('qr-modal-content');
+        modal.classList.add('opacity-0');
+        content.classList.add('scale-95');
+        setTimeout(() => {
+            modal.classList.add('hidden');
+        }, 300);
+    }
+
+    // --- Share Modal Flow Logic ---
+    const shareModal = document.getElementById('share-modal');
+    const shareContent = document.getElementById('share-modal-content');
+    
+    const step1 = document.getElementById('share-step-1');
+    const step2 = document.getElementById('share-step-2');
+    const step3 = document.getElementById('share-step-3');
+    const step4 = document.getElementById('share-step-4');
+
+    function openShareModal() {
+        resetShareState();
+        shareModal.classList.remove('hidden');
+        setTimeout(() => {
+            shareModal.classList.remove('opacity-0');
+            shareContent.classList.remove('translate-y-full');
+        }, 10);
+    }
+
+    function closeShareModal() {
+        shareModal.classList.add('opacity-0');
+        shareContent.classList.add('translate-y-full');
+        setTimeout(() => {
+            shareModal.classList.add('hidden');
+            resetShareState();
+        }, 300);
+    }
+
+    function resetShareState() {
+        step1.classList.remove('hidden'); step1.classList.add('flex');
+        step2.classList.add('hidden'); step2.classList.remove('flex');
+        step3.classList.add('hidden'); step3.classList.remove('flex');
+        step4.classList.add('hidden'); step4.classList.remove('flex');
+        document.getElementById('progress-bar').style.width = '0%';
+        document.getElementById('progress-text').innerText = 'Encrypting...';
+    }
+
+    function goToShareStep1() {
+        step2.classList.add('hidden'); step2.classList.remove('flex');
+        step1.classList.remove('hidden'); step1.classList.add('flex');
+    }
+
+    function goToShareStep2() {
+        step1.classList.add('hidden'); step1.classList.remove('flex');
+        step2.classList.remove('hidden'); step2.classList.add('flex');
+    }
+
+    function simulateConnection() {
+        // Hide step 2, show step 3 (Transferring)
+        step2.classList.add('hidden'); step2.classList.remove('flex');
+        step3.classList.remove('hidden'); step3.classList.add('flex');
+        
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        
+        // Animate progress
+        setTimeout(() => { progressBar.style.width = '100%'; }, 100);
+        setTimeout(() => { progressText.innerText = 'Sending blocks...'; }, 800);
+        setTimeout(() => { progressText.innerText = 'Verifying checksum...'; }, 1600);
+
+        // Show Success Step 4
+        setTimeout(() => {
+            step3.classList.add('hidden'); step3.classList.remove('flex');
+            step4.classList.remove('hidden'); step4.classList.add('flex');
+        }, 2200);
+    }
+</script>
+
+</body>
+</html>

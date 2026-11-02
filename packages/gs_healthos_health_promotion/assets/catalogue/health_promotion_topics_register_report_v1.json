@@ -1,0 +1,732 @@
+{
+  "catalogueVersion": "photo-crosswalk-2026-10-10-unverified",
+  "sourceFiles": [
+    "health promotion register 1(1).jpg",
+    "Health Promotion Register2(1).jpg",
+    "monthly helath promotion report(1).jpg",
+    "monthly Health promotion report page  2(1).jpg"
+  ],
+  "status": "source transcribed from available photo; not national certified coding dictionary",
+  "topics": [
+    {
+      "registerCode": "CD01",
+      "registerLabel": "Malaria",
+      "category": "Communicable diseases",
+      "candidateReportCode": "CD01",
+      "reportLabelAsPhotographed": "Malaria",
+      "mappingStatus": "visually_aligned",
+      "reviewNote": "",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "CD02",
+      "registerLabel": "Tuberculosis",
+      "category": "Communicable diseases",
+      "candidateReportCode": "CD02",
+      "reportLabelAsPhotographed": "Tuberculosis",
+      "mappingStatus": "visually_aligned",
+      "reviewNote": "",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "CD03",
+      "registerLabel": "Emerging Infectious Disease (COVID, Monkey Pox, Lassa Fever etc.)",
+      "category": "Communicable diseases",
+      "candidateReportCode": "CD03",
+      "reportLabelAsPhotographed": "Emerging Infectious Disease (COVID, Monkey Pox, Lassa Fever etc.)",
+      "mappingStatus": "visually_aligned",
+      "reviewNote": "",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "CD04",
+      "registerLabel": "HIV/AIDS",
+      "category": "Communicable diseases",
+      "candidateReportCode": "CD04",
+      "reportLabelAsPhotographed": "HIV/AIDS",
+      "mappingStatus": "visually_aligned",
+      "reviewNote": "",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "CD06",
+      "registerLabel": "STIs",
+      "category": "Communicable diseases",
+      "candidateReportCode": null,
+      "reportLabelAsPhotographed": null,
+      "mappingStatus": "register_only_requires_mapping",
+      "reviewNote": "Monthly report uses a different label/code for this topic: do not auto-map. conflict: register CD06 = STIs, CD07 = Other Communicable Diseases",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "CD07",
+      "registerLabel": "Other Communicable Diseases",
+      "category": "Communicable diseases",
+      "candidateReportCode": null,
+      "reportLabelAsPhotographed": null,
+      "mappingStatus": "register_only_requires_mapping",
+      "reviewNote": "Monthly report uses a different label/code for this topic: do not auto-map. ",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "NTD01",
+      "registerLabel": "Leprosy",
+      "category": "Neglected tropical diseases",
+      "candidateReportCode": "NTD01",
+      "reportLabelAsPhotographed": "Leprosy",
+      "mappingStatus": "visually_aligned",
+      "reviewNote": "",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "NTD02",
+      "registerLabel": "Buruli Ulcer/Yaws",
+      "category": "Neglected tropical diseases",
+      "candidateReportCode": "NTD02",
+      "reportLabelAsPhotographed": "Buruli Ulcer/Yaws",
+      "mappingStatus": "visually_aligned",
+      "reviewNote": "",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "NTD03",
+      "registerLabel": "Snakebite",
+      "category": "Neglected tropical diseases",
+      "candidateReportCode": "NTD03",
+      "reportLabelAsPhotographed": "Snakebite",
+      "mappingStatus": "visually_aligned",
+      "reviewNote": "",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "NTD04",
+      "registerLabel": "Rabies",
+      "category": "Neglected tropical diseases",
+      "candidateReportCode": "NTD04",
+      "reportLabelAsPhotographed": "Rabies",
+      "mappingStatus": "visually_aligned",
+      "reviewNote": "",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "NTD05",
+      "registerLabel": "Onchocerciasis/Lymphatic Filariasis",
+      "category": "Neglected tropical diseases",
+      "candidateReportCode": "NTD05",
+      "reportLabelAsPhotographed": "Onchocerciasis/Lymphatic Filariasis",
+      "mappingStatus": "visually_aligned",
+      "reviewNote": "",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "NTD06",
+      "registerLabel": "Schistosomiasis/Soil Transmitted Helminths",
+      "category": "Neglected tropical diseases",
+      "candidateReportCode": "NTD06",
+      "reportLabelAsPhotographed": "Schistosomiasis/Soil Transmitted Helminths",
+      "mappingStatus": "visually_aligned",
+      "reviewNote": "",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "NTD07",
+      "registerLabel": "Other NTD Conditions",
+      "category": "Neglected tropical diseases",
+      "candidateReportCode": null,
+      "reportLabelAsPhotographed": null,
+      "mappingStatus": "register_only_requires_mapping",
+      "reviewNote": "Monthly report uses a different label/code for this topic: do not auto-map. ",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "NCD01",
+      "registerLabel": "Diabetes Mellitus",
+      "category": "Non-communicable diseases",
+      "candidateReportCode": "NCD01",
+      "reportLabelAsPhotographed": "Diabetes Mellitus",
+      "mappingStatus": "visually_aligned",
+      "reviewNote": "",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "NCD02",
+      "registerLabel": "Hypertension",
+      "category": "Non-communicable diseases",
+      "candidateReportCode": "NCD02",
+      "reportLabelAsPhotographed": "Hypertension",
+      "mappingStatus": "visually_aligned",
+      "reviewNote": "",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "NCD03",
+      "registerLabel": "Stroke",
+      "category": "Non-communicable diseases",
+      "candidateReportCode": "NCD03",
+      "reportLabelAsPhotographed": "Stroke",
+      "mappingStatus": "visually_aligned",
+      "reviewNote": "",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "NCD04",
+      "registerLabel": "Cancers",
+      "category": "Non-communicable diseases",
+      "candidateReportCode": "NCD04",
+      "reportLabelAsPhotographed": "Cancers",
+      "mappingStatus": "visually_aligned",
+      "reviewNote": "",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "NCD05",
+      "registerLabel": "Other NCDs",
+      "category": "Non-communicable diseases",
+      "candidateReportCode": "NCD05",
+      "reportLabelAsPhotographed": "Other NCDs",
+      "mappingStatus": "visually_aligned",
+      "reviewNote": "",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "SM01",
+      "registerLabel": "Antenatal",
+      "category": "Reproductive health (safe motherhood)",
+      "candidateReportCode": "SM01",
+      "reportLabelAsPhotographed": "Antenatal",
+      "mappingStatus": "visually_aligned",
+      "reviewNote": "",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "SM02",
+      "registerLabel": "Skilled Delivery",
+      "category": "Reproductive health (safe motherhood)",
+      "candidateReportCode": "SM02",
+      "reportLabelAsPhotographed": "Skilled Delivery",
+      "mappingStatus": "visually_aligned",
+      "reviewNote": "",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "SM03",
+      "registerLabel": "Postnatal",
+      "category": "Reproductive health (safe motherhood)",
+      "candidateReportCode": "SM03",
+      "reportLabelAsPhotographed": "Postnatal",
+      "mappingStatus": "visually_aligned",
+      "reviewNote": "",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "SM04",
+      "registerLabel": "PMTCT",
+      "category": "Reproductive health (safe motherhood)",
+      "candidateReportCode": "SM04",
+      "reportLabelAsPhotographed": "PMTCT",
+      "mappingStatus": "visually_aligned",
+      "reviewNote": "",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "SM05",
+      "registerLabel": "Anaemia in Pregnancy",
+      "category": "Reproductive health (safe motherhood)",
+      "candidateReportCode": "SM05",
+      "reportLabelAsPhotographed": "Anaemia in Pregnancy",
+      "mappingStatus": "visually_aligned",
+      "reviewNote": "",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "SM06",
+      "registerLabel": "Comprehensive Abortion Care",
+      "category": "Reproductive health (safe motherhood)",
+      "candidateReportCode": "SM06",
+      "reportLabelAsPhotographed": "Comprehensive Abortion Care",
+      "mappingStatus": "visually_aligned",
+      "reviewNote": "",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "SM07",
+      "registerLabel": "Premature Delivery (below 36 weeks)",
+      "category": "Reproductive health (safe motherhood)",
+      "candidateReportCode": "SM07",
+      "reportLabelAsPhotographed": "Premature Delivery (below 36 weeks)",
+      "mappingStatus": "visually_aligned",
+      "reviewNote": "",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "SM08",
+      "registerLabel": "Other Maternal/Reproductive Health Conditions/Issues",
+      "category": "Reproductive health (safe motherhood)",
+      "candidateReportCode": "SM08",
+      "reportLabelAsPhotographed": "Other Maternal/Reproductive Health Conditions/Issues",
+      "mappingStatus": "visually_aligned",
+      "reviewNote": "",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "FP01",
+      "registerLabel": "FP Methods",
+      "category": "Family planning",
+      "candidateReportCode": "FP01",
+      "reportLabelAsPhotographed": "FP Methods",
+      "mappingStatus": "visually_aligned",
+      "reviewNote": "",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "FP02",
+      "registerLabel": "Teenage Pregnancy",
+      "category": "Family planning",
+      "candidateReportCode": "FP02",
+      "reportLabelAsPhotographed": "Teenage Pregnancy",
+      "mappingStatus": "visually_aligned",
+      "reviewNote": "",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "FP03",
+      "registerLabel": "Adolescent Health",
+      "category": "Family planning",
+      "candidateReportCode": "FP03",
+      "reportLabelAsPhotographed": "Adolescent Health",
+      "mappingStatus": "visually_aligned",
+      "reviewNote": "",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "FP04",
+      "registerLabel": "Other Family Planning Conditions/Issues",
+      "category": "Family planning",
+      "candidateReportCode": "FP04",
+      "reportLabelAsPhotographed": "Other Family Planning Conditions/Issues",
+      "mappingStatus": "visually_aligned",
+      "reviewNote": "",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "NT01",
+      "registerLabel": "Breastfeeding Initiation",
+      "category": "Nutrition and lifestyle",
+      "candidateReportCode": "NT01",
+      "reportLabelAsPhotographed": "Breastfeeding Initiation",
+      "mappingStatus": "visually_aligned",
+      "reviewNote": "",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "NT02",
+      "registerLabel": "Exclusive Breastfeeding",
+      "category": "Nutrition and lifestyle",
+      "candidateReportCode": "NT02",
+      "reportLabelAsPhotographed": "Exclusive Breastfeeding",
+      "mappingStatus": "visually_aligned",
+      "reviewNote": "",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "NT03",
+      "registerLabel": "Complementary Feeding",
+      "category": "Nutrition and lifestyle",
+      "candidateReportCode": "NT03",
+      "reportLabelAsPhotographed": "Complementary Feeding",
+      "mappingStatus": "visually_aligned",
+      "reviewNote": "",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "NT04",
+      "registerLabel": "Diet & Healthy Eating Habit",
+      "category": "Nutrition and lifestyle",
+      "candidateReportCode": null,
+      "reportLabelAsPhotographed": null,
+      "mappingStatus": "register_only_requires_mapping",
+      "reviewNote": "Monthly report uses a different label/code for this topic: do not auto-map. conflict: register NT04 = Diet & Healthy Eating Habit",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "NT05",
+      "registerLabel": "Exercise and Healthy Lifestyle",
+      "category": "Nutrition and lifestyle",
+      "candidateReportCode": null,
+      "reportLabelAsPhotographed": null,
+      "mappingStatus": "register_only_requires_mapping",
+      "reviewNote": "Monthly report uses a different label/code for this topic: do not auto-map. conflict: register NT05 = Exercise and Healthy Lifestyle",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "NT06",
+      "registerLabel": "Supplementation (Vitamin A, iron, folate etc.)",
+      "category": "Nutrition and lifestyle",
+      "candidateReportCode": null,
+      "reportLabelAsPhotographed": null,
+      "mappingStatus": "register_only_requires_mapping",
+      "reviewNote": "Monthly report uses a different label/code for this topic: do not auto-map. conflict: register NT06 = Supplementation",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "NT07",
+      "registerLabel": "Malnutrition",
+      "category": "Nutrition and lifestyle",
+      "candidateReportCode": "NT07",
+      "reportLabelAsPhotographed": "Malnutrition",
+      "mappingStatus": "visually_aligned",
+      "reviewNote": "",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "NT08",
+      "registerLabel": "Other Nutritional Conditions/Issues",
+      "category": "Nutrition and lifestyle",
+      "candidateReportCode": "NT08",
+      "reportLabelAsPhotographed": "Other Nutritional Conditions/Issues",
+      "mappingStatus": "visually_aligned",
+      "reviewNote": "",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "MH01",
+      "registerLabel": "Alcohol Abuse",
+      "category": "Mental health",
+      "candidateReportCode": "MH01",
+      "reportLabelAsPhotographed": "Alcohol Abuse",
+      "mappingStatus": "visually_aligned",
+      "reviewNote": "",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "MH02",
+      "registerLabel": "Drug Abuse",
+      "category": "Mental health",
+      "candidateReportCode": "MH02",
+      "reportLabelAsPhotographed": "Drug Abuse",
+      "mappingStatus": "visually_aligned",
+      "reviewNote": "",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "MH03",
+      "registerLabel": "Smoking (weed, tobacco, shisha etc.)",
+      "category": "Mental health",
+      "candidateReportCode": "MH03",
+      "reportLabelAsPhotographed": "Smoking (weed, tobacco, shisha etc.)",
+      "mappingStatus": "visually_aligned",
+      "reviewNote": "",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "MH04",
+      "registerLabel": "Psychiatric Conditions",
+      "category": "Mental health",
+      "candidateReportCode": "MH04",
+      "reportLabelAsPhotographed": "Psychiatric Conditions",
+      "mappingStatus": "visually_aligned",
+      "reviewNote": "",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "MH05",
+      "registerLabel": "Other Mental Health Conditions/Issues",
+      "category": "Mental health",
+      "candidateReportCode": "MH05",
+      "reportLabelAsPhotographed": "Other Mental Health Conditions/Issues",
+      "mappingStatus": "visually_aligned",
+      "reviewNote": "",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "CH01",
+      "registerLabel": "Developmental Milestone",
+      "category": "Child health",
+      "candidateReportCode": null,
+      "reportLabelAsPhotographed": null,
+      "mappingStatus": "register_only_requires_mapping",
+      "reviewNote": "Monthly report uses a different label/code for this topic: do not auto-map. ",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "CH02",
+      "registerLabel": "Childhood Vaccination",
+      "category": "Child health",
+      "candidateReportCode": null,
+      "reportLabelAsPhotographed": null,
+      "mappingStatus": "register_only_requires_mapping",
+      "reviewNote": "Monthly report uses a different label/code for this topic: do not auto-map. ",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "CH03",
+      "registerLabel": "Newborn Care",
+      "category": "Child health",
+      "candidateReportCode": null,
+      "reportLabelAsPhotographed": null,
+      "mappingStatus": "register_only_requires_mapping",
+      "reviewNote": "Monthly report uses a different label/code for this topic: do not auto-map. ",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "CH04",
+      "registerLabel": "CWC",
+      "category": "Child health",
+      "candidateReportCode": null,
+      "reportLabelAsPhotographed": null,
+      "mappingStatus": "register_only_requires_mapping",
+      "reviewNote": "Monthly report uses a different label/code for this topic: do not auto-map. ",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "CH05",
+      "registerLabel": "Disability (physical and intellectual)",
+      "category": "Child health",
+      "candidateReportCode": null,
+      "reportLabelAsPhotographed": null,
+      "mappingStatus": "register_only_requires_mapping",
+      "reviewNote": "Monthly report uses a different label/code for this topic: do not auto-map. ",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "CH06",
+      "registerLabel": "Other Child Health Activities/Issues",
+      "category": "Child health",
+      "candidateReportCode": null,
+      "reportLabelAsPhotographed": null,
+      "mappingStatus": "register_only_requires_mapping",
+      "reviewNote": "Monthly report uses a different label/code for this topic: do not auto-map. ",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "PE01",
+      "registerLabel": "Oral Health",
+      "category": "Personal hygiene / environmental health",
+      "candidateReportCode": "PE01",
+      "reportLabelAsPhotographed": "Oral Health",
+      "mappingStatus": "visually_aligned",
+      "reviewNote": "",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "PE02",
+      "registerLabel": "Environmental Care",
+      "category": "Personal hygiene / environmental health",
+      "candidateReportCode": "PE02",
+      "reportLabelAsPhotographed": "Environmental Care",
+      "mappingStatus": "visually_aligned",
+      "reviewNote": "",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "PE03",
+      "registerLabel": "Hand Hygiene",
+      "category": "Personal hygiene / environmental health",
+      "candidateReportCode": "PE03",
+      "reportLabelAsPhotographed": "Hand Hygiene",
+      "mappingStatus": "visually_aligned",
+      "reviewNote": "",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "PE04",
+      "registerLabel": "Body Hygiene",
+      "category": "Personal hygiene / environmental health",
+      "candidateReportCode": "PE04",
+      "reportLabelAsPhotographed": "Body Hygiene",
+      "mappingStatus": "visually_aligned",
+      "reviewNote": "",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "PE05",
+      "registerLabel": "Heavy Metals & Poison Control",
+      "category": "Personal hygiene / environmental health",
+      "candidateReportCode": "PE05",
+      "reportLabelAsPhotographed": "Heavy Metals & Poison Control",
+      "mappingStatus": "visually_aligned",
+      "reviewNote": "",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "PE06",
+      "registerLabel": "Other Personal & Hygiene Issues",
+      "category": "Personal hygiene / environmental health",
+      "candidateReportCode": null,
+      "reportLabelAsPhotographed": null,
+      "mappingStatus": "register_only_requires_mapping",
+      "reviewNote": "Monthly report uses a different label/code for this topic: do not auto-map. conflict: register PE06 = Other Personal & Hygiene Issues",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "GH01",
+      "registerLabel": "Gender Based Violence",
+      "category": "Other health topics",
+      "candidateReportCode": "OT01",
+      "reportLabelAsPhotographed": "Gender Based Violence",
+      "mappingStatus": "unverified_conflict",
+      "reviewNote": "conflict: register GH prefix, monthly report OT prefix",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "GH02",
+      "registerLabel": "Home Accidents",
+      "category": "Other health topics",
+      "candidateReportCode": "OT02",
+      "reportLabelAsPhotographed": "Home Accidents",
+      "mappingStatus": "unverified_conflict",
+      "reviewNote": "conflict: register GH prefix, monthly report OT prefix",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "GH03",
+      "registerLabel": "ENT",
+      "category": "Other health topics",
+      "candidateReportCode": "OT03",
+      "reportLabelAsPhotographed": "ENT",
+      "mappingStatus": "unverified_conflict",
+      "reviewNote": "conflict: register GH prefix, monthly report OT prefix",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "GH04",
+      "registerLabel": "Eye",
+      "category": "Other health topics",
+      "candidateReportCode": "OT04",
+      "reportLabelAsPhotographed": "Eye",
+      "mappingStatus": "unverified_conflict",
+      "reviewNote": "conflict: register GH prefix, monthly report OT prefix",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "GH05",
+      "registerLabel": "NHIS",
+      "category": "Other health topics",
+      "candidateReportCode": "OT05",
+      "reportLabelAsPhotographed": "NHIS",
+      "mappingStatus": "unverified_conflict",
+      "reviewNote": "conflict: register GH prefix, monthly report OT prefix",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "GH06",
+      "registerLabel": "Bites from Animals/Reptiles & Insects",
+      "category": "Other health topics",
+      "candidateReportCode": "OT06",
+      "reportLabelAsPhotographed": "Bites from Animals/Reptiles & Insect",
+      "mappingStatus": "unverified_conflict",
+      "reviewNote": "conflict: register GH prefix, monthly report OT prefix",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": "GH07",
+      "registerLabel": "Other Health Conditions",
+      "category": "Other health topics",
+      "candidateReportCode": "OT07",
+      "reportLabelAsPhotographed": "Other Health Conditions",
+      "mappingStatus": "unverified_conflict",
+      "reviewNote": "conflict: register GH prefix, monthly report OT prefix",
+      "source": "Register legend pages 1-2; monthly report pages 1-2"
+    },
+    {
+      "registerCode": null,
+      "registerLabel": null,
+      "category": "Communicable diseases",
+      "candidateReportCode": "CD06",
+      "reportLabelAsPhotographed": "Other Communicable Diseases",
+      "mappingStatus": "report_only_unmapped",
+      "reviewNote": "The photograph monthly row differs from register legend. This report topic needs verified mapping before official aggregation.",
+      "source": "Monthly report page 1/2"
+    },
+    {
+      "registerCode": null,
+      "registerLabel": null,
+      "category": "Nutrition and lifestyle",
+      "candidateReportCode": "NT04",
+      "reportLabelAsPhotographed": "Supplementation - IFA, Vitamin A",
+      "mappingStatus": "report_only_unmapped",
+      "reviewNote": "The photograph monthly row differs from register legend. This report topic needs verified mapping before official aggregation.",
+      "source": "Monthly report page 1/2"
+    },
+    {
+      "registerCode": null,
+      "registerLabel": null,
+      "category": "Nutrition and lifestyle",
+      "candidateReportCode": "NT05",
+      "reportLabelAsPhotographed": "Diet & Healthy Eating Habit",
+      "mappingStatus": "report_only_unmapped",
+      "reviewNote": "The photograph monthly row differs from register legend. This report topic needs verified mapping before official aggregation.",
+      "source": "Monthly report page 1/2"
+    },
+    {
+      "registerCode": null,
+      "registerLabel": null,
+      "category": "Nutrition and lifestyle",
+      "candidateReportCode": "NT06",
+      "reportLabelAsPhotographed": "Exercise and Healthy Lifestyle",
+      "mappingStatus": "report_only_unmapped",
+      "reviewNote": "The photograph monthly row differs from register legend. This report topic needs verified mapping before official aggregation.",
+      "source": "Monthly report page 1/2"
+    },
+    {
+      "registerCode": null,
+      "registerLabel": null,
+      "category": "Child health",
+      "candidateReportCode": "CH02",
+      "reportLabelAsPhotographed": "Newborn Care",
+      "mappingStatus": "report_only_unmapped",
+      "reviewNote": "The photograph monthly row differs from register legend. This report topic needs verified mapping before official aggregation.",
+      "source": "Monthly report page 1/2"
+    },
+    {
+      "registerCode": null,
+      "registerLabel": null,
+      "category": "Child health",
+      "candidateReportCode": "CH03",
+      "reportLabelAsPhotographed": "CWC",
+      "mappingStatus": "report_only_unmapped",
+      "reviewNote": "The photograph monthly row differs from register legend. This report topic needs verified mapping before official aggregation.",
+      "source": "Monthly report page 1/2"
+    },
+    {
+      "registerCode": null,
+      "registerLabel": null,
+      "category": "Child health",
+      "candidateReportCode": "CH04",
+      "reportLabelAsPhotographed": "Child Clothing",
+      "mappingStatus": "report_only_unmapped",
+      "reviewNote": "The photograph monthly row differs from register legend. This report topic needs verified mapping before official aggregation.",
+      "source": "Monthly report page 1/2"
+    },
+    {
+      "registerCode": null,
+      "registerLabel": null,
+      "category": "Child health",
+      "candidateReportCode": "CH05",
+      "reportLabelAsPhotographed": "Other Child Health Issues",
+      "mappingStatus": "report_only_unmapped",
+      "reviewNote": "The photograph monthly row differs from register legend. This report topic needs verified mapping before official aggregation.",
+      "source": "Monthly report page 1/2"
+    },
+    {
+      "registerCode": null,
+      "registerLabel": null,
+      "category": "Personal hygiene / environmental health",
+      "candidateReportCode": "PE06",
+      "reportLabelAsPhotographed": "Occupational Health",
+      "mappingStatus": "report_only_unmapped",
+      "reviewNote": "The photograph monthly row differs from register legend. This report topic needs verified mapping before official aggregation.",
+      "source": "Monthly report page 1/2"
+    },
+    {
+      "registerCode": null,
+      "registerLabel": null,
+      "category": "Personal hygiene / environmental health",
+      "candidateReportCode": "PE07",
+      "reportLabelAsPhotographed": "Other Personal & Environmental Health",
+      "mappingStatus": "report_only_unmapped",
+      "reviewNote": "The photograph monthly row differs from register legend. This report topic needs verified mapping before official aggregation.",
+      "source": "Monthly report page 1/2"
+    }
+  ]
+}

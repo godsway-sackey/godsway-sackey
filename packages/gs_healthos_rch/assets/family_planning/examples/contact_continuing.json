@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "1.0.0",
+  "contactId": "fp-contact-demo-03",
+  "encounterId": "encounter-fp-contact-demo-03",
+  "enrollmentId": "fp-enroll-demo-02",
+  "patientId": "patient-demo-02",
+  "facilityId": "facility-demo-CHPS",
+  "occurredAt": "2026-10-10T09:30:00Z",
+  "localServiceDate": "2026-10-10",
+  "workerId": "worker-demo-01",
+  "visitReason": [
+    "resupply"
+  ],
+  "historyAtContact": {
+    "modernFpEverBeforeToday": "yes",
+    "priorQualifyingAcceptorContactThisYear": "no"
+  },
+  "sourceClassification": "continuing_acceptor_with_commodities",
+  "classificationBasis": "fictional source scenario, reviewer confirmation required",
+  "methodEvents": [
+    {
+      "methodCode": {
+        "system": "urn:healthos:fp:ghana:method-catalog-pending",
+        "version": "source-v1",
+        "code": "male_condom_latex",
+        "display": "Male Condom"
+      },
+      "action": "resupplied",
+      "performed": true
+    }
+  ],
+  "actualCommodityIssues": [
+    {
+      "catalogItemId": "CONDOM_TEST",
+      "quantityActuallyIssued": 5,
+      "unit": "piece",
+      "stockTransactionId": "stock-demo-002",
+      "wasDispensed": true
+    }
+  ],
+  "counsellingProvided": true,
+  "ageYearsAtContact": 26,
+  "sourceForm": "ghs-fp-daily-logbook",
+  "idempotencyKey": "fp-contact-demo-03-key",
+  "status": "completed",
+  "completedAt": "2026-10-10T09:30:00Z"
+}

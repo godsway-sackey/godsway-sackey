@@ -1,0 +1,432 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:healthos:ghana:fp:fp_service_contact:v1",
+  "title": "Fp Service Contact",
+  "description": "One actual FP service contact: drives daily logbook and register month mark; one contact does not automatically imply commodity issue or first-ever acceptance.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "contactId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "encounterId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "enrollmentId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Null allowed for counselling-only client contacts where no FP acceptor enrollment has been created."
+    },
+    "patientId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "facilityId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "occurredAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "localServiceDate": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "workerId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "visitReason": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "method_initiation",
+          "resupply",
+          "followup",
+          "switch",
+          "review",
+          "removal",
+          "counselling_only",
+          "referral",
+          "other"
+        ]
+      },
+      "minItems": 1
+    },
+    "historyAtContact": {
+      "type": "object",
+      "properties": {
+        "modernFpEverBeforeToday": {
+          "type": "string",
+          "enum": [
+            "yes",
+            "no",
+            "unknown"
+          ]
+        },
+        "priorQualifyingAcceptorContactThisYear": {
+          "type": "string",
+          "enum": [
+            "yes",
+            "no",
+            "unknown"
+          ]
+        },
+        "currentMethodBeforeContact": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "system": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "version": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "display": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "sourceText": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "system",
+                "code",
+                "display"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "modernFpEverBeforeToday",
+        "priorQualifyingAcceptorContactThisYear"
+      ],
+      "additionalProperties": false
+    },
+    "sourceClassification": {
+      "type": "string",
+      "enum": [
+        "new_acceptor_first_ever",
+        "continuing_acceptor_with_commodities",
+        "continuing_acceptor_without_commodities",
+        "fp_visit_with_commodities",
+        "fp_visit_without_commodities",
+        "counselling_only",
+        "unresolved"
+      ]
+    },
+    "classificationBasis": {
+      "type": "string"
+    },
+    "methodEvents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "methodCode": {
+            "type": "object",
+            "properties": {
+              "system": {
+                "type": "string",
+                "minLength": 1
+              },
+              "version": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string",
+                "minLength": 1
+              },
+              "display": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sourceText": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "system",
+              "code",
+              "display"
+            ],
+            "additionalProperties": false
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "initiated",
+              "continued",
+              "resupplied",
+              "switched_to",
+              "removed",
+              "reviewed",
+              "counselled",
+              "referred",
+              "other"
+            ]
+          },
+          "performed": {
+            "type": "boolean"
+          },
+          "performedByWorkerId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "performedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sourceServiceName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "methodCode",
+          "action",
+          "performed"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "actualCommodityIssues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "catalogItemId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "quantityActuallyIssued": {
+            "type": "number",
+            "minimum": 0
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1
+          },
+          "stockTransactionId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lotId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "issueSource": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "ghs",
+              "other",
+              null
+            ]
+          },
+          "wasDispensed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "catalogItemId",
+          "quantityActuallyIssued",
+          "unit",
+          "wasDispensed"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "clinicalAssessments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "object",
+            "properties": {
+              "system": {
+                "type": "string",
+                "minLength": 1
+              },
+              "version": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string",
+                "minLength": 1
+              },
+              "display": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sourceText": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "system",
+              "code",
+              "display"
+            ],
+            "additionalProperties": false
+          },
+          "value": {},
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "observedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sourceObservationId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "value",
+          "observedAt"
+        ],
+        "additionalProperties": true
+      }
+    },
+    "counsellingProvided": {
+      "type": "boolean"
+    },
+    "maleInvolvement": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "maritalStatusAtContact": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "ageYearsAtContact": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "postpartumFp": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "providedServices": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "providerInitials": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "remarks": {
+      "type": "string"
+    },
+    "followUpDate": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "sourceForm": {
+      "type": "string",
+      "const": "ghs-fp-daily-logbook"
+    },
+    "idempotencyKey": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "completed",
+        "corrected",
+        "voided"
+      ]
+    },
+    "completedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "auditReference": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "contactId",
+    "encounterId",
+    "enrollmentId",
+    "patientId",
+    "facilityId",
+    "occurredAt",
+    "localServiceDate",
+    "workerId",
+    "visitReason",
+    "historyAtContact",
+    "sourceClassification",
+    "methodEvents",
+    "actualCommodityIssues",
+    "counsellingProvided",
+    "ageYearsAtContact",
+    "sourceForm",
+    "idempotencyKey",
+    "status"
+  ]
+}

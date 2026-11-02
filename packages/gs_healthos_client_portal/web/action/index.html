@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>HealthOS Account Action</title>
+  <link rel="icon" type="image/png" href="/healthos/favicon.png">
+  <style>
+    :root {
+      --primary: #0D9488;
+      --primary-hover: #0F766E;
+      --ink: #111827;
+      --muted: #4B5563;
+      --border: #D1D5DB;
+      --bg: #F7F8FA;
+      --card-bg: #FFFFFF;
+      --error-ink: #B42318;
+      --error-bg: #FEF2F2;
+      --error-border: #FECDD3;
+      --success-ink: #065F46;
+      --success-bg: #ECFDF5;
+      --success-border: #A7F3D0;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    .container {
+      width: 100%;
+      max-width: 480px;
+    }
+    .header-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .header-logo svg {
+      width: 38px;
+      height: 38px;
+      color: var(--primary);
+    }
+    .header-logo h1 {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--ink);
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 32px 28px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+    .status-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 18px;
+    }
+    .status-icon.loading {
+      background: #E6FFFA;
+      color: var(--primary);
+    }
+    .status-icon.success {
+      background: var(--success-bg);
+      color: var(--primary);
+      border: 1px solid var(--success-border);
+    }
+    .status-icon.error {
+      background: var(--error-bg);
+      color: var(--error-ink);
+      border: 1px solid var(--error-border);
+    }
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid rgba(13, 148, 136, 0.2);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    h2 {
+      font-size: 20px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 10px;
+      color: var(--ink);
+    }
+    p {
+      color: var(--muted);
+      font-size: 15px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .alert {
+      padding: 12px 14px;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 18px;
+      line-height: 1.4;
+      text-align: left;
+    }
+    .alert-success {
+      background: var(--success-bg);
+      color: var(--success-ink);
+      border: 1px solid var(--success-border);
+    }
+    .alert-error {
+      background: var(--error-bg);
+      color: var(--error-ink);
+      border: 1px solid var(--error-border);
+    }
+    .form-group {
+      margin-bottom: 16px;
+      text-align: left;
+    }
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+    input[type="password"] {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 15px;
+      border: 1.5px solid var(--border);
+      border-radius: 4px;
+      background: #FFFFFF;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    input[type="password"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.15);
+    }
+    .btn {
+      display: inline-block;
+      width: 100%;
+      padding: 14px 20px;
+      font-size: 16px;
+      font-weight: 700;
+      text-align: center;
+      text-decoration: none;
+      border-radius: 4px;
+      cursor: pointer;
+      border: none;
+      transition: background-color 0.15s ease;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+    .btn-outlined {
+      background: transparent;
+      color: var(--ink);
+      border: 1.5px solid var(--border);
+      margin-top: 10px;
+      font-weight: 600;
+    }
+    .btn-outlined:hover {
+      background: rgba(0, 0, 0, 0.03);
+    }
+    .footer-note {
+      margin-top: 24px;
+      font-size: 13px;
+      color: #9CA3AF;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header-logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="2" width="20" height="20" rx="3" fill="#E6FFFA"/>
+        <path d="M12 7v10M7 12h10"/>
+      </svg>
+      <h1>HealthOS</h1>
+    </div>
+
+    <div class="card" id="cardContent">
+      <div class="status-icon loading">
+        <div class="spinner"></div>
+      </div>
+      <h2>Processing request…</h2>
+      <p>Validating your security token with HealthOS services.</p>
+    </div>
+
+    <div class="footer-note">
+      Godsway Sackey Health Platform &middot; Secure Action Handler
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const DEFAULT_API_KEY = 'AIzaSyDA92NGmCKygf_W0F9ZACjCwMduIz5ivgQ';
+      const card = document.getElementById('cardContent');
+
+      const params = new URLSearchParams(window.location.search);
+      const mode = params.get('mode') || '';
+      const oobCode = params.get('oobCode') || '';
+      const apiKey = params.get('apiKey') || DEFAULT_API_KEY;
+      const rawContinueUrl = params.get('continueUrl') || '';
+
+      // Open-redirect protection: Only allow approved destinations on this origin.
+      function getSafeDestination(raw) {
+        if (!raw) return '/healthos/';
+        try {
+          const u = new URL(raw, window.location.origin);
+          if (u.origin === window.location.origin) {
+            if (u.pathname.startsWith('/healthos/') || u.pathname.startsWith('/myhealth/')) {
+              return u.pathname + u.search;
+            }
+          }
+          return '/healthos/';
+        } catch (_) {
+          return '/healthos/';
+        }
+      }
+
+      const safeDest = getSafeDestination(rawContinueUrl);
+
+      function escapeHtml(str) {
+        return (str || '').replace(/[&<>"']/g, function(m) {
+          return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[m];
+        });
+      }
+
+      function formatAuthError(code) {
+        if (code === 'EXPIRED_OOB_CODE') {
+          return 'This verification link has expired. Verification links are time-limited for security. Please return to HealthOS to request a fresh link.';
+        }
+        if (code === 'INVALID_OOB_CODE') {
+          return 'This link is invalid or has already been used. If your account is already active, please proceed to sign in.';
+        }
+        if (code === 'USER_DISABLED') {
+          return 'This account has been disabled. Please contact your facility administrator.';
+        }
+        if (code === 'OPERATION_NOT_ALLOWED') {
+          return 'This operation is not permitted by current authentication policies.';
+        }
+        return 'The operation could not be completed. Please check your network connection and try again.';
+      }
+
+      function renderError(title, message, buttonText, buttonUrl) {
+        card.innerHTML = `
+          <div class="status-icon error">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+          </div>
+          <h2>${escapeHtml(title)}</h2>
+          <div class="alert alert-error">${escapeHtml(message)}</div>
+          <a class="btn btn-primary" href="${escapeHtml(buttonUrl || safeDest)}">${escapeHtml(buttonText || 'Return to Sign In')}</a>
+        `;
+      }
+
+      function handleVerifyEmail() {
+        if (!oobCode) {
+          renderError('Missing Verification Code', 'No action code was provided in the link. Please open the link directly from your verification email.', 'Go to HealthOS', '/healthos/');
+          return;
+        }
+
+        const endpoint = 'https://identitytoolkit.googleapis.com/v1/accounts:update?key=' + encodeURIComponent(apiKey);
+        fetch(endpoint, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({oobCode: oobCode})
+        })
+        .then(function(res) {
+          return res.json().then(function(data) {
+            return {ok: res.ok, status: res.status, data: data};
+          });
+        })
+        .then(function(result) {
+          if (!result.ok) {
+            const errCode = (result.data && result.data.error && result.data.error.message) || 'UNKNOWN_ERROR';
+            renderError('Email Verification Incomplete', formatAuthError(errCode), 'Go to HealthOS Sign-In', safeDest);
+            return;
+          }
+
+          const email = (result.data && result.data.email) || '';
+
+          // Sync cross-tab so an existing open HealthOS tab automatically unlocks
+          try {
+            if (email) localStorage.setItem('healthos_verified_email', email);
+            localStorage.setItem('healthos_email_verified_event', JSON.stringify({
+              email: email,
+              timestamp: Date.now()
+            }));
+          } catch (_) {}
+
+          const redirectTarget = safeDest + (safeDest.includes('?') ? '&' : '?') +
+            'verified=true' + (email ? '&email=' + encodeURIComponent(email) : '');
+
+          card.innerHTML = `
+            <div class="status-icon success">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+              </svg>
+            </div>
+            <h2>Email Verified Successfully</h2>
+            <div class="alert alert-success">
+              Your email address <strong>${escapeHtml(email)}</strong> has been confirmed.
+            </div>
+            <p>Redirecting you to HealthOS sign-in…</p>
+            <a class="btn btn-primary" id="continueBtn" href="${escapeHtml(redirectTarget)}">Continue to Sign In</a>
+          `;
+
+          setTimeout(function() {
+            window.location.href = redirectTarget;
+          }, 1800);
+        })
+        .catch(function(err) {
+          renderError('Network Error', 'Unable to reach the verification server. Please check your internet connection.', 'Retry', window.location.href);
+        });
+      }
+
+      function handleResetPassword() {
+        if (!oobCode) {
+          renderError('Missing Reset Code', 'No reset code was provided in the link. Please open the link directly from your password reset email.', 'Go to HealthOS', '/healthos/');
+          return;
+        }
+
+        // Verify code first
+        const endpoint = 'https://identitytoolkit.googleapis.com/v1/accounts:resetPassword?key=' + encodeURIComponent(apiKey);
+        fetch(endpoint, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({oobCode: oobCode})
+        })
+        .then(function(res) {
+          return res.json().then(function(data) {
+            return {ok: res.ok, status: res.status, data: data};
+          });
+        })
+        .then(function(result) {
+          if (!result.ok) {
+            const errCode = (result.data && result.data.error && result.data.error.message) || 'UNKNOWN_ERROR';
+            renderError('Password Reset Unavailable', formatAuthError(errCode), 'Go to HealthOS', safeDest);
+            return;
+          }
+
+          const email = (result.data && result.data.email) || 'your account';
+
+          card.innerHTML = `
+            <h2>Reset Your Password</h2>
+            <p>Enter a new password for <strong>${escapeHtml(email)}</strong>.</p>
+            <div id="resetError" class="alert alert-error" style="display:none;"></div>
+            <form id="resetForm">
+              <div class="form-group">
+                <label for="newPass">New password (at least 8 characters)</label>
+                <input type="password" id="newPass" required minlength="8" autocomplete="new-password">
+              </div>
+              <div class="form-group">
+                <label for="confirmPass">Confirm new password</label>
+                <input type="password" id="confirmPass" required minlength="8" autocomplete="new-password">
+              </div>
+              <button type="submit" class="btn btn-primary" id="savePassBtn">Save New Password</button>
+              <a class="btn btn-outlined" href="${escapeHtml(safeDest)}">Cancel</a>
+            </form>
+          `;
+
+          document.getElementById('resetForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const p1 = document.getElementById('newPass').value;
+            const p2 = document.getElementById('confirmPass').value;
+            const errDiv = document.getElementById('resetError');
+            const submitBtn = document.getElementById('savePassBtn');
+
+            errDiv.style.display = 'none';
+
+            if (p1.length < 8) {
+              errDiv.textContent = 'Password must be at least 8 characters long.';
+              errDiv.style.display = 'block';
+              return;
+            }
+            if (p1 !== p2) {
+              errDiv.textContent = 'Passwords do not match.';
+              errDiv.style.display = 'block';
+              return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Saving password…';
+
+            fetch(endpoint, {
+              method: 'POST',
+              headers: {'Content-Type': 'application/json'},
+              body: JSON.stringify({oobCode: oobCode, newPassword: p1})
+            })
+            .then(function(res) {
+              return res.json().then(function(data) {
+                return {ok: res.ok, data: data};
+              });
+            })
+            .then(function(saveResult) {
+              if (!saveResult.ok) {
+                const code = (saveResult.data && saveResult.data.error && saveResult.data.error.message) || '';
+                errDiv.textContent = formatAuthError(code);
+                errDiv.style.display = 'block';
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Save New Password';
+                return;
+              }
+
+              const redirectTarget = safeDest + (safeDest.includes('?') ? '&' : '?') +
+                'password_reset=true' + (email ? '&email=' + encodeURIComponent(email) : '');
+
+              card.innerHTML = `
+                <div class="status-icon success">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                  </svg>
+                </div>
+                <h2>Password Updated</h2>
+                <div class="alert alert-success">Your password has been reset successfully.</div>
+                <p>Redirecting you to sign in…</p>
+                <a class="btn btn-primary" href="${escapeHtml(redirectTarget)}">Sign In Now</a>
+              `;
+
+              setTimeout(function() {
+                window.location.href = redirectTarget;
+              }, 1800);
+            })
+            .catch(function(err) {
+              errDiv.textContent = 'Network error while updating password. Please try again.';
+              errDiv.style.display = 'block';
+              submitBtn.disabled = false;
+              submitBtn.textContent = 'Save New Password';
+            });
+          });
+        })
+        .catch(function(err) {
+          renderError('Network Error', 'Unable to reach the authentication server. Please check your connection.', 'Retry', window.location.href);
+        });
+      }
+
+      function handleRecoverEmail() {
+        if (!oobCode) {
+          renderError('Missing Recovery Code', 'No recovery code was provided.', 'Go to HealthOS', safeDest);
+          return;
+        }
+
+        const endpoint = 'https://identitytoolkit.googleapis.com/v1/accounts:update?key=' + encodeURIComponent(apiKey);
+        fetch(endpoint, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({oobCode: oobCode})
+        })
+        .then(function(res) { return res.json().then(function(d){ return {ok: res.ok, data: d}; }); })
+        .then(function(result) {
+          if (!result.ok) {
+            renderError('Email Recovery Incomplete', 'Could not restore the prior email address.', 'Return to HealthOS', safeDest);
+            return;
+          }
+          card.innerHTML = `
+            <div class="status-icon success">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+              </svg>
+            </div>
+            <h2>Email Restored</h2>
+            <div class="alert alert-success">Your account email has been restored to its previous address.</div>
+            <a class="btn btn-primary" href="${escapeHtml(safeDest)}">Go to Sign In</a>
+          `;
+        })
+        .catch(function() {
+          renderError('Network Error', 'Unable to reach the server. Please check your network.', 'Retry', window.location.href);
+        });
+      }
+
+      // Router
+      if (mode === 'verifyEmail') {
+        handleVerifyEmail();
+      } else if (mode === 'resetPassword') {
+        handleResetPassword();
+      } else if (mode === 'recoverEmail') {
+        handleRecoverEmail();
+      } else {
+        window.location.replace(safeDest);
+      }
+    })();
+  </script>
+</body>
+</html>
+

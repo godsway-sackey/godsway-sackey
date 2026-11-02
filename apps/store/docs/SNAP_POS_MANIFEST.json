@@ -1,0 +1,16 @@
+{
+  "name": "SoOS SnapPOS / openShop \u2014 specification pack",
+  "version": "1.0",
+  "artifact_type": "specification_and_agent_handoff_not_an_implemented_app",
+  "files": {
+    "apps/snap_pos/AGENTS.md": "ff74ac0b467ccb8f28310ddbabb1a427db693148e10414902dc07c6d1f9e1918",
+    "apps/snap_pos/APP_SPEC.md": "f4c73e0f389bdd1695d9793c23eda7fe9f81d9fcf89c42ba1b85c28a23957982",
+    "apps/snap_pos/README.md": "542acda35eaa0a6001ff3d815d526d759858e201babc438550d9a9081b974d61",
+    "apps/snap_pos/resources/templates/SnapPOS_Inventory_Import_Template_v1.xlsx": "9f336a221ed82c01e987ccdf80314f2694bd27123e5f07a84420c38f5217ed6a",
+    "apps/snap_pos/schemas/inventory_import.schema.json": "7f3d3856393dbb898a5cb17aa0e2977e8f7a99b65c59607f6f0a006fa29cdafe",
+    "apps/snap_pos/schemas/stock_adjustment.schema.json": "060e158655d2ea96685b6da195a019e9473ccba12b0fd81793e1f3097e3ee6b1",
+    "docs/AGENT_HANDOFF.md": "e9654ea3bafd2b412467f3a27f3a89c50ab9b4db8d64fedda5278f739d74ef39",
+    "site/open_shop/PUBLIC_STOREFRONT_SPEC.md": "c07b022d452daf44bc0c710e9999acfd3d5a0df12519ccf6631341a11b8e8bd5",
+    "site/open_shop/public_catalogue.schema.json": "be2724c2a4126700aa3e72bf2ab37d8d50241e33af89f3e486e2af68c399a36a"
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://healthos.local/schemas/maternal/ghs_newborn_followup_event.schema.json",
+  "title": "Newborn Follow-up & Outcome Source Event",
+  "description": "Supports newborn 6–10-day weight, complications and death-related Form A blocks. Linked to a distinct newborn rather than counting a delivery as a subsequent encounter.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "recordType",
+    "newbornEventId",
+    "facilityId",
+    "newbornPatientId",
+    "motherPatientId",
+    "pregnancyId",
+    "eventDate",
+    "status",
+    "recordedAt",
+    "recordedByWorkerId",
+    "eventKind"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "description": "This proposed schema edition",
+      "enum": [
+        "1.0.0"
+      ]
+    },
+    "recordType": {
+      "type": "string",
+      "description": "Neonatal or postneonatal check",
+      "enum": [
+        "newborn_followup_event"
+      ]
+    },
+    "newbornEventId": {
+      "type": "string",
+      "description": "Unique source event"
+    },
+    "facilityId": {
+      "type": "string",
+      "description": "Canonical facility ID from shared facility registry",
+      "minLength": 1
+    },
+    "newbornPatientId": {
+      "type": "string",
+      "description": "Canonical newborn patient ID"
+    },
+    "motherPatientId": {
+      "type": "string",
+      "description": "Canonical maternal patient ID from shared patient service",
+      "minLength": 1
+    },
+    "pregnancyId": {
+      "type": "string",
+      "description": "Stable pregnancy ID linking ANC, delivery, postnatal and newborn records",
+      "minLength": 1
+    },
+    "birthEventId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Linked to actual birth outcome, whether external or facility delivery"
+    },
+    "eventDate": {
+      "type": "string",
+      "description": "Actual assessment date",
+      "format": "date"
+    },
+    "recordedAt": {
+      "type": "string",
+      "description": "Timestamp with UTC offset",
+      "format": "date-time"
+    },
+    "recordedByWorkerId": {
+      "type": "string",
+      "description": "Authenticated worker ID"
+    },
+    "status": {
+      "type": "string",
+      "description": "Only qualifying completed records may contribute to final report",
+      "enum": [
+        "draft",
+        "completed",
+        "voided"
+      ]
+    },
+    "ageInDaysAtEvent": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "Computed from verified DOB/birth date, not typed assumptions"
+    },
+    "weightGrams": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "Actual measured weight, required only for applicable growth indicators"
+    },
+    "exclusiveBreastfeedingStatus": {
+      "type": "string",
+      "description": "Record only a confirmed response or unknown; never preselect yes/no",
+      "enum": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "complicationCodes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "description": "Form A categories, no assumed diagnoses",
+        "enum": [
+          "asphyxia",
+          "jaundice",
+          "cord_sepsis",
+          "ophthalmia_neonatorum",
+          "other"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "eventKind": {
+      "type": "string",
+      "description": "Form A neonatal timing groups; verify national reporting cutoffs",
+      "enum": [
+        "newborn_check",
+        "six_to_ten_day_weight_check",
+        "early_neonatal_death",
+        "late_neonatal_death",
+        "post_neonatal_death",
+        "other"
+      ]
+    },
+    "deathDate": {
+      "oneOf": [
+        {
+          "type": "string",
+          "description": "If death confirmed, actual date; must not be inferred",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "deathVerificationEventId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Source reference of verified death documentation"
+    },
+    "referralEventIds": {
+      "type": "array",
+      "description": "Linked authorised clinical referrals",
+      "items": {
+        "type": "string",
+        "description": "Stable ID of the already recorded source event"
+      },
+      "uniqueItems": true,
+      "default": []
+    },
+    "sourceEventIds": {
+      "type": "array",
+      "description": "Linked original service events; avoid rewriting source measurements or dispensing events",
+      "items": {
+        "type": "string",
+        "description": "Stable ID of the already recorded source event"
+      },
+      "uniqueItems": true,
+      "default": []
+    }
+  }
+}

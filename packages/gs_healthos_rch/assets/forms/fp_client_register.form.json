@@ -1,0 +1,242 @@
+{
+  "schemaVersion": "1.0.0",
+  "formId": "ghs-fp-client-register",
+  "title": "Family Planning Client Register",
+  "artifactClass": "REGISTER",
+  "recordUnit": "one longitudinal client registration row",
+  "fields": [
+    {
+      "key": "fpRegNo",
+      "label": "FP Reg. No.",
+      "type": "string",
+      "required": true
+    },
+    {
+      "key": "nhisCardNo",
+      "label": "NHIS Card No.",
+      "type": "string",
+      "required": false
+    },
+    {
+      "key": "date",
+      "label": "Date",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "name",
+      "label": "Name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "key": "address",
+      "label": "Address",
+      "type": "string",
+      "required": false
+    },
+    {
+      "key": "phoneNo",
+      "label": "Phone No.",
+      "type": "string",
+      "required": false
+    },
+    {
+      "key": "newAcceptor",
+      "label": "New Acceptor (Y/N)",
+      "type": "boolean",
+      "required": true
+    },
+    {
+      "key": "lastMethodUsed",
+      "label": "Last Method Used",
+      "type": "string",
+      "required": false
+    },
+    {
+      "key": "currentMethod",
+      "label": "Current Method",
+      "type": "string",
+      "required": true
+    },
+    {
+      "key": "postpartumFp",
+      "label": "Postpartum FP (0 day–12 months)",
+      "type": "boolean",
+      "required": false
+    },
+    {
+      "key": "levelOfEducation",
+      "label": "Level of Education",
+      "type": "string",
+      "required": false
+    },
+    {
+      "key": "maritalStatus",
+      "label": "Marital Status",
+      "type": "string",
+      "required": false
+    },
+    {
+      "key": "ageYears",
+      "label": "Age (years)",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 120
+    },
+    {
+      "key": "parity",
+      "label": "Parity",
+      "type": "integer",
+      "minimum": 0
+    },
+    {
+      "key": "monthlyFollowUpMarks",
+      "label": "Month",
+      "type": "object",
+      "fields": [
+        {
+          "key": "jan",
+          "label": "Jan",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        {
+          "key": "feb",
+          "label": "Feb",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        {
+          "key": "mar",
+          "label": "Mar",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        {
+          "key": "apr",
+          "label": "Apr",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        {
+          "key": "may",
+          "label": "May",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        {
+          "key": "jun",
+          "label": "Jun",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        {
+          "key": "jul",
+          "label": "Jul",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        {
+          "key": "aug",
+          "label": "Aug",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        {
+          "key": "sep",
+          "label": "Sep",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        {
+          "key": "oct",
+          "label": "Oct",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        {
+          "key": "nov",
+          "label": "Nov",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        {
+          "key": "dec",
+          "label": "Dec",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      ],
+      "sourceNote": "Preserve register marks/notations as entered; do not force to boolean."
+    },
+    {
+      "key": "dateOfRemoval",
+      "label": "Date of Removal where applicable",
+      "type": [
+        "date",
+        "null"
+      ]
+    },
+    {
+      "key": "sourceOfFpInformation",
+      "label": "Source of FP Information",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    {
+      "key": "remarks",
+      "label": "Remarks",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  ],
+  "referenceLegendsFromSource": {
+    "maritalStatus": {
+      "neverMarried": "Never Married",
+      "married": "Married",
+      "cohabiting": "Living together/Cohabiting",
+      "divorcedSeparated": "Divorced/Separated",
+      "widowed": "Widowed"
+    },
+    "education": {
+      "primary": "Primary",
+      "jhs": "JHS/JSS",
+      "shsVocationalTechnical": "SHS/SSS/Vocational/Technical",
+      "tertiary": "Tertiary",
+      "none": "None"
+    },
+    "dmpaSc": {
+      "providerAdministered": "DMPA-SC Provider Administered",
+      "selfInject": "DMPA-SC Self Inject"
+    }
+  }
+}

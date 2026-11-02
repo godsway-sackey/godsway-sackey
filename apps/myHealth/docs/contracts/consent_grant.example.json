@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "syntheticOnly": true,
+  "grantId": "synthetic-grant-0001",
+  "subjectId": "synthetic-subject-001",
+  "principalId": "synthetic-account-001",
+  "recipientType": "verified_facility",
+  "recipientId": "synthetic-facility-001",
+  "purpose": "selected_home_monitoring_summary",
+  "dataCategories": [
+    "home_glucose"
+  ],
+  "timeRange": {
+    "start": "2026-10-01",
+    "end": "2026-10-20"
+  },
+  "expiresAt": "2026-11-20T00:00:00Z",
+  "status": "draft_not_authorized",
+  "legalBasis": "jurisdiction_specific_pending_review",
+  "affirmativeConsentRecorded": false,
+  "consentTextVersion": "1.0-draft",
+  "newModulesIncludedAutomatically": false
+}

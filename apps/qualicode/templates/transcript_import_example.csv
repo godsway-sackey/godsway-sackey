@@ -1,0 +1,4 @@
+source_id,turn_id,speaker_id,start_ms,end_ms,text,language,speaker_verified
+FGD-EXAMPLE-01,t001,MOD,8000,17000,What was your experience?,en,false
+FGD-EXAMPLE-01,t002,P01,17000,31000,I had to wait for a long time.,en,false
+FGD-EXAMPLE-01,t003,,30000,35000,I agree.,en,false

@@ -1,0 +1,5042 @@
+{
+  "format": "gh.mch.formpack.v1",
+  "manifest": {
+    "id": "gh.mch.child_health",
+    "version": "1.0.0",
+    "name": "Child Health",
+    "service": "child_health",
+    "required_role": "midwife",
+    "requires_capability": null,
+    "min_engine_version": "1.0.0",
+    "status": "reference_only",
+    "activation": "administrator_review_required",
+    "source_book": "Child Health",
+    "source_pdf": "Child_Health(2).pdf",
+    "notes": [
+      "Source-derived fields are kept as printed; clinical validation rules require separate approved clinical policy review.",
+      "New version does not edit prior signed records."
+    ]
+  },
+  "form": {
+    "pages": [
+      {
+        "id": "page_29",
+        "printed_page": 29,
+        "source_pdf_page": 29,
+        "title": "G. Child Identification",
+        "sections": [
+          {
+            "id": "child_identification",
+            "title": "G. Child Identification",
+            "groups": [],
+            "items": [
+              {
+                "kind": "field",
+                "key": "serial_no_child",
+                "label": "Serial No. for Child",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "registration_no_child",
+                "label": "Registration No. for Child",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "facility_name",
+                "label": "Name of Health Facility",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "date_first_seen",
+                "label": "Date First Seen",
+                "value_type": "date"
+              },
+              {
+                "kind": "field",
+                "key": "birth_registration_no",
+                "label": "Birth Registration No.",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "child_name",
+                "label": "Child’s Name",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "birth_date",
+                "label": "Date of Birth",
+                "value_type": "date"
+              },
+              {
+                "kind": "field",
+                "key": "gestational_age_at_delivery",
+                "label": "Gestational Age at Delivery",
+                "value_type": "number",
+                "printed_unit": "Weeks"
+              },
+              {
+                "kind": "field",
+                "key": "birth_weight",
+                "label": "Birth Weight",
+                "value_type": "number",
+                "printed_unit": "kg"
+              },
+              {
+                "kind": "field",
+                "key": "birth_length",
+                "label": "Length",
+                "value_type": "number",
+                "printed_unit": "cm"
+              },
+              {
+                "kind": "field",
+                "key": "birth_head_circumference",
+                "label": "Head Circumference",
+                "value_type": "number",
+                "printed_unit": "cm"
+              },
+              {
+                "kind": "field",
+                "key": "sex",
+                "label": "Sex",
+                "value_type": "text",
+                "printed_options": [
+                  "Male",
+                  "Female",
+                  "Unidentified"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "sickle_cell_status",
+                "label": "Sickle Cell Status",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "g6pd_status",
+                "label": "G6PD Status",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "nhis_number",
+                "label": "NHIS Number",
+                "value_type": "text"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "page_30",
+        "printed_page": 30,
+        "source_pdf_page": 30,
+        "title": "H. Postnatal Records for Child",
+        "sections": [
+          {
+            "id": "child_postnatal",
+            "title": "H. Postnatal Records for Child",
+            "groups": [],
+            "items": [
+              {
+                "kind": "field",
+                "key": "facility_name",
+                "label": "Name of Facility",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "facility_contact",
+                "label": "Contact No.",
+                "value_type": "text"
+              },
+              {
+                "kind": "table",
+                "key": "child_postnatal_visits",
+                "title": "Postnatal Care",
+                "columns": [
+                  {
+                    "key": "date",
+                    "label": "Date",
+                    "value_type": "date"
+                  },
+                  {
+                    "key": "weight",
+                    "label": "Weight",
+                    "value_type": "number",
+                    "printed_unit": "kg"
+                  },
+                  {
+                    "key": "length",
+                    "label": "Length",
+                    "value_type": "number",
+                    "printed_unit": "cm"
+                  },
+                  {
+                    "key": "head_circumference",
+                    "label": "Head Circumference",
+                    "value_type": "number",
+                    "printed_unit": "cm"
+                  },
+                  {
+                    "key": "heart_rate",
+                    "label": "Heart Rate",
+                    "value_type": "number",
+                    "printed_unit": "b/min"
+                  },
+                  {
+                    "key": "respiratory_rate",
+                    "label": "Respiratory Rate",
+                    "value_type": "number",
+                    "printed_unit": "c/min"
+                  },
+                  {
+                    "key": "temperature",
+                    "label": "Temperature",
+                    "value_type": "number",
+                    "printed_unit": "°C"
+                  },
+                  {
+                    "key": "feeding",
+                    "label": "Feeding",
+                    "value_type": "text",
+                    "printed_options": [
+                      "Breastfeeding",
+                      "Other"
+                    ]
+                  },
+                  {
+                    "key": "activities",
+                    "label": "Activities",
+                    "value_type": "text",
+                    "printed_options": [
+                      "Normal",
+                      "Abnormal"
+                    ]
+                  },
+                  {
+                    "key": "pallor",
+                    "label": "Pallor",
+                    "value_type": "text",
+                    "printed_options": [
+                      "No",
+                      "Yes"
+                    ]
+                  },
+                  {
+                    "key": "jaundice",
+                    "label": "Jaundice",
+                    "value_type": "text",
+                    "printed_options": [
+                      "No",
+                      "Yes"
+                    ]
+                  },
+                  {
+                    "key": "head",
+                    "label": "Head",
+                    "value_type": "text",
+                    "printed_options": [
+                      "Normal",
+                      "Abnormal"
+                    ]
+                  },
+                  {
+                    "key": "eyes",
+                    "label": "Eyes",
+                    "value_type": "text",
+                    "printed_options": [
+                      "Normal",
+                      "Abnormal"
+                    ]
+                  },
+                  {
+                    "key": "abdomen",
+                    "label": "Abdomen",
+                    "value_type": "text",
+                    "printed_options": [
+                      "Normal",
+                      "Abnormal"
+                    ]
+                  },
+                  {
+                    "key": "limbs",
+                    "label": "Limbs",
+                    "value_type": "text",
+                    "printed_options": [
+                      "Normal",
+                      "Abnormal"
+                    ]
+                  },
+                  {
+                    "key": "back",
+                    "label": "Back",
+                    "value_type": "text",
+                    "printed_options": [
+                      "Normal",
+                      "Abnormal"
+                    ]
+                  },
+                  {
+                    "key": "skin",
+                    "label": "Skin",
+                    "value_type": "text",
+                    "printed_options": [
+                      "Normal",
+                      "Abnormal"
+                    ]
+                  },
+                  {
+                    "key": "passing_urine",
+                    "label": "Passing Urine",
+                    "value_type": "text",
+                    "printed_options": [
+                      "Yes",
+                      "No"
+                    ]
+                  },
+                  {
+                    "key": "passing_stools",
+                    "label": "Passing Stools",
+                    "value_type": "text",
+                    "printed_options": [
+                      "Yes",
+                      "No"
+                    ]
+                  },
+                  {
+                    "key": "umbilical_cord_condition",
+                    "label": "Condition of Umbilical Cord",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "remarks",
+                    "label": "Remarks",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "name_signature",
+                    "label": "Name & Signature",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "next_visit",
+                    "label": "Date of Next Visit",
+                    "value_type": "date"
+                  }
+                ],
+                "repeatable": false,
+                "printed_rows": [
+                  "First Visit 24 - 48 Hours",
+                  "Follow Up Visit 6 - 7 Days",
+                  "Follow Up Visit 6 Weeks"
+                ],
+                "layout_note": "One column per named PNC visit. The printed Length and Head Circumference cells are shaded/unused in the 6–7 day and 6-week columns."
+              },
+              {
+                "kind": "printed_note",
+                "text": "*Note: Please fill in the Immunization Records on page 53."
+              }
+            ]
+          },
+          {
+            "id": "hiv_early_infant_diagnosis",
+            "title": "Early Infant Diagnosis for HIV Exposed Babies",
+            "groups": [],
+            "items": [
+              {
+                "kind": "table",
+                "key": "hiv_eid_tests",
+                "title": "Early Infant Diagnosis for HIV Exposed Babies",
+                "columns": [
+                  {
+                    "key": "age",
+                    "label": "Age",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "test_date",
+                    "label": "Date of Test",
+                    "value_type": "date"
+                  },
+                  {
+                    "key": "result",
+                    "label": "Result",
+                    "value_type": "text",
+                    "printed_options": [
+                      "280",
+                      "279"
+                    ]
+                  }
+                ],
+                "repeatable": false,
+                "printed_rows": [
+                  "6-7 Days",
+                  "6 Weeks",
+                  "18 Months"
+                ],
+                "layout_note": "Printed Result cell displays “280 / 279” under each follow-up age; preserve as source choices, not interpreted as positive/negative."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "page_37",
+        "printed_page": 37,
+        "source_pdf_page": 37,
+        "title": "Schedule of Immunization and Vitamin A",
+        "sections": [
+          {
+            "id": "immunisation_schedule",
+            "title": "Schedule of Immunization and Vitamin A",
+            "groups": [],
+            "items": [
+              {
+                "kind": "printed_note",
+                "text": "Complete your child’s immunization by18 months."
+              },
+              {
+                "kind": "printed_note",
+                "text": "All vaccines are safe and effective. If you find anything unusual, e.g. swelling, rash, fever etc., send your child to the nearest health facility for attention."
+              },
+              {
+                "kind": "reference",
+                "key": "age_vaccine_schedule",
+                "title": "Age / Vaccine / development illustrations",
+                "printed_column_headers": [
+                  "Age",
+                  "Vaccine"
+                ],
+                "printed_age_vaccine_rows": [
+                  {
+                    "age": "At Birth",
+                    "vaccine_or_supplementation": "BCG"
+                  },
+                  {
+                    "age": "At Birth",
+                    "vaccine_or_supplementation": "Oral Polio Vaccine (OPV) 0"
+                  },
+                  {
+                    "age": "At Birth",
+                    "vaccine_or_supplementation": "Hepatitis B"
+                  },
+                  {
+                    "age": "6 Weeks",
+                    "vaccine_or_supplementation": "OPV 1"
+                  },
+                  {
+                    "age": "6 Weeks",
+                    "vaccine_or_supplementation": "DPT/Hepatitis B/Hib 1"
+                  },
+                  {
+                    "age": "6 Weeks",
+                    "vaccine_or_supplementation": "Pneumococcal 1"
+                  },
+                  {
+                    "age": "6 Weeks",
+                    "vaccine_or_supplementation": "Rotavirus 1"
+                  },
+                  {
+                    "age": "10 Weeks",
+                    "vaccine_or_supplementation": "OPV 2"
+                  },
+                  {
+                    "age": "10 Weeks",
+                    "vaccine_or_supplementation": "DPT/Hepatitis B/Hib 2"
+                  },
+                  {
+                    "age": "10 Weeks",
+                    "vaccine_or_supplementation": "Pneumococcal 2"
+                  },
+                  {
+                    "age": "10 Weeks",
+                    "vaccine_or_supplementation": "Rotavirus 2"
+                  },
+                  {
+                    "age": "14 Weeks",
+                    "vaccine_or_supplementation": "OPV 3"
+                  },
+                  {
+                    "age": "14 Weeks",
+                    "vaccine_or_supplementation": "DPT/Hepatitis B/Hib 3"
+                  },
+                  {
+                    "age": "14 Weeks",
+                    "vaccine_or_supplementation": "Pneumococcal 3"
+                  },
+                  {
+                    "age": "14 Weeks",
+                    "vaccine_or_supplementation": "Inactivated Polio Vaccine (IPV)"
+                  },
+                  {
+                    "age": "6 Months",
+                    "vaccine_or_supplementation": "Vitamin A"
+                  },
+                  {
+                    "age": "9 Months",
+                    "vaccine_or_supplementation": "Measles-Rubella 1"
+                  },
+                  {
+                    "age": "9 Months",
+                    "vaccine_or_supplementation": "Yellow Fever"
+                  },
+                  {
+                    "age": "12 Months",
+                    "vaccine_or_supplementation": "Vitamin A"
+                  },
+                  {
+                    "age": "18 Months",
+                    "vaccine_or_supplementation": "Vitamin A"
+                  },
+                  {
+                    "age": "18 Months",
+                    "vaccine_or_supplementation": "Measles-Rubella 2"
+                  },
+                  {
+                    "age": "18 Months",
+                    "vaccine_or_supplementation": "Meningitis A"
+                  }
+                ],
+                "illustrations": "Images of children at each milestone accompany each age row (not patient-entry fields)."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "page_45",
+        "printed_page": 45,
+        "source_pdf_page": 45,
+        "title": "M. Records of Child Growth and Development",
+        "sections": [
+          {
+            "id": "growth_parameters45",
+            "title": "Growth Parameters",
+            "groups": [],
+            "items": [
+              {
+                "kind": "field",
+                "key": "date_of_birth",
+                "label": "Date of birth",
+                "value_type": "date"
+              },
+              {
+                "kind": "table",
+                "key": "growth_parameters",
+                "title": "Growth Parameters",
+                "columns": [
+                  {
+                    "key": "date",
+                    "label": "Date",
+                    "value_type": "date"
+                  },
+                  {
+                    "key": "age_month",
+                    "label": "Age",
+                    "value_type": "number",
+                    "printed_unit": "month"
+                  },
+                  {
+                    "key": "weight",
+                    "label": "Weight*",
+                    "value_type": "number",
+                    "printed_unit": "kg"
+                  },
+                  {
+                    "key": "length_height",
+                    "label": "Length/Height**",
+                    "value_type": "number",
+                    "printed_unit": "cm"
+                  },
+                  {
+                    "key": "remarks",
+                    "label": "Remarks***",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "name_signature",
+                    "label": "Name & Signature",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "next_visit_date",
+                    "label": "Date of Next Visit",
+                    "value_type": "date"
+                  }
+                ],
+                "repeatable": true,
+                "notes": [
+                  "* Weight should be measured monthly for 0-1 year, quarterly for 1-2 years, and half-yearly for 2-5 years.",
+                  "** Length/Height should be measured every 3 months from 0 to 2 years of age and every 6 months from 2 to 5 years of age.",
+                  "*** If you measure MUAC (Mid-Upper Arm Circumference), please fill in the Remarks column."
+                ],
+                "layout_note": "Continuation table across adjacent printed pages 45 and 46; same column order."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "page_46",
+        "printed_page": 46,
+        "source_pdf_page": 46,
+        "title": "Growth Parameters (continued)",
+        "sections": [
+          {
+            "id": "growth_parameters46",
+            "title": "Growth Parameters (continued)",
+            "groups": [],
+            "items": [
+              {
+                "kind": "table",
+                "key": "growth_parameters",
+                "title": "Growth Parameters",
+                "columns": [
+                  {
+                    "key": "date",
+                    "label": "Date",
+                    "value_type": "date"
+                  },
+                  {
+                    "key": "age_month",
+                    "label": "Age",
+                    "value_type": "number",
+                    "printed_unit": "month"
+                  },
+                  {
+                    "key": "weight",
+                    "label": "Weight*",
+                    "value_type": "number",
+                    "printed_unit": "kg"
+                  },
+                  {
+                    "key": "length_height",
+                    "label": "Length/Height**",
+                    "value_type": "number",
+                    "printed_unit": "cm"
+                  },
+                  {
+                    "key": "remarks",
+                    "label": "Remarks***",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "name_signature",
+                    "label": "Name & Signature",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "next_visit_date",
+                    "label": "Date of Next Visit",
+                    "value_type": "date"
+                  }
+                ],
+                "repeatable": true,
+                "notes": [
+                  "* Weight should be measured monthly for 0-1 year, quarterly for 1-2 years, and half-yearly for 2-5 years.",
+                  "** Length/Height should be measured every 3 months from 0 to 2 years of age and every 6 months from 2 to 5 years of age.",
+                  "*** If you measure MUAC (Mid-Upper Arm Circumference), please fill in the Remarks column."
+                ],
+                "layout_note": "Continuation table across adjacent printed pages 45 and 46; same column order."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "page_47",
+        "printed_page": 47,
+        "source_pdf_page": 47,
+        "title": "Weight-for-age BOYS",
+        "sections": [
+          {
+            "id": "growth_chart",
+            "title": "WHO Child Growth Standards – Weight-for-age BOYS",
+            "groups": [],
+            "items": [
+              {
+                "kind": "field",
+                "key": "date_of_birth",
+                "label": "Date of Birth",
+                "value_type": "date"
+              },
+              {
+                "kind": "field",
+                "key": "birth_weight",
+                "label": "Birth weight",
+                "value_type": "number",
+                "printed_unit": "kg"
+              },
+              {
+                "kind": "chart",
+                "key": "who_growth_chart",
+                "title": "Weight-for-age BOYS",
+                "population": "Boys",
+                "reference": "WHO Child Growth Standards",
+                "age_label": "Age (completed months)",
+                "age_min_months": 0,
+                "age_max_months": 60,
+                "year_labels": [
+                  "0 - 1 Year",
+                  "1 - 2 Years",
+                  "2 - 3 Years",
+                  "3 - 4 Years",
+                  "4 - 5 Years"
+                ],
+                "y_axis_label": "Weight (kg)",
+                "z_score_curve_labels": [
+                  "-3",
+                  "-2",
+                  "0",
+                  "2",
+                  "3"
+                ],
+                "plotting_area": "A printed grid with WHO z-score reference curves and monthly entry cells. Numeric reference coordinates cannot be recovered losslessly from the scanned graph as structured text; linked image retains the curves.",
+                "visual_source": "chart_images/Child_Health_printed_page_47.jpg",
+                "record_fields": [
+                  "Date of Birth",
+                  "Birth Weight",
+                  "Weight",
+                  "Months"
+                ],
+                "patient_measurements": {
+                  "kind": "repeatable_points",
+                  "x_months": "number",
+                  "y_value": "number",
+                  "unit": "kg"
+                },
+                "visual_growth_curve_examples": [
+                  "Good",
+                  "Dangerous",
+                  "Very Dangerous"
+                ],
+                "visual_developmental_milestones": [
+                  "3-6 months: Hold head up while lying on belly",
+                  "9-12 months: Walk holding onto support",
+                  "18-24 months: Scribble with a pen",
+                  "2-3 years: Stand on one leg without support",
+                  "4-5 years: Take off own clothes"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "page_48",
+        "printed_page": 48,
+        "source_pdf_page": 48,
+        "title": "Length/height-for-age BOYS",
+        "sections": [
+          {
+            "id": "growth_chart",
+            "title": "WHO Child Growth Standards – Length/height-for-age BOYS",
+            "groups": [],
+            "items": [
+              {
+                "kind": "field",
+                "key": "date_of_birth",
+                "label": "Date of Birth",
+                "value_type": "date"
+              },
+              {
+                "kind": "field",
+                "key": "birth_length",
+                "label": "Birth Length",
+                "value_type": "number",
+                "printed_unit": "cm"
+              },
+              {
+                "kind": "chart",
+                "key": "who_growth_chart",
+                "title": "Length/height-for-age BOYS",
+                "population": "Boys",
+                "reference": "WHO Child Growth Standards",
+                "age_label": "Age (completed months)",
+                "age_min_months": 0,
+                "age_max_months": 60,
+                "year_labels": [
+                  "0 - 1 Year",
+                  "1 - 2 Years",
+                  "2 - 3 Years",
+                  "3 - 4 Years",
+                  "4 - 5 Years"
+                ],
+                "y_axis_label": "Length/Height (cm)",
+                "z_score_curve_labels": [
+                  "-3",
+                  "-2",
+                  "0",
+                  "2",
+                  "3"
+                ],
+                "plotting_area": "A printed grid with WHO z-score reference curves and monthly entry cells. Numeric reference coordinates cannot be recovered losslessly from the scanned graph as structured text; linked image retains the curves.",
+                "visual_source": "chart_images/Child_Health_printed_page_48.jpg",
+                "record_fields": [
+                  "Date of Birth",
+                  "Birth Length",
+                  "Length/Height",
+                  "Months"
+                ],
+                "patient_measurements": {
+                  "kind": "repeatable_points",
+                  "x_months": "number",
+                  "y_value": "number",
+                  "unit": "cm"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "page_49",
+        "printed_page": 49,
+        "source_pdf_page": 49,
+        "title": "Weight-for-age GIRLS",
+        "sections": [
+          {
+            "id": "growth_chart",
+            "title": "WHO Child Growth Standards – Weight-for-age GIRLS",
+            "groups": [],
+            "items": [
+              {
+                "kind": "field",
+                "key": "date_of_birth",
+                "label": "Date of Birth",
+                "value_type": "date"
+              },
+              {
+                "kind": "field",
+                "key": "birth_weight",
+                "label": "Birth weight",
+                "value_type": "number",
+                "printed_unit": "kg"
+              },
+              {
+                "kind": "chart",
+                "key": "who_growth_chart",
+                "title": "Weight-for-age GIRLS",
+                "population": "Girls",
+                "reference": "WHO Child Growth Standards",
+                "age_label": "Age (completed months)",
+                "age_min_months": 0,
+                "age_max_months": 60,
+                "year_labels": [
+                  "0 - 1 Year",
+                  "1 - 2 Years",
+                  "2 - 3 Years",
+                  "3 - 4 Years",
+                  "4 - 5 Years"
+                ],
+                "y_axis_label": "Weight (kg)",
+                "z_score_curve_labels": [
+                  "-3",
+                  "-2",
+                  "0",
+                  "2",
+                  "3"
+                ],
+                "plotting_area": "A printed grid with WHO z-score reference curves and monthly entry cells. Numeric reference coordinates cannot be recovered losslessly from the scanned graph as structured text; linked image retains the curves.",
+                "visual_source": "chart_images/Child_Health_printed_page_49.jpg",
+                "record_fields": [
+                  "Date of Birth",
+                  "Birth Weight",
+                  "Weight",
+                  "Months"
+                ],
+                "patient_measurements": {
+                  "kind": "repeatable_points",
+                  "x_months": "number",
+                  "y_value": "number",
+                  "unit": "kg"
+                },
+                "visual_growth_curve_examples": [
+                  "Good",
+                  "Dangerous",
+                  "Very Dangerous"
+                ],
+                "visual_developmental_milestones": [
+                  "3-6 months: Hold head up while lying on belly",
+                  "9-12 months: Walk holding onto support",
+                  "18-24 months: Scribble with a pen",
+                  "2-3 years: Stand on one leg without support",
+                  "4-5 years: Take off own clothes"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "page_50",
+        "printed_page": 50,
+        "source_pdf_page": 50,
+        "title": "Length/height-for-age GIRLS",
+        "sections": [
+          {
+            "id": "growth_chart",
+            "title": "WHO Child Growth Standards – Length/height-for-age GIRLS",
+            "groups": [],
+            "items": [
+              {
+                "kind": "field",
+                "key": "date_of_birth",
+                "label": "Date of Birth",
+                "value_type": "date"
+              },
+              {
+                "kind": "field",
+                "key": "birth_length",
+                "label": "Birth Length",
+                "value_type": "number",
+                "printed_unit": "cm"
+              },
+              {
+                "kind": "chart",
+                "key": "who_growth_chart",
+                "title": "Length/height-for-age GIRLS",
+                "population": "Girls",
+                "reference": "WHO Child Growth Standards",
+                "age_label": "Age (completed months)",
+                "age_min_months": 0,
+                "age_max_months": 60,
+                "year_labels": [
+                  "0 - 1 Year",
+                  "1 - 2 Years",
+                  "2 - 3 Years",
+                  "3 - 4 Years",
+                  "4 - 5 Years"
+                ],
+                "y_axis_label": "Length/Height (cm)",
+                "z_score_curve_labels": [
+                  "-3",
+                  "-2",
+                  "0",
+                  "2",
+                  "3"
+                ],
+                "plotting_area": "A printed grid with WHO z-score reference curves and monthly entry cells. Numeric reference coordinates cannot be recovered losslessly from the scanned graph as structured text; linked image retains the curves.",
+                "visual_source": "chart_images/Child_Health_printed_page_50.jpg",
+                "record_fields": [
+                  "Date of Birth",
+                  "Birth Length",
+                  "Length/Height",
+                  "Months"
+                ],
+                "patient_measurements": {
+                  "kind": "repeatable_points",
+                  "x_months": "number",
+                  "y_value": "number",
+                  "unit": "cm"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "page_51",
+        "printed_page": 51,
+        "source_pdf_page": 51,
+        "title": "Nutrition Counseling Table",
+        "sections": [
+          {
+            "id": "nutrition_counselling",
+            "title": "Nutrition Counseling Table",
+            "groups": [],
+            "items": [
+              {
+                "kind": "table",
+                "key": "nutrition_records",
+                "title": "Nutrition Counseling Table",
+                "columns": [
+                  {
+                    "key": "date",
+                    "label": "Date",
+                    "value_type": "date"
+                  },
+                  {
+                    "key": "weight",
+                    "label": "Assessment of Growth: Weight",
+                    "value_type": "number",
+                    "printed_unit": "kg"
+                  },
+                  {
+                    "key": "weight_z_score",
+                    "label": "Weight Z-score*",
+                    "value_type": "number"
+                  },
+                  {
+                    "key": "height",
+                    "label": "Assessment of Growth: Height",
+                    "value_type": "number",
+                    "printed_unit": "cm"
+                  },
+                  {
+                    "key": "height_z_score",
+                    "label": "Height Z-score*",
+                    "value_type": "number"
+                  },
+                  {
+                    "key": "interpretation_curve",
+                    "label": "Interpretation of Chart or Curve",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "recent_illness",
+                    "label": "Recent History of Illness",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "recent_feeding",
+                    "label": "Recent History of Feeding",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "identified_gaps",
+                    "label": "Analysis: List Identified Gaps in Feeding and Care",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "actions",
+                    "label": "Action: Recommended Actions (Doable options agreed with Client)",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "remarks",
+                    "label": "Remarks (Additional notes on Assessment, Analysis and Actions)",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "name_signature",
+                    "label": "Name & Signature",
+                    "value_type": "text"
+                  }
+                ],
+                "repeatable": true,
+                "notes": [
+                  "* Mark in red if Z-score of plotted point (weight or height) is below -2.",
+                  "Nutrition counseling should be conducted at 6weeks, 14weeks (3months), 6months, 9months, 12months, 18months and 24months."
+                ],
+                "layout_note": "One large nutrition table spread over two printed pages, six visit rows per page; weight and height column headers have diagonal cells splitting measurements and Z-scores."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "page_52",
+        "printed_page": 52,
+        "source_pdf_page": 52,
+        "title": "Nutrition Counseling Table",
+        "sections": [
+          {
+            "id": "nutrition_counselling",
+            "title": "Nutrition Counseling Table",
+            "groups": [],
+            "items": [
+              {
+                "kind": "table",
+                "key": "nutrition_records",
+                "title": "Nutrition Counseling Table",
+                "columns": [
+                  {
+                    "key": "date",
+                    "label": "Date",
+                    "value_type": "date"
+                  },
+                  {
+                    "key": "weight",
+                    "label": "Assessment of Growth: Weight",
+                    "value_type": "number",
+                    "printed_unit": "kg"
+                  },
+                  {
+                    "key": "weight_z_score",
+                    "label": "Weight Z-score*",
+                    "value_type": "number"
+                  },
+                  {
+                    "key": "height",
+                    "label": "Assessment of Growth: Height",
+                    "value_type": "number",
+                    "printed_unit": "cm"
+                  },
+                  {
+                    "key": "height_z_score",
+                    "label": "Height Z-score*",
+                    "value_type": "number"
+                  },
+                  {
+                    "key": "interpretation_curve",
+                    "label": "Interpretation of Chart or Curve",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "recent_illness",
+                    "label": "Recent History of Illness",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "recent_feeding",
+                    "label": "Recent History of Feeding",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "identified_gaps",
+                    "label": "Analysis: List Identified Gaps in Feeding and Care",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "actions",
+                    "label": "Action: Recommended Actions (Doable options agreed with Client)",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "remarks",
+                    "label": "Remarks (Additional notes on Assessment, Analysis and Actions)",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "name_signature",
+                    "label": "Name & Signature",
+                    "value_type": "text"
+                  }
+                ],
+                "repeatable": true,
+                "notes": [
+                  "* Mark in red if Z-score of plotted point (weight or height) is below -2.",
+                  "Nutrition counseling should be conducted at 6weeks, 14weeks (3months), 6months, 9months, 12months, 18months and 24months."
+                ],
+                "layout_note": "One large nutrition table spread over two printed pages, six visit rows per page; weight and height column headers have diagonal cells splitting measurements and Z-scores."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "page_53",
+        "printed_page": 53,
+        "source_pdf_page": 53,
+        "title": "Immunization and Vitamin A Supplementation",
+        "sections": [
+          {
+            "id": "immunization_records",
+            "title": "Immunization and Vitamin A Supplementation",
+            "groups": [],
+            "items": [
+              {
+                "kind": "table",
+                "key": "immunization_table",
+                "title": "Immunization and Vitamin A Supplementation",
+                "columns": [
+                  {
+                    "key": "age",
+                    "label": "Age",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "vaccine",
+                    "label": "Vaccine",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "date_given",
+                    "label": "Date Given",
+                    "value_type": "date"
+                  },
+                  {
+                    "key": "vaccine_batch_no",
+                    "label": "Batch Number: V (Vaccine Batch Number)",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "diluent_batch_no",
+                    "label": "Batch Number: D (Diluent Batch Number)",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "place_given",
+                    "label": "Place Given",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "name_signature",
+                    "label": "Name & Signature",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "next_visit_date",
+                    "label": "Date of Next Visit",
+                    "value_type": "date"
+                  }
+                ],
+                "repeatable": false,
+                "printed_rows": [
+                  {
+                    "age": "At Birth",
+                    "vaccine": "BCG",
+                    "has_printed_diluent_field": true
+                  },
+                  {
+                    "age": "At Birth",
+                    "vaccine": "OPV 0",
+                    "has_printed_diluent_field": false
+                  },
+                  {
+                    "age": "At Birth",
+                    "vaccine": "Hepatitis B",
+                    "has_printed_diluent_field": false
+                  },
+                  {
+                    "age": "6 Weeks",
+                    "vaccine": "OPV 1",
+                    "has_printed_diluent_field": false
+                  },
+                  {
+                    "age": "6 Weeks",
+                    "vaccine": "DPT/ Hep B/ Hib 1",
+                    "has_printed_diluent_field": false
+                  },
+                  {
+                    "age": "6 Weeks",
+                    "vaccine": "Pneumococcal 1",
+                    "has_printed_diluent_field": false
+                  },
+                  {
+                    "age": "6 Weeks",
+                    "vaccine": "Rotavirus 1",
+                    "has_printed_diluent_field": false
+                  },
+                  {
+                    "age": "10 Weeks",
+                    "vaccine": "OPV 2",
+                    "has_printed_diluent_field": false
+                  },
+                  {
+                    "age": "10 Weeks",
+                    "vaccine": "DPT/ Hep B/ Hib 2",
+                    "has_printed_diluent_field": false
+                  },
+                  {
+                    "age": "10 Weeks",
+                    "vaccine": "Pneumococcal 2",
+                    "has_printed_diluent_field": false
+                  },
+                  {
+                    "age": "10 Weeks",
+                    "vaccine": "Rotavirus 2",
+                    "has_printed_diluent_field": false
+                  },
+                  {
+                    "age": "14 Weeks",
+                    "vaccine": "OPV 3",
+                    "has_printed_diluent_field": false
+                  },
+                  {
+                    "age": "14 Weeks",
+                    "vaccine": "DPT/ Hep B/ Hib 3",
+                    "has_printed_diluent_field": false
+                  },
+                  {
+                    "age": "14 Weeks",
+                    "vaccine": "Pneumococcal 3",
+                    "has_printed_diluent_field": false
+                  },
+                  {
+                    "age": "14 Weeks",
+                    "vaccine": "IPV",
+                    "has_printed_diluent_field": false
+                  },
+                  {
+                    "age": "9 Months",
+                    "vaccine": "Measles-Rubella 1",
+                    "has_printed_diluent_field": true
+                  },
+                  {
+                    "age": "9 Months",
+                    "vaccine": "Yellow Fever",
+                    "has_printed_diluent_field": true
+                  },
+                  {
+                    "age": "18 Months",
+                    "vaccine": "Measles-Rubella 2",
+                    "has_printed_diluent_field": true
+                  },
+                  {
+                    "age": "18 Months",
+                    "vaccine": "Meningitis A",
+                    "has_printed_diluent_field": true
+                  },
+                  {
+                    "age": "18 Months",
+                    "vaccine": "LLIN",
+                    "has_printed_diluent_field": false
+                  }
+                ]
+              },
+              {
+                "kind": "printed_note",
+                "text": "DPT; Diphtheria, Pertussis, and Tetanus / Hib; Haemophilus Influenza b / IPV; Inactivated Polio Vaccine"
+              },
+              {
+                "kind": "printed_note",
+                "text": "V; Vaccine Batch Number / D; Diluent Batch Number"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "page_54",
+        "printed_page": 54,
+        "source_pdf_page": 54,
+        "title": "Other Vaccines, Vitamin A Supplementation and Deworming",
+        "sections": [
+          {
+            "id": "other_vaccines",
+            "title": "Other Vaccines",
+            "groups": [],
+            "items": [
+              {
+                "kind": "table",
+                "key": "other_vaccines",
+                "title": "Other Vaccines",
+                "columns": [
+                  {
+                    "key": "age",
+                    "label": "Age",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "vaccine",
+                    "label": "Vaccine",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "date_given",
+                    "label": "Date Given",
+                    "value_type": "date"
+                  },
+                  {
+                    "key": "vaccine_batch_no",
+                    "label": "Batch Number: V",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "diluent_batch_no",
+                    "label": "Batch Number: D",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "place_given",
+                    "label": "Place Given",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "name_signature",
+                    "label": "Name & Signature",
+                    "value_type": "text"
+                  }
+                ],
+                "repeatable": false,
+                "printed_rows": [
+                  "Blank slot 1",
+                  "Blank slot 2",
+                  "Blank slot 3",
+                  "Blank slot 4",
+                  "Blank slot 5"
+                ],
+                "layout_note": "Five blank event columns side by side; Age/Vaccine/Date Given/V/D/Place Given/Name & Signature down the left."
+              }
+            ]
+          },
+          {
+            "id": "vitamin_a_supplementation",
+            "title": "Vitamin A Supplementation",
+            "groups": [],
+            "items": [
+              {
+                "kind": "table",
+                "key": "vitamin_a_events",
+                "title": "Vitamin A Supplementation",
+                "columns": [
+                  {
+                    "key": "age",
+                    "label": "Age",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "supplementation_code",
+                    "label": "VA sequence",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "date_given",
+                    "label": "Date Given",
+                    "value_type": "date"
+                  }
+                ],
+                "repeatable": false,
+                "printed_rows": [
+                  {
+                    "age": "6 Months",
+                    "code": "VA1"
+                  },
+                  {
+                    "age": "1 Year",
+                    "code": "VA2"
+                  },
+                  {
+                    "age": "1 Year 6 Months",
+                    "code": "VA3"
+                  },
+                  {
+                    "age": "2 Years",
+                    "code": "VA4"
+                  },
+                  {
+                    "age": "2 Years 6 Months",
+                    "code": "VA5"
+                  },
+                  {
+                    "age": "3 Years",
+                    "code": "VA6"
+                  },
+                  {
+                    "age": "3 Years 6 Months",
+                    "code": "VA7"
+                  },
+                  {
+                    "age": "4 Years",
+                    "code": "VA8"
+                  },
+                  {
+                    "age": "4 Years 6 Months",
+                    "code": "VA9"
+                  },
+                  {
+                    "age": "5 Years",
+                    "code": "VA10"
+                  }
+                ],
+                "layout_note": "First five intervals on first age row and VA6–VA10 on second row; dates entered below each printed age."
+              }
+            ]
+          },
+          {
+            "id": "deworming",
+            "title": "Deworming",
+            "groups": [],
+            "items": [
+              {
+                "kind": "printed_note",
+                "text": "Deworming: Give after 2 Years"
+              },
+              {
+                "kind": "table",
+                "key": "deworming_events",
+                "title": "Deworming",
+                "columns": [
+                  {
+                    "key": "age",
+                    "label": "Age",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "date_given",
+                    "label": "Date Given",
+                    "value_type": "date"
+                  }
+                ],
+                "repeatable": false,
+                "printed_rows": [
+                  "2 Years",
+                  "2 Years 6 Months",
+                  "3 Years",
+                  "3 Years 6 Months",
+                  "4 Years",
+                  "4 Years 6 Months",
+                  "5 Years"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "page_55",
+        "printed_page": 55,
+        "source_pdf_page": 55,
+        "title": "Baby and Child Health Records – Progress Notes for Child",
+        "sections": [
+          {
+            "id": "child_progress_notes",
+            "title": "Baby and Child Health Records / Progress Notes for Child",
+            "groups": [],
+            "items": [
+              {
+                "kind": "field",
+                "key": "progress_notes",
+                "label": "Progress Notes for Child",
+                "value_type": "multiline",
+                "note": "Full ruled free-text progress note page."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "data_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://schemas.local/mch-records/child_health.schema.json",
+    "title": "MCH Record Book – Child Health",
+    "description": "Source-grounded data schema for the exact supplied pages, in PDF page and printed section order. Printed instructions, notes, choices and row layouts are retained in x-source-* extensions; no extra clinical rules inferred.",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "page_29": {
+        "type": "object",
+        "title": "G. Child Identification",
+        "additionalProperties": false,
+        "properties": {
+          "child_identification": {
+            "type": "object",
+            "title": "G. Child Identification",
+            "additionalProperties": false,
+            "properties": {
+              "serial_no_child": {
+                "title": "Serial No. for Child",
+                "x-source-label": "Serial No. for Child",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "registration_no_child": {
+                "title": "Registration No. for Child",
+                "x-source-label": "Registration No. for Child",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "facility_name": {
+                "title": "Name of Health Facility",
+                "x-source-label": "Name of Health Facility",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "date_first_seen": {
+                "title": "Date First Seen",
+                "x-source-label": "Date First Seen",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-input-format": "Date (printed slash-separated entry)"
+              },
+              "birth_registration_no": {
+                "title": "Birth Registration No.",
+                "x-source-label": "Birth Registration No.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "child_name": {
+                "title": "Child’s Name",
+                "x-source-label": "Child’s Name",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "birth_date": {
+                "title": "Date of Birth",
+                "x-source-label": "Date of Birth",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-input-format": "Date (printed slash-separated entry)"
+              },
+              "gestational_age_at_delivery": {
+                "title": "Gestational Age at Delivery",
+                "x-source-label": "Gestational Age at Delivery",
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "x-printed-unit": "Weeks"
+              },
+              "birth_weight": {
+                "title": "Birth Weight",
+                "x-source-label": "Birth Weight",
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "x-printed-unit": "kg"
+              },
+              "birth_length": {
+                "title": "Length",
+                "x-source-label": "Length",
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "x-printed-unit": "cm"
+              },
+              "birth_head_circumference": {
+                "title": "Head Circumference",
+                "x-source-label": "Head Circumference",
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "x-printed-unit": "cm"
+              },
+              "sex": {
+                "title": "Sex",
+                "x-source-label": "Sex",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-printed-options": [
+                  "Male",
+                  "Female",
+                  "Unidentified"
+                ],
+                "enum": [
+                  "Male",
+                  "Female",
+                  "Unidentified",
+                  null
+                ]
+              },
+              "sickle_cell_status": {
+                "title": "Sickle Cell Status",
+                "x-source-label": "Sickle Cell Status",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "g6pd_status": {
+                "title": "G6PD Status",
+                "x-source-label": "G6PD Status",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "nhis_number": {
+                "title": "NHIS Number",
+                "x-source-label": "NHIS Number",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "x-item-order": [
+              "serial_no_child",
+              "registration_no_child",
+              "facility_name",
+              "date_first_seen",
+              "birth_registration_no",
+              "child_name",
+              "birth_date",
+              "gestational_age_at_delivery",
+              "birth_weight",
+              "birth_length",
+              "birth_head_circumference",
+              "sex",
+              "sickle_cell_status",
+              "g6pd_status",
+              "nhis_number"
+            ],
+            "x-source-layout": [
+              {
+                "kind": "field",
+                "key": "serial_no_child",
+                "label": "Serial No. for Child",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "registration_no_child",
+                "label": "Registration No. for Child",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "facility_name",
+                "label": "Name of Health Facility",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "date_first_seen",
+                "label": "Date First Seen",
+                "value_type": "date"
+              },
+              {
+                "kind": "field",
+                "key": "birth_registration_no",
+                "label": "Birth Registration No.",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "child_name",
+                "label": "Child’s Name",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "birth_date",
+                "label": "Date of Birth",
+                "value_type": "date"
+              },
+              {
+                "kind": "field",
+                "key": "gestational_age_at_delivery",
+                "label": "Gestational Age at Delivery",
+                "value_type": "number",
+                "printed_unit": "Weeks"
+              },
+              {
+                "kind": "field",
+                "key": "birth_weight",
+                "label": "Birth Weight",
+                "value_type": "number",
+                "printed_unit": "kg"
+              },
+              {
+                "kind": "field",
+                "key": "birth_length",
+                "label": "Length",
+                "value_type": "number",
+                "printed_unit": "cm"
+              },
+              {
+                "kind": "field",
+                "key": "birth_head_circumference",
+                "label": "Head Circumference",
+                "value_type": "number",
+                "printed_unit": "cm"
+              },
+              {
+                "kind": "field",
+                "key": "sex",
+                "label": "Sex",
+                "value_type": "text",
+                "printed_options": [
+                  "Male",
+                  "Female",
+                  "Unidentified"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "sickle_cell_status",
+                "label": "Sickle Cell Status",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "g6pd_status",
+                "label": "G6PD Status",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "nhis_number",
+                "label": "NHIS Number",
+                "value_type": "text"
+              }
+            ]
+          }
+        },
+        "x-pdf-page": 1,
+        "x-printed-page": 29,
+        "x-section-order": [
+          "child_identification"
+        ],
+        "x-source-page-image": "source_pages/Child_Health_pdf_01_printed_29.jpg"
+      },
+      "page_30": {
+        "type": "object",
+        "title": "H. Postnatal Records for Child",
+        "additionalProperties": false,
+        "properties": {
+          "child_postnatal": {
+            "type": "object",
+            "title": "H. Postnatal Records for Child",
+            "additionalProperties": false,
+            "properties": {
+              "facility_name": {
+                "title": "Name of Facility",
+                "x-source-label": "Name of Facility",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "facility_contact": {
+                "title": "Contact No.",
+                "x-source-label": "Contact No.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "child_postnatal_visits": {
+                "type": "array",
+                "title": "Postnatal Care",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "title": "Date",
+                      "x-source-label": "Date",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "x-input-format": "Date (printed slash-separated entry)"
+                    },
+                    "weight": {
+                      "title": "Weight",
+                      "x-source-label": "Weight",
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "x-printed-unit": "kg"
+                    },
+                    "length": {
+                      "title": "Length",
+                      "x-source-label": "Length",
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "x-printed-unit": "cm"
+                    },
+                    "head_circumference": {
+                      "title": "Head Circumference",
+                      "x-source-label": "Head Circumference",
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "x-printed-unit": "cm"
+                    },
+                    "heart_rate": {
+                      "title": "Heart Rate",
+                      "x-source-label": "Heart Rate",
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "x-printed-unit": "b/min"
+                    },
+                    "respiratory_rate": {
+                      "title": "Respiratory Rate",
+                      "x-source-label": "Respiratory Rate",
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "x-printed-unit": "c/min"
+                    },
+                    "temperature": {
+                      "title": "Temperature",
+                      "x-source-label": "Temperature",
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "x-printed-unit": "°C"
+                    },
+                    "feeding": {
+                      "title": "Feeding",
+                      "x-source-label": "Feeding",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "x-printed-options": [
+                        "Breastfeeding",
+                        "Other"
+                      ],
+                      "enum": [
+                        "Breastfeeding",
+                        "Other",
+                        null
+                      ]
+                    },
+                    "activities": {
+                      "title": "Activities",
+                      "x-source-label": "Activities",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "x-printed-options": [
+                        "Normal",
+                        "Abnormal"
+                      ],
+                      "enum": [
+                        "Normal",
+                        "Abnormal",
+                        null
+                      ]
+                    },
+                    "pallor": {
+                      "title": "Pallor",
+                      "x-source-label": "Pallor",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "x-printed-options": [
+                        "No",
+                        "Yes"
+                      ],
+                      "enum": [
+                        "No",
+                        "Yes",
+                        null
+                      ]
+                    },
+                    "jaundice": {
+                      "title": "Jaundice",
+                      "x-source-label": "Jaundice",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "x-printed-options": [
+                        "No",
+                        "Yes"
+                      ],
+                      "enum": [
+                        "No",
+                        "Yes",
+                        null
+                      ]
+                    },
+                    "head": {
+                      "title": "Head",
+                      "x-source-label": "Head",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "x-printed-options": [
+                        "Normal",
+                        "Abnormal"
+                      ],
+                      "enum": [
+                        "Normal",
+                        "Abnormal",
+                        null
+                      ]
+                    },
+                    "eyes": {
+                      "title": "Eyes",
+                      "x-source-label": "Eyes",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "x-printed-options": [
+                        "Normal",
+                        "Abnormal"
+                      ],
+                      "enum": [
+                        "Normal",
+                        "Abnormal",
+                        null
+                      ]
+                    },
+                    "abdomen": {
+                      "title": "Abdomen",
+                      "x-source-label": "Abdomen",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "x-printed-options": [
+                        "Normal",
+                        "Abnormal"
+                      ],
+                      "enum": [
+                        "Normal",
+                        "Abnormal",
+                        null
+                      ]
+                    },
+                    "limbs": {
+                      "title": "Limbs",
+                      "x-source-label": "Limbs",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "x-printed-options": [
+                        "Normal",
+                        "Abnormal"
+                      ],
+                      "enum": [
+                        "Normal",
+                        "Abnormal",
+                        null
+                      ]
+                    },
+                    "back": {
+                      "title": "Back",
+                      "x-source-label": "Back",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "x-printed-options": [
+                        "Normal",
+                        "Abnormal"
+                      ],
+                      "enum": [
+                        "Normal",
+                        "Abnormal",
+                        null
+                      ]
+                    },
+                    "skin": {
+                      "title": "Skin",
+                      "x-source-label": "Skin",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "x-printed-options": [
+                        "Normal",
+                        "Abnormal"
+                      ],
+                      "enum": [
+                        "Normal",
+                        "Abnormal",
+                        null
+                      ]
+                    },
+                    "passing_urine": {
+                      "title": "Passing Urine",
+                      "x-source-label": "Passing Urine",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "x-printed-options": [
+                        "Yes",
+                        "No"
+                      ],
+                      "enum": [
+                        "Yes",
+                        "No",
+                        null
+                      ]
+                    },
+                    "passing_stools": {
+                      "title": "Passing Stools",
+                      "x-source-label": "Passing Stools",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "x-printed-options": [
+                        "Yes",
+                        "No"
+                      ],
+                      "enum": [
+                        "Yes",
+                        "No",
+                        null
+                      ]
+                    },
+                    "umbilical_cord_condition": {
+                      "title": "Condition of Umbilical Cord",
+                      "x-source-label": "Condition of Umbilical Cord",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "remarks": {
+                      "title": "Remarks",
+                      "x-source-label": "Remarks",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "name_signature": {
+                      "title": "Name & Signature",
+                      "x-source-label": "Name & Signature",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "next_visit": {
+                      "title": "Date of Next Visit",
+                      "x-source-label": "Date of Next Visit",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "x-input-format": "Date (printed slash-separated entry)"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "x-printed-column-order": [
+                  "date",
+                  "weight",
+                  "length",
+                  "head_circumference",
+                  "heart_rate",
+                  "respiratory_rate",
+                  "temperature",
+                  "feeding",
+                  "activities",
+                  "pallor",
+                  "jaundice",
+                  "head",
+                  "eyes",
+                  "abdomen",
+                  "limbs",
+                  "back",
+                  "skin",
+                  "passing_urine",
+                  "passing_stools",
+                  "umbilical_cord_condition",
+                  "remarks",
+                  "name_signature",
+                  "next_visit"
+                ],
+                "x-printed-column-labels": [
+                  "Date",
+                  "Weight",
+                  "Length",
+                  "Head Circumference",
+                  "Heart Rate",
+                  "Respiratory Rate",
+                  "Temperature",
+                  "Feeding",
+                  "Activities",
+                  "Pallor",
+                  "Jaundice",
+                  "Head",
+                  "Eyes",
+                  "Abdomen",
+                  "Limbs",
+                  "Back",
+                  "Skin",
+                  "Passing Urine",
+                  "Passing Stools",
+                  "Condition of Umbilical Cord",
+                  "Remarks",
+                  "Name & Signature",
+                  "Date of Next Visit"
+                ],
+                "x-source-repetition": false,
+                "x-printed-rows": [
+                  "First Visit 24 - 48 Hours",
+                  "Follow Up Visit 6 - 7 Days",
+                  "Follow Up Visit 6 Weeks"
+                ],
+                "x-source-layout-note": "One column per named PNC visit. The printed Length and Head Circumference cells are shaded/unused in the 6–7 day and 6-week columns."
+              }
+            },
+            "x-item-order": [
+              "facility_name",
+              "facility_contact",
+              "child_postnatal_visits",
+              "printed_note"
+            ],
+            "x-source-layout": [
+              {
+                "kind": "field",
+                "key": "facility_name",
+                "label": "Name of Facility",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "facility_contact",
+                "label": "Contact No.",
+                "value_type": "text"
+              },
+              {
+                "kind": "table",
+                "key": "child_postnatal_visits",
+                "title": "Postnatal Care",
+                "columns": [
+                  {
+                    "key": "date",
+                    "label": "Date",
+                    "value_type": "date"
+                  },
+                  {
+                    "key": "weight",
+                    "label": "Weight",
+                    "value_type": "number",
+                    "printed_unit": "kg"
+                  },
+                  {
+                    "key": "length",
+                    "label": "Length",
+                    "value_type": "number",
+                    "printed_unit": "cm"
+                  },
+                  {
+                    "key": "head_circumference",
+                    "label": "Head Circumference",
+                    "value_type": "number",
+                    "printed_unit": "cm"
+                  },
+                  {
+                    "key": "heart_rate",
+                    "label": "Heart Rate",
+                    "value_type": "number",
+                    "printed_unit": "b/min"
+                  },
+                  {
+                    "key": "respiratory_rate",
+                    "label": "Respiratory Rate",
+                    "value_type": "number",
+                    "printed_unit": "c/min"
+                  },
+                  {
+                    "key": "temperature",
+                    "label": "Temperature",
+                    "value_type": "number",
+                    "printed_unit": "°C"
+                  },
+                  {
+                    "key": "feeding",
+                    "label": "Feeding",
+                    "value_type": "text",
+                    "printed_options": [
+                      "Breastfeeding",
+                      "Other"
+                    ]
+                  },
+                  {
+                    "key": "activities",
+                    "label": "Activities",
+                    "value_type": "text",
+                    "printed_options": [
+                      "Normal",
+                      "Abnormal"
+                    ]
+                  },
+                  {
+                    "key": "pallor",
+                    "label": "Pallor",
+                    "value_type": "text",
+                    "printed_options": [
+                      "No",
+                      "Yes"
+                    ]
+                  },
+                  {
+                    "key": "jaundice",
+                    "label": "Jaundice",
+                    "value_type": "text",
+                    "printed_options": [
+                      "No",
+                      "Yes"
+                    ]
+                  },
+                  {
+                    "key": "head",
+                    "label": "Head",
+                    "value_type": "text",
+                    "printed_options": [
+                      "Normal",
+                      "Abnormal"
+                    ]
+                  },
+                  {
+                    "key": "eyes",
+                    "label": "Eyes",
+                    "value_type": "text",
+                    "printed_options": [
+                      "Normal",
+                      "Abnormal"
+                    ]
+                  },
+                  {
+                    "key": "abdomen",
+                    "label": "Abdomen",
+                    "value_type": "text",
+                    "printed_options": [
+                      "Normal",
+                      "Abnormal"
+                    ]
+                  },
+                  {
+                    "key": "limbs",
+                    "label": "Limbs",
+                    "value_type": "text",
+                    "printed_options": [
+                      "Normal",
+                      "Abnormal"
+                    ]
+                  },
+                  {
+                    "key": "back",
+                    "label": "Back",
+                    "value_type": "text",
+                    "printed_options": [
+                      "Normal",
+                      "Abnormal"
+                    ]
+                  },
+                  {
+                    "key": "skin",
+                    "label": "Skin",
+                    "value_type": "text",
+                    "printed_options": [
+                      "Normal",
+                      "Abnormal"
+                    ]
+                  },
+                  {
+                    "key": "passing_urine",
+                    "label": "Passing Urine",
+                    "value_type": "text",
+                    "printed_options": [
+                      "Yes",
+                      "No"
+                    ]
+                  },
+                  {
+                    "key": "passing_stools",
+                    "label": "Passing Stools",
+                    "value_type": "text",
+                    "printed_options": [
+                      "Yes",
+                      "No"
+                    ]
+                  },
+                  {
+                    "key": "umbilical_cord_condition",
+                    "label": "Condition of Umbilical Cord",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "remarks",
+                    "label": "Remarks",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "name_signature",
+                    "label": "Name & Signature",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "next_visit",
+                    "label": "Date of Next Visit",
+                    "value_type": "date"
+                  }
+                ],
+                "repeatable": false,
+                "printed_rows": [
+                  "First Visit 24 - 48 Hours",
+                  "Follow Up Visit 6 - 7 Days",
+                  "Follow Up Visit 6 Weeks"
+                ],
+                "layout_note": "One column per named PNC visit. The printed Length and Head Circumference cells are shaded/unused in the 6–7 day and 6-week columns."
+              },
+              {
+                "kind": "printed_note",
+                "text": "*Note: Please fill in the Immunization Records on page 53."
+              }
+            ]
+          },
+          "hiv_early_infant_diagnosis": {
+            "type": "object",
+            "title": "Early Infant Diagnosis for HIV Exposed Babies",
+            "additionalProperties": false,
+            "properties": {
+              "hiv_eid_tests": {
+                "type": "array",
+                "title": "Early Infant Diagnosis for HIV Exposed Babies",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "age": {
+                      "title": "Age",
+                      "x-source-label": "Age",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "test_date": {
+                      "title": "Date of Test",
+                      "x-source-label": "Date of Test",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "x-input-format": "Date (printed slash-separated entry)"
+                    },
+                    "result": {
+                      "title": "Result",
+                      "x-source-label": "Result",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "x-printed-options": [
+                        "280",
+                        "279"
+                      ],
+                      "enum": [
+                        "280",
+                        "279",
+                        null
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "x-printed-column-order": [
+                  "age",
+                  "test_date",
+                  "result"
+                ],
+                "x-printed-column-labels": [
+                  "Age",
+                  "Date of Test",
+                  "Result"
+                ],
+                "x-source-repetition": false,
+                "x-printed-rows": [
+                  "6-7 Days",
+                  "6 Weeks",
+                  "18 Months"
+                ],
+                "x-source-layout-note": "Printed Result cell displays “280 / 279” under each follow-up age; preserve as source choices, not interpreted as positive/negative."
+              }
+            },
+            "x-item-order": [
+              "hiv_eid_tests"
+            ],
+            "x-source-layout": [
+              {
+                "kind": "table",
+                "key": "hiv_eid_tests",
+                "title": "Early Infant Diagnosis for HIV Exposed Babies",
+                "columns": [
+                  {
+                    "key": "age",
+                    "label": "Age",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "test_date",
+                    "label": "Date of Test",
+                    "value_type": "date"
+                  },
+                  {
+                    "key": "result",
+                    "label": "Result",
+                    "value_type": "text",
+                    "printed_options": [
+                      "280",
+                      "279"
+                    ]
+                  }
+                ],
+                "repeatable": false,
+                "printed_rows": [
+                  "6-7 Days",
+                  "6 Weeks",
+                  "18 Months"
+                ],
+                "layout_note": "Printed Result cell displays “280 / 279” under each follow-up age; preserve as source choices, not interpreted as positive/negative."
+              }
+            ]
+          }
+        },
+        "x-pdf-page": 2,
+        "x-printed-page": 30,
+        "x-section-order": [
+          "child_postnatal",
+          "hiv_early_infant_diagnosis"
+        ],
+        "x-source-page-image": "source_pages/Child_Health_pdf_02_printed_30.jpg"
+      },
+      "page_37": {
+        "type": "object",
+        "title": "Schedule of Immunization and Vitamin A",
+        "additionalProperties": false,
+        "properties": {
+          "immunisation_schedule": {
+            "type": "object",
+            "title": "Schedule of Immunization and Vitamin A",
+            "additionalProperties": false,
+            "properties": {},
+            "x-item-order": [
+              "printed_note",
+              "printed_note",
+              "age_vaccine_schedule"
+            ],
+            "x-source-layout": [
+              {
+                "kind": "printed_note",
+                "text": "Complete your child’s immunization by18 months."
+              },
+              {
+                "kind": "printed_note",
+                "text": "All vaccines are safe and effective. If you find anything unusual, e.g. swelling, rash, fever etc., send your child to the nearest health facility for attention."
+              },
+              {
+                "kind": "reference",
+                "key": "age_vaccine_schedule",
+                "title": "Age / Vaccine / development illustrations",
+                "printed_column_headers": [
+                  "Age",
+                  "Vaccine"
+                ],
+                "printed_age_vaccine_rows": [
+                  {
+                    "age": "At Birth",
+                    "vaccine_or_supplementation": "BCG"
+                  },
+                  {
+                    "age": "At Birth",
+                    "vaccine_or_supplementation": "Oral Polio Vaccine (OPV) 0"
+                  },
+                  {
+                    "age": "At Birth",
+                    "vaccine_or_supplementation": "Hepatitis B"
+                  },
+                  {
+                    "age": "6 Weeks",
+                    "vaccine_or_supplementation": "OPV 1"
+                  },
+                  {
+                    "age": "6 Weeks",
+                    "vaccine_or_supplementation": "DPT/Hepatitis B/Hib 1"
+                  },
+                  {
+                    "age": "6 Weeks",
+                    "vaccine_or_supplementation": "Pneumococcal 1"
+                  },
+                  {
+                    "age": "6 Weeks",
+                    "vaccine_or_supplementation": "Rotavirus 1"
+                  },
+                  {
+                    "age": "10 Weeks",
+                    "vaccine_or_supplementation": "OPV 2"
+                  },
+                  {
+                    "age": "10 Weeks",
+                    "vaccine_or_supplementation": "DPT/Hepatitis B/Hib 2"
+                  },
+                  {
+                    "age": "10 Weeks",
+                    "vaccine_or_supplementation": "Pneumococcal 2"
+                  },
+                  {
+                    "age": "10 Weeks",
+                    "vaccine_or_supplementation": "Rotavirus 2"
+                  },
+                  {
+                    "age": "14 Weeks",
+                    "vaccine_or_supplementation": "OPV 3"
+                  },
+                  {
+                    "age": "14 Weeks",
+                    "vaccine_or_supplementation": "DPT/Hepatitis B/Hib 3"
+                  },
+                  {
+                    "age": "14 Weeks",
+                    "vaccine_or_supplementation": "Pneumococcal 3"
+                  },
+                  {
+                    "age": "14 Weeks",
+                    "vaccine_or_supplementation": "Inactivated Polio Vaccine (IPV)"
+                  },
+                  {
+                    "age": "6 Months",
+                    "vaccine_or_supplementation": "Vitamin A"
+                  },
+                  {
+                    "age": "9 Months",
+                    "vaccine_or_supplementation": "Measles-Rubella 1"
+                  },
+                  {
+                    "age": "9 Months",
+                    "vaccine_or_supplementation": "Yellow Fever"
+                  },
+                  {
+                    "age": "12 Months",
+                    "vaccine_or_supplementation": "Vitamin A"
+                  },
+                  {
+                    "age": "18 Months",
+                    "vaccine_or_supplementation": "Vitamin A"
+                  },
+                  {
+                    "age": "18 Months",
+                    "vaccine_or_supplementation": "Measles-Rubella 2"
+                  },
+                  {
+                    "age": "18 Months",
+                    "vaccine_or_supplementation": "Meningitis A"
+                  }
+                ],
+                "illustrations": "Images of children at each milestone accompany each age row (not patient-entry fields)."
+              }
+            ]
+          }
+        },
+        "x-pdf-page": 3,
+        "x-printed-page": 37,
+        "x-section-order": [
+          "immunisation_schedule"
+        ],
+        "x-source-page-image": "source_pages/Child_Health_pdf_03_printed_37.jpg"
+      },
+      "page_45": {
+        "type": "object",
+        "title": "M. Records of Child Growth and Development",
+        "additionalProperties": false,
+        "properties": {
+          "growth_parameters45": {
+            "type": "object",
+            "title": "Growth Parameters",
+            "additionalProperties": false,
+            "properties": {
+              "date_of_birth": {
+                "title": "Date of birth",
+                "x-source-label": "Date of birth",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-input-format": "Date (printed slash-separated entry)"
+              },
+              "growth_parameters": {
+                "type": "array",
+                "title": "Growth Parameters",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "title": "Date",
+                      "x-source-label": "Date",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "x-input-format": "Date (printed slash-separated entry)"
+                    },
+                    "age_month": {
+                      "title": "Age",
+                      "x-source-label": "Age",
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "x-printed-unit": "month"
+                    },
+                    "weight": {
+                      "title": "Weight*",
+                      "x-source-label": "Weight*",
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "x-printed-unit": "kg"
+                    },
+                    "length_height": {
+                      "title": "Length/Height**",
+                      "x-source-label": "Length/Height**",
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "x-printed-unit": "cm"
+                    },
+                    "remarks": {
+                      "title": "Remarks***",
+                      "x-source-label": "Remarks***",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "name_signature": {
+                      "title": "Name & Signature",
+                      "x-source-label": "Name & Signature",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "next_visit_date": {
+                      "title": "Date of Next Visit",
+                      "x-source-label": "Date of Next Visit",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "x-input-format": "Date (printed slash-separated entry)"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "x-printed-column-order": [
+                  "date",
+                  "age_month",
+                  "weight",
+                  "length_height",
+                  "remarks",
+                  "name_signature",
+                  "next_visit_date"
+                ],
+                "x-printed-column-labels": [
+                  "Date",
+                  "Age",
+                  "Weight*",
+                  "Length/Height**",
+                  "Remarks***",
+                  "Name & Signature",
+                  "Date of Next Visit"
+                ],
+                "x-source-repetition": true,
+                "x-source-notes": [
+                  "* Weight should be measured monthly for 0-1 year, quarterly for 1-2 years, and half-yearly for 2-5 years.",
+                  "** Length/Height should be measured every 3 months from 0 to 2 years of age and every 6 months from 2 to 5 years of age.",
+                  "*** If you measure MUAC (Mid-Upper Arm Circumference), please fill in the Remarks column."
+                ],
+                "x-source-layout-note": "Continuation table across adjacent printed pages 45 and 46; same column order."
+              }
+            },
+            "x-item-order": [
+              "date_of_birth",
+              "growth_parameters"
+            ],
+            "x-source-layout": [
+              {
+                "kind": "field",
+                "key": "date_of_birth",
+                "label": "Date of birth",
+                "value_type": "date"
+              },
+              {
+                "kind": "table",
+                "key": "growth_parameters",
+                "title": "Growth Parameters",
+                "columns": [
+                  {
+                    "key": "date",
+                    "label": "Date",
+                    "value_type": "date"
+                  },
+                  {
+                    "key": "age_month",
+                    "label": "Age",
+                    "value_type": "number",
+                    "printed_unit": "month"
+                  },
+                  {
+                    "key": "weight",
+                    "label": "Weight*",
+                    "value_type": "number",
+                    "printed_unit": "kg"
+                  },
+                  {
+                    "key": "length_height",
+                    "label": "Length/Height**",
+                    "value_type": "number",
+                    "printed_unit": "cm"
+                  },
+                  {
+                    "key": "remarks",
+                    "label": "Remarks***",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "name_signature",
+                    "label": "Name & Signature",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "next_visit_date",
+                    "label": "Date of Next Visit",
+                    "value_type": "date"
+                  }
+                ],
+                "repeatable": true,
+                "notes": [
+                  "* Weight should be measured monthly for 0-1 year, quarterly for 1-2 years, and half-yearly for 2-5 years.",
+                  "** Length/Height should be measured every 3 months from 0 to 2 years of age and every 6 months from 2 to 5 years of age.",
+                  "*** If you measure MUAC (Mid-Upper Arm Circumference), please fill in the Remarks column."
+                ],
+                "layout_note": "Continuation table across adjacent printed pages 45 and 46; same column order."
+              }
+            ]
+          }
+        },
+        "x-pdf-page": 4,
+        "x-printed-page": 45,
+        "x-section-order": [
+          "growth_parameters45"
+        ],
+        "x-source-page-image": "source_pages/Child_Health_pdf_04_printed_45.jpg"
+      },
+      "page_46": {
+        "type": "object",
+        "title": "Growth Parameters (continued)",
+        "additionalProperties": false,
+        "properties": {
+          "growth_parameters46": {
+            "type": "object",
+            "title": "Growth Parameters (continued)",
+            "additionalProperties": false,
+            "properties": {
+              "growth_parameters": {
+                "type": "array",
+                "title": "Growth Parameters",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "title": "Date",
+                      "x-source-label": "Date",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "x-input-format": "Date (printed slash-separated entry)"
+                    },
+                    "age_month": {
+                      "title": "Age",
+                      "x-source-label": "Age",
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "x-printed-unit": "month"
+                    },
+                    "weight": {
+                      "title": "Weight*",
+                      "x-source-label": "Weight*",
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "x-printed-unit": "kg"
+                    },
+                    "length_height": {
+                      "title": "Length/Height**",
+                      "x-source-label": "Length/Height**",
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "x-printed-unit": "cm"
+                    },
+                    "remarks": {
+                      "title": "Remarks***",
+                      "x-source-label": "Remarks***",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "name_signature": {
+                      "title": "Name & Signature",
+                      "x-source-label": "Name & Signature",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "next_visit_date": {
+                      "title": "Date of Next Visit",
+                      "x-source-label": "Date of Next Visit",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "x-input-format": "Date (printed slash-separated entry)"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "x-printed-column-order": [
+                  "date",
+                  "age_month",
+                  "weight",
+                  "length_height",
+                  "remarks",
+                  "name_signature",
+                  "next_visit_date"
+                ],
+                "x-printed-column-labels": [
+                  "Date",
+                  "Age",
+                  "Weight*",
+                  "Length/Height**",
+                  "Remarks***",
+                  "Name & Signature",
+                  "Date of Next Visit"
+                ],
+                "x-source-repetition": true,
+                "x-source-notes": [
+                  "* Weight should be measured monthly for 0-1 year, quarterly for 1-2 years, and half-yearly for 2-5 years.",
+                  "** Length/Height should be measured every 3 months from 0 to 2 years of age and every 6 months from 2 to 5 years of age.",
+                  "*** If you measure MUAC (Mid-Upper Arm Circumference), please fill in the Remarks column."
+                ],
+                "x-source-layout-note": "Continuation table across adjacent printed pages 45 and 46; same column order."
+              }
+            },
+            "x-item-order": [
+              "growth_parameters"
+            ],
+            "x-source-layout": [
+              {
+                "kind": "table",
+                "key": "growth_parameters",
+                "title": "Growth Parameters",
+                "columns": [
+                  {
+                    "key": "date",
+                    "label": "Date",
+                    "value_type": "date"
+                  },
+                  {
+                    "key": "age_month",
+                    "label": "Age",
+                    "value_type": "number",
+                    "printed_unit": "month"
+                  },
+                  {
+                    "key": "weight",
+                    "label": "Weight*",
+                    "value_type": "number",
+                    "printed_unit": "kg"
+                  },
+                  {
+                    "key": "length_height",
+                    "label": "Length/Height**",
+                    "value_type": "number",
+                    "printed_unit": "cm"
+                  },
+                  {
+                    "key": "remarks",
+                    "label": "Remarks***",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "name_signature",
+                    "label": "Name & Signature",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "next_visit_date",
+                    "label": "Date of Next Visit",
+                    "value_type": "date"
+                  }
+                ],
+                "repeatable": true,
+                "notes": [
+                  "* Weight should be measured monthly for 0-1 year, quarterly for 1-2 years, and half-yearly for 2-5 years.",
+                  "** Length/Height should be measured every 3 months from 0 to 2 years of age and every 6 months from 2 to 5 years of age.",
+                  "*** If you measure MUAC (Mid-Upper Arm Circumference), please fill in the Remarks column."
+                ],
+                "layout_note": "Continuation table across adjacent printed pages 45 and 46; same column order."
+              }
+            ]
+          }
+        },
+        "x-pdf-page": 5,
+        "x-printed-page": 46,
+        "x-section-order": [
+          "growth_parameters46"
+        ],
+        "x-source-page-image": "source_pages/Child_Health_pdf_05_printed_46.jpg"
+      },
+      "page_47": {
+        "type": "object",
+        "title": "Weight-for-age BOYS",
+        "additionalProperties": false,
+        "properties": {
+          "growth_chart": {
+            "type": "object",
+            "title": "WHO Child Growth Standards – Weight-for-age BOYS",
+            "additionalProperties": false,
+            "properties": {
+              "date_of_birth": {
+                "title": "Date of Birth",
+                "x-source-label": "Date of Birth",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-input-format": "Date (printed slash-separated entry)"
+              },
+              "birth_weight": {
+                "title": "Birth weight",
+                "x-source-label": "Birth weight",
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "x-printed-unit": "kg"
+              },
+              "who_growth_chart": {
+                "title": "Weight-for-age BOYS",
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "plotted_points": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "age_months": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 60
+                        },
+                        "measurement": {
+                          "type": "number"
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "x-chart-reference": {
+                  "kind": "chart",
+                  "key": "who_growth_chart",
+                  "title": "Weight-for-age BOYS",
+                  "population": "Boys",
+                  "reference": "WHO Child Growth Standards",
+                  "age_label": "Age (completed months)",
+                  "age_min_months": 0,
+                  "age_max_months": 60,
+                  "year_labels": [
+                    "0 - 1 Year",
+                    "1 - 2 Years",
+                    "2 - 3 Years",
+                    "3 - 4 Years",
+                    "4 - 5 Years"
+                  ],
+                  "y_axis_label": "Weight (kg)",
+                  "z_score_curve_labels": [
+                    "-3",
+                    "-2",
+                    "0",
+                    "2",
+                    "3"
+                  ],
+                  "plotting_area": "A printed grid with WHO z-score reference curves and monthly entry cells. Numeric reference coordinates cannot be recovered losslessly from the scanned graph as structured text; linked image retains the curves.",
+                  "visual_source": "chart_images/Child_Health_printed_page_47.jpg",
+                  "record_fields": [
+                    "Date of Birth",
+                    "Birth Weight",
+                    "Weight",
+                    "Months"
+                  ],
+                  "patient_measurements": {
+                    "kind": "repeatable_points",
+                    "x_months": "number",
+                    "y_value": "number",
+                    "unit": "kg"
+                  },
+                  "visual_growth_curve_examples": [
+                    "Good",
+                    "Dangerous",
+                    "Very Dangerous"
+                  ],
+                  "visual_developmental_milestones": [
+                    "3-6 months: Hold head up while lying on belly",
+                    "9-12 months: Walk holding onto support",
+                    "18-24 months: Scribble with a pen",
+                    "2-3 years: Stand on one leg without support",
+                    "4-5 years: Take off own clothes"
+                  ]
+                }
+              }
+            },
+            "x-item-order": [
+              "date_of_birth",
+              "birth_weight",
+              "who_growth_chart"
+            ],
+            "x-source-layout": [
+              {
+                "kind": "field",
+                "key": "date_of_birth",
+                "label": "Date of Birth",
+                "value_type": "date"
+              },
+              {
+                "kind": "field",
+                "key": "birth_weight",
+                "label": "Birth weight",
+                "value_type": "number",
+                "printed_unit": "kg"
+              },
+              {
+                "kind": "chart",
+                "key": "who_growth_chart",
+                "title": "Weight-for-age BOYS",
+                "population": "Boys",
+                "reference": "WHO Child Growth Standards",
+                "age_label": "Age (completed months)",
+                "age_min_months": 0,
+                "age_max_months": 60,
+                "year_labels": [
+                  "0 - 1 Year",
+                  "1 - 2 Years",
+                  "2 - 3 Years",
+                  "3 - 4 Years",
+                  "4 - 5 Years"
+                ],
+                "y_axis_label": "Weight (kg)",
+                "z_score_curve_labels": [
+                  "-3",
+                  "-2",
+                  "0",
+                  "2",
+                  "3"
+                ],
+                "plotting_area": "A printed grid with WHO z-score reference curves and monthly entry cells. Numeric reference coordinates cannot be recovered losslessly from the scanned graph as structured text; linked image retains the curves.",
+                "visual_source": "chart_images/Child_Health_printed_page_47.jpg",
+                "record_fields": [
+                  "Date of Birth",
+                  "Birth Weight",
+                  "Weight",
+                  "Months"
+                ],
+                "patient_measurements": {
+                  "kind": "repeatable_points",
+                  "x_months": "number",
+                  "y_value": "number",
+                  "unit": "kg"
+                },
+                "visual_growth_curve_examples": [
+                  "Good",
+                  "Dangerous",
+                  "Very Dangerous"
+                ],
+                "visual_developmental_milestones": [
+                  "3-6 months: Hold head up while lying on belly",
+                  "9-12 months: Walk holding onto support",
+                  "18-24 months: Scribble with a pen",
+                  "2-3 years: Stand on one leg without support",
+                  "4-5 years: Take off own clothes"
+                ]
+              }
+            ]
+          }
+        },
+        "x-pdf-page": 6,
+        "x-printed-page": 47,
+        "x-section-order": [
+          "growth_chart"
+        ],
+        "x-source-page-image": "source_pages/Child_Health_pdf_06_printed_47.jpg"
+      },
+      "page_48": {
+        "type": "object",
+        "title": "Length/height-for-age BOYS",
+        "additionalProperties": false,
+        "properties": {
+          "growth_chart": {
+            "type": "object",
+            "title": "WHO Child Growth Standards – Length/height-for-age BOYS",
+            "additionalProperties": false,
+            "properties": {
+              "date_of_birth": {
+                "title": "Date of Birth",
+                "x-source-label": "Date of Birth",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-input-format": "Date (printed slash-separated entry)"
+              },
+              "birth_length": {
+                "title": "Birth Length",
+                "x-source-label": "Birth Length",
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "x-printed-unit": "cm"
+              },
+              "who_growth_chart": {
+                "title": "Length/height-for-age BOYS",
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "plotted_points": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "age_months": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 60
+                        },
+                        "measurement": {
+                          "type": "number"
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "x-chart-reference": {
+                  "kind": "chart",
+                  "key": "who_growth_chart",
+                  "title": "Length/height-for-age BOYS",
+                  "population": "Boys",
+                  "reference": "WHO Child Growth Standards",
+                  "age_label": "Age (completed months)",
+                  "age_min_months": 0,
+                  "age_max_months": 60,
+                  "year_labels": [
+                    "0 - 1 Year",
+                    "1 - 2 Years",
+                    "2 - 3 Years",
+                    "3 - 4 Years",
+                    "4 - 5 Years"
+                  ],
+                  "y_axis_label": "Length/Height (cm)",
+                  "z_score_curve_labels": [
+                    "-3",
+                    "-2",
+                    "0",
+                    "2",
+                    "3"
+                  ],
+                  "plotting_area": "A printed grid with WHO z-score reference curves and monthly entry cells. Numeric reference coordinates cannot be recovered losslessly from the scanned graph as structured text; linked image retains the curves.",
+                  "visual_source": "chart_images/Child_Health_printed_page_48.jpg",
+                  "record_fields": [
+                    "Date of Birth",
+                    "Birth Length",
+                    "Length/Height",
+                    "Months"
+                  ],
+                  "patient_measurements": {
+                    "kind": "repeatable_points",
+                    "x_months": "number",
+                    "y_value": "number",
+                    "unit": "cm"
+                  }
+                }
+              }
+            },
+            "x-item-order": [
+              "date_of_birth",
+              "birth_length",
+              "who_growth_chart"
+            ],
+            "x-source-layout": [
+              {
+                "kind": "field",
+                "key": "date_of_birth",
+                "label": "Date of Birth",
+                "value_type": "date"
+              },
+              {
+                "kind": "field",
+                "key": "birth_length",
+                "label": "Birth Length",
+                "value_type": "number",
+                "printed_unit": "cm"
+              },
+              {
+                "kind": "chart",
+                "key": "who_growth_chart",
+                "title": "Length/height-for-age BOYS",
+                "population": "Boys",
+                "reference": "WHO Child Growth Standards",
+                "age_label": "Age (completed months)",
+                "age_min_months": 0,
+                "age_max_months": 60,
+                "year_labels": [
+                  "0 - 1 Year",
+                  "1 - 2 Years",
+                  "2 - 3 Years",
+                  "3 - 4 Years",
+                  "4 - 5 Years"
+                ],
+                "y_axis_label": "Length/Height (cm)",
+                "z_score_curve_labels": [
+                  "-3",
+                  "-2",
+                  "0",
+                  "2",
+                  "3"
+                ],
+                "plotting_area": "A printed grid with WHO z-score reference curves and monthly entry cells. Numeric reference coordinates cannot be recovered losslessly from the scanned graph as structured text; linked image retains the curves.",
+                "visual_source": "chart_images/Child_Health_printed_page_48.jpg",
+                "record_fields": [
+                  "Date of Birth",
+                  "Birth Length",
+                  "Length/Height",
+                  "Months"
+                ],
+                "patient_measurements": {
+                  "kind": "repeatable_points",
+                  "x_months": "number",
+                  "y_value": "number",
+                  "unit": "cm"
+                }
+              }
+            ]
+          }
+        },
+        "x-pdf-page": 7,
+        "x-printed-page": 48,
+        "x-section-order": [
+          "growth_chart"
+        ],
+        "x-source-page-image": "source_pages/Child_Health_pdf_07_printed_48.jpg"
+      },
+      "page_49": {
+        "type": "object",
+        "title": "Weight-for-age GIRLS",
+        "additionalProperties": false,
+        "properties": {
+          "growth_chart": {
+            "type": "object",
+            "title": "WHO Child Growth Standards – Weight-for-age GIRLS",
+            "additionalProperties": false,
+            "properties": {
+              "date_of_birth": {
+                "title": "Date of Birth",
+                "x-source-label": "Date of Birth",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-input-format": "Date (printed slash-separated entry)"
+              },
+              "birth_weight": {
+                "title": "Birth weight",
+                "x-source-label": "Birth weight",
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "x-printed-unit": "kg"
+              },
+              "who_growth_chart": {
+                "title": "Weight-for-age GIRLS",
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "plotted_points": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "age_months": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 60
+                        },
+                        "measurement": {
+                          "type": "number"
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "x-chart-reference": {
+                  "kind": "chart",
+                  "key": "who_growth_chart",
+                  "title": "Weight-for-age GIRLS",
+                  "population": "Girls",
+                  "reference": "WHO Child Growth Standards",
+                  "age_label": "Age (completed months)",
+                  "age_min_months": 0,
+                  "age_max_months": 60,
+                  "year_labels": [
+                    "0 - 1 Year",
+                    "1 - 2 Years",
+                    "2 - 3 Years",
+                    "3 - 4 Years",
+                    "4 - 5 Years"
+                  ],
+                  "y_axis_label": "Weight (kg)",
+                  "z_score_curve_labels": [
+                    "-3",
+                    "-2",
+                    "0",
+                    "2",
+                    "3"
+                  ],
+                  "plotting_area": "A printed grid with WHO z-score reference curves and monthly entry cells. Numeric reference coordinates cannot be recovered losslessly from the scanned graph as structured text; linked image retains the curves.",
+                  "visual_source": "chart_images/Child_Health_printed_page_49.jpg",
+                  "record_fields": [
+                    "Date of Birth",
+                    "Birth Weight",
+                    "Weight",
+                    "Months"
+                  ],
+                  "patient_measurements": {
+                    "kind": "repeatable_points",
+                    "x_months": "number",
+                    "y_value": "number",
+                    "unit": "kg"
+                  },
+                  "visual_growth_curve_examples": [
+                    "Good",
+                    "Dangerous",
+                    "Very Dangerous"
+                  ],
+                  "visual_developmental_milestones": [
+                    "3-6 months: Hold head up while lying on belly",
+                    "9-12 months: Walk holding onto support",
+                    "18-24 months: Scribble with a pen",
+                    "2-3 years: Stand on one leg without support",
+                    "4-5 years: Take off own clothes"
+                  ]
+                }
+              }
+            },
+            "x-item-order": [
+              "date_of_birth",
+              "birth_weight",
+              "who_growth_chart"
+            ],
+            "x-source-layout": [
+              {
+                "kind": "field",
+                "key": "date_of_birth",
+                "label": "Date of Birth",
+                "value_type": "date"
+              },
+              {
+                "kind": "field",
+                "key": "birth_weight",
+                "label": "Birth weight",
+                "value_type": "number",
+                "printed_unit": "kg"
+              },
+              {
+                "kind": "chart",
+                "key": "who_growth_chart",
+                "title": "Weight-for-age GIRLS",
+                "population": "Girls",
+                "reference": "WHO Child Growth Standards",
+                "age_label": "Age (completed months)",
+                "age_min_months": 0,
+                "age_max_months": 60,
+                "year_labels": [
+                  "0 - 1 Year",
+                  "1 - 2 Years",
+                  "2 - 3 Years",
+                  "3 - 4 Years",
+                  "4 - 5 Years"
+                ],
+                "y_axis_label": "Weight (kg)",
+                "z_score_curve_labels": [
+                  "-3",
+                  "-2",
+                  "0",
+                  "2",
+                  "3"
+                ],
+                "plotting_area": "A printed grid with WHO z-score reference curves and monthly entry cells. Numeric reference coordinates cannot be recovered losslessly from the scanned graph as structured text; linked image retains the curves.",
+                "visual_source": "chart_images/Child_Health_printed_page_49.jpg",
+                "record_fields": [
+                  "Date of Birth",
+                  "Birth Weight",
+                  "Weight",
+                  "Months"
+                ],
+                "patient_measurements": {
+                  "kind": "repeatable_points",
+                  "x_months": "number",
+                  "y_value": "number",
+                  "unit": "kg"
+                },
+                "visual_growth_curve_examples": [
+                  "Good",
+                  "Dangerous",
+                  "Very Dangerous"
+                ],
+                "visual_developmental_milestones": [
+                  "3-6 months: Hold head up while lying on belly",
+                  "9-12 months: Walk holding onto support",
+                  "18-24 months: Scribble with a pen",
+                  "2-3 years: Stand on one leg without support",
+                  "4-5 years: Take off own clothes"
+                ]
+              }
+            ]
+          }
+        },
+        "x-pdf-page": 8,
+        "x-printed-page": 49,
+        "x-section-order": [
+          "growth_chart"
+        ],
+        "x-source-page-image": "source_pages/Child_Health_pdf_08_printed_49.jpg"
+      },
+      "page_50": {
+        "type": "object",
+        "title": "Length/height-for-age GIRLS",
+        "additionalProperties": false,
+        "properties": {
+          "growth_chart": {
+            "type": "object",
+            "title": "WHO Child Growth Standards – Length/height-for-age GIRLS",
+            "additionalProperties": false,
+            "properties": {
+              "date_of_birth": {
+                "title": "Date of Birth",
+                "x-source-label": "Date of Birth",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-input-format": "Date (printed slash-separated entry)"
+              },
+              "birth_length": {
+                "title": "Birth Length",
+                "x-source-label": "Birth Length",
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "x-printed-unit": "cm"
+              },
+              "who_growth_chart": {
+                "title": "Length/height-for-age GIRLS",
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "plotted_points": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "age_months": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 60
+                        },
+                        "measurement": {
+                          "type": "number"
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "x-chart-reference": {
+                  "kind": "chart",
+                  "key": "who_growth_chart",
+                  "title": "Length/height-for-age GIRLS",
+                  "population": "Girls",
+                  "reference": "WHO Child Growth Standards",
+                  "age_label": "Age (completed months)",
+                  "age_min_months": 0,
+                  "age_max_months": 60,
+                  "year_labels": [
+                    "0 - 1 Year",
+                    "1 - 2 Years",
+                    "2 - 3 Years",
+                    "3 - 4 Years",
+                    "4 - 5 Years"
+                  ],
+                  "y_axis_label": "Length/Height (cm)",
+                  "z_score_curve_labels": [
+                    "-3",
+                    "-2",
+                    "0",
+                    "2",
+                    "3"
+                  ],
+                  "plotting_area": "A printed grid with WHO z-score reference curves and monthly entry cells. Numeric reference coordinates cannot be recovered losslessly from the scanned graph as structured text; linked image retains the curves.",
+                  "visual_source": "chart_images/Child_Health_printed_page_50.jpg",
+                  "record_fields": [
+                    "Date of Birth",
+                    "Birth Length",
+                    "Length/Height",
+                    "Months"
+                  ],
+                  "patient_measurements": {
+                    "kind": "repeatable_points",
+                    "x_months": "number",
+                    "y_value": "number",
+                    "unit": "cm"
+                  }
+                }
+              }
+            },
+            "x-item-order": [
+              "date_of_birth",
+              "birth_length",
+              "who_growth_chart"
+            ],
+            "x-source-layout": [
+              {
+                "kind": "field",
+                "key": "date_of_birth",
+                "label": "Date of Birth",
+                "value_type": "date"
+              },
+              {
+                "kind": "field",
+                "key": "birth_length",
+                "label": "Birth Length",
+                "value_type": "number",
+                "printed_unit": "cm"
+              },
+              {
+                "kind": "chart",
+                "key": "who_growth_chart",
+                "title": "Length/height-for-age GIRLS",
+                "population": "Girls",
+                "reference": "WHO Child Growth Standards",
+                "age_label": "Age (completed months)",
+                "age_min_months": 0,
+                "age_max_months": 60,
+                "year_labels": [
+                  "0 - 1 Year",
+                  "1 - 2 Years",
+                  "2 - 3 Years",
+                  "3 - 4 Years",
+                  "4 - 5 Years"
+                ],
+                "y_axis_label": "Length/Height (cm)",
+                "z_score_curve_labels": [
+                  "-3",
+                  "-2",
+                  "0",
+                  "2",
+                  "3"
+                ],
+                "plotting_area": "A printed grid with WHO z-score reference curves and monthly entry cells. Numeric reference coordinates cannot be recovered losslessly from the scanned graph as structured text; linked image retains the curves.",
+                "visual_source": "chart_images/Child_Health_printed_page_50.jpg",
+                "record_fields": [
+                  "Date of Birth",
+                  "Birth Length",
+                  "Length/Height",
+                  "Months"
+                ],
+                "patient_measurements": {
+                  "kind": "repeatable_points",
+                  "x_months": "number",
+                  "y_value": "number",
+                  "unit": "cm"
+                }
+              }
+            ]
+          }
+        },
+        "x-pdf-page": 9,
+        "x-printed-page": 50,
+        "x-section-order": [
+          "growth_chart"
+        ],
+        "x-source-page-image": "source_pages/Child_Health_pdf_09_printed_50.jpg"
+      },
+      "page_51": {
+        "type": "object",
+        "title": "Nutrition Counseling Table",
+        "additionalProperties": false,
+        "properties": {
+          "nutrition_counselling": {
+            "type": "object",
+            "title": "Nutrition Counseling Table",
+            "additionalProperties": false,
+            "properties": {
+              "nutrition_records": {
+                "type": "array",
+                "title": "Nutrition Counseling Table",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "title": "Date",
+                      "x-source-label": "Date",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "x-input-format": "Date (printed slash-separated entry)"
+                    },
+                    "weight": {
+                      "title": "Assessment of Growth: Weight",
+                      "x-source-label": "Assessment of Growth: Weight",
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "x-printed-unit": "kg"
+                    },
+                    "weight_z_score": {
+                      "title": "Weight Z-score*",
+                      "x-source-label": "Weight Z-score*",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "height": {
+                      "title": "Assessment of Growth: Height",
+                      "x-source-label": "Assessment of Growth: Height",
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "x-printed-unit": "cm"
+                    },
+                    "height_z_score": {
+                      "title": "Height Z-score*",
+                      "x-source-label": "Height Z-score*",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "interpretation_curve": {
+                      "title": "Interpretation of Chart or Curve",
+                      "x-source-label": "Interpretation of Chart or Curve",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "recent_illness": {
+                      "title": "Recent History of Illness",
+                      "x-source-label": "Recent History of Illness",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "recent_feeding": {
+                      "title": "Recent History of Feeding",
+                      "x-source-label": "Recent History of Feeding",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "identified_gaps": {
+                      "title": "Analysis: List Identified Gaps in Feeding and Care",
+                      "x-source-label": "Analysis: List Identified Gaps in Feeding and Care",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "actions": {
+                      "title": "Action: Recommended Actions (Doable options agreed with Client)",
+                      "x-source-label": "Action: Recommended Actions (Doable options agreed with Client)",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "remarks": {
+                      "title": "Remarks (Additional notes on Assessment, Analysis and Actions)",
+                      "x-source-label": "Remarks (Additional notes on Assessment, Analysis and Actions)",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "name_signature": {
+                      "title": "Name & Signature",
+                      "x-source-label": "Name & Signature",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "x-printed-column-order": [
+                  "date",
+                  "weight",
+                  "weight_z_score",
+                  "height",
+                  "height_z_score",
+                  "interpretation_curve",
+                  "recent_illness",
+                  "recent_feeding",
+                  "identified_gaps",
+                  "actions",
+                  "remarks",
+                  "name_signature"
+                ],
+                "x-printed-column-labels": [
+                  "Date",
+                  "Assessment of Growth: Weight",
+                  "Weight Z-score*",
+                  "Assessment of Growth: Height",
+                  "Height Z-score*",
+                  "Interpretation of Chart or Curve",
+                  "Recent History of Illness",
+                  "Recent History of Feeding",
+                  "Analysis: List Identified Gaps in Feeding and Care",
+                  "Action: Recommended Actions (Doable options agreed with Client)",
+                  "Remarks (Additional notes on Assessment, Analysis and Actions)",
+                  "Name & Signature"
+                ],
+                "x-source-repetition": true,
+                "x-source-notes": [
+                  "* Mark in red if Z-score of plotted point (weight or height) is below -2.",
+                  "Nutrition counseling should be conducted at 6weeks, 14weeks (3months), 6months, 9months, 12months, 18months and 24months."
+                ],
+                "x-source-layout-note": "One large nutrition table spread over two printed pages, six visit rows per page; weight and height column headers have diagonal cells splitting measurements and Z-scores."
+              }
+            },
+            "x-item-order": [
+              "nutrition_records"
+            ],
+            "x-source-layout": [
+              {
+                "kind": "table",
+                "key": "nutrition_records",
+                "title": "Nutrition Counseling Table",
+                "columns": [
+                  {
+                    "key": "date",
+                    "label": "Date",
+                    "value_type": "date"
+                  },
+                  {
+                    "key": "weight",
+                    "label": "Assessment of Growth: Weight",
+                    "value_type": "number",
+                    "printed_unit": "kg"
+                  },
+                  {
+                    "key": "weight_z_score",
+                    "label": "Weight Z-score*",
+                    "value_type": "number"
+                  },
+                  {
+                    "key": "height",
+                    "label": "Assessment of Growth: Height",
+                    "value_type": "number",
+                    "printed_unit": "cm"
+                  },
+                  {
+                    "key": "height_z_score",
+                    "label": "Height Z-score*",
+                    "value_type": "number"
+                  },
+                  {
+                    "key": "interpretation_curve",
+                    "label": "Interpretation of Chart or Curve",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "recent_illness",
+                    "label": "Recent History of Illness",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "recent_feeding",
+                    "label": "Recent History of Feeding",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "identified_gaps",
+                    "label": "Analysis: List Identified Gaps in Feeding and Care",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "actions",
+                    "label": "Action: Recommended Actions (Doable options agreed with Client)",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "remarks",
+                    "label": "Remarks (Additional notes on Assessment, Analysis and Actions)",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "name_signature",
+                    "label": "Name & Signature",
+                    "value_type": "text"
+                  }
+                ],
+                "repeatable": true,
+                "notes": [
+                  "* Mark in red if Z-score of plotted point (weight or height) is below -2.",
+                  "Nutrition counseling should be conducted at 6weeks, 14weeks (3months), 6months, 9months, 12months, 18months and 24months."
+                ],
+                "layout_note": "One large nutrition table spread over two printed pages, six visit rows per page; weight and height column headers have diagonal cells splitting measurements and Z-scores."
+              }
+            ]
+          }
+        },
+        "x-pdf-page": 10,
+        "x-printed-page": 51,
+        "x-section-order": [
+          "nutrition_counselling"
+        ],
+        "x-source-page-image": "source_pages/Child_Health_pdf_10_printed_51.jpg"
+      },
+      "page_52": {
+        "type": "object",
+        "title": "Nutrition Counseling Table",
+        "additionalProperties": false,
+        "properties": {
+          "nutrition_counselling": {
+            "type": "object",
+            "title": "Nutrition Counseling Table",
+            "additionalProperties": false,
+            "properties": {
+              "nutrition_records": {
+                "type": "array",
+                "title": "Nutrition Counseling Table",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "title": "Date",
+                      "x-source-label": "Date",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "x-input-format": "Date (printed slash-separated entry)"
+                    },
+                    "weight": {
+                      "title": "Assessment of Growth: Weight",
+                      "x-source-label": "Assessment of Growth: Weight",
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "x-printed-unit": "kg"
+                    },
+                    "weight_z_score": {
+                      "title": "Weight Z-score*",
+                      "x-source-label": "Weight Z-score*",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "height": {
+                      "title": "Assessment of Growth: Height",
+                      "x-source-label": "Assessment of Growth: Height",
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "x-printed-unit": "cm"
+                    },
+                    "height_z_score": {
+                      "title": "Height Z-score*",
+                      "x-source-label": "Height Z-score*",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "interpretation_curve": {
+                      "title": "Interpretation of Chart or Curve",
+                      "x-source-label": "Interpretation of Chart or Curve",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "recent_illness": {
+                      "title": "Recent History of Illness",
+                      "x-source-label": "Recent History of Illness",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "recent_feeding": {
+                      "title": "Recent History of Feeding",
+                      "x-source-label": "Recent History of Feeding",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "identified_gaps": {
+                      "title": "Analysis: List Identified Gaps in Feeding and Care",
+                      "x-source-label": "Analysis: List Identified Gaps in Feeding and Care",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "actions": {
+                      "title": "Action: Recommended Actions (Doable options agreed with Client)",
+                      "x-source-label": "Action: Recommended Actions (Doable options agreed with Client)",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "remarks": {
+                      "title": "Remarks (Additional notes on Assessment, Analysis and Actions)",
+                      "x-source-label": "Remarks (Additional notes on Assessment, Analysis and Actions)",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "name_signature": {
+                      "title": "Name & Signature",
+                      "x-source-label": "Name & Signature",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "x-printed-column-order": [
+                  "date",
+                  "weight",
+                  "weight_z_score",
+                  "height",
+                  "height_z_score",
+                  "interpretation_curve",
+                  "recent_illness",
+                  "recent_feeding",
+                  "identified_gaps",
+                  "actions",
+                  "remarks",
+                  "name_signature"
+                ],
+                "x-printed-column-labels": [
+                  "Date",
+                  "Assessment of Growth: Weight",
+                  "Weight Z-score*",
+                  "Assessment of Growth: Height",
+                  "Height Z-score*",
+                  "Interpretation of Chart or Curve",
+                  "Recent History of Illness",
+                  "Recent History of Feeding",
+                  "Analysis: List Identified Gaps in Feeding and Care",
+                  "Action: Recommended Actions (Doable options agreed with Client)",
+                  "Remarks (Additional notes on Assessment, Analysis and Actions)",
+                  "Name & Signature"
+                ],
+                "x-source-repetition": true,
+                "x-source-notes": [
+                  "* Mark in red if Z-score of plotted point (weight or height) is below -2.",
+                  "Nutrition counseling should be conducted at 6weeks, 14weeks (3months), 6months, 9months, 12months, 18months and 24months."
+                ],
+                "x-source-layout-note": "One large nutrition table spread over two printed pages, six visit rows per page; weight and height column headers have diagonal cells splitting measurements and Z-scores."
+              }
+            },
+            "x-item-order": [
+              "nutrition_records"
+            ],
+            "x-source-layout": [
+              {
+                "kind": "table",
+                "key": "nutrition_records",
+                "title": "Nutrition Counseling Table",
+                "columns": [
+                  {
+                    "key": "date",
+                    "label": "Date",
+                    "value_type": "date"
+                  },
+                  {
+                    "key": "weight",
+                    "label": "Assessment of Growth: Weight",
+                    "value_type": "number",
+                    "printed_unit": "kg"
+                  },
+                  {
+                    "key": "weight_z_score",
+                    "label": "Weight Z-score*",
+                    "value_type": "number"
+                  },
+                  {
+                    "key": "height",
+                    "label": "Assessment of Growth: Height",
+                    "value_type": "number",
+                    "printed_unit": "cm"
+                  },
+                  {
+                    "key": "height_z_score",
+                    "label": "Height Z-score*",
+                    "value_type": "number"
+                  },
+                  {
+                    "key": "interpretation_curve",
+                    "label": "Interpretation of Chart or Curve",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "recent_illness",
+                    "label": "Recent History of Illness",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "recent_feeding",
+                    "label": "Recent History of Feeding",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "identified_gaps",
+                    "label": "Analysis: List Identified Gaps in Feeding and Care",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "actions",
+                    "label": "Action: Recommended Actions (Doable options agreed with Client)",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "remarks",
+                    "label": "Remarks (Additional notes on Assessment, Analysis and Actions)",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "name_signature",
+                    "label": "Name & Signature",
+                    "value_type": "text"
+                  }
+                ],
+                "repeatable": true,
+                "notes": [
+                  "* Mark in red if Z-score of plotted point (weight or height) is below -2.",
+                  "Nutrition counseling should be conducted at 6weeks, 14weeks (3months), 6months, 9months, 12months, 18months and 24months."
+                ],
+                "layout_note": "One large nutrition table spread over two printed pages, six visit rows per page; weight and height column headers have diagonal cells splitting measurements and Z-scores."
+              }
+            ]
+          }
+        },
+        "x-pdf-page": 11,
+        "x-printed-page": 52,
+        "x-section-order": [
+          "nutrition_counselling"
+        ],
+        "x-source-page-image": "source_pages/Child_Health_pdf_11_printed_52.jpg"
+      },
+      "page_53": {
+        "type": "object",
+        "title": "Immunization and Vitamin A Supplementation",
+        "additionalProperties": false,
+        "properties": {
+          "immunization_records": {
+            "type": "object",
+            "title": "Immunization and Vitamin A Supplementation",
+            "additionalProperties": false,
+            "properties": {
+              "immunization_table": {
+                "type": "array",
+                "title": "Immunization and Vitamin A Supplementation",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "age": {
+                      "title": "Age",
+                      "x-source-label": "Age",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "vaccine": {
+                      "title": "Vaccine",
+                      "x-source-label": "Vaccine",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "date_given": {
+                      "title": "Date Given",
+                      "x-source-label": "Date Given",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "x-input-format": "Date (printed slash-separated entry)"
+                    },
+                    "vaccine_batch_no": {
+                      "title": "Batch Number: V (Vaccine Batch Number)",
+                      "x-source-label": "Batch Number: V (Vaccine Batch Number)",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "diluent_batch_no": {
+                      "title": "Batch Number: D (Diluent Batch Number)",
+                      "x-source-label": "Batch Number: D (Diluent Batch Number)",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "place_given": {
+                      "title": "Place Given",
+                      "x-source-label": "Place Given",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "name_signature": {
+                      "title": "Name & Signature",
+                      "x-source-label": "Name & Signature",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "next_visit_date": {
+                      "title": "Date of Next Visit",
+                      "x-source-label": "Date of Next Visit",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "x-input-format": "Date (printed slash-separated entry)"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "x-printed-column-order": [
+                  "age",
+                  "vaccine",
+                  "date_given",
+                  "vaccine_batch_no",
+                  "diluent_batch_no",
+                  "place_given",
+                  "name_signature",
+                  "next_visit_date"
+                ],
+                "x-printed-column-labels": [
+                  "Age",
+                  "Vaccine",
+                  "Date Given",
+                  "Batch Number: V (Vaccine Batch Number)",
+                  "Batch Number: D (Diluent Batch Number)",
+                  "Place Given",
+                  "Name & Signature",
+                  "Date of Next Visit"
+                ],
+                "x-source-repetition": false,
+                "x-printed-rows": [
+                  {
+                    "age": "At Birth",
+                    "vaccine": "BCG",
+                    "has_printed_diluent_field": true
+                  },
+                  {
+                    "age": "At Birth",
+                    "vaccine": "OPV 0",
+                    "has_printed_diluent_field": false
+                  },
+                  {
+                    "age": "At Birth",
+                    "vaccine": "Hepatitis B",
+                    "has_printed_diluent_field": false
+                  },
+                  {
+                    "age": "6 Weeks",
+                    "vaccine": "OPV 1",
+                    "has_printed_diluent_field": false
+                  },
+                  {
+                    "age": "6 Weeks",
+                    "vaccine": "DPT/ Hep B/ Hib 1",
+                    "has_printed_diluent_field": false
+                  },
+                  {
+                    "age": "6 Weeks",
+                    "vaccine": "Pneumococcal 1",
+                    "has_printed_diluent_field": false
+                  },
+                  {
+                    "age": "6 Weeks",
+                    "vaccine": "Rotavirus 1",
+                    "has_printed_diluent_field": false
+                  },
+                  {
+                    "age": "10 Weeks",
+                    "vaccine": "OPV 2",
+                    "has_printed_diluent_field": false
+                  },
+                  {
+                    "age": "10 Weeks",
+                    "vaccine": "DPT/ Hep B/ Hib 2",
+                    "has_printed_diluent_field": false
+                  },
+                  {
+                    "age": "10 Weeks",
+                    "vaccine": "Pneumococcal 2",
+                    "has_printed_diluent_field": false
+                  },
+                  {
+                    "age": "10 Weeks",
+                    "vaccine": "Rotavirus 2",
+                    "has_printed_diluent_field": false
+                  },
+                  {
+                    "age": "14 Weeks",
+                    "vaccine": "OPV 3",
+                    "has_printed_diluent_field": false
+                  },
+                  {
+                    "age": "14 Weeks",
+                    "vaccine": "DPT/ Hep B/ Hib 3",
+                    "has_printed_diluent_field": false
+                  },
+                  {
+                    "age": "14 Weeks",
+                    "vaccine": "Pneumococcal 3",
+                    "has_printed_diluent_field": false
+                  },
+                  {
+                    "age": "14 Weeks",
+                    "vaccine": "IPV",
+                    "has_printed_diluent_field": false
+                  },
+                  {
+                    "age": "9 Months",
+                    "vaccine": "Measles-Rubella 1",
+                    "has_printed_diluent_field": true
+                  },
+                  {
+                    "age": "9 Months",
+                    "vaccine": "Yellow Fever",
+                    "has_printed_diluent_field": true
+                  },
+                  {
+                    "age": "18 Months",
+                    "vaccine": "Measles-Rubella 2",
+                    "has_printed_diluent_field": true
+                  },
+                  {
+                    "age": "18 Months",
+                    "vaccine": "Meningitis A",
+                    "has_printed_diluent_field": true
+                  },
+                  {
+                    "age": "18 Months",
+                    "vaccine": "LLIN",
+                    "has_printed_diluent_field": false
+                  }
+                ]
+              }
+            },
+            "x-item-order": [
+              "immunization_table",
+              "printed_note",
+              "printed_note"
+            ],
+            "x-source-layout": [
+              {
+                "kind": "table",
+                "key": "immunization_table",
+                "title": "Immunization and Vitamin A Supplementation",
+                "columns": [
+                  {
+                    "key": "age",
+                    "label": "Age",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "vaccine",
+                    "label": "Vaccine",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "date_given",
+                    "label": "Date Given",
+                    "value_type": "date"
+                  },
+                  {
+                    "key": "vaccine_batch_no",
+                    "label": "Batch Number: V (Vaccine Batch Number)",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "diluent_batch_no",
+                    "label": "Batch Number: D (Diluent Batch Number)",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "place_given",
+                    "label": "Place Given",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "name_signature",
+                    "label": "Name & Signature",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "next_visit_date",
+                    "label": "Date of Next Visit",
+                    "value_type": "date"
+                  }
+                ],
+                "repeatable": false,
+                "printed_rows": [
+                  {
+                    "age": "At Birth",
+                    "vaccine": "BCG",
+                    "has_printed_diluent_field": true
+                  },
+                  {
+                    "age": "At Birth",
+                    "vaccine": "OPV 0",
+                    "has_printed_diluent_field": false
+                  },
+                  {
+                    "age": "At Birth",
+                    "vaccine": "Hepatitis B",
+                    "has_printed_diluent_field": false
+                  },
+                  {
+                    "age": "6 Weeks",
+                    "vaccine": "OPV 1",
+                    "has_printed_diluent_field": false
+                  },
+                  {
+                    "age": "6 Weeks",
+                    "vaccine": "DPT/ Hep B/ Hib 1",
+                    "has_printed_diluent_field": false
+                  },
+                  {
+                    "age": "6 Weeks",
+                    "vaccine": "Pneumococcal 1",
+                    "has_printed_diluent_field": false
+                  },
+                  {
+                    "age": "6 Weeks",
+                    "vaccine": "Rotavirus 1",
+                    "has_printed_diluent_field": false
+                  },
+                  {
+                    "age": "10 Weeks",
+                    "vaccine": "OPV 2",
+                    "has_printed_diluent_field": false
+                  },
+                  {
+                    "age": "10 Weeks",
+                    "vaccine": "DPT/ Hep B/ Hib 2",
+                    "has_printed_diluent_field": false
+                  },
+                  {
+                    "age": "10 Weeks",
+                    "vaccine": "Pneumococcal 2",
+                    "has_printed_diluent_field": false
+                  },
+                  {
+                    "age": "10 Weeks",
+                    "vaccine": "Rotavirus 2",
+                    "has_printed_diluent_field": false
+                  },
+                  {
+                    "age": "14 Weeks",
+                    "vaccine": "OPV 3",
+                    "has_printed_diluent_field": false
+                  },
+                  {
+                    "age": "14 Weeks",
+                    "vaccine": "DPT/ Hep B/ Hib 3",
+                    "has_printed_diluent_field": false
+                  },
+                  {
+                    "age": "14 Weeks",
+                    "vaccine": "Pneumococcal 3",
+                    "has_printed_diluent_field": false
+                  },
+                  {
+                    "age": "14 Weeks",
+                    "vaccine": "IPV",
+                    "has_printed_diluent_field": false
+                  },
+                  {
+                    "age": "9 Months",
+                    "vaccine": "Measles-Rubella 1",
+                    "has_printed_diluent_field": true
+                  },
+                  {
+                    "age": "9 Months",
+                    "vaccine": "Yellow Fever",
+                    "has_printed_diluent_field": true
+                  },
+                  {
+                    "age": "18 Months",
+                    "vaccine": "Measles-Rubella 2",
+                    "has_printed_diluent_field": true
+                  },
+                  {
+                    "age": "18 Months",
+                    "vaccine": "Meningitis A",
+                    "has_printed_diluent_field": true
+                  },
+                  {
+                    "age": "18 Months",
+                    "vaccine": "LLIN",
+                    "has_printed_diluent_field": false
+                  }
+                ]
+              },
+              {
+                "kind": "printed_note",
+                "text": "DPT; Diphtheria, Pertussis, and Tetanus / Hib; Haemophilus Influenza b / IPV; Inactivated Polio Vaccine"
+              },
+              {
+                "kind": "printed_note",
+                "text": "V; Vaccine Batch Number / D; Diluent Batch Number"
+              }
+            ]
+          }
+        },
+        "x-pdf-page": 12,
+        "x-printed-page": 53,
+        "x-section-order": [
+          "immunization_records"
+        ],
+        "x-source-page-image": "source_pages/Child_Health_pdf_12_printed_53.jpg"
+      },
+      "page_54": {
+        "type": "object",
+        "title": "Other Vaccines, Vitamin A Supplementation and Deworming",
+        "additionalProperties": false,
+        "properties": {
+          "other_vaccines": {
+            "type": "object",
+            "title": "Other Vaccines",
+            "additionalProperties": false,
+            "properties": {
+              "other_vaccines": {
+                "type": "array",
+                "title": "Other Vaccines",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "age": {
+                      "title": "Age",
+                      "x-source-label": "Age",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "vaccine": {
+                      "title": "Vaccine",
+                      "x-source-label": "Vaccine",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "date_given": {
+                      "title": "Date Given",
+                      "x-source-label": "Date Given",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "x-input-format": "Date (printed slash-separated entry)"
+                    },
+                    "vaccine_batch_no": {
+                      "title": "Batch Number: V",
+                      "x-source-label": "Batch Number: V",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "diluent_batch_no": {
+                      "title": "Batch Number: D",
+                      "x-source-label": "Batch Number: D",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "place_given": {
+                      "title": "Place Given",
+                      "x-source-label": "Place Given",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "name_signature": {
+                      "title": "Name & Signature",
+                      "x-source-label": "Name & Signature",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "x-printed-column-order": [
+                  "age",
+                  "vaccine",
+                  "date_given",
+                  "vaccine_batch_no",
+                  "diluent_batch_no",
+                  "place_given",
+                  "name_signature"
+                ],
+                "x-printed-column-labels": [
+                  "Age",
+                  "Vaccine",
+                  "Date Given",
+                  "Batch Number: V",
+                  "Batch Number: D",
+                  "Place Given",
+                  "Name & Signature"
+                ],
+                "x-source-repetition": false,
+                "x-printed-rows": [
+                  "Blank slot 1",
+                  "Blank slot 2",
+                  "Blank slot 3",
+                  "Blank slot 4",
+                  "Blank slot 5"
+                ],
+                "x-source-layout-note": "Five blank event columns side by side; Age/Vaccine/Date Given/V/D/Place Given/Name & Signature down the left."
+              }
+            },
+            "x-item-order": [
+              "other_vaccines"
+            ],
+            "x-source-layout": [
+              {
+                "kind": "table",
+                "key": "other_vaccines",
+                "title": "Other Vaccines",
+                "columns": [
+                  {
+                    "key": "age",
+                    "label": "Age",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "vaccine",
+                    "label": "Vaccine",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "date_given",
+                    "label": "Date Given",
+                    "value_type": "date"
+                  },
+                  {
+                    "key": "vaccine_batch_no",
+                    "label": "Batch Number: V",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "diluent_batch_no",
+                    "label": "Batch Number: D",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "place_given",
+                    "label": "Place Given",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "name_signature",
+                    "label": "Name & Signature",
+                    "value_type": "text"
+                  }
+                ],
+                "repeatable": false,
+                "printed_rows": [
+                  "Blank slot 1",
+                  "Blank slot 2",
+                  "Blank slot 3",
+                  "Blank slot 4",
+                  "Blank slot 5"
+                ],
+                "layout_note": "Five blank event columns side by side; Age/Vaccine/Date Given/V/D/Place Given/Name & Signature down the left."
+              }
+            ]
+          },
+          "vitamin_a_supplementation": {
+            "type": "object",
+            "title": "Vitamin A Supplementation",
+            "additionalProperties": false,
+            "properties": {
+              "vitamin_a_events": {
+                "type": "array",
+                "title": "Vitamin A Supplementation",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "age": {
+                      "title": "Age",
+                      "x-source-label": "Age",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "supplementation_code": {
+                      "title": "VA sequence",
+                      "x-source-label": "VA sequence",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "date_given": {
+                      "title": "Date Given",
+                      "x-source-label": "Date Given",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "x-input-format": "Date (printed slash-separated entry)"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "x-printed-column-order": [
+                  "age",
+                  "supplementation_code",
+                  "date_given"
+                ],
+                "x-printed-column-labels": [
+                  "Age",
+                  "VA sequence",
+                  "Date Given"
+                ],
+                "x-source-repetition": false,
+                "x-printed-rows": [
+                  {
+                    "age": "6 Months",
+                    "code": "VA1"
+                  },
+                  {
+                    "age": "1 Year",
+                    "code": "VA2"
+                  },
+                  {
+                    "age": "1 Year 6 Months",
+                    "code": "VA3"
+                  },
+                  {
+                    "age": "2 Years",
+                    "code": "VA4"
+                  },
+                  {
+                    "age": "2 Years 6 Months",
+                    "code": "VA5"
+                  },
+                  {
+                    "age": "3 Years",
+                    "code": "VA6"
+                  },
+                  {
+                    "age": "3 Years 6 Months",
+                    "code": "VA7"
+                  },
+                  {
+                    "age": "4 Years",
+                    "code": "VA8"
+                  },
+                  {
+                    "age": "4 Years 6 Months",
+                    "code": "VA9"
+                  },
+                  {
+                    "age": "5 Years",
+                    "code": "VA10"
+                  }
+                ],
+                "x-source-layout-note": "First five intervals on first age row and VA6–VA10 on second row; dates entered below each printed age."
+              }
+            },
+            "x-item-order": [
+              "vitamin_a_events"
+            ],
+            "x-source-layout": [
+              {
+                "kind": "table",
+                "key": "vitamin_a_events",
+                "title": "Vitamin A Supplementation",
+                "columns": [
+                  {
+                    "key": "age",
+                    "label": "Age",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "supplementation_code",
+                    "label": "VA sequence",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "date_given",
+                    "label": "Date Given",
+                    "value_type": "date"
+                  }
+                ],
+                "repeatable": false,
+                "printed_rows": [
+                  {
+                    "age": "6 Months",
+                    "code": "VA1"
+                  },
+                  {
+                    "age": "1 Year",
+                    "code": "VA2"
+                  },
+                  {
+                    "age": "1 Year 6 Months",
+                    "code": "VA3"
+                  },
+                  {
+                    "age": "2 Years",
+                    "code": "VA4"
+                  },
+                  {
+                    "age": "2 Years 6 Months",
+                    "code": "VA5"
+                  },
+                  {
+                    "age": "3 Years",
+                    "code": "VA6"
+                  },
+                  {
+                    "age": "3 Years 6 Months",
+                    "code": "VA7"
+                  },
+                  {
+                    "age": "4 Years",
+                    "code": "VA8"
+                  },
+                  {
+                    "age": "4 Years 6 Months",
+                    "code": "VA9"
+                  },
+                  {
+                    "age": "5 Years",
+                    "code": "VA10"
+                  }
+                ],
+                "layout_note": "First five intervals on first age row and VA6–VA10 on second row; dates entered below each printed age."
+              }
+            ]
+          },
+          "deworming": {
+            "type": "object",
+            "title": "Deworming",
+            "additionalProperties": false,
+            "properties": {
+              "deworming_events": {
+                "type": "array",
+                "title": "Deworming",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "age": {
+                      "title": "Age",
+                      "x-source-label": "Age",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "date_given": {
+                      "title": "Date Given",
+                      "x-source-label": "Date Given",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "x-input-format": "Date (printed slash-separated entry)"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "x-printed-column-order": [
+                  "age",
+                  "date_given"
+                ],
+                "x-printed-column-labels": [
+                  "Age",
+                  "Date Given"
+                ],
+                "x-source-repetition": false,
+                "x-printed-rows": [
+                  "2 Years",
+                  "2 Years 6 Months",
+                  "3 Years",
+                  "3 Years 6 Months",
+                  "4 Years",
+                  "4 Years 6 Months",
+                  "5 Years"
+                ]
+              }
+            },
+            "x-item-order": [
+              "printed_note",
+              "deworming_events"
+            ],
+            "x-source-layout": [
+              {
+                "kind": "printed_note",
+                "text": "Deworming: Give after 2 Years"
+              },
+              {
+                "kind": "table",
+                "key": "deworming_events",
+                "title": "Deworming",
+                "columns": [
+                  {
+                    "key": "age",
+                    "label": "Age",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "date_given",
+                    "label": "Date Given",
+                    "value_type": "date"
+                  }
+                ],
+                "repeatable": false,
+                "printed_rows": [
+                  "2 Years",
+                  "2 Years 6 Months",
+                  "3 Years",
+                  "3 Years 6 Months",
+                  "4 Years",
+                  "4 Years 6 Months",
+                  "5 Years"
+                ]
+              }
+            ]
+          }
+        },
+        "x-pdf-page": 13,
+        "x-printed-page": 54,
+        "x-section-order": [
+          "other_vaccines",
+          "vitamin_a_supplementation",
+          "deworming"
+        ],
+        "x-source-page-image": "source_pages/Child_Health_pdf_13_printed_54.jpg"
+      },
+      "page_55": {
+        "type": "object",
+        "title": "Baby and Child Health Records – Progress Notes for Child",
+        "additionalProperties": false,
+        "properties": {
+          "child_progress_notes": {
+            "type": "object",
+            "title": "Baby and Child Health Records / Progress Notes for Child",
+            "additionalProperties": false,
+            "properties": {
+              "progress_notes": {
+                "title": "Progress Notes for Child",
+                "x-source-label": "Progress Notes for Child",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Full ruled free-text progress note page.",
+                "x-input-format": "Ruled free-text writing area"
+              }
+            },
+            "x-item-order": [
+              "progress_notes"
+            ],
+            "x-source-layout": [
+              {
+                "kind": "field",
+                "key": "progress_notes",
+                "label": "Progress Notes for Child",
+                "value_type": "multiline",
+                "note": "Full ruled free-text progress note page."
+              }
+            ]
+          }
+        },
+        "x-pdf-page": 14,
+        "x-printed-page": 55,
+        "x-section-order": [
+          "child_progress_notes"
+        ],
+        "x-source-page-image": "source_pages/Child_Health_pdf_14_printed_55.jpg"
+      }
+    },
+    "x-source-pdf": "Child Health.pdf",
+    "x-printed-pages-in-order": [
+      29,
+      30,
+      37,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55
+    ]
+  }
+}

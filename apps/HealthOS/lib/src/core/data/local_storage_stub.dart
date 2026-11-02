@@ -1,0 +1,8 @@
+String? getWebLocationHref() => null;
+
+String? getWebStorageItem(String key) => null;
+
+void setWebStorageItem(String key, String value) {}
+
+void removeWebStorageItem(String key) {}
+

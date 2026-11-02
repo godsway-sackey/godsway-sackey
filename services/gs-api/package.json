@@ -1,0 +1,23 @@
+{
+  "name": "gs-api",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Shared authenticated Cloudflare Worker backend for Godsway Sackey standalone PWAs (gs-church, gs-store, gs-qualicode, gs-extract, gs-emr, gs-wealth) and owner-only gs-console.",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "build:test": "tsc -p tsconfig.json",
+    "test": "npm run build:test && node --test test/*.test.mjs",
+    "db:local": "wrangler d1 migrations apply gs-core --local",
+    "db:remote": "wrangler d1 migrations apply gs-core --remote",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "jose": "^6.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0",
+    "wrangler": "^4.0.0"
+  }
+}
+

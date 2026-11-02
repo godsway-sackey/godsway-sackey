@@ -1,0 +1,29 @@
+name: healthos_owner_console
+description: Godsway Sackey Universal App Management, Licensing & CRM Console (GS Console).
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  gs_brand:
+    path: ../../packages/gs_brand
+  gs_ui:
+    path: ../../packages/gs_ui
+  gs_admin:
+    path: ../../packages/gs_admin
+  http: ^1.2.0
+  web: ^1.1.1
+  intl: ^0.19.0
+  uuid: ^4.6.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true

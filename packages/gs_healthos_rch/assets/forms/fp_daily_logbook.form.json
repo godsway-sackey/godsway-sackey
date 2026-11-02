@@ -1,0 +1,355 @@
+{
+  "schemaVersion": "1.0.0",
+  "formId": "ghs-fp-daily-logbook",
+  "title": "Family Planning Daily Log Book",
+  "artifactClass": "LOGBOOK",
+  "recordUnit": "one client contact per row",
+  "header": [
+    {
+      "key": "facilityName",
+      "label": "Facility Name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "key": "region",
+      "label": "Region",
+      "type": "string",
+      "required": true
+    },
+    {
+      "key": "district",
+      "label": "District",
+      "type": "string",
+      "required": true
+    },
+    {
+      "key": "month",
+      "label": "Month",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 12,
+      "required": true
+    },
+    {
+      "key": "year",
+      "label": "Year",
+      "type": "integer",
+      "minimum": 2000,
+      "required": true
+    },
+    {
+      "key": "bookSerialNumber",
+      "label": "Book Serial Number",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "rowFields": [
+    {
+      "key": "date",
+      "label": "Date",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "clientRegNo",
+      "label": "Client Reg. No.",
+      "type": "string",
+      "required": true
+    },
+    {
+      "key": "nhisNumber",
+      "label": "NHIS Number",
+      "type": "string",
+      "required": false
+    },
+    {
+      "key": "maleInvolvement",
+      "label": "Male Involvement",
+      "type": "boolean",
+      "required": false
+    },
+    {
+      "key": "ageYears",
+      "label": "Age",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 120,
+      "required": true
+    },
+    {
+      "key": "status",
+      "label": "Status (Tick as appropriate)",
+      "type": "multi-enum",
+      "values": [
+        "newAcceptor",
+        "continuingAcceptor",
+        "visit",
+        "counsellingOnly"
+      ],
+      "display": {
+        "newAcceptor": "New Acceptor",
+        "continuingAcceptor": "Continuing Acceptor",
+        "visit": "Visit",
+        "counsellingOnly": "Counselling Only"
+      }
+    },
+    {
+      "key": "commoditiesGiven",
+      "label": "Indicate the quantity given to client per commodity where applicable",
+      "type": "object",
+      "fields": [
+        {
+          "key": "microgynon",
+          "group": "Oral Pill",
+          "label": "Microgynon",
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "key": "microlut",
+          "group": "Oral Pill",
+          "label": "Microlut",
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "key": "maleCondom",
+          "group": "Condom",
+          "label": "Male Condom",
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "key": "femaleCondom",
+          "group": "Condom",
+          "label": "Female Condom",
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "key": "depoProvera",
+          "group": "Injectable",
+          "label": "Depo Provera",
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "key": "dmpaScProviderAdministered",
+          "group": "Injectable",
+          "label": "DMPA-SC (Provider Administered)",
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "key": "dmpaScSelfInjection",
+          "group": "Injectable",
+          "label": "DMPA-SC (Self-Injection)",
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "key": "norigynon",
+          "group": "Injectable",
+          "label": "Norigynon",
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "key": "jadelle",
+          "group": "Implants",
+          "label": "Jadelle (J)",
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "key": "sinoImplant",
+          "group": "Implants",
+          "label": "Sino-implant (S)",
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "key": "implanonNxt",
+          "group": "Implants",
+          "label": "Implanon NXT (I)",
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "key": "implantRemoval",
+          "group": "Implants",
+          "label": "Removal (indicate method)",
+          "type": "object",
+          "fields": [
+            {
+              "key": "quantity",
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "key": "method",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "key": "copperT",
+          "group": "IUD",
+          "label": "Copper T (C)",
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "key": "lngIus",
+          "group": "IUD",
+          "label": "LNG-IUS (L)",
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "key": "iudRemoval",
+          "group": "IUD",
+          "label": "Removal (indicate method)",
+          "type": "object",
+          "fields": [
+            {
+              "key": "quantity",
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "key": "method",
+              "type": "string"
+            }
+          ]
+        },
+        {
+          "key": "emergencyContraceptivePill",
+          "group": "Emergency Contraception",
+          "label": "Emergency Contraceptive Pill",
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "key": "ecMicrolut",
+          "group": "Emergency Contraception",
+          "label": "Microlut",
+          "type": "integer",
+          "minimum": 0,
+          "sourceNote": "Visible as a separate column under/adjacent to the emergency contraception group in the supplied logbook photograph."
+        },
+        {
+          "key": "ecMicrogynon",
+          "group": "Emergency Contraception",
+          "label": "Microgynon",
+          "type": "integer",
+          "minimum": 0,
+          "sourceNote": "Visible as a separate column under/adjacent to the emergency contraception group in the supplied logbook photograph."
+        }
+      ]
+    },
+    {
+      "key": "servicesProvided",
+      "label": "Tick the appropriate service provided",
+      "type": "object",
+      "fields": [
+        {
+          "key": "iudService",
+          "label": "IUD",
+          "type": "boolean"
+        },
+        {
+          "key": "lactationalAmenorrhoea",
+          "group": "Natural Methods",
+          "label": "Lactational Amenorrhoea (LAM)",
+          "type": "boolean"
+        },
+        {
+          "key": "cycleBeads",
+          "group": "Natural Methods",
+          "label": "Cycle Beads",
+          "type": "boolean"
+        },
+        {
+          "key": "otherNaturalFamilyPlanning",
+          "group": "Natural Methods",
+          "label": "Other Natural Family Planning",
+          "type": "boolean"
+        },
+        {
+          "key": "bilateralTubalLigation",
+          "group": "Sterilisation",
+          "label": "Bilateral Tubal Ligation (BTL)",
+          "type": "boolean"
+        },
+        {
+          "key": "cesareanSectionWithBtl",
+          "group": "Sterilisation",
+          "label": "Cesarean Section with BTL",
+          "type": "boolean"
+        },
+        {
+          "key": "vasectomy",
+          "group": "Sterilisation",
+          "label": "Vasectomy",
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "key": "review",
+      "label": "Review",
+      "type": "string",
+      "required": false
+    },
+    {
+      "key": "remarks",
+      "label": "Remarks",
+      "type": "string",
+      "required": false
+    },
+    {
+      "key": "providerInitials",
+      "label": "Provider's Initials",
+      "type": "string",
+      "required": true
+    }
+  ],
+  "continuationNotesPage": {
+    "sourceNote": "The open-logbook photograph shows a separate continuation/notes page.",
+    "fields": [
+      {
+        "key": "date",
+        "label": "Date",
+        "type": "date"
+      },
+      {
+        "key": "clientId",
+        "label": "Client Id",
+        "type": "string"
+      },
+      {
+        "key": "nhisNumber",
+        "label": "NHIS Number",
+        "type": "string"
+      },
+      {
+        "key": "method",
+        "label": "Method",
+        "type": "string"
+      },
+      {
+        "key": "remarksComments",
+        "label": "Remarks / Comments",
+        "type": "string"
+      },
+      {
+        "key": "providerInitials",
+        "label": "Provider's Initials",
+        "type": "string"
+      }
+    ]
+  }
+}

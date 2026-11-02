@@ -1,0 +1,76 @@
+name: health_centre_app
+description: HealthOS EMR for CHPS compounds, clinics, and health centres.
+version: 1.0.41+41
+publish_to: none
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  # Facility registration and module administration are embedded into this
+  # one HealthOS runtime; this package is not independently deployed.
+  gs_brand:
+    path: ../../packages/gs_brand
+  gs_ui:
+    path: ../../packages/gs_ui
+  gs_admin:
+    path: ../../packages/gs_admin
+  gs_mpi:
+    path: ../../packages/gs_mpi
+  gs_healthos_client_portal:
+    path: ../../packages/gs_healthos_client_portal
+  gs_healthos_core:
+    path: ../../packages/gs_healthos_core
+  gs_healthos_rch:
+    path: ../../packages/gs_healthos_rch
+  gs_healthos_onboarding:
+    path: ../../packages/gs_healthos_onboarding
+  gs_healthos_hts:
+    path: ../../packages/gs_healthos_hts
+  gs_healthos_health_promotion:
+    path: ../../packages/gs_healthos_health_promotion
+  gs_reporting_engine:
+    path: ../../packages/gs_reporting_engine
+  gs_healthos_ui:
+    path: ../../packages/gs_healthos_ui
+  gs_patient_identity:
+    path: ../../packages/gs_patient_identity
+  gs_domain_common:
+    path: ../../packages/gs_domain_common
+  gs_country_profiles:
+    path: ../../packages/gs_country_profiles
+  gs_facility_domain:
+    path: ../../packages/gs_facility_domain
+  gs_screening_domain:
+    path: ../../packages/gs_screening_domain
+  shared_preferences: ^2.3.2
+  # Native Android/Windows clients keep the existing HealthCentreLocalStore
+  # keys in an on-device SQLite file. The browser continues to use localStorage.
+  path_provider: ^2.1.5
+  sqlite3: ^2.9.4
+  sqlite3_flutter_libs: ^0.5.42
+  crypto: ^3.0.6
+  pointycastle: ^4.0.0
+  meta: ^1.15.0
+  web: ^1.1.1
+  http: ^1.2.0
+  flutter_web_auth_2: ^5.1.0
+  qr_flutter: ^4.1.0
+  url_launcher: ^6.3.0
+  pdf: ^3.11.1
+  printing: ^5.13.4
+  screenshot: ^3.0.0
+  share_plus: ^10.1.4
+  file_selector: ^1.0.3
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/ghana-isco08.search-index.json
+    - assets/maternal_record_book/gh.mch.anc.v1.form.json
+    - assets/maternal_record_book/gh.mch.delivery.v1.form.json
+    - assets/maternal_record_book/gh.mch.pnc_mother.v1.form.json
+    - assets/maternal_record_book/gh.mch.child_health.v1.form.json
+

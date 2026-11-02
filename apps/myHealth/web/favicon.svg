@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-label="myHealth App Icon">
+  <rect width="1024" height="1024" rx="220" fill="#FF4B00"/>
+  <g transform="translate(170 140) scale(4.8)">
+    
+<g fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="31" cy="18" r="3.5" fill="#FFFFFF" stroke="none"/>
+  <circle cx="59" cy="18" r="3.5" fill="#FFFFFF" stroke="none"/>
+  <path d="M31 23 C26 23 23 27 23 32 V43 C23 56 33 66 45 66 C57 66 67 56 67 43 V32 C67 27 64 23 59 23"/>
+  <path d="M45 66 V82 C45 96 56 107 70 107 C84 107 95 96 95 82 V70"/>
+  <circle cx="95" cy="62" r="8"/>
+</g>
+<path d="M64 76 H72 V83 H79 V91 H72 V98 H64 V91 H57 V83 H64 Z" fill="#FFFFFF"/>
+
+  </g>
+  
+<g transform="translate(670, 670)">
+  <circle cx="120" cy="120" r="145" fill="#2E2E2E" stroke="#FFFFFF" stroke-width="10"/>
+  <path d="M120 178 C76 142 54 110 54 86 C54 64 71 52 92 52 C106 52 117 60 120 68 C123 60 134 52 148 52 C169 52 186 64 186 86 C186 110 164 142 120 178 Z" fill="#FF4B00"/>
+  <!-- White ECG Pulse line -->
+  <path d="M82 102 H104 L112 85 L123 118 L131 97 L138 102 H158" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+
+</svg>

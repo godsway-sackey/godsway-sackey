@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "$id": "https://healthos.local/schemas/monthly-health-promotion-projection.v1.json",
+  "title": "Monthly Health Worker Reporting Form",
+  "properties": {
+    "facilityId": {
+      "type": "string"
+    },
+    "reportingMonth": {
+      "type": "string",
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+    },
+    "sourceFormVersion": {
+      "type": "string"
+    },
+    "facilitySnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "facilityName": {
+          "type": "string"
+        },
+        "region": {
+          "type": "string"
+        },
+        "district": {
+          "type": "string"
+        },
+        "subdistrict": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "facilityName",
+        "region",
+        "district",
+        "subdistrict"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "needs_review",
+        "approved"
+      ]
+    },
+    "topicRows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "indicatorId": {
+            "type": "string"
+          },
+          "value": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "calculated",
+              "confirmed_zero",
+              "missing",
+              "not_applicable",
+              "unverified_rule"
+            ]
+          },
+          "sourceEventIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true,
+            "minItems": 1
+          },
+          "explanation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "indicatorId",
+          "state",
+          "sourceEventIds"
+        ]
+      }
+    },
+    "summaryRows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "indicatorId": {
+            "type": "string"
+          },
+          "value": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "calculated",
+              "confirmed_zero",
+              "missing",
+              "not_applicable",
+              "unverified_rule"
+            ]
+          },
+          "sourceEventIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true,
+            "minItems": 1
+          },
+          "explanation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "indicatorId",
+          "state",
+          "sourceEventIds"
+        ]
+      }
+    },
+    "generatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "approvedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "approvedByWorkerId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "facilityId",
+    "reportingMonth",
+    "sourceFormVersion",
+    "facilitySnapshot",
+    "status",
+    "topicRows",
+    "summaryRows"
+  ],
+  "description": "Projection from approved source events, not a second manually captured monthly return.",
+  "type": "object"
+}

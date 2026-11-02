@@ -1,0 +1,16 @@
+name: gs_healthos_core
+description: Reusable HealthOS clinical contracts for CHPS, Health Centre and myHealth adapters.
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+dependencies:
+  crypto: ^3.0.6
+  http: ^1.2.0
+  gs_domain_common:
+    path: ../gs_domain_common
+  gs_patient_identity:
+    path: ../gs_patient_identity
+
+dev_dependencies:
+  test: ^1.25.0

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "1.0.0",
+  "recordType": "maternal_delivery_event",
+  "deliveryEventId": "demo-delivery-001",
+  "facilityId": "demo-hc-001",
+  "patientId": "demo-mother-001",
+  "pregnancyId": "demo-pregnancy-001",
+  "recordedByWorkerId": "demo-midwife-001",
+  "status": "completed",
+  "recordedAt": "2026-10-10T14:45:00Z",
+  "birthDate": "2026-10-10",
+  "deliveryDateTime": "2026-10-10T14:30:00Z",
+  "deliveryServiceSource": "at_reporting_facility",
+  "siteOfDelivery": "government_hc_hp",
+  "deliveryMethod": "normal_vaginal",
+  "facilityCapabilityAuthorisationId": "demo-effective-cap-001",
+  "clinicalStaffAuthorisationId": "demo-staff-auth-001",
+  "parityBeforeDelivery": 0,
+  "gravidaAtDelivery": 1,
+  "maternalOutcome": "alive",
+  "newborns": [
+    {
+      "birthEventId": "demo-newborn-birth-001",
+      "birthOrder": 1,
+      "sex": "female",
+      "outcome": "live_birth",
+      "birthWeightGrams": 3100,
+      "breastfeedingWithin30Minutes": "yes",
+      "eyeProphylaxisGiven": "unknown",
+      "cordCareAgent": "unknown",
+      "exclusiveBreastfeedingAtDischarge": "unknown"
+    }
+  ]
+}

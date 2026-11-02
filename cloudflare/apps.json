@@ -1,0 +1,73 @@
+{
+  "$comment": "Single source of truth for PWA deployment. One Cloudflare Pages project per app (static requests on Pages are free and unlimited; no Worker invocations). Used by scripts/deploy_apps.py.",
+  "account_id": "930640a26589ff959255c8fa0d26586f",
+  "zone": "godsway-sackey.org",
+  "production_branch": "main",
+  "apps": [
+    {
+      "id": "church",
+      "name": "Church",
+      "project": "gs-church",
+      "path": "apps/church",
+      "domain": "church.godsway-sackey.org",
+      "visibility": "public",
+      "release": "production"
+    },
+    {
+      "id": "store",
+      "name": "Store",
+      "project": "gs-store",
+      "path": "apps/store",
+      "domain": "store.godsway-sackey.org",
+      "visibility": "public",
+      "release": "preview"
+    },
+    {
+      "id": "qualicode",
+      "name": "QualiCode",
+      "project": "gs-qualicode",
+      "path": "apps/qualicode",
+      "domain": "qualicode.godsway-sackey.org",
+      "visibility": "public",
+      "release": "preview"
+    },
+    {
+      "id": "extract",
+      "name": "Extract",
+      "project": "gs-extract",
+      "path": "apps/extract",
+      "domain": "extract.godsway-sackey.org",
+      "visibility": "public",
+      "release": "preview"
+    },
+    {
+      "id": "emr",
+      "name": "EMR",
+      "project": "gs-emr",
+      "path": "apps/emr",
+      "domain": "emr.godsway-sackey.org",
+      "visibility": "public",
+      "release": "preview"
+    },
+    {
+      "id": "wealth",
+      "name": "Wealth",
+      "project": "gs-wealth",
+      "path": "apps/wealth",
+      "domain": "wealth.godsway-sackey.org",
+      "visibility": "public",
+      "release": "preview"
+    },
+    {
+      "id": "console",
+      "name": "GS Console",
+      "project": "gs-console",
+      "path": "apps/gs-console",
+      "domain": "console.godsway-sackey.org",
+      "visibility": "owner-only",
+      "release": "blocked",
+      "blocked_reason": "Requires Cloudflare Access (owner email only) and the gs-api owner endpoints before first deploy. See docs/DEPLOYMENT.md."
+    }
+  ]
+}
+

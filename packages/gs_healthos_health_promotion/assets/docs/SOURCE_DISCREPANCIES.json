@@ -1,0 +1,60 @@
+{
+  "issues": [
+    {
+      "severity": "blocking_reporting_mapping",
+      "item": "CD06/CD07",
+      "register": "CD06 STIs; CD07 Other Communicable Diseases",
+      "monthly": "CD06 Other Communicable Diseases",
+      "decision": "preserve original code and label; do not auto map without official crosswalk"
+    },
+    {
+      "severity": "blocking_reporting_mapping",
+      "item": "NT04/NT05/NT06",
+      "register": "NT04 Diet; NT05 Exercise; NT06 Supplementation",
+      "monthly": "NT04 Supplementation; NT05 Diet; NT06 Exercise",
+      "decision": "retain register and report vocabularies separately until approved mapping"
+    },
+    {
+      "severity": "blocking_reporting_mapping",
+      "item": "GHxx/OTxx",
+      "register": "GH01–GH07 General Health",
+      "monthly": "OT01–OT07 Other Health Topics",
+      "decision": "review each label and map by verified source"
+    },
+    {
+      "severity": "blocking_reporting_mapping",
+      "item": "PE06/PE07",
+      "register": "PE06 Other Personal Hygiene",
+      "monthly": "PE06 Occupational Health; PE07 Other Personal & Environmental Health",
+      "decision": "do not overwrite taxonomy"
+    },
+    {
+      "severity": "reporting_definitions",
+      "item": "Age 0-4",
+      "register": "age segmentation begins at 5-9",
+      "monthly": "report bands begin at 5-9",
+      "decision": "preserve child 0–4 attendees separately; ask GHS if included in other row or excluded"
+    },
+    {
+      "severity": "reporting_definitions",
+      "item": "Two topics one physical session",
+      "register": "one session row has code/health topic",
+      "monthly": "each topic has a session count",
+      "decision": "confirm whether one multi-topic session counts once per topic or solely primary topic; preserve session/topic join"
+    },
+    {
+      "severity": "reporting_definitions",
+      "item": "Special audience overlaps",
+      "register": "pregnancy, nursing, disability, leaders, others plus age/sex",
+      "monthly": "audience by category and age/sex",
+      "decision": "do not sum category and age strata; same participant may appear in both"
+    },
+    {
+      "severity": "reporting_definitions",
+      "item": "Report page two summary",
+      "register": "channels audio vs video, materials audio and video, other",
+      "monthly": "materials prints/audio/audio-visual/models/others",
+      "decision": "define approved material rollup from source"
+    }
+  ]
+}

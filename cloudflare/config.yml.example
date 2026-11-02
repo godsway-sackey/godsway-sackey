@@ -1,0 +1,64 @@
+# ==============================================================================
+# Cloudflare Tunnel Configuration Template (cloudflared)
+# Godsway Sackey Application Gateway
+# ==============================================================================
+# Usage:
+#   1. Authenticate with your Cloudflare account:
+#        cloudflared tunnel login
+#   2. Create your tunnel:
+#        cloudflared tunnel create godsway-sackey-tunnel
+#   3. Copy your credentials file path and UUID into this file:
+#        tunnel: <TUNNEL_UUID>
+#        credentials-file: ~/.cloudflared/<TUNNEL_UUID>.json
+#   4. Run the tunnel:
+#        cloudflared tunnel --config cloudflare/config.yml run
+# ==============================================================================
+
+tunnel: YOUR_TUNNEL_UUID_HERE
+credentials-file: /Users/YOUR_USER/.cloudflared/YOUR_TUNNEL_UUID_HERE.json
+
+ingress:
+  # 1. Main Professional Website & Showcase
+  - hostname: godsway-sackey.org
+    service: http://localhost:8080/
+    originRequest:
+      connectTimeout: 10s
+
+  # 2. Church (Member directory, attendance & cashbook)
+  - hostname: church.godsway-sackey.org
+    service: http://localhost:8081/
+    originRequest:
+      connectTimeout: 10s
+
+  # 3. Store (Offline cashier POS, stock audit & receipts)
+  - hostname: store.godsway-sackey.org
+    service: http://localhost:8082/
+    originRequest:
+      connectTimeout: 10s
+
+  # 4. QualiCode (Field research, qualitative data & audio notes)
+  - hostname: qualicode.godsway-sackey.org
+    service: http://localhost:8083/
+    originRequest:
+      connectTimeout: 10s
+
+  # 5. Extract (On-device document OCR & structured data extraction)
+  - hostname: extract.godsway-sackey.org
+    service: http://localhost:8084/
+    originRequest:
+      connectTimeout: 10s
+
+  # 6. EMR (Offline primary healthcare & clinical registers)
+  - hostname: emr.godsway-sackey.org
+    service: http://localhost:8085/
+    originRequest:
+      connectTimeout: 10s
+
+  # 7. Wealth (Dual-mode Daily Susu & Tier 3 Pension Planner)
+  - hostname: wealth.godsway-sackey.org
+    service: http://localhost:8086/
+    originRequest:
+      connectTimeout: 10s
+
+  # Fallback rule for unmapped traffic
+  - service: http_status:404

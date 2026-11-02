@@ -1,0 +1,1634 @@
+{
+  "schemaVersion": "1.0.0",
+  "sourceFormId": "ghs-monthly-midwives-returns-form-a",
+  "sourceFormSchemaVersion": "1.0.0",
+  "sourceFile": "monthly_midwives_returns.form.json",
+  "indicatorCount": 183,
+  "sections": [
+    {
+      "sectionId": "antenatal",
+      "originalTitle": "ANTENATAL",
+      "indicatorCount": 18,
+      "candidateSources": [
+        "anc_registration_visit1",
+        "anc_subsequent_visit",
+        "inventory_issues"
+      ],
+      "applicabilityHint": "anc_offered",
+      "clinicalSourceReviewRequired": true
+    },
+    {
+      "sectionId": "antenatal_profile",
+      "originalTitle": "ANTENATAL PROFILE",
+      "indicatorCount": 17,
+      "candidateSources": [
+        "anc_registration_visit1",
+        "hts_test_event",
+        "tb_screening_event",
+        "inventory_issues"
+      ],
+      "applicabilityHint": "anc_offered",
+      "clinicalSourceReviewRequired": true
+    },
+    {
+      "sectionId": "anaemia_registration_36_weeks",
+      "originalTitle": "Anaemia at Registration and 36 weeks",
+      "indicatorCount": 8,
+      "candidateSources": [
+        "lab_observation",
+        "anc_visit"
+      ],
+      "applicabilityHint": "anc_offered",
+      "clinicalSourceReviewRequired": true
+    },
+    {
+      "sectionId": "pmtct",
+      "originalTitle": "PMTCT",
+      "indicatorCount": 9,
+      "candidateSources": [
+        "hts_or_pmtct_confidential_event",
+        "mother_newborn_link"
+      ],
+      "applicabilityHint": "pmtct_offered",
+      "clinicalSourceReviewRequired": true
+    },
+    {
+      "sectionId": "deliveries",
+      "originalTitle": "Deliveries",
+      "indicatorCount": 18,
+      "candidateSources": [
+        "delivery_event",
+        "newborn_birth_event"
+      ],
+      "applicabilityHint": "delivery_offered_or_external_delivery_followup",
+      "clinicalSourceReviewRequired": true
+    },
+    {
+      "sectionId": "delivery_outcomes_morbidity_births",
+      "originalTitle": "Delivery Outcomes, Morbidities and Births",
+      "indicatorCount": 23,
+      "candidateSources": [
+        "delivery_event",
+        "newborn_birth_event",
+        "maternal_outcome_event"
+      ],
+      "applicabilityHint": "delivery_offered_or_external_delivery_followup",
+      "clinicalSourceReviewRequired": true
+    },
+    {
+      "sectionId": "maternal_neonatal_deaths",
+      "originalTitle": "Maternal and Neonatal Deaths",
+      "indicatorCount": 14,
+      "candidateSources": [
+        "maternal_outcome_event",
+        "newborn_followup_event"
+      ],
+      "applicabilityHint": "outcome_reporting_applicable",
+      "clinicalSourceReviewRequired": true
+    },
+    {
+      "sectionId": "type_delivery_postnatal",
+      "originalTitle": "Type of Delivery and Postnatal",
+      "indicatorCount": 17,
+      "candidateSources": [
+        "delivery_event",
+        "maternal_pnc_visit",
+        "fp_service_event",
+        "stock_issues"
+      ],
+      "applicabilityHint": "delivery_or_pnc_or_fp_applicable",
+      "clinicalSourceReviewRequired": true
+    },
+    {
+      "sectionId": "site_delivery_male_involvement",
+      "originalTitle": "Site of Delivery and Male Involvement",
+      "indicatorCount": 14,
+      "candidateSources": [
+        "delivery_event",
+        "anc_visit",
+        "pnc_visit",
+        "fp_service",
+        "cwc_visit"
+      ],
+      "applicabilityHint": "service_offered_with_events",
+      "clinicalSourceReviewRequired": true
+    },
+    {
+      "sectionId": "birth_abnormalities_newborn_complications",
+      "originalTitle": "Birth Abnormalities and Newborn Complications",
+      "indicatorCount": 15,
+      "candidateSources": [
+        "newborn_birth_event",
+        "newborn_followup_event"
+      ],
+      "applicabilityHint": "newborn_care_applicable",
+      "clinicalSourceReviewRequired": true
+    },
+    {
+      "sectionId": "referrals",
+      "originalTitle": "Referrals",
+      "indicatorCount": 12,
+      "candidateSources": [
+        "shared_healthos_referral_event"
+      ],
+      "applicabilityHint": "referral_services_enabled",
+      "clinicalSourceReviewRequired": true
+    },
+    {
+      "sectionId": "abortions",
+      "originalTitle": "Abortions",
+      "indicatorCount": 18,
+      "candidateSources": [
+        "pregnancy_loss_care_event",
+        "fp_service_event",
+        "maternal_outcome_event"
+      ],
+      "applicabilityHint": "documented_care_or_referral",
+      "clinicalSourceReviewRequired": true
+    }
+  ],
+  "capabilityFieldsFromExistingFacilityConfig": [
+    "emoncService",
+    "bloodTransfusionServices",
+    "pmtct",
+    "eidServices",
+    "conductDelivery",
+    "babyFriendlyServices"
+  ],
+  "facilityHeaderFieldsFromExistingConfig": [
+    "facilityName",
+    "district",
+    "region"
+  ],
+  "periodInputs": [
+    "month",
+    "year"
+  ],
+  "noNewFacilityProfile": "Look up the existing facility registry. Snapshot its metadata and effective-dated verified service capabilities per report period.",
+  "sourceIndicators": [
+    {
+      "indicatorKey": "antenatal.indicators.registrants",
+      "sourcePath": "sections.antenatal.indicators",
+      "originalLabel": "# Registrants",
+      "candidateSourceDomains": "anc_registration_visit1,anc_subsequent_visit,inventory_issues",
+      "capabilityApplicability": "anc_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "antenatal.indicators.attendances",
+      "sourcePath": "sections.antenatal.indicators",
+      "originalLabel": "Attendances",
+      "candidateSourceDomains": "anc_registration_visit1,anc_subsequent_visit,inventory_issues",
+      "capabilityApplicability": "anc_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "antenatal.indicators.making_4th_visit",
+      "sourcePath": "sections.antenatal.indicators",
+      "originalLabel": "Making 4th visit",
+      "candidateSourceDomains": "anc_registration_visit1,anc_subsequent_visit,inventory_issues",
+      "capabilityApplicability": "anc_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "antenatal.indicators.making_8th_visit",
+      "sourcePath": "sections.antenatal.indicators",
+      "originalLabel": "Making 8th visit",
+      "candidateSourceDomains": "anc_registration_visit1,anc_subsequent_visit,inventory_issues",
+      "capabilityApplicability": "anc_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "antenatal.indicators.td2_plus",
+      "sourcePath": "sections.antenatal.indicators",
+      "originalLabel": "TD2+",
+      "candidateSourceDomains": "anc_registration_visit1,anc_subsequent_visit,inventory_issues",
+      "capabilityApplicability": "anc_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "antenatal.indicators.mothers_below_150cm",
+      "sourcePath": "sections.antenatal.indicators",
+      "originalLabel": "Mothers below 150 cm/5 ft",
+      "candidateSourceDomains": "anc_registration_visit1,anc_subsequent_visit,inventory_issues",
+      "capabilityApplicability": "anc_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "antenatal.indicators.pregnant_women_seen_36_weeks",
+      "sourcePath": "sections.antenatal.indicators",
+      "originalLabel": "# Pregnant women seen at 36 weeks",
+      "candidateSourceDomains": "anc_registration_visit1,anc_subsequent_visit,inventory_issues",
+      "capabilityApplicability": "anc_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "antenatal.ipt.ipt1",
+      "sourcePath": "sections.antenatal.ipt",
+      "originalLabel": "IPT1",
+      "candidateSourceDomains": "anc_registration_visit1,anc_subsequent_visit,inventory_issues",
+      "capabilityApplicability": "anc_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "antenatal.ipt.ipt2",
+      "sourcePath": "sections.antenatal.ipt",
+      "originalLabel": "IPT2",
+      "candidateSourceDomains": "anc_registration_visit1,anc_subsequent_visit,inventory_issues",
+      "capabilityApplicability": "anc_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "antenatal.ipt.ipt3",
+      "sourcePath": "sections.antenatal.ipt",
+      "originalLabel": "IPT3",
+      "candidateSourceDomains": "anc_registration_visit1,anc_subsequent_visit,inventory_issues",
+      "capabilityApplicability": "anc_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "antenatal.ipt.ipt4",
+      "sourcePath": "sections.antenatal.ipt",
+      "originalLabel": "IPT4",
+      "candidateSourceDomains": "anc_registration_visit1,anc_subsequent_visit,inventory_issues",
+      "capabilityApplicability": "anc_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "antenatal.ipt.ipt5",
+      "sourcePath": "sections.antenatal.ipt",
+      "originalLabel": "IPT5",
+      "candidateSourceDomains": "anc_registration_visit1,anc_subsequent_visit,inventory_issues",
+      "capabilityApplicability": "anc_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "antenatal.ipt.with_reaction",
+      "sourcePath": "sections.antenatal.ipt",
+      "originalLabel": "with reaction",
+      "candidateSourceDomains": "anc_registration_visit1,anc_subsequent_visit,inventory_issues",
+      "capabilityApplicability": "anc_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "antenatal.ifaSupplementation.ifa3",
+      "sourcePath": "sections.antenatal.ifaSupplementation",
+      "originalLabel": "IFA3",
+      "candidateSourceDomains": "anc_registration_visit1,anc_subsequent_visit,inventory_issues",
+      "capabilityApplicability": "anc_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "antenatal.ifaSupplementation.ifa6",
+      "sourcePath": "sections.antenatal.ifaSupplementation",
+      "originalLabel": "IFA6",
+      "candidateSourceDomains": "anc_registration_visit1,anc_subsequent_visit,inventory_issues",
+      "capabilityApplicability": "anc_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "antenatal.durationPregnancyAtRegistration.first_trimester",
+      "sourcePath": "sections.antenatal.durationPregnancyAtRegistration",
+      "originalLabel": "1st trimester",
+      "candidateSourceDomains": "anc_registration_visit1,anc_subsequent_visit,inventory_issues",
+      "capabilityApplicability": "anc_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "antenatal.durationPregnancyAtRegistration.second_trimester",
+      "sourcePath": "sections.antenatal.durationPregnancyAtRegistration",
+      "originalLabel": "2nd trimester",
+      "candidateSourceDomains": "anc_registration_visit1,anc_subsequent_visit,inventory_issues",
+      "capabilityApplicability": "anc_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "antenatal.durationPregnancyAtRegistration.third_trimester",
+      "sourcePath": "sections.antenatal.durationPregnancyAtRegistration",
+      "originalLabel": "3rd trimester",
+      "candidateSourceDomains": "anc_registration_visit1,anc_subsequent_visit,inventory_issues",
+      "capabilityApplicability": "anc_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "antenatal_profile.ageMotherAtRegistration.age10_14",
+      "sourcePath": "sections.antenatal_profile.ageMotherAtRegistration",
+      "originalLabel": "10–14",
+      "candidateSourceDomains": "anc_registration_visit1,hts_test_event,tb_screening_event,inventory_issues",
+      "capabilityApplicability": "anc_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "antenatal_profile.ageMotherAtRegistration.age15_19",
+      "sourcePath": "sections.antenatal_profile.ageMotherAtRegistration",
+      "originalLabel": "15–19",
+      "candidateSourceDomains": "anc_registration_visit1,hts_test_event,tb_screening_event,inventory_issues",
+      "capabilityApplicability": "anc_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "antenatal_profile.ageMotherAtRegistration.age20_24",
+      "sourcePath": "sections.antenatal_profile.ageMotherAtRegistration",
+      "originalLabel": "20–24",
+      "candidateSourceDomains": "anc_registration_visit1,hts_test_event,tb_screening_event,inventory_issues",
+      "capabilityApplicability": "anc_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "antenatal_profile.ageMotherAtRegistration.age25_29",
+      "sourcePath": "sections.antenatal_profile.ageMotherAtRegistration",
+      "originalLabel": "25–29",
+      "candidateSourceDomains": "anc_registration_visit1,hts_test_event,tb_screening_event,inventory_issues",
+      "capabilityApplicability": "anc_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "antenatal_profile.ageMotherAtRegistration.age30_34",
+      "sourcePath": "sections.antenatal_profile.ageMotherAtRegistration",
+      "originalLabel": "30–34",
+      "candidateSourceDomains": "anc_registration_visit1,hts_test_event,tb_screening_event,inventory_issues",
+      "capabilityApplicability": "anc_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "antenatal_profile.ageMotherAtRegistration.age35_plus",
+      "sourcePath": "sections.antenatal_profile.ageMotherAtRegistration",
+      "originalLabel": "≥35",
+      "candidateSourceDomains": "anc_registration_visit1,hts_test_event,tb_screening_event,inventory_issues",
+      "capabilityApplicability": "anc_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "antenatal_profile.parity.parity0",
+      "sourcePath": "sections.antenatal_profile.parity",
+      "originalLabel": "0",
+      "candidateSourceDomains": "anc_registration_visit1,hts_test_event,tb_screening_event,inventory_issues",
+      "capabilityApplicability": "anc_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "antenatal_profile.parity.parity1_2",
+      "sourcePath": "sections.antenatal_profile.parity",
+      "originalLabel": "1–2",
+      "candidateSourceDomains": "anc_registration_visit1,hts_test_event,tb_screening_event,inventory_issues",
+      "capabilityApplicability": "anc_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "antenatal_profile.parity.parity3_4",
+      "sourcePath": "sections.antenatal_profile.parity",
+      "originalLabel": "3–4",
+      "candidateSourceDomains": "anc_registration_visit1,hts_test_event,tb_screening_event,inventory_issues",
+      "capabilityApplicability": "anc_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "antenatal_profile.parity.parity5_plus",
+      "sourcePath": "sections.antenatal_profile.parity",
+      "originalLabel": "5+",
+      "candidateSourceDomains": "anc_registration_visit1,hts_test_event,tb_screening_event,inventory_issues",
+      "capabilityApplicability": "anc_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "antenatal_profile.syphilisScreening.tested",
+      "sourcePath": "sections.antenatal_profile.syphilisScreening",
+      "originalLabel": "# Tested",
+      "candidateSourceDomains": "anc_registration_visit1,hts_test_event,tb_screening_event,inventory_issues",
+      "capabilityApplicability": "anc_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "antenatal_profile.syphilisScreening.positive",
+      "sourcePath": "sections.antenatal_profile.syphilisScreening",
+      "originalLabel": "# Positive",
+      "candidateSourceDomains": "anc_registration_visit1,hts_test_event,tb_screening_event,inventory_issues",
+      "capabilityApplicability": "anc_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "antenatal_profile.syphilisScreening.treated",
+      "sourcePath": "sections.antenatal_profile.syphilisScreening",
+      "originalLabel": "# Treated",
+      "candidateSourceDomains": "anc_registration_visit1,hts_test_event,tb_screening_event,inventory_issues",
+      "capabilityApplicability": "anc_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "antenatal_profile.tbScreening.screened",
+      "sourcePath": "sections.antenatal_profile.tbScreening",
+      "originalLabel": "# Screen",
+      "candidateSourceDomains": "anc_registration_visit1,hts_test_event,tb_screening_event,inventory_issues",
+      "capabilityApplicability": "anc_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "antenatal_profile.tbScreening.positive",
+      "sourcePath": "sections.antenatal_profile.tbScreening",
+      "originalLabel": "# Positive",
+      "candidateSourceDomains": "anc_registration_visit1,hts_test_event,tb_screening_event,inventory_issues",
+      "capabilityApplicability": "anc_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "antenatal_profile.tbScreening.treated",
+      "sourcePath": "sections.antenatal_profile.tbScreening",
+      "originalLabel": "# Treated",
+      "candidateSourceDomains": "anc_registration_visit1,hts_test_event,tb_screening_event,inventory_issues",
+      "capabilityApplicability": "anc_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "antenatal_profile.itnDistributed.itn_distributed",
+      "sourcePath": "sections.antenatal_profile.itnDistributed",
+      "originalLabel": "# ITN Distributed",
+      "candidateSourceDomains": "anc_registration_visit1,hts_test_event,tb_screening_event,inventory_issues",
+      "capabilityApplicability": "anc_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "anaemia_registration_36_weeks.indicators.hb_checked_registration",
+      "sourcePath": "sections.anaemia_registration_36_weeks.indicators",
+      "originalLabel": "Hb Checked at registration",
+      "candidateSourceDomains": "lab_observation,anc_visit",
+      "capabilityApplicability": "anc_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "anaemia_registration_36_weeks.indicators.hb_less_11_registration",
+      "sourcePath": "sections.anaemia_registration_36_weeks.indicators",
+      "originalLabel": "<11gm/dl at registration",
+      "candidateSourceDomains": "lab_observation,anc_visit",
+      "capabilityApplicability": "anc_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "anaemia_registration_36_weeks.indicators.hb_less_7_registration",
+      "sourcePath": "sections.anaemia_registration_36_weeks.indicators",
+      "originalLabel": "<7 gm/dl at registration",
+      "candidateSourceDomains": "lab_observation,anc_visit",
+      "capabilityApplicability": "anc_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "anaemia_registration_36_weeks.indicators.hb_checked_36_weeks",
+      "sourcePath": "sections.anaemia_registration_36_weeks.indicators",
+      "originalLabel": "Hb Checked at 36 weeks",
+      "candidateSourceDomains": "lab_observation,anc_visit",
+      "capabilityApplicability": "anc_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "anaemia_registration_36_weeks.indicators.hb_less_11_36_weeks",
+      "sourcePath": "sections.anaemia_registration_36_weeks.indicators",
+      "originalLabel": "<11gm/dl at 36 weeks",
+      "candidateSourceDomains": "lab_observation,anc_visit",
+      "capabilityApplicability": "anc_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "anaemia_registration_36_weeks.indicators.hb_less_7_36_weeks",
+      "sourcePath": "sections.anaemia_registration_36_weeks.indicators",
+      "originalLabel": "<7 gm/dl at 36 weeks",
+      "candidateSourceDomains": "lab_observation,anc_visit",
+      "capabilityApplicability": "anc_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "anaemia_registration_36_weeks.indicators.primigravidae_hb_checked_36_weeks",
+      "sourcePath": "sections.anaemia_registration_36_weeks.indicators",
+      "originalLabel": "Primigravidae Hb checked at 36 weeks",
+      "candidateSourceDomains": "lab_observation,anc_visit",
+      "capabilityApplicability": "anc_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "anaemia_registration_36_weeks.indicators.primigravidae_hb_less_7_36_weeks",
+      "sourcePath": "sections.anaemia_registration_36_weeks.indicators",
+      "originalLabel": "Primigravidae with Hb <7 gm/dl at 36 weeks",
+      "candidateSourceDomains": "lab_observation,anc_visit",
+      "capabilityApplicability": "anc_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "pmtct.indicators.mothers_counselled_registration",
+      "sourcePath": "sections.pmtct.indicators",
+      "originalLabel": "# Mothers Counselled at Reg",
+      "candidateSourceDomains": "hts_or_pmtct_confidential_event,mother_newborn_link",
+      "capabilityApplicability": "pmtct_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "pmtct.indicators.mothers_tested_registration",
+      "sourcePath": "sections.pmtct.indicators",
+      "originalLabel": "# Mothers Tested at Reg",
+      "candidateSourceDomains": "hts_or_pmtct_confidential_event,mother_newborn_link",
+      "capabilityApplicability": "pmtct_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "pmtct.indicators.mothers_positive_registration",
+      "sourcePath": "sections.pmtct.indicators",
+      "originalLabel": "# Mothers Positive at Reg",
+      "candidateSourceDomains": "hts_or_pmtct_confidential_event,mother_newborn_link",
+      "capabilityApplicability": "pmtct_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "pmtct.indicators.mothers_on_arv",
+      "sourcePath": "sections.pmtct.indicators",
+      "originalLabel": "# Mothers on ARV",
+      "candidateSourceDomains": "hts_or_pmtct_confidential_event,mother_newborn_link",
+      "capabilityApplicability": "pmtct_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "pmtct.indicators.mothers_retested_34_weeks",
+      "sourcePath": "sections.pmtct.indicators",
+      "originalLabel": "# Mothers Retested at 34wks",
+      "candidateSourceDomains": "hts_or_pmtct_confidential_event,mother_newborn_link",
+      "capabilityApplicability": "pmtct_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "pmtct.indicators.positive_mothers_34_weeks",
+      "sourcePath": "sections.pmtct.indicators",
+      "originalLabel": "# Positive Mothers at 34wks",
+      "candidateSourceDomains": "hts_or_pmtct_confidential_event,mother_newborn_link",
+      "capabilityApplicability": "pmtct_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "pmtct.indicators.babies_on_arv",
+      "sourcePath": "sections.pmtct.indicators",
+      "originalLabel": "# Babies on ARV",
+      "candidateSourceDomains": "hts_or_pmtct_confidential_event,mother_newborn_link",
+      "capabilityApplicability": "pmtct_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "pmtct.indicators.babies_eid_6_weeks",
+      "sourcePath": "sections.pmtct.indicators",
+      "originalLabel": "# Babies EID at 6wks",
+      "candidateSourceDomains": "hts_or_pmtct_confidential_event,mother_newborn_link",
+      "capabilityApplicability": "pmtct_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "pmtct.indicators.positive_6_weeks",
+      "sourcePath": "sections.pmtct.indicators",
+      "originalLabel": "# Positive at 6wks",
+      "candidateSourceDomains": "hts_or_pmtct_confidential_event,mother_newborn_link",
+      "capabilityApplicability": "pmtct_offered",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "deliveries.ageMotherAtDelivery.age10_14",
+      "sourcePath": "sections.deliveries.ageMotherAtDelivery",
+      "originalLabel": "10–14",
+      "candidateSourceDomains": "delivery_event,newborn_birth_event",
+      "capabilityApplicability": "delivery_offered_or_external_delivery_followup",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "deliveries.ageMotherAtDelivery.age15_19",
+      "sourcePath": "sections.deliveries.ageMotherAtDelivery",
+      "originalLabel": "15–19",
+      "candidateSourceDomains": "delivery_event,newborn_birth_event",
+      "capabilityApplicability": "delivery_offered_or_external_delivery_followup",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "deliveries.ageMotherAtDelivery.age20_24",
+      "sourcePath": "sections.deliveries.ageMotherAtDelivery",
+      "originalLabel": "20–24",
+      "candidateSourceDomains": "delivery_event,newborn_birth_event",
+      "capabilityApplicability": "delivery_offered_or_external_delivery_followup",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "deliveries.ageMotherAtDelivery.age25_29",
+      "sourcePath": "sections.deliveries.ageMotherAtDelivery",
+      "originalLabel": "25–29",
+      "candidateSourceDomains": "delivery_event,newborn_birth_event",
+      "capabilityApplicability": "delivery_offered_or_external_delivery_followup",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "deliveries.ageMotherAtDelivery.age30_34",
+      "sourcePath": "sections.deliveries.ageMotherAtDelivery",
+      "originalLabel": "30–34",
+      "candidateSourceDomains": "delivery_event,newborn_birth_event",
+      "capabilityApplicability": "delivery_offered_or_external_delivery_followup",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "deliveries.ageMotherAtDelivery.age35_plus",
+      "sourcePath": "sections.deliveries.ageMotherAtDelivery",
+      "originalLabel": "≥35",
+      "candidateSourceDomains": "delivery_event,newborn_birth_event",
+      "capabilityApplicability": "delivery_offered_or_external_delivery_followup",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "deliveries.essentialNewbornCare.breastfeeding_within_30min",
+      "sourcePath": "sections.deliveries.essentialNewbornCare",
+      "originalLabel": "Breastfeeding within first 30 minutes",
+      "candidateSourceDomains": "delivery_event,newborn_birth_event",
+      "capabilityApplicability": "delivery_offered_or_external_delivery_followup",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "deliveries.essentialNewbornCare.eye_prophylaxis_at_birth",
+      "sourcePath": "sections.deliveries.essentialNewbornCare",
+      "originalLabel": "# babies receiving Chloramphenicol/Tetracycline eye drops at birth",
+      "candidateSourceDomains": "delivery_event,newborn_birth_event",
+      "capabilityApplicability": "delivery_offered_or_external_delivery_followup",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "deliveries.essentialNewbornCare.cord_care_chlorhexidine",
+      "sourcePath": "sections.deliveries.essentialNewbornCare",
+      "originalLabel": "# Babies receiving cord care with Chlorhexidine",
+      "candidateSourceDomains": "delivery_event,newborn_birth_event",
+      "capabilityApplicability": "delivery_offered_or_external_delivery_followup",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "deliveries.essentialNewbornCare.cord_care_methylated_spirit",
+      "sourcePath": "sections.deliveries.essentialNewbornCare",
+      "originalLabel": "# Babies receiving cord care with Methylated Spirit",
+      "candidateSourceDomains": "delivery_event,newborn_birth_event",
+      "capabilityApplicability": "delivery_offered_or_external_delivery_followup",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "deliveries.essentialNewbornCare.exclusive_breastfeeding_discharge",
+      "sourcePath": "sections.deliveries.essentialNewbornCare",
+      "originalLabel": "Exclusive breastfeeding at discharge",
+      "candidateSourceDomains": "delivery_event,newborn_birth_event",
+      "capabilityApplicability": "delivery_offered_or_external_delivery_followup",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "deliveries.birthWeight.below2_5kg.primipara",
+      "sourcePath": "sections.deliveries.birthWeight.below2_5kg",
+      "originalLabel": "Primipara",
+      "candidateSourceDomains": "delivery_event,newborn_birth_event",
+      "capabilityApplicability": "delivery_offered_or_external_delivery_followup",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "deliveries.birthWeight.below2_5kg.multipara",
+      "sourcePath": "sections.deliveries.birthWeight.below2_5kg",
+      "originalLabel": "Multipara",
+      "candidateSourceDomains": "delivery_event,newborn_birth_event",
+      "capabilityApplicability": "delivery_offered_or_external_delivery_followup",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "deliveries.birthWeight.below2_5kg.total",
+      "sourcePath": "sections.deliveries.birthWeight.below2_5kg",
+      "originalLabel": "Total",
+      "candidateSourceDomains": "delivery_event,newborn_birth_event",
+      "capabilityApplicability": "delivery_offered_or_external_delivery_followup",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "deliveries.birthWeight.age2_5kg_and_above.weight2_5kg_plus",
+      "sourcePath": "sections.deliveries.birthWeight.age2_5kg_and_above",
+      "originalLabel": "2.5kg and above",
+      "candidateSourceDomains": "delivery_event,newborn_birth_event",
+      "capabilityApplicability": "delivery_offered_or_external_delivery_followup",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "deliveries.primigravidaeOutcomes.live_births_male",
+      "sourcePath": "sections.deliveries.primigravidaeOutcomes",
+      "originalLabel": "Live Births to Primigravidae — Male",
+      "candidateSourceDomains": "delivery_event,newborn_birth_event",
+      "capabilityApplicability": "delivery_offered_or_external_delivery_followup",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "deliveries.primigravidaeOutcomes.live_births_female",
+      "sourcePath": "sections.deliveries.primigravidaeOutcomes",
+      "originalLabel": "Live Births to Primigravidae — Female",
+      "candidateSourceDomains": "delivery_event,newborn_birth_event",
+      "capabilityApplicability": "delivery_offered_or_external_delivery_followup",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "deliveries.primigravidaeOutcomes.still_births",
+      "sourcePath": "sections.deliveries.primigravidaeOutcomes",
+      "originalLabel": "Primigravidae Still births",
+      "candidateSourceDomains": "delivery_event,newborn_birth_event",
+      "capabilityApplicability": "delivery_offered_or_external_delivery_followup",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "delivery_outcomes_morbidity_births.outcomeOfDelivery.single_mothers",
+      "sourcePath": "sections.delivery_outcomes_morbidity_births.outcomeOfDelivery",
+      "originalLabel": "single — mothers",
+      "candidateSourceDomains": "delivery_event,newborn_birth_event,maternal_outcome_event",
+      "capabilityApplicability": "delivery_offered_or_external_delivery_followup",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "delivery_outcomes_morbidity_births.outcomeOfDelivery.single_children",
+      "sourcePath": "sections.delivery_outcomes_morbidity_births.outcomeOfDelivery",
+      "originalLabel": "single — children",
+      "candidateSourceDomains": "delivery_event,newborn_birth_event,maternal_outcome_event",
+      "capabilityApplicability": "delivery_offered_or_external_delivery_followup",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "delivery_outcomes_morbidity_births.outcomeOfDelivery.twins_mothers",
+      "sourcePath": "sections.delivery_outcomes_morbidity_births.outcomeOfDelivery",
+      "originalLabel": "twins — mothers",
+      "candidateSourceDomains": "delivery_event,newborn_birth_event,maternal_outcome_event",
+      "capabilityApplicability": "delivery_offered_or_external_delivery_followup",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "delivery_outcomes_morbidity_births.outcomeOfDelivery.twins_children",
+      "sourcePath": "sections.delivery_outcomes_morbidity_births.outcomeOfDelivery",
+      "originalLabel": "twins — children",
+      "candidateSourceDomains": "delivery_event,newborn_birth_event,maternal_outcome_event",
+      "capabilityApplicability": "delivery_offered_or_external_delivery_followup",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "delivery_outcomes_morbidity_births.outcomeOfDelivery.triplet_mothers",
+      "sourcePath": "sections.delivery_outcomes_morbidity_births.outcomeOfDelivery",
+      "originalLabel": "triplet — mothers",
+      "candidateSourceDomains": "delivery_event,newborn_birth_event,maternal_outcome_event",
+      "capabilityApplicability": "delivery_offered_or_external_delivery_followup",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "delivery_outcomes_morbidity_births.outcomeOfDelivery.triplet_children",
+      "sourcePath": "sections.delivery_outcomes_morbidity_births.outcomeOfDelivery",
+      "originalLabel": "triplet — children",
+      "candidateSourceDomains": "delivery_event,newborn_birth_event,maternal_outcome_event",
+      "capabilityApplicability": "delivery_offered_or_external_delivery_followup",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "delivery_outcomes_morbidity_births.outcomeOfDelivery.others_mothers",
+      "sourcePath": "sections.delivery_outcomes_morbidity_births.outcomeOfDelivery",
+      "originalLabel": "others — mothers",
+      "candidateSourceDomains": "delivery_event,newborn_birth_event,maternal_outcome_event",
+      "capabilityApplicability": "delivery_offered_or_external_delivery_followup",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "delivery_outcomes_morbidity_births.outcomeOfDelivery.others_children",
+      "sourcePath": "sections.delivery_outcomes_morbidity_births.outcomeOfDelivery",
+      "originalLabel": "others — children",
+      "candidateSourceDomains": "delivery_event,newborn_birth_event,maternal_outcome_event",
+      "capabilityApplicability": "delivery_offered_or_external_delivery_followup",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "delivery_outcomes_morbidity_births.outcomeOfDelivery.total_mothers",
+      "sourcePath": "sections.delivery_outcomes_morbidity_births.outcomeOfDelivery",
+      "originalLabel": "total — mothers",
+      "candidateSourceDomains": "delivery_event,newborn_birth_event,maternal_outcome_event",
+      "capabilityApplicability": "delivery_offered_or_external_delivery_followup",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "delivery_outcomes_morbidity_births.outcomeOfDelivery.total_children",
+      "sourcePath": "sections.delivery_outcomes_morbidity_births.outcomeOfDelivery",
+      "originalLabel": "total — children",
+      "candidateSourceDomains": "delivery_event,newborn_birth_event,maternal_outcome_event",
+      "capabilityApplicability": "delivery_offered_or_external_delivery_followup",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "delivery_outcomes_morbidity_births.eligibleWomenCorticosteroids.eligible_women_corticosteroids_28_34",
+      "sourcePath": "sections.delivery_outcomes_morbidity_births.eligibleWomenCorticosteroids",
+      "originalLabel": "# Eligible Women Receiving Corticosteroids at 28–34 weeks",
+      "candidateSourceDomains": "delivery_event,newborn_birth_event,maternal_outcome_event",
+      "capabilityApplicability": "delivery_offered_or_external_delivery_followup",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "delivery_outcomes_morbidity_births.morbidities.vesicoVaginalFistula.seen",
+      "sourcePath": "sections.delivery_outcomes_morbidity_births.morbidities.vesicoVaginalFistula",
+      "originalLabel": "Seen",
+      "candidateSourceDomains": "delivery_event,newborn_birth_event,maternal_outcome_event",
+      "capabilityApplicability": "delivery_offered_or_external_delivery_followup",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "delivery_outcomes_morbidity_births.morbidities.vesicoVaginalFistula.repaired",
+      "sourcePath": "sections.delivery_outcomes_morbidity_births.morbidities.vesicoVaginalFistula",
+      "originalLabel": "Repaired",
+      "candidateSourceDomains": "delivery_event,newborn_birth_event,maternal_outcome_event",
+      "capabilityApplicability": "delivery_offered_or_external_delivery_followup",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "delivery_outcomes_morbidity_births.morbidities.vesicoVaginalFistula.referred",
+      "sourcePath": "sections.delivery_outcomes_morbidity_births.morbidities.vesicoVaginalFistula",
+      "originalLabel": "Referred",
+      "candidateSourceDomains": "delivery_event,newborn_birth_event,maternal_outcome_event",
+      "capabilityApplicability": "delivery_offered_or_external_delivery_followup",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "delivery_outcomes_morbidity_births.morbidities.other.drop_foot_cases",
+      "sourcePath": "sections.delivery_outcomes_morbidity_births.morbidities.other",
+      "originalLabel": "Drop foot cases",
+      "candidateSourceDomains": "delivery_event,newborn_birth_event,maternal_outcome_event",
+      "capabilityApplicability": "delivery_offered_or_external_delivery_followup",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "delivery_outcomes_morbidity_births.morbidities.other.puerperal_psychosis",
+      "sourcePath": "sections.delivery_outcomes_morbidity_births.morbidities.other",
+      "originalLabel": "Puerperal psychosis",
+      "candidateSourceDomains": "delivery_event,newborn_birth_event,maternal_outcome_event",
+      "capabilityApplicability": "delivery_offered_or_external_delivery_followup",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "delivery_outcomes_morbidity_births.morbidities.other.endometritis",
+      "sourcePath": "sections.delivery_outcomes_morbidity_births.morbidities.other",
+      "originalLabel": "Endometritis (Infection)",
+      "candidateSourceDomains": "delivery_event,newborn_birth_event,maternal_outcome_event",
+      "capabilityApplicability": "delivery_offered_or_external_delivery_followup",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "delivery_outcomes_morbidity_births.morbidities.other.mastitis",
+      "sourcePath": "sections.delivery_outcomes_morbidity_births.morbidities.other",
+      "originalLabel": "Mastitis",
+      "candidateSourceDomains": "delivery_event,newborn_birth_event,maternal_outcome_event",
+      "capabilityApplicability": "delivery_offered_or_external_delivery_followup",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "delivery_outcomes_morbidity_births.totalBirths.live.male",
+      "sourcePath": "sections.delivery_outcomes_morbidity_births.totalBirths.live",
+      "originalLabel": "Male",
+      "candidateSourceDomains": "delivery_event,newborn_birth_event,maternal_outcome_event",
+      "capabilityApplicability": "delivery_offered_or_external_delivery_followup",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "delivery_outcomes_morbidity_births.totalBirths.live.female",
+      "sourcePath": "sections.delivery_outcomes_morbidity_births.totalBirths.live",
+      "originalLabel": "Female",
+      "candidateSourceDomains": "delivery_event,newborn_birth_event,maternal_outcome_event",
+      "capabilityApplicability": "delivery_offered_or_external_delivery_followup",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "delivery_outcomes_morbidity_births.totalBirths.still.macerated",
+      "sourcePath": "sections.delivery_outcomes_morbidity_births.totalBirths.still",
+      "originalLabel": "Macerated",
+      "candidateSourceDomains": "delivery_event,newborn_birth_event,maternal_outcome_event",
+      "capabilityApplicability": "delivery_offered_or_external_delivery_followup",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "delivery_outcomes_morbidity_births.totalBirths.still.fresh",
+      "sourcePath": "sections.delivery_outcomes_morbidity_births.totalBirths.still",
+      "originalLabel": "Fresh",
+      "candidateSourceDomains": "delivery_event,newborn_birth_event,maternal_outcome_event",
+      "capabilityApplicability": "delivery_offered_or_external_delivery_followup",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "delivery_outcomes_morbidity_births.totalBirths.still.total",
+      "sourcePath": "sections.delivery_outcomes_morbidity_births.totalBirths.still",
+      "originalLabel": "Total",
+      "candidateSourceDomains": "delivery_event,newborn_birth_event,maternal_outcome_event",
+      "capabilityApplicability": "delivery_offered_or_external_delivery_followup",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "maternal_neonatal_deaths.ageGroupMaternalDeaths.age10_14",
+      "sourcePath": "sections.maternal_neonatal_deaths.ageGroupMaternalDeaths",
+      "originalLabel": "10–14",
+      "candidateSourceDomains": "maternal_outcome_event,newborn_followup_event",
+      "capabilityApplicability": "outcome_reporting_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "maternal_neonatal_deaths.ageGroupMaternalDeaths.age15_19",
+      "sourcePath": "sections.maternal_neonatal_deaths.ageGroupMaternalDeaths",
+      "originalLabel": "15–19",
+      "candidateSourceDomains": "maternal_outcome_event,newborn_followup_event",
+      "capabilityApplicability": "outcome_reporting_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "maternal_neonatal_deaths.ageGroupMaternalDeaths.age20_24",
+      "sourcePath": "sections.maternal_neonatal_deaths.ageGroupMaternalDeaths",
+      "originalLabel": "20–24",
+      "candidateSourceDomains": "maternal_outcome_event,newborn_followup_event",
+      "capabilityApplicability": "outcome_reporting_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "maternal_neonatal_deaths.ageGroupMaternalDeaths.age25_29",
+      "sourcePath": "sections.maternal_neonatal_deaths.ageGroupMaternalDeaths",
+      "originalLabel": "25–29",
+      "candidateSourceDomains": "maternal_outcome_event,newborn_followup_event",
+      "capabilityApplicability": "outcome_reporting_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "maternal_neonatal_deaths.ageGroupMaternalDeaths.age30_34",
+      "sourcePath": "sections.maternal_neonatal_deaths.ageGroupMaternalDeaths",
+      "originalLabel": "30–34",
+      "candidateSourceDomains": "maternal_outcome_event,newborn_followup_event",
+      "capabilityApplicability": "outcome_reporting_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "maternal_neonatal_deaths.ageGroupMaternalDeaths.age35_plus",
+      "sourcePath": "sections.maternal_neonatal_deaths.ageGroupMaternalDeaths",
+      "originalLabel": "≥35",
+      "candidateSourceDomains": "maternal_outcome_event,newborn_followup_event",
+      "capabilityApplicability": "outcome_reporting_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "maternal_neonatal_deaths.indicators.total_maternal_deaths",
+      "sourcePath": "sections.maternal_neonatal_deaths.indicators",
+      "originalLabel": "Total Maternal deaths",
+      "candidateSourceDomains": "maternal_outcome_event,newborn_followup_event",
+      "capabilityApplicability": "outcome_reporting_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "maternal_neonatal_deaths.indicators.maternal_deaths_audited",
+      "sourcePath": "sections.maternal_neonatal_deaths.indicators",
+      "originalLabel": "Maternal deaths audited",
+      "candidateSourceDomains": "maternal_outcome_event,newborn_followup_event",
+      "capabilityApplicability": "outcome_reporting_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "maternal_neonatal_deaths.indicators.early_neonatal_deaths",
+      "sourcePath": "sections.maternal_neonatal_deaths.indicators",
+      "originalLabel": "Early Neonatal deaths (birth to 7 days)",
+      "candidateSourceDomains": "maternal_outcome_event,newborn_followup_event",
+      "capabilityApplicability": "outcome_reporting_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "maternal_neonatal_deaths.indicators.late_neonatal_deaths",
+      "sourcePath": "sections.maternal_neonatal_deaths.indicators",
+      "originalLabel": "Late Neonatal deaths (8 to 28 days)",
+      "candidateSourceDomains": "maternal_outcome_event,newborn_followup_event",
+      "capabilityApplicability": "outcome_reporting_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "maternal_neonatal_deaths.indicators.total_neonatal_deaths",
+      "sourcePath": "sections.maternal_neonatal_deaths.indicators",
+      "originalLabel": "Total Neonatal deaths (<1 month)",
+      "candidateSourceDomains": "maternal_outcome_event,newborn_followup_event",
+      "capabilityApplicability": "outcome_reporting_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "maternal_neonatal_deaths.indicators.post_neonatal_deaths",
+      "sourcePath": "sections.maternal_neonatal_deaths.indicators",
+      "originalLabel": "Post neonatal deaths (1–11 months)",
+      "candidateSourceDomains": "maternal_outcome_event,newborn_followup_event",
+      "capabilityApplicability": "outcome_reporting_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "maternal_neonatal_deaths.babyWeight6_10Days.below2_5kg",
+      "sourcePath": "sections.maternal_neonatal_deaths.babyWeight6_10Days",
+      "originalLabel": "<2.5 kg",
+      "candidateSourceDomains": "maternal_outcome_event,newborn_followup_event",
+      "capabilityApplicability": "outcome_reporting_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "maternal_neonatal_deaths.babyWeight6_10Days.atLeast2_5kg",
+      "sourcePath": "sections.maternal_neonatal_deaths.babyWeight6_10Days",
+      "originalLabel": "≥2.5 kg",
+      "candidateSourceDomains": "maternal_outcome_event,newborn_followup_event",
+      "capabilityApplicability": "outcome_reporting_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "type_delivery_postnatal.typeOfDelivery.normal",
+      "sourcePath": "sections.type_delivery_postnatal.typeOfDelivery",
+      "originalLabel": "Normal",
+      "candidateSourceDomains": "delivery_event,maternal_pnc_visit,fp_service_event,stock_issues",
+      "capabilityApplicability": "delivery_or_pnc_or_fp_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "type_delivery_postnatal.typeOfDelivery.c_section",
+      "sourcePath": "sections.type_delivery_postnatal.typeOfDelivery",
+      "originalLabel": "C/section",
+      "candidateSourceDomains": "delivery_event,maternal_pnc_visit,fp_service_event,stock_issues",
+      "capabilityApplicability": "delivery_or_pnc_or_fp_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "type_delivery_postnatal.typeOfDelivery.vacuum",
+      "sourcePath": "sections.type_delivery_postnatal.typeOfDelivery",
+      "originalLabel": "Vacuum",
+      "candidateSourceDomains": "delivery_event,maternal_pnc_visit,fp_service_event,stock_issues",
+      "capabilityApplicability": "delivery_or_pnc_or_fp_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "type_delivery_postnatal.typeOfDelivery.forceps",
+      "sourcePath": "sections.type_delivery_postnatal.typeOfDelivery",
+      "originalLabel": "Forceps",
+      "candidateSourceDomains": "delivery_event,maternal_pnc_visit,fp_service_event,stock_issues",
+      "capabilityApplicability": "delivery_or_pnc_or_fp_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "type_delivery_postnatal.typeOfDelivery.total",
+      "sourcePath": "sections.type_delivery_postnatal.typeOfDelivery",
+      "originalLabel": "Total",
+      "candidateSourceDomains": "delivery_event,maternal_pnc_visit,fp_service_event,stock_issues",
+      "capabilityApplicability": "delivery_or_pnc_or_fp_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "type_delivery_postnatal.postnatalRegistrants.first_pnc_day1_2",
+      "sourcePath": "sections.type_delivery_postnatal.postnatalRegistrants",
+      "originalLabel": "1st PNC on day 1 or 2",
+      "candidateSourceDomains": "delivery_event,maternal_pnc_visit,fp_service_event,stock_issues",
+      "capabilityApplicability": "delivery_or_pnc_or_fp_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "type_delivery_postnatal.postnatalRegistrants.first_pnc_day3_7",
+      "sourcePath": "sections.type_delivery_postnatal.postnatalRegistrants",
+      "originalLabel": "1st PNC on day 3–7",
+      "candidateSourceDomains": "delivery_event,maternal_pnc_visit,fp_service_event,stock_issues",
+      "capabilityApplicability": "delivery_or_pnc_or_fp_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "type_delivery_postnatal.postnatalRegistrants.first_pnc_day8_plus",
+      "sourcePath": "sections.type_delivery_postnatal.postnatalRegistrants",
+      "originalLabel": "1st PNC from day 8 and above",
+      "candidateSourceDomains": "delivery_event,maternal_pnc_visit,fp_service_event,stock_issues",
+      "capabilityApplicability": "delivery_or_pnc_or_fp_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "type_delivery_postnatal.ageGroupPostnatalRegistrants.age10_14",
+      "sourcePath": "sections.type_delivery_postnatal.ageGroupPostnatalRegistrants",
+      "originalLabel": "10–14",
+      "candidateSourceDomains": "delivery_event,maternal_pnc_visit,fp_service_event,stock_issues",
+      "capabilityApplicability": "delivery_or_pnc_or_fp_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "type_delivery_postnatal.ageGroupPostnatalRegistrants.age15_19",
+      "sourcePath": "sections.type_delivery_postnatal.ageGroupPostnatalRegistrants",
+      "originalLabel": "15–19",
+      "candidateSourceDomains": "delivery_event,maternal_pnc_visit,fp_service_event,stock_issues",
+      "capabilityApplicability": "delivery_or_pnc_or_fp_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "type_delivery_postnatal.ageGroupPostnatalRegistrants.age20_24",
+      "sourcePath": "sections.type_delivery_postnatal.ageGroupPostnatalRegistrants",
+      "originalLabel": "20–24",
+      "candidateSourceDomains": "delivery_event,maternal_pnc_visit,fp_service_event,stock_issues",
+      "capabilityApplicability": "delivery_or_pnc_or_fp_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "type_delivery_postnatal.ageGroupPostnatalRegistrants.age25_29",
+      "sourcePath": "sections.type_delivery_postnatal.ageGroupPostnatalRegistrants",
+      "originalLabel": "25–29",
+      "candidateSourceDomains": "delivery_event,maternal_pnc_visit,fp_service_event,stock_issues",
+      "capabilityApplicability": "delivery_or_pnc_or_fp_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "type_delivery_postnatal.ageGroupPostnatalRegistrants.age30_34",
+      "sourcePath": "sections.type_delivery_postnatal.ageGroupPostnatalRegistrants",
+      "originalLabel": "30–34",
+      "candidateSourceDomains": "delivery_event,maternal_pnc_visit,fp_service_event,stock_issues",
+      "capabilityApplicability": "delivery_or_pnc_or_fp_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "type_delivery_postnatal.ageGroupPostnatalRegistrants.age35_plus",
+      "sourcePath": "sections.type_delivery_postnatal.ageGroupPostnatalRegistrants",
+      "originalLabel": "≥35",
+      "candidateSourceDomains": "delivery_event,maternal_pnc_visit,fp_service_event,stock_issues",
+      "capabilityApplicability": "delivery_or_pnc_or_fp_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "type_delivery_postnatal.additional.postpartum_fp_acceptors",
+      "sourcePath": "sections.type_delivery_postnatal.additional",
+      "originalLabel": "Post Partum FP Acceptors",
+      "candidateSourceDomains": "delivery_event,maternal_pnc_visit,fp_service_event,stock_issues",
+      "capabilityApplicability": "delivery_or_pnc_or_fp_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "type_delivery_postnatal.additional.mother_infant_exclusive_bf_discharge",
+      "sourcePath": "sections.type_delivery_postnatal.additional",
+      "originalLabel": "Mother/Infant Baby pairs Exclusively Breastfeeding at Discharge",
+      "candidateSourceDomains": "delivery_event,maternal_pnc_visit,fp_service_event,stock_issues",
+      "capabilityApplicability": "delivery_or_pnc_or_fp_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "type_delivery_postnatal.additional.ifa_given",
+      "sourcePath": "sections.type_delivery_postnatal.additional",
+      "originalLabel": "IFA Supplementation — No. with IFA given",
+      "candidateSourceDomains": "delivery_event,maternal_pnc_visit,fp_service_event,stock_issues",
+      "capabilityApplicability": "delivery_or_pnc_or_fp_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "site_delivery_male_involvement.siteOfDelivery.tba",
+      "sourcePath": "sections.site_delivery_male_involvement.siteOfDelivery",
+      "originalLabel": "TBA (Trained/Untrained)",
+      "candidateSourceDomains": "delivery_event,anc_visit,pnc_visit,fp_service,cwc_visit",
+      "capabilityApplicability": "service_offered_with_events",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "site_delivery_male_involvement.siteOfDelivery.government_hc_hp",
+      "sourcePath": "sections.site_delivery_male_involvement.siteOfDelivery",
+      "originalLabel": "Government HC and HP",
+      "candidateSourceDomains": "delivery_event,anc_visit,pnc_visit,fp_service,cwc_visit",
+      "capabilityApplicability": "service_offered_with_events",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "site_delivery_male_involvement.siteOfDelivery.teaching_hospital",
+      "sourcePath": "sections.site_delivery_male_involvement.siteOfDelivery",
+      "originalLabel": "Teaching Hospital",
+      "candidateSourceDomains": "delivery_event,anc_visit,pnc_visit,fp_service,cwc_visit",
+      "capabilityApplicability": "service_offered_with_events",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "site_delivery_male_involvement.siteOfDelivery.government_hospital",
+      "sourcePath": "sections.site_delivery_male_involvement.siteOfDelivery",
+      "originalLabel": "Government Hospital (Region/District)",
+      "candidateSourceDomains": "delivery_event,anc_visit,pnc_visit,fp_service,cwc_visit",
+      "capabilityApplicability": "service_offered_with_events",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "site_delivery_male_involvement.siteOfDelivery.private_hospital",
+      "sourcePath": "sections.site_delivery_male_involvement.siteOfDelivery",
+      "originalLabel": "Private Hospital",
+      "candidateSourceDomains": "delivery_event,anc_visit,pnc_visit,fp_service,cwc_visit",
+      "capabilityApplicability": "service_offered_with_events",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "site_delivery_male_involvement.siteOfDelivery.private_midwife",
+      "sourcePath": "sections.site_delivery_male_involvement.siteOfDelivery",
+      "originalLabel": "Private Midwife",
+      "candidateSourceDomains": "delivery_event,anc_visit,pnc_visit,fp_service,cwc_visit",
+      "capabilityApplicability": "service_offered_with_events",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "site_delivery_male_involvement.siteOfDelivery.chag",
+      "sourcePath": "sections.site_delivery_male_involvement.siteOfDelivery",
+      "originalLabel": "CHAG",
+      "candidateSourceDomains": "delivery_event,anc_visit,pnc_visit,fp_service,cwc_visit",
+      "capabilityApplicability": "service_offered_with_events",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "site_delivery_male_involvement.siteOfDelivery.quasi_government",
+      "sourcePath": "sections.site_delivery_male_involvement.siteOfDelivery",
+      "originalLabel": "Quasi Govt Institution",
+      "candidateSourceDomains": "delivery_event,anc_visit,pnc_visit,fp_service,cwc_visit",
+      "capabilityApplicability": "service_offered_with_events",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "site_delivery_male_involvement.siteOfDelivery.mines",
+      "sourcePath": "sections.site_delivery_male_involvement.siteOfDelivery",
+      "originalLabel": "Mines",
+      "candidateSourceDomains": "delivery_event,anc_visit,pnc_visit,fp_service,cwc_visit",
+      "capabilityApplicability": "service_offered_with_events",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "site_delivery_male_involvement.maleInvolvement.anc",
+      "sourcePath": "sections.site_delivery_male_involvement.maleInvolvement",
+      "originalLabel": "ANC",
+      "candidateSourceDomains": "delivery_event,anc_visit,pnc_visit,fp_service,cwc_visit",
+      "capabilityApplicability": "service_offered_with_events",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "site_delivery_male_involvement.maleInvolvement.delivery",
+      "sourcePath": "sections.site_delivery_male_involvement.maleInvolvement",
+      "originalLabel": "Delivery",
+      "candidateSourceDomains": "delivery_event,anc_visit,pnc_visit,fp_service,cwc_visit",
+      "capabilityApplicability": "service_offered_with_events",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "site_delivery_male_involvement.maleInvolvement.pnc",
+      "sourcePath": "sections.site_delivery_male_involvement.maleInvolvement",
+      "originalLabel": "PNC",
+      "candidateSourceDomains": "delivery_event,anc_visit,pnc_visit,fp_service,cwc_visit",
+      "capabilityApplicability": "service_offered_with_events",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "site_delivery_male_involvement.maleInvolvement.fp",
+      "sourcePath": "sections.site_delivery_male_involvement.maleInvolvement",
+      "originalLabel": "FP",
+      "candidateSourceDomains": "delivery_event,anc_visit,pnc_visit,fp_service,cwc_visit",
+      "capabilityApplicability": "service_offered_with_events",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "site_delivery_male_involvement.maleInvolvement.cwc",
+      "sourcePath": "sections.site_delivery_male_involvement.maleInvolvement",
+      "originalLabel": "CWC",
+      "candidateSourceDomains": "delivery_event,anc_visit,pnc_visit,fp_service,cwc_visit",
+      "capabilityApplicability": "service_offered_with_events",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "birth_abnormalities_newborn_complications.birthAbnormalities.hare_lip_cleft_palate",
+      "sourcePath": "sections.birth_abnormalities_newborn_complications.birthAbnormalities",
+      "originalLabel": "Hare lip/Cleft palate",
+      "candidateSourceDomains": "newborn_birth_event,newborn_followup_event",
+      "capabilityApplicability": "newborn_care_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "birth_abnormalities_newborn_complications.birthAbnormalities.anencephaly",
+      "sourcePath": "sections.birth_abnormalities_newborn_complications.birthAbnormalities",
+      "originalLabel": "Anencephaly",
+      "candidateSourceDomains": "newborn_birth_event,newborn_followup_event",
+      "capabilityApplicability": "newborn_care_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "birth_abnormalities_newborn_complications.birthAbnormalities.talipes",
+      "sourcePath": "sections.birth_abnormalities_newborn_complications.birthAbnormalities",
+      "originalLabel": "Talipes",
+      "candidateSourceDomains": "newborn_birth_event,newborn_followup_event",
+      "capabilityApplicability": "newborn_care_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "birth_abnormalities_newborn_complications.birthAbnormalities.hydrocephalus",
+      "sourcePath": "sections.birth_abnormalities_newborn_complications.birthAbnormalities",
+      "originalLabel": "Hydrocephalus",
+      "candidateSourceDomains": "newborn_birth_event,newborn_followup_event",
+      "capabilityApplicability": "newborn_care_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "birth_abnormalities_newborn_complications.birthAbnormalities.undescended_testes",
+      "sourcePath": "sections.birth_abnormalities_newborn_complications.birthAbnormalities",
+      "originalLabel": "Undescended Testes",
+      "candidateSourceDomains": "newborn_birth_event,newborn_followup_event",
+      "capabilityApplicability": "newborn_care_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "birth_abnormalities_newborn_complications.birthAbnormalities.spina_bifida",
+      "sourcePath": "sections.birth_abnormalities_newborn_complications.birthAbnormalities",
+      "originalLabel": "Spina Bifida",
+      "candidateSourceDomains": "newborn_birth_event,newborn_followup_event",
+      "capabilityApplicability": "newborn_care_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "birth_abnormalities_newborn_complications.birthAbnormalities.exomphalos",
+      "sourcePath": "sections.birth_abnormalities_newborn_complications.birthAbnormalities",
+      "originalLabel": "Exomphalos",
+      "candidateSourceDomains": "newborn_birth_event,newborn_followup_event",
+      "capabilityApplicability": "newborn_care_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "birth_abnormalities_newborn_complications.birthAbnormalities.down_s_syndrome",
+      "sourcePath": "sections.birth_abnormalities_newborn_complications.birthAbnormalities",
+      "originalLabel": "Down's syndrome",
+      "candidateSourceDomains": "newborn_birth_event,newborn_followup_event",
+      "capabilityApplicability": "newborn_care_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "birth_abnormalities_newborn_complications.birthAbnormalities.imperforate_anus",
+      "sourcePath": "sections.birth_abnormalities_newborn_complications.birthAbnormalities",
+      "originalLabel": "Imperforate Anus",
+      "candidateSourceDomains": "newborn_birth_event,newborn_followup_event",
+      "capabilityApplicability": "newborn_care_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "birth_abnormalities_newborn_complications.birthAbnormalities.others",
+      "sourcePath": "sections.birth_abnormalities_newborn_complications.birthAbnormalities",
+      "originalLabel": "Others",
+      "candidateSourceDomains": "newborn_birth_event,newborn_followup_event",
+      "capabilityApplicability": "newborn_care_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "birth_abnormalities_newborn_complications.newbornComplications.asphyxia",
+      "sourcePath": "sections.birth_abnormalities_newborn_complications.newbornComplications",
+      "originalLabel": "Asphyxia",
+      "candidateSourceDomains": "newborn_birth_event,newborn_followup_event",
+      "capabilityApplicability": "newborn_care_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "birth_abnormalities_newborn_complications.newbornComplications.jaundice",
+      "sourcePath": "sections.birth_abnormalities_newborn_complications.newbornComplications",
+      "originalLabel": "Jaundice",
+      "candidateSourceDomains": "newborn_birth_event,newborn_followup_event",
+      "capabilityApplicability": "newborn_care_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "birth_abnormalities_newborn_complications.newbornComplications.sepsis_of_cord",
+      "sourcePath": "sections.birth_abnormalities_newborn_complications.newbornComplications",
+      "originalLabel": "Sepsis of Cord",
+      "candidateSourceDomains": "newborn_birth_event,newborn_followup_event",
+      "capabilityApplicability": "newborn_care_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "birth_abnormalities_newborn_complications.newbornComplications.ophthalmia_neonatorum",
+      "sourcePath": "sections.birth_abnormalities_newborn_complications.newbornComplications",
+      "originalLabel": "Ophthalmia Neonatorum",
+      "candidateSourceDomains": "newborn_birth_event,newborn_followup_event",
+      "capabilityApplicability": "newborn_care_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "birth_abnormalities_newborn_complications.newbornComplications.others",
+      "sourcePath": "sections.birth_abnormalities_newborn_complications.newbornComplications",
+      "originalLabel": "Others",
+      "candidateSourceDomains": "newborn_birth_event,newborn_followup_event",
+      "capabilityApplicability": "newborn_care_applicable",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "referrals.stages.antenatal_in",
+      "sourcePath": "sections.referrals.stages",
+      "originalLabel": "Antenatal — in",
+      "candidateSourceDomains": "shared_healthos_referral_event",
+      "capabilityApplicability": "referral_services_enabled",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "referrals.stages.antenatal_out",
+      "sourcePath": "sections.referrals.stages",
+      "originalLabel": "Antenatal — out",
+      "candidateSourceDomains": "shared_healthos_referral_event",
+      "capabilityApplicability": "referral_services_enabled",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "referrals.stages.labour_in",
+      "sourcePath": "sections.referrals.stages",
+      "originalLabel": "Labour — in",
+      "candidateSourceDomains": "shared_healthos_referral_event",
+      "capabilityApplicability": "referral_services_enabled",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "referrals.stages.labour_out",
+      "sourcePath": "sections.referrals.stages",
+      "originalLabel": "Labour — out",
+      "candidateSourceDomains": "shared_healthos_referral_event",
+      "capabilityApplicability": "referral_services_enabled",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "referrals.stages.postnatal_in",
+      "sourcePath": "sections.referrals.stages",
+      "originalLabel": "Postnatal — in",
+      "candidateSourceDomains": "shared_healthos_referral_event",
+      "capabilityApplicability": "referral_services_enabled",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "referrals.stages.postnatal_out",
+      "sourcePath": "sections.referrals.stages",
+      "originalLabel": "Postnatal — out",
+      "candidateSourceDomains": "shared_healthos_referral_event",
+      "capabilityApplicability": "referral_services_enabled",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "referrals.ageGroupForReferrals.age10_14",
+      "sourcePath": "sections.referrals.ageGroupForReferrals",
+      "originalLabel": "10–14",
+      "candidateSourceDomains": "shared_healthos_referral_event",
+      "capabilityApplicability": "referral_services_enabled",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "referrals.ageGroupForReferrals.age15_19",
+      "sourcePath": "sections.referrals.ageGroupForReferrals",
+      "originalLabel": "15–19",
+      "candidateSourceDomains": "shared_healthos_referral_event",
+      "capabilityApplicability": "referral_services_enabled",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "referrals.ageGroupForReferrals.age20_24",
+      "sourcePath": "sections.referrals.ageGroupForReferrals",
+      "originalLabel": "20–24",
+      "candidateSourceDomains": "shared_healthos_referral_event",
+      "capabilityApplicability": "referral_services_enabled",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "referrals.ageGroupForReferrals.age25_29",
+      "sourcePath": "sections.referrals.ageGroupForReferrals",
+      "originalLabel": "25–29",
+      "candidateSourceDomains": "shared_healthos_referral_event",
+      "capabilityApplicability": "referral_services_enabled",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "referrals.ageGroupForReferrals.age30_34",
+      "sourcePath": "sections.referrals.ageGroupForReferrals",
+      "originalLabel": "30–34",
+      "candidateSourceDomains": "shared_healthos_referral_event",
+      "capabilityApplicability": "referral_services_enabled",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "referrals.ageGroupForReferrals.age35_plus",
+      "sourcePath": "sections.referrals.ageGroupForReferrals",
+      "originalLabel": "≥35",
+      "candidateSourceDomains": "shared_healthos_referral_event",
+      "capabilityApplicability": "referral_services_enabled",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "abortions.type.elective",
+      "sourcePath": "sections.abortions.type",
+      "originalLabel": "Elective",
+      "candidateSourceDomains": "pregnancy_loss_care_event,fp_service_event,maternal_outcome_event",
+      "capabilityApplicability": "documented_care_or_referral",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "abortions.type.spontaneous",
+      "sourcePath": "sections.abortions.type",
+      "originalLabel": "Spontaneous",
+      "candidateSourceDomains": "pregnancy_loss_care_event,fp_service_event,maternal_outcome_event",
+      "capabilityApplicability": "documented_care_or_referral",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "abortions.type.induced",
+      "sourcePath": "sections.abortions.type",
+      "originalLabel": "Induced",
+      "candidateSourceDomains": "pregnancy_loss_care_event,fp_service_event,maternal_outcome_event",
+      "capabilityApplicability": "documented_care_or_referral",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "abortions.method.electric_manual_vacuum_aspiration",
+      "sourcePath": "sections.abortions.method",
+      "originalLabel": "Electric/Manual Vacuum Aspiration",
+      "candidateSourceDomains": "pregnancy_loss_care_event,fp_service_event,maternal_outcome_event",
+      "capabilityApplicability": "documented_care_or_referral",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "abortions.method.d_and_c",
+      "sourcePath": "sections.abortions.method",
+      "originalLabel": "D&C",
+      "candidateSourceDomains": "pregnancy_loss_care_event,fp_service_event,maternal_outcome_event",
+      "capabilityApplicability": "documented_care_or_referral",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "abortions.method.medical",
+      "sourcePath": "sections.abortions.method",
+      "originalLabel": "Medical",
+      "candidateSourceDomains": "pregnancy_loss_care_event,fp_service_event,maternal_outcome_event",
+      "capabilityApplicability": "documented_care_or_referral",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "abortions.deathsFromPostAbortionComplications.deaths_post_abortion",
+      "sourcePath": "sections.abortions.deathsFromPostAbortionComplications",
+      "originalLabel": "Deaths from post-abortion complications",
+      "candidateSourceDomains": "pregnancy_loss_care_event,fp_service_event,maternal_outcome_event",
+      "capabilityApplicability": "documented_care_or_referral",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "abortions.postAbortionComplications.haemorrhage",
+      "sourcePath": "sections.abortions.postAbortionComplications",
+      "originalLabel": "Haemorrhage",
+      "candidateSourceDomains": "pregnancy_loss_care_event,fp_service_event,maternal_outcome_event",
+      "capabilityApplicability": "documented_care_or_referral",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "abortions.postAbortionComplications.sepsis",
+      "sourcePath": "sections.abortions.postAbortionComplications",
+      "originalLabel": "Sepsis",
+      "candidateSourceDomains": "pregnancy_loss_care_event,fp_service_event,maternal_outcome_event",
+      "capabilityApplicability": "documented_care_or_referral",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "abortions.postAbortionComplications.perforations",
+      "sourcePath": "sections.abortions.postAbortionComplications",
+      "originalLabel": "Perforations",
+      "candidateSourceDomains": "pregnancy_loss_care_event,fp_service_event,maternal_outcome_event",
+      "capabilityApplicability": "documented_care_or_referral",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "abortions.postAbortionFamilyPlanning.counselled",
+      "sourcePath": "sections.abortions.postAbortionFamilyPlanning",
+      "originalLabel": "Counselled",
+      "candidateSourceDomains": "pregnancy_loss_care_event,fp_service_event,maternal_outcome_event",
+      "capabilityApplicability": "documented_care_or_referral",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "abortions.postAbortionFamilyPlanning.acceptors",
+      "sourcePath": "sections.abortions.postAbortionFamilyPlanning",
+      "originalLabel": "Acceptors",
+      "candidateSourceDomains": "pregnancy_loss_care_event,fp_service_event,maternal_outcome_event",
+      "capabilityApplicability": "documented_care_or_referral",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "abortions.ageGroupMothers.age10_14",
+      "sourcePath": "sections.abortions.ageGroupMothers",
+      "originalLabel": "10–14",
+      "candidateSourceDomains": "pregnancy_loss_care_event,fp_service_event,maternal_outcome_event",
+      "capabilityApplicability": "documented_care_or_referral",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "abortions.ageGroupMothers.age15_19",
+      "sourcePath": "sections.abortions.ageGroupMothers",
+      "originalLabel": "15–19",
+      "candidateSourceDomains": "pregnancy_loss_care_event,fp_service_event,maternal_outcome_event",
+      "capabilityApplicability": "documented_care_or_referral",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "abortions.ageGroupMothers.age20_24",
+      "sourcePath": "sections.abortions.ageGroupMothers",
+      "originalLabel": "20–24",
+      "candidateSourceDomains": "pregnancy_loss_care_event,fp_service_event,maternal_outcome_event",
+      "capabilityApplicability": "documented_care_or_referral",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "abortions.ageGroupMothers.age25_29",
+      "sourcePath": "sections.abortions.ageGroupMothers",
+      "originalLabel": "25–29",
+      "candidateSourceDomains": "pregnancy_loss_care_event,fp_service_event,maternal_outcome_event",
+      "capabilityApplicability": "documented_care_or_referral",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "abortions.ageGroupMothers.age30_34",
+      "sourcePath": "sections.abortions.ageGroupMothers",
+      "originalLabel": "30–34",
+      "candidateSourceDomains": "pregnancy_loss_care_event,fp_service_event,maternal_outcome_event",
+      "capabilityApplicability": "documented_care_or_referral",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    },
+    {
+      "indicatorKey": "abortions.ageGroupMothers.age35_plus",
+      "sourcePath": "sections.abortions.ageGroupMothers",
+      "originalLabel": "≥35",
+      "candidateSourceDomains": "pregnancy_loss_care_event,fp_service_event,maternal_outcome_event",
+      "capabilityApplicability": "documented_care_or_referral",
+      "clinicalMappingStatus": "proposed_requires_source_rule_verification"
+    }
+  ]
+}

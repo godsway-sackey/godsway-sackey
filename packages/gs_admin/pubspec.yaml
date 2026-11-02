@@ -1,0 +1,23 @@
+name: gs_admin
+description: Shared enterprise settings, RBAC, users, encrypted backup/restore, Firebase Auth, and data portability for Godsway Sackey apps.
+version: 1.1.0
+publish_to: none
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  crypto: ^3.0.3
+  flutter:
+    sdk: flutter
+  gs_brand:
+    path: ../gs_brand
+  gs_storage:
+    path: ../gs_storage
+  gs_ui:
+    path: ../gs_ui
+  http: ^1.2.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

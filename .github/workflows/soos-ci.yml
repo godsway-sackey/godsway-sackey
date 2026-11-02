@@ -1,0 +1,86 @@
+name: Portfolio validation
+
+on:
+  pull_request:
+  push:
+    branches: [main, feat/*]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  structure:
+    name: Repository structure
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate structure and shared design tokens
+        run: python3 scripts/verify_structure.py
+      - name: Validate shell scripts syntax
+        run: |
+          bash -n scripts/bootstrap.sh scripts/build_selected_app.sh scripts/preview_app.sh
+          test -f .github/workflows/selected-app-build.yml
+          test -x scripts/preview_app.sh
+          test -f apps/church/pubspec.yaml
+          test -f apps/store/pubspec.yaml
+          test -f apps/qualicode/pubspec.yaml
+          test -f apps/extract/pubspec.yaml
+
+  identity-api:
+    name: Identity API (TypeScript)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: services/identity-api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: services/identity-api/package-lock.json
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Type-check
+        run: npm run check
+      - name: Run identity boundary tests
+        run: npm test
+
+  flutter:
+    name: Flutter apps and shared packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Analyze and test every Flutter package/app
+        shell: bash
+        run: |
+          set -euo pipefail
+          for project in \
+            packages/soos_brand \
+            packages/soos_ui \
+            packages/soos_admin \
+            packages/soos_app_contracts \
+            apps/church \
+            apps/store \
+            apps/qualicode \
+            apps/extract; do
+            echo "::group::${project}"
+            (
+              cd "$project"
+              flutter pub get
+              flutter analyze
+              flutter test
+            )
+            echo '::endgroup::'
+          done

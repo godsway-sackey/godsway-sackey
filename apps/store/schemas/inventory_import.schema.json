@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SoOS SnapPOS v1 — normalized import row (after XLSX parsing)",
+  "description": "Use as a validation contract for parsed values. Headers use these exact keys. Separate Stock Adjustments are validated independently. No formulas or macros may be executed.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "item_ref": {"type": ["string", "null"], "maxLength": 32},
+    "photo_key": {"type": ["string", "null"], "maxLength": 60, "pattern": "^[A-Za-z0-9_-]*$"},
+    "item_name": {"type": "string", "minLength": 1, "maxLength": 120},
+    "category": {"type": ["string", "null"], "maxLength": 80},
+    "unit": {"type": "string", "enum": ["piece", "pack", "box", "kg", "litre", "metre", "service"]},
+    "selling_price_ghs": {"type": "number", "minimum": 0, "multipleOf": 0.01},
+    "cost_price_ghs": {"type": ["number", "null"], "minimum": 0, "multipleOf": 0.01},
+    "opening_qty": {"type": ["number", "null"], "minimum": 0},
+    "low_stock_qty": {"type": ["number", "null"], "minimum": 0},
+    "barcode": {"type": ["string", "null"], "maxLength": 120},
+    "description": {"type": ["string", "null"], "maxLength": 500},
+    "status": {"type": "string", "enum": ["Active", "Draft", "Archived"]},
+    "publish_online": {"type": "string", "enum": ["Yes", "No"]},
+    "image_1_hero": {"type": ["string", "null"], "maxLength": 180},
+    "image_2": {"type": ["string", "null"], "maxLength": 180},
+    "image_3": {"type": ["string", "null"], "maxLength": 180}
+  },
+  "required": ["item_name", "unit", "selling_price_ghs", "status", "publish_online"]
+}

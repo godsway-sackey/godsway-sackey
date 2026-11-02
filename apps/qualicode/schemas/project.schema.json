@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "openQual Project",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "project_id",
+    "title",
+    "methodology",
+    "study_types",
+    "languages",
+    "ai_mode"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "methodology": {
+      "enum": [
+        "codebook_thematic",
+        "reflexive_thematic",
+        "framework",
+        "custom"
+      ]
+    },
+    "study_types": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "IDI",
+          "FGD",
+          "field_note",
+          "document"
+        ]
+      },
+      "minItems": 1
+    },
+    "languages": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "ai_mode": {
+      "enum": [
+        "off",
+        "consent_per_job"
+      ]
+    },
+    "review_required": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false
+}

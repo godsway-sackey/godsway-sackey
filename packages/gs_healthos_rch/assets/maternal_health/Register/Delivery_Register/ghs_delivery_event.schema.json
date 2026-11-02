@@ -1,0 +1,428 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://healthos.local/schemas/maternal/ghs_delivery_event.schema.json",
+  "title": "Derived Form A Delivery Register — source event",
+  "description": "Proposed individual delivery and newborn outcome record derived from Form A columns; not a claim of a separate officially supplied Delivery Register. Facility/staff authorisation enforced by service, not JSON Schema.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "recordType",
+    "deliveryEventId",
+    "facilityId",
+    "patientId",
+    "pregnancyId",
+    "recordedByWorkerId",
+    "status",
+    "recordedAt",
+    "birthDate",
+    "deliveryServiceSource",
+    "newborns"
+  ],
+  "properties": {
+    "recordType": {
+      "type": "string",
+      "description": "One delivery episode for one pregnancy",
+      "enum": [
+        "maternal_delivery_event"
+      ]
+    },
+    "deliveryEventId": {
+      "type": "string",
+      "description": "Unique delivery event"
+    },
+    "schemaVersion": {
+      "type": "string",
+      "description": "This proposed schema edition",
+      "enum": [
+        "1.0.0"
+      ]
+    },
+    "facilityId": {
+      "type": "string",
+      "description": "Canonical facility ID from shared facility registry",
+      "minLength": 1
+    },
+    "patientId": {
+      "type": "string",
+      "description": "Canonical maternal patient ID from shared patient service",
+      "minLength": 1
+    },
+    "pregnancyId": {
+      "type": "string",
+      "description": "Stable pregnancy ID linking ANC, delivery, postnatal and newborn records",
+      "minLength": 1
+    },
+    "recordedByWorkerId": {
+      "type": "string",
+      "description": "Authenticated worker ID"
+    },
+    "status": {
+      "type": "string",
+      "description": "Only qualifying completed records may contribute to final report",
+      "enum": [
+        "draft",
+        "completed",
+        "voided"
+      ]
+    },
+    "recordedAt": {
+      "type": "string",
+      "description": "Timestamp with UTC offset",
+      "format": "date-time"
+    },
+    "sourceDocumentReference": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Optional reference for digitised historical register evidence"
+    },
+    "sourceEventIds": {
+      "type": "array",
+      "description": "Linked original service events; avoid rewriting source measurements or dispensing events",
+      "items": {
+        "type": "string",
+        "description": "Stable ID of the already recorded source event"
+      },
+      "uniqueItems": true,
+      "default": []
+    },
+    "importProvenance": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": true,
+      "description": "Historical register digitisation source and operator audit metadata"
+    },
+    "deliveryDateTime": {
+      "type": "string",
+      "description": "Clinical birth/delivery time with timezone, if known",
+      "format": "date-time"
+    },
+    "birthDate": {
+      "type": "string",
+      "description": "Delivery event local date for report period attribution",
+      "format": "date"
+    },
+    "deliveryServiceSource": {
+      "type": "string",
+      "description": "An external birth may be documented for follow-up but is not automatically facility-conducted",
+      "enum": [
+        "at_reporting_facility",
+        "external_delivery_documented"
+      ]
+    },
+    "siteOfDelivery": {
+      "type": "string",
+      "description": "Form A delivery place category when known",
+      "enum": [
+        "tba",
+        "government_hc_hp",
+        "teaching_hospital",
+        "government_hospital",
+        "private_hospital",
+        "private_midwife",
+        "chag",
+        "quasi_government",
+        "mines",
+        "other",
+        "unknown"
+      ]
+    },
+    "deliveryMethod": {
+      "type": "string",
+      "description": "Form A method aligned when applicable",
+      "enum": [
+        "normal_vaginal",
+        "caesarean_section",
+        "vacuum",
+        "forceps",
+        "other",
+        "unknown"
+      ]
+    },
+    "deliveryConductedByWorkerId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Only for verified facility-conducted delivery"
+    },
+    "facilityCapabilityAuthorisationId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Effective-dated permission evidence, required by application for actual facility-conducted delivery"
+    },
+    "clinicalStaffAuthorisationId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Effective-dated midwife/clinician authorisation evidence"
+    },
+    "motherAgeAtDeliveryYears": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "Age at event, derived from verified DOB if available"
+    },
+    "parityBeforeDelivery": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "Actual parity before this delivery for Form A primipara/multipara categorisation"
+    },
+    "gravidaAtDelivery": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "description": "Gravidity at delivery, not derived from number of live-born children"
+    },
+    "maternalOutcome": {
+      "type": "string",
+      "description": "Mother outcome; death should also have linked outcome event",
+      "enum": [
+        "alive",
+        "deceased",
+        "unknown"
+      ]
+    },
+    "maternalMorbidityCodes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "description": "Form A maternal morbidity categories",
+        "enum": [
+          "vesicovaginal_fistula",
+          "drop_foot",
+          "puerperal_psychosis",
+          "endometritis",
+          "mastitis",
+          "other"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "eligibleWomanCorticosteroid28To34Weeks": {
+      "type": "string",
+      "description": "Record only a confirmed response or unknown; never preselect yes/no",
+      "enum": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "corticosteroidAdministrationEventId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Link to actual clinical administration only"
+    },
+    "maleInvolvementDocumented": {
+      "type": "string",
+      "description": "Record only a confirmed response or unknown; never preselect yes/no",
+      "enum": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "maternalInfantPairExclusiveBreastfeedingAtDischarge": {
+      "type": "string",
+      "description": "Record only a confirmed response or unknown; never preselect yes/no",
+      "enum": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "dischargeDate": {
+      "oneOf": [
+        {
+          "type": "string",
+          "description": "Documented facility discharge date if applicable",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "newborns": {
+      "type": "array",
+      "description": "Birth outcomes; one element per birth, multiple births are not multiple mothers",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "birthEventId",
+          "birthOrder",
+          "sex",
+          "outcome"
+        ],
+        "properties": {
+          "birthEventId": {
+            "type": "string",
+            "description": "Unique per newborn/birth outcome event"
+          },
+          "newbornPatientId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Link to registered newborn where available; no fabricated newborn ID"
+          },
+          "birthOrder": {
+            "type": "integer",
+            "description": "Birth order within multiple pregnancy, 1 based",
+            "minimum": 0
+          },
+          "sex": {
+            "type": "string",
+            "description": "Sex recorded at birth",
+            "enum": [
+              "male",
+              "female",
+              "undetermined",
+              "unknown"
+            ]
+          },
+          "outcome": {
+            "type": "string",
+            "description": "Clinical birth outcome based on actual documentation",
+            "enum": [
+              "live_birth",
+              "fresh_stillbirth",
+              "macerated_stillbirth",
+              "unknown"
+            ]
+          },
+          "birthWeightGrams": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Measured weight in grams, null if not measured"
+          },
+          "breastfeedingWithin30Minutes": {
+            "type": "string",
+            "description": "Record only a confirmed response or unknown; never preselect yes/no",
+            "enum": [
+              "yes",
+              "no",
+              "unknown"
+            ]
+          },
+          "eyeProphylaxisGiven": {
+            "type": "string",
+            "description": "Record only a confirmed response or unknown; never preselect yes/no",
+            "enum": [
+              "yes",
+              "no",
+              "unknown"
+            ]
+          },
+          "eyeProphylaxisSourceEventId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Linked actual administration event, product separately documented"
+          },
+          "cordCareAgent": {
+            "type": "string",
+            "description": "Actual agent documented, not default routine recommendation",
+            "enum": [
+              "chlorhexidine",
+              "methylated_spirit",
+              "other",
+              "none",
+              "unknown"
+            ]
+          },
+          "cordCareSourceEventId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Linked actual newborn cord-care event"
+          },
+          "exclusiveBreastfeedingAtDischarge": {
+            "type": "string",
+            "description": "Record only a confirmed response or unknown; never preselect yes/no",
+            "enum": [
+              "yes",
+              "no",
+              "unknown"
+            ]
+          },
+          "congenitalAbnormalities": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Form A category; classification needs review",
+              "enum": [
+                "cleft_lip_palate",
+                "anencephaly",
+                "talipes",
+                "hydrocephalus",
+                "undescended_testes",
+                "spina_bifida",
+                "exomphalos",
+                "down_syndrome",
+                "imperforate_anus",
+                "other"
+              ]
+            },
+            "uniqueItems": true
+          },
+          "newbornComplications": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Form A categories, no assumed diagnoses",
+              "enum": [
+                "asphyxia",
+                "jaundice",
+                "cord_sepsis",
+                "ophthalmia_neonatorum",
+                "other"
+              ]
+            },
+            "uniqueItems": true
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "referralEventIds": {
+      "type": "array",
+      "description": "Referral events linked through the shared referral domain",
+      "items": {
+        "type": "string",
+        "description": "Stable ID of the already recorded source event"
+      },
+      "uniqueItems": true,
+      "default": []
+    },
+    "remarks": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Clinical source observations; no indicator inference from narrative text"
+    }
+  }
+}

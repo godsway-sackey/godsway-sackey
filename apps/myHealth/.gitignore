@@ -1,0 +1,75 @@
+# Private email addresses, local credentials & contact configs
+*.email
+*.emails
+*email*.conf*
+*email*.json
+*email*.txt
+*email*.env
+*email*.local*
+personal_email*
+private_email*
+.email*
+
+# Environment & secrets
+.env
+.env.*
+*.env
+*.secret
+*.secret.*
+*.secrets
+*credentials*
+key.properties
+*.keystore
+*.jks
+*.pem
+*.key
+*.p12
+*.p8
+*.local
+*.local.*
+
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# The .vscode folder contains launch configuration and tasks you configure in
+# VS Code which you may wish to be included in version control, so this line
+# is commented out by default.
+#.vscode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+/coverage/
+
+# Symbolication related
+app.*.symbols
+
+# Obfuscation related
+app.*.map.json
+
+# Android Studio will place build artifacts here
+/android/app/debug
+/android/app/profile
+/android/app/release

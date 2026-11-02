@@ -1,0 +1,79 @@
+{
+  "module": "HealthOS shared maternal services",
+  "sourceForm": "ghs-monthly-midwives-returns-form-a",
+  "facilityMetadataOwnedBy": "Existing HealthOS facility/onboarding registry and effective-dated capability service",
+  "facilityFields": [
+    "facilityName",
+    "subDistrict",
+    "district",
+    "region",
+    "facilityIdentifier",
+    "facilityType"
+  ],
+  "formAPrintedHeader": [
+    "facilityName",
+    "district",
+    "region",
+    "month",
+    "year"
+  ],
+  "formAServiceIndicators": [
+    {
+      "key": "emoncService",
+      "label": "EMONC Service",
+      "source": "existing_facility_configuration",
+      "verificationRequired": true
+    },
+    {
+      "key": "bloodTransfusionServices",
+      "label": "Blood Transfusion services",
+      "source": "existing_facility_configuration",
+      "verificationRequired": true
+    },
+    {
+      "key": "pmtct",
+      "label": "PMTCT",
+      "source": "existing_facility_configuration",
+      "verificationRequired": true
+    },
+    {
+      "key": "eidServices",
+      "label": "EID Services",
+      "source": "existing_facility_configuration",
+      "verificationRequired": true
+    },
+    {
+      "key": "conductDelivery",
+      "label": "Conduct Delivery",
+      "source": "existing_facility_configuration",
+      "verificationRequired": true
+    },
+    {
+      "key": "babyFriendlyServices",
+      "label": "Baby Friendly Services",
+      "source": "existing_facility_configuration",
+      "verificationRequired": true
+    }
+  ],
+  "operationalServiceFlags": [
+    "anc",
+    "delivery",
+    "pnc",
+    "pmtct",
+    "eid",
+    "blood_transfusion",
+    "baby_friendly",
+    "fp",
+    "newborn_care",
+    "referral"
+  ],
+  "requiredBehavior": [
+    "Facility configuration never grants statutory service authorisation",
+    "Facility service/status change is effective dated",
+    "Report keeps the full source layout even if some indicators do not apply",
+    "Blank not-applicable differs from blank missing; zero only after verified completeness",
+    "Do not disable maternal referrals or external delivery history solely because facility cannot conduct delivery",
+    "Authorisation evaluated at service event time, not inferred from current config"
+  ],
+  "doNotCreate": "No second facility metadata schema/table/forms inside maternal health module; reuse existing backend endpoints"
+}

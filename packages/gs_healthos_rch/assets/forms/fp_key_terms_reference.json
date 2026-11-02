@@ -1,0 +1,65 @@
+{
+  "schemaVersion": "1.0.0",
+  "referenceId": "ghs-fp-key-terms",
+  "title": "Ghana Health Service — Key Family Planning Terms/Definitions",
+  "artifactClass": "REFERENCE",
+  "terms": [
+    {
+      "id": "new_acceptor_first_ever_user",
+      "term": "New Acceptor/First Ever User",
+      "definition": "Any female who accepts any modern family planning method including condoms for the first time ever in her life. A woman is a new acceptor only once in her lifetime."
+    },
+    {
+      "id": "continuing_acceptor",
+      "term": "Continuing Acceptor",
+      "definition": "Any client who has used family planning before and comes to the facility for the first time in the year for any modern family planning method regardless of whether there is a method switch or use of same method."
+    },
+    {
+      "id": "continuing_acceptor_with_commodities",
+      "term": "Continuing Acceptor — With Commodities",
+      "definition": "A continuing acceptor receiving a short-term method/commodity during the first facility contact of the year, as described on the supplied GHS definition sheet."
+    },
+    {
+      "id": "continuing_acceptor_without_commodities",
+      "term": "Continuing Acceptor — Without Commodities (Re-registration)",
+      "definition": "A client with a long-acting or permanent method who is reviewed/re-registered while the method remains in effect and no commodity is issued during the process.",
+      "sourceDurationsShown": [
+        "Implanon NXT — 2 years",
+        "Jadelle — 3 years",
+        "IUD — 4 years",
+        "Male Sterilization — 10 years",
+        "Female Sterilization — 11 years"
+      ]
+    },
+    {
+      "id": "total_acceptors",
+      "term": "Total Acceptors",
+      "definition": "Total count of FP clients using a modern family planning method for a specified period: new acceptors plus continuing acceptors."
+    },
+    {
+      "id": "family_planning_visit",
+      "term": "Family Planning Visit",
+      "definition": "A client who received a family planning method earlier in the year and returns within the same year for re-supply/subsequent dose, a method switch, or removal of an IUD/implant."
+    },
+    {
+      "id": "family_planning_visit_with_commodities",
+      "term": "Family Planning Visit — With Commodities",
+      "definition": "A visit in which the client is issued a re-supply/subsequent dose of the same method or switches to a new method."
+    },
+    {
+      "id": "family_planning_visit_without_commodities",
+      "term": "Family Planning Visit — Without Commodities",
+      "definition": "A visit for a service related to a previously provided method, but no method is given during the visit; examples on the source include review/dressing and removal without re-insertion."
+    },
+    {
+      "id": "counselling_only",
+      "term": "Counselling only",
+      "definition": "Any individual or couple who comes to a family planning clinic solely for information and education without taking any method, irrespective of whether the person is already an acceptor."
+    },
+    {
+      "id": "postpartum_family_planning",
+      "term": "Postpartum family planning (PPFP)",
+      "definition": "Prevention of unintended pregnancy and closely spaced pregnancies through the first 12 months following childbirth (0 days–12 months)."
+    }
+  ]
+}

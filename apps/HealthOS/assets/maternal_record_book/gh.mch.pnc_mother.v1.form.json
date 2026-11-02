@@ -1,0 +1,1246 @@
+{
+  "format": "gh.mch.formpack.v1",
+  "manifest": {
+    "id": "gh.mch.pnc_mother",
+    "version": "1.0.0",
+    "name": "Postnatal Care — Mother",
+    "service": "pnc_mother",
+    "required_role": "midwife",
+    "requires_capability": null,
+    "min_engine_version": "1.0.0",
+    "status": "reference_only",
+    "activation": "administrator_review_required",
+    "source_book": "Postnatal Care — Mother",
+    "source_pdf": "PNC_Mother(2).pdf",
+    "notes": [
+      "Source-derived fields are kept as printed; clinical validation rules require separate approved clinical policy review.",
+      "New version does not edit prior signed records."
+    ]
+  },
+  "form": {
+    "pages": [
+      {
+        "id": "page_25",
+        "printed_page": 25,
+        "source_pdf_page": 25,
+        "title": "F. Postnatal Records for Mother",
+        "sections": [
+          {
+            "id": "care_entry",
+            "title": "1. Care Entry & Transfer Status",
+            "groups": [],
+            "items": [
+              {
+                "kind": "field",
+                "key": "is_transferred_in_pnc",
+                "label": "Mother transferred / referred in for postnatal care?",
+                "value_type": "text",
+                "printed_options": [
+                  "No — local PNC record",
+                  "Yes — transferred/referred from another facility"
+                ],
+                "note": "Choose this first. Preserve the prior MCH book record before documenting the next local postnatal service."
+              },
+              {
+                "kind": "printed_note",
+                "text": "Transferred-in clients receive local PNC care. Prior source-book visits are clinical history, not local PNC visits."
+              },
+              {
+                "kind": "field",
+                "key": "source_pnc_facility",
+                "label": "Referring / previous facility name",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "source_pnc_book_no",
+                "label": "Registration number in the source MCH book",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "prior_pnc_visit_count",
+                "label": "Number of prior PNC visits elsewhere",
+                "value_type": "integer"
+              },
+              {
+                "kind": "field",
+                "key": "pnc_transfer_notes",
+                "label": "Referral reason / notes from the source book",
+                "value_type": "multiline"
+              },
+              {
+                "kind": "table",
+                "key": "prior_pnc_visits_elsewhere",
+                "title": "Previous PNC visits at another facility",
+                "repeatable": true,
+                "x-ui-book-note": "Copy only verified source-book visits. Enter services provided here in Postnatal Records below.",
+                "columns": [
+                  {
+                    "key": "date",
+                    "label": "Visit date",
+                    "value_type": "date"
+                  },
+                  {
+                    "key": "facility",
+                    "label": "Facility",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "day_after_delivery",
+                    "label": "Day after delivery",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "findings_service",
+                    "label": "Findings / service",
+                    "value_type": "text"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "facility",
+            "title": "F. Postnatal Records for Mother",
+            "groups": [],
+            "items": [
+              {
+                "kind": "field",
+                "key": "health_facility",
+                "label": "Name of Health Facility",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "contact_number",
+                "label": "Contact No.",
+                "value_type": "text"
+              }
+            ]
+          },
+          {
+            "id": "postnatal_records",
+            "title": "Postnatal Records",
+            "groups": [],
+            "items": [
+              {
+                "kind": "table",
+                "key": "postnatal_visits",
+                "title": "Postnatal Records",
+                "columns": [
+                  {
+                    "key": "date_visit",
+                    "label": "Date of Visit",
+                    "value_type": "date"
+                  },
+                  {
+                    "key": "weight",
+                    "label": "Weight",
+                    "value_type": "number",
+                    "printed_unit": "kg"
+                  },
+                  {
+                    "key": "bp",
+                    "label": "BP",
+                    "value_type": "text",
+                    "printed_unit": "mmHg"
+                  },
+                  {
+                    "key": "pulse",
+                    "label": "Pulse",
+                    "value_type": "number",
+                    "printed_unit": "b/min"
+                  },
+                  {
+                    "key": "temperature",
+                    "label": "Temp",
+                    "value_type": "number",
+                    "printed_unit": "°C"
+                  },
+                  {
+                    "key": "urine_protein",
+                    "label": "Urine*: Protein",
+                    "value_type": "text",
+                    "printed_options": [
+                      "-",
+                      "+",
+                      "++",
+                      "+++"
+                    ]
+                  },
+                  {
+                    "key": "urine_sugar",
+                    "label": "Urine*: Sugar",
+                    "value_type": "text",
+                    "printed_options": [
+                      "-",
+                      "+",
+                      "++",
+                      "+++"
+                    ]
+                  },
+                  {
+                    "key": "fundal_height",
+                    "label": "Fundal Height",
+                    "value_type": "number",
+                    "printed_unit": "cm"
+                  },
+                  {
+                    "key": "lochia_colour",
+                    "label": "Lochia: Colour",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "lochia_odour",
+                    "label": "Lochia: Odour",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "incision_perineum_cs",
+                    "label": "Incision Perineum/CS",
+                    "value_type": "text",
+                    "printed_options": [
+                      "Clean",
+                      "Infected"
+                    ]
+                  },
+                  {
+                    "key": "breast_nipple_condition",
+                    "label": "Condition of Breast and Nipple",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "mood_changes",
+                    "label": "Mood Changes**",
+                    "value_type": "text",
+                    "printed_options": [
+                      "No",
+                      "Yes"
+                    ]
+                  },
+                  {
+                    "key": "ifa_days",
+                    "label": "Number of days IFA*** supplied",
+                    "value_type": "integer",
+                    "printed_unit": "days"
+                  },
+                  {
+                    "key": "complaints_remarks",
+                    "label": "Complaints / Remarks",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "name_signature",
+                    "label": "Name & Signature",
+                    "value_type": "text"
+                  }
+                ],
+                "repeatable": false,
+                "printed_rows": [
+                  "Printed row 1",
+                  "Printed row 2",
+                  "Printed row 3",
+                  "Printed row 4"
+                ]
+              },
+              {
+                "kind": "printed_note",
+                "text": "* Urine Protein / Urine Sugar; Please write −/+/++/+++"
+              },
+              {
+                "kind": "printed_note",
+                "text": "** Mood changes; Health worker should ask the mother that “Have you observed any unusual change in your mood?” If the mother says “Yes”, please consult the doctor or midwife concerning these matters."
+              },
+              {
+                "kind": "printed_note",
+                "text": "*** IFA: Iron and Folic Acid"
+              }
+            ]
+          },
+          {
+            "id": "mother_pnc_investigations",
+            "title": "Investigations for Mother after Delivery",
+            "groups": [],
+            "items": [
+              {
+                "kind": "table",
+                "key": "investigations",
+                "title": "Investigations for Mother after Delivery",
+                "columns": [
+                  {
+                    "key": "date",
+                    "label": "Date",
+                    "value_type": "date"
+                  },
+                  {
+                    "key": "hb",
+                    "label": "Hb",
+                    "value_type": "number",
+                    "printed_unit": "g/dl"
+                  },
+                  {
+                    "key": "hiv_antibody",
+                    "label": "HIV Antibody (offer if not done)",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "other",
+                    "label": "Other",
+                    "value_type": "text"
+                  }
+                ],
+                "repeatable": false,
+                "printed_rows": [
+                  "Column 1",
+                  "Column 2",
+                  "Column 3",
+                  "Column 4"
+                ],
+                "layout_note": "Four consecutive date/assessment columns in source; each includes Hb, HIV Antibody, Other"
+              }
+            ]
+          },
+          {
+            "id": "post_delivery_fp",
+            "title": "Family Planning Service for Mother after Delivery",
+            "groups": [],
+            "items": [
+              {
+                "kind": "table",
+                "key": "family_planning",
+                "title": "Family Planning Service for Mother after Delivery",
+                "columns": [
+                  {
+                    "key": "date",
+                    "label": "Date",
+                    "value_type": "date"
+                  },
+                  {
+                    "key": "counselling",
+                    "label": "Family Planning Counselling",
+                    "value_type": "text",
+                    "printed_options": [
+                      "Yes",
+                      "No"
+                    ]
+                  },
+                  {
+                    "key": "method_choice",
+                    "label": "Method of Choice",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "remarks",
+                    "label": "Remarks",
+                    "value_type": "text"
+                  }
+                ],
+                "repeatable": false,
+                "printed_rows": [
+                  "Column 1",
+                  "Column 2"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "page_26",
+        "printed_page": 26,
+        "source_pdf_page": 26,
+        "title": "Maternal Health Records – Progress Notes for Mother after Delivery",
+        "sections": [
+          {
+            "id": "pnc_progress_notes",
+            "title": "Maternal Health Records / Progress Notes for Mother after Delivery",
+            "groups": [],
+            "items": [
+              {
+                "kind": "field",
+                "key": "progress_notes",
+                "label": "Progress Notes for Mother after Delivery",
+                "value_type": "multiline",
+                "note": "Full ruled free-text progress note page."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "data_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://schemas.local/mch-records/pnc_mother.schema.json",
+    "title": "MCH Record Book – PNC Mother",
+    "description": "Source-grounded data schema for the exact supplied pages, in PDF page and printed section order. Printed instructions, notes, choices and row layouts are retained in x-source-* extensions; no extra clinical rules inferred.",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "page_25": {
+        "type": "object",
+        "title": "F. Postnatal Records for Mother",
+        "additionalProperties": false,
+        "properties": {
+          "care_entry": {
+            "type": "object",
+            "title": "1. Care Entry & Transfer Status",
+            "additionalProperties": false,
+            "properties": {
+              "is_transferred_in_pnc": {
+                "title": "Mother transferred / referred in for postnatal care?",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "No — local PNC record",
+                  "Yes — transferred/referred from another facility",
+                  null
+                ]
+              },
+              "source_pnc_facility": {
+                "title": "Referring / previous facility name",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "source_pnc_book_no": {
+                "title": "Registration number in the source MCH book",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "prior_pnc_visit_count": {
+                "title": "Number of prior PNC visits elsewhere",
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "pnc_transfer_notes": {
+                "title": "Referral reason / notes from the source book",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "prior_pnc_visits_elsewhere": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "date": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "facility": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "day_after_delivery": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "findings_service": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "x-source-layout": [
+              {
+                "kind": "field",
+                "key": "is_transferred_in_pnc",
+                "label": "Mother transferred / referred in for postnatal care?",
+                "value_type": "text",
+                "printed_options": [
+                  "No — local PNC record",
+                  "Yes — transferred/referred from another facility"
+                ],
+                "note": "Choose this first. Preserve the prior MCH book record before documenting the next local postnatal service."
+              },
+              {
+                "kind": "printed_note",
+                "text": "Transferred-in clients receive local PNC care. Prior source-book visits are clinical history, not local PNC visits."
+              },
+              {
+                "kind": "field",
+                "key": "source_pnc_facility",
+                "label": "Referring / previous facility name",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "source_pnc_book_no",
+                "label": "Registration number in the source MCH book",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "prior_pnc_visit_count",
+                "label": "Number of prior PNC visits elsewhere",
+                "value_type": "integer"
+              },
+              {
+                "kind": "field",
+                "key": "pnc_transfer_notes",
+                "label": "Referral reason / notes from the source book",
+                "value_type": "multiline"
+              },
+              {
+                "kind": "table",
+                "key": "prior_pnc_visits_elsewhere",
+                "title": "Previous PNC visits at another facility",
+                "repeatable": true,
+                "x-ui-book-note": "Copy only verified source-book visits. Enter services provided here in Postnatal Records below.",
+                "columns": [
+                  {
+                    "key": "date",
+                    "label": "Visit date",
+                    "value_type": "date"
+                  },
+                  {
+                    "key": "facility",
+                    "label": "Facility",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "day_after_delivery",
+                    "label": "Day after delivery",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "findings_service",
+                    "label": "Findings / service",
+                    "value_type": "text"
+                  }
+                ]
+              }
+            ]
+          },
+          "facility": {
+            "type": "object",
+            "title": "F. Postnatal Records for Mother",
+            "additionalProperties": false,
+            "properties": {
+              "health_facility": {
+                "title": "Name of Health Facility",
+                "x-source-label": "Name of Health Facility",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "contact_number": {
+                "title": "Contact No.",
+                "x-source-label": "Contact No.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "x-item-order": [
+              "health_facility",
+              "contact_number"
+            ],
+            "x-source-layout": [
+              {
+                "kind": "field",
+                "key": "health_facility",
+                "label": "Name of Health Facility",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "contact_number",
+                "label": "Contact No.",
+                "value_type": "text"
+              }
+            ]
+          },
+          "postnatal_records": {
+            "type": "object",
+            "title": "Postnatal Records",
+            "additionalProperties": false,
+            "properties": {
+              "postnatal_visits": {
+                "type": "array",
+                "title": "Postnatal Records",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "date_visit": {
+                      "title": "Date of Visit",
+                      "x-source-label": "Date of Visit",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "x-input-format": "Date (printed slash-separated entry)"
+                    },
+                    "weight": {
+                      "title": "Weight",
+                      "x-source-label": "Weight",
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "x-printed-unit": "kg"
+                    },
+                    "bp": {
+                      "title": "BP",
+                      "x-source-label": "BP",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "x-printed-unit": "mmHg"
+                    },
+                    "pulse": {
+                      "title": "Pulse",
+                      "x-source-label": "Pulse",
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "x-printed-unit": "b/min"
+                    },
+                    "temperature": {
+                      "title": "Temp",
+                      "x-source-label": "Temp",
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "x-printed-unit": "°C"
+                    },
+                    "urine_protein": {
+                      "title": "Urine*: Protein",
+                      "x-source-label": "Urine*: Protein",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "x-printed-options": [
+                        "-",
+                        "+",
+                        "++",
+                        "+++"
+                      ],
+                      "enum": [
+                        "-",
+                        "+",
+                        "++",
+                        "+++",
+                        null
+                      ]
+                    },
+                    "urine_sugar": {
+                      "title": "Urine*: Sugar",
+                      "x-source-label": "Urine*: Sugar",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "x-printed-options": [
+                        "-",
+                        "+",
+                        "++",
+                        "+++"
+                      ],
+                      "enum": [
+                        "-",
+                        "+",
+                        "++",
+                        "+++",
+                        null
+                      ]
+                    },
+                    "fundal_height": {
+                      "title": "Fundal Height",
+                      "x-source-label": "Fundal Height",
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "x-printed-unit": "cm"
+                    },
+                    "lochia_colour": {
+                      "title": "Lochia: Colour",
+                      "x-source-label": "Lochia: Colour",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "lochia_odour": {
+                      "title": "Lochia: Odour",
+                      "x-source-label": "Lochia: Odour",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "incision_perineum_cs": {
+                      "title": "Incision Perineum/CS",
+                      "x-source-label": "Incision Perineum/CS",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "x-printed-options": [
+                        "Clean",
+                        "Infected"
+                      ],
+                      "enum": [
+                        "Clean",
+                        "Infected",
+                        null
+                      ]
+                    },
+                    "breast_nipple_condition": {
+                      "title": "Condition of Breast and Nipple",
+                      "x-source-label": "Condition of Breast and Nipple",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "mood_changes": {
+                      "title": "Mood Changes**",
+                      "x-source-label": "Mood Changes**",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "x-printed-options": [
+                        "No",
+                        "Yes"
+                      ],
+                      "enum": [
+                        "No",
+                        "Yes",
+                        null
+                      ]
+                    },
+                    "ifa_days": {
+                      "title": "Number of days IFA*** supplied",
+                      "x-source-label": "Number of days IFA*** supplied",
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "x-printed-unit": "days"
+                    },
+                    "complaints_remarks": {
+                      "title": "Complaints / Remarks",
+                      "x-source-label": "Complaints / Remarks",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "name_signature": {
+                      "title": "Name & Signature",
+                      "x-source-label": "Name & Signature",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "x-printed-column-order": [
+                  "date_visit",
+                  "weight",
+                  "bp",
+                  "pulse",
+                  "temperature",
+                  "urine_protein",
+                  "urine_sugar",
+                  "fundal_height",
+                  "lochia_colour",
+                  "lochia_odour",
+                  "incision_perineum_cs",
+                  "breast_nipple_condition",
+                  "mood_changes",
+                  "ifa_days",
+                  "complaints_remarks",
+                  "name_signature"
+                ],
+                "x-printed-column-labels": [
+                  "Date of Visit",
+                  "Weight",
+                  "BP",
+                  "Pulse",
+                  "Temp",
+                  "Urine*: Protein",
+                  "Urine*: Sugar",
+                  "Fundal Height",
+                  "Lochia: Colour",
+                  "Lochia: Odour",
+                  "Incision Perineum/CS",
+                  "Condition of Breast and Nipple",
+                  "Mood Changes**",
+                  "Number of days IFA*** supplied",
+                  "Complaints / Remarks",
+                  "Name & Signature"
+                ],
+                "x-source-repetition": false,
+                "x-printed-rows": [
+                  "Printed row 1",
+                  "Printed row 2",
+                  "Printed row 3",
+                  "Printed row 4"
+                ]
+              }
+            },
+            "x-item-order": [
+              "postnatal_visits",
+              "printed_note",
+              "printed_note",
+              "printed_note"
+            ],
+            "x-source-layout": [
+              {
+                "kind": "table",
+                "key": "postnatal_visits",
+                "title": "Postnatal Records",
+                "columns": [
+                  {
+                    "key": "date_visit",
+                    "label": "Date of Visit",
+                    "value_type": "date"
+                  },
+                  {
+                    "key": "weight",
+                    "label": "Weight",
+                    "value_type": "number",
+                    "printed_unit": "kg"
+                  },
+                  {
+                    "key": "bp",
+                    "label": "BP",
+                    "value_type": "text",
+                    "printed_unit": "mmHg"
+                  },
+                  {
+                    "key": "pulse",
+                    "label": "Pulse",
+                    "value_type": "number",
+                    "printed_unit": "b/min"
+                  },
+                  {
+                    "key": "temperature",
+                    "label": "Temp",
+                    "value_type": "number",
+                    "printed_unit": "°C"
+                  },
+                  {
+                    "key": "urine_protein",
+                    "label": "Urine*: Protein",
+                    "value_type": "text",
+                    "printed_options": [
+                      "-",
+                      "+",
+                      "++",
+                      "+++"
+                    ]
+                  },
+                  {
+                    "key": "urine_sugar",
+                    "label": "Urine*: Sugar",
+                    "value_type": "text",
+                    "printed_options": [
+                      "-",
+                      "+",
+                      "++",
+                      "+++"
+                    ]
+                  },
+                  {
+                    "key": "fundal_height",
+                    "label": "Fundal Height",
+                    "value_type": "number",
+                    "printed_unit": "cm"
+                  },
+                  {
+                    "key": "lochia_colour",
+                    "label": "Lochia: Colour",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "lochia_odour",
+                    "label": "Lochia: Odour",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "incision_perineum_cs",
+                    "label": "Incision Perineum/CS",
+                    "value_type": "text",
+                    "printed_options": [
+                      "Clean",
+                      "Infected"
+                    ]
+                  },
+                  {
+                    "key": "breast_nipple_condition",
+                    "label": "Condition of Breast and Nipple",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "mood_changes",
+                    "label": "Mood Changes**",
+                    "value_type": "text",
+                    "printed_options": [
+                      "No",
+                      "Yes"
+                    ]
+                  },
+                  {
+                    "key": "ifa_days",
+                    "label": "Number of days IFA*** supplied",
+                    "value_type": "integer",
+                    "printed_unit": "days"
+                  },
+                  {
+                    "key": "complaints_remarks",
+                    "label": "Complaints / Remarks",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "name_signature",
+                    "label": "Name & Signature",
+                    "value_type": "text"
+                  }
+                ],
+                "repeatable": false,
+                "printed_rows": [
+                  "Printed row 1",
+                  "Printed row 2",
+                  "Printed row 3",
+                  "Printed row 4"
+                ]
+              },
+              {
+                "kind": "printed_note",
+                "text": "* Urine Protein / Urine Sugar; Please write −/+/++/+++"
+              },
+              {
+                "kind": "printed_note",
+                "text": "** Mood changes; Health worker should ask the mother that “Have you observed any unusual change in your mood?” If the mother says “Yes”, please consult the doctor or midwife concerning these matters."
+              },
+              {
+                "kind": "printed_note",
+                "text": "*** IFA: Iron and Folic Acid"
+              }
+            ]
+          },
+          "mother_pnc_investigations": {
+            "type": "object",
+            "title": "Investigations for Mother after Delivery",
+            "additionalProperties": false,
+            "properties": {
+              "investigations": {
+                "type": "array",
+                "title": "Investigations for Mother after Delivery",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "title": "Date",
+                      "x-source-label": "Date",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "x-input-format": "Date (printed slash-separated entry)"
+                    },
+                    "hb": {
+                      "title": "Hb",
+                      "x-source-label": "Hb",
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "x-printed-unit": "g/dl"
+                    },
+                    "hiv_antibody": {
+                      "title": "HIV Antibody (offer if not done)",
+                      "x-source-label": "HIV Antibody (offer if not done)",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "other": {
+                      "title": "Other",
+                      "x-source-label": "Other",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "x-printed-column-order": [
+                  "date",
+                  "hb",
+                  "hiv_antibody",
+                  "other"
+                ],
+                "x-printed-column-labels": [
+                  "Date",
+                  "Hb",
+                  "HIV Antibody (offer if not done)",
+                  "Other"
+                ],
+                "x-source-repetition": false,
+                "x-printed-rows": [
+                  "Column 1",
+                  "Column 2",
+                  "Column 3",
+                  "Column 4"
+                ],
+                "x-source-layout-note": "Four consecutive date/assessment columns in source; each includes Hb, HIV Antibody, Other"
+              }
+            },
+            "x-item-order": [
+              "investigations"
+            ],
+            "x-source-layout": [
+              {
+                "kind": "table",
+                "key": "investigations",
+                "title": "Investigations for Mother after Delivery",
+                "columns": [
+                  {
+                    "key": "date",
+                    "label": "Date",
+                    "value_type": "date"
+                  },
+                  {
+                    "key": "hb",
+                    "label": "Hb",
+                    "value_type": "number",
+                    "printed_unit": "g/dl"
+                  },
+                  {
+                    "key": "hiv_antibody",
+                    "label": "HIV Antibody (offer if not done)",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "other",
+                    "label": "Other",
+                    "value_type": "text"
+                  }
+                ],
+                "repeatable": false,
+                "printed_rows": [
+                  "Column 1",
+                  "Column 2",
+                  "Column 3",
+                  "Column 4"
+                ],
+                "layout_note": "Four consecutive date/assessment columns in source; each includes Hb, HIV Antibody, Other"
+              }
+            ]
+          },
+          "post_delivery_fp": {
+            "type": "object",
+            "title": "Family Planning Service for Mother after Delivery",
+            "additionalProperties": false,
+            "properties": {
+              "family_planning": {
+                "type": "array",
+                "title": "Family Planning Service for Mother after Delivery",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "title": "Date",
+                      "x-source-label": "Date",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "x-input-format": "Date (printed slash-separated entry)"
+                    },
+                    "counselling": {
+                      "title": "Family Planning Counselling",
+                      "x-source-label": "Family Planning Counselling",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "x-printed-options": [
+                        "Yes",
+                        "No"
+                      ],
+                      "enum": [
+                        "Yes",
+                        "No",
+                        null
+                      ]
+                    },
+                    "method_choice": {
+                      "title": "Method of Choice",
+                      "x-source-label": "Method of Choice",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "remarks": {
+                      "title": "Remarks",
+                      "x-source-label": "Remarks",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "x-printed-column-order": [
+                  "date",
+                  "counselling",
+                  "method_choice",
+                  "remarks"
+                ],
+                "x-printed-column-labels": [
+                  "Date",
+                  "Family Planning Counselling",
+                  "Method of Choice",
+                  "Remarks"
+                ],
+                "x-source-repetition": false,
+                "x-printed-rows": [
+                  "Column 1",
+                  "Column 2"
+                ]
+              }
+            },
+            "x-item-order": [
+              "family_planning"
+            ],
+            "x-source-layout": [
+              {
+                "kind": "table",
+                "key": "family_planning",
+                "title": "Family Planning Service for Mother after Delivery",
+                "columns": [
+                  {
+                    "key": "date",
+                    "label": "Date",
+                    "value_type": "date"
+                  },
+                  {
+                    "key": "counselling",
+                    "label": "Family Planning Counselling",
+                    "value_type": "text",
+                    "printed_options": [
+                      "Yes",
+                      "No"
+                    ]
+                  },
+                  {
+                    "key": "method_choice",
+                    "label": "Method of Choice",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "remarks",
+                    "label": "Remarks",
+                    "value_type": "text"
+                  }
+                ],
+                "repeatable": false,
+                "printed_rows": [
+                  "Column 1",
+                  "Column 2"
+                ]
+              }
+            ]
+          }
+        },
+        "x-pdf-page": 1,
+        "x-printed-page": 25,
+        "x-section-order": [
+          "care_entry",
+          "facility",
+          "postnatal_records",
+          "mother_pnc_investigations",
+          "post_delivery_fp"
+        ],
+        "x-source-page-image": "source_pages/PNC_Mother_pdf_01_printed_25.jpg"
+      },
+      "page_26": {
+        "type": "object",
+        "title": "Maternal Health Records – Progress Notes for Mother after Delivery",
+        "additionalProperties": false,
+        "properties": {
+          "pnc_progress_notes": {
+            "type": "object",
+            "title": "Maternal Health Records / Progress Notes for Mother after Delivery",
+            "additionalProperties": false,
+            "properties": {
+              "progress_notes": {
+                "title": "Progress Notes for Mother after Delivery",
+                "x-source-label": "Progress Notes for Mother after Delivery",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Full ruled free-text progress note page.",
+                "x-input-format": "Ruled free-text writing area"
+              }
+            },
+            "x-item-order": [
+              "progress_notes"
+            ],
+            "x-source-layout": [
+              {
+                "kind": "field",
+                "key": "progress_notes",
+                "label": "Progress Notes for Mother after Delivery",
+                "value_type": "multiline",
+                "note": "Full ruled free-text progress note page."
+              }
+            ]
+          }
+        },
+        "x-pdf-page": 2,
+        "x-printed-page": 26,
+        "x-section-order": [
+          "pnc_progress_notes"
+        ],
+        "x-source-page-image": "source_pages/PNC_Mother_pdf_02_printed_26.jpg"
+      }
+    },
+    "x-source-pdf": "PNC-mother(1).pdf",
+    "x-printed-pages-in-order": [
+      25,
+      26
+    ]
+  }
+}

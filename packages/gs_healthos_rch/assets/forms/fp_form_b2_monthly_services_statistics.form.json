@@ -1,0 +1,164 @@
+{
+  "schemaVersion": "1.0.0",
+  "formId": "ghs-fp-form-b2-monthly-services-statistics",
+  "title": "FORM B2: MONTHLY FAMILY PLANNING SERVICES STATISTICS",
+  "artifactClass": "MONTHLY REPORT",
+  "frequency": "monthly",
+  "header": [
+    {
+      "key": "facilityName",
+      "label": "Facility Name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "key": "district",
+      "label": "District",
+      "type": "string",
+      "required": true
+    },
+    {
+      "key": "region",
+      "label": "Region",
+      "type": "string",
+      "required": true
+    },
+    {
+      "key": "month",
+      "label": "Month",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 12,
+      "required": true
+    },
+    {
+      "key": "year",
+      "label": "Year",
+      "type": "integer",
+      "minimum": 2000,
+      "required": true
+    }
+  ],
+  "columns": [
+    {
+      "id": "firstEver",
+      "label": "1ST EVER"
+    },
+    {
+      "id": "continuing",
+      "label": "CONTINUING"
+    }
+  ],
+  "methods": [
+    {
+      "sourceCode": "A",
+      "id": "combined_oral_pill_lo_femenal",
+      "label": "Combined Oral Pill (Lo-Femenal)"
+    },
+    {
+      "sourceCode": "B",
+      "id": "progesterone_only_pill_ovrette",
+      "label": "Progesterone Only Pill (Ovrette)"
+    },
+    {
+      "sourceCode": "C",
+      "id": "source_c_female_condom",
+      "label": "Female Condom"
+    },
+    {
+      "sourceCode": "D",
+      "id": "source_d_female_condom",
+      "label": "Female Condom"
+    },
+    {
+      "sourceCode": "E",
+      "id": "iud",
+      "label": "IUD"
+    },
+    {
+      "sourceCode": "F",
+      "id": "microgynon",
+      "label": "Microgynon"
+    },
+    {
+      "sourceCode": "G",
+      "id": "microlut",
+      "label": "Microlut"
+    },
+    {
+      "sourceCode": "H",
+      "id": "emergency_contraceptives_postinor_2",
+      "label": "Emergency contraceptives (Postinor 2)"
+    },
+    {
+      "sourceCode": "I",
+      "id": "spermicides",
+      "label": "Spermicides"
+    },
+    {
+      "sourceCode": "J",
+      "id": "depo_provera",
+      "label": "Depo Provera"
+    },
+    {
+      "sourceCode": "K1",
+      "id": "bilateral_tubal_ligation",
+      "label": "Bilateral tubal Ligation"
+    },
+    {
+      "sourceCode": "K2",
+      "id": "cesarean_section_with_btl",
+      "label": "Cesarean Section with BTL"
+    },
+    {
+      "sourceCode": "L",
+      "id": "vasectomy",
+      "label": "Vasectomy"
+    },
+    {
+      "sourceCode": "M",
+      "id": "lactational_amenorrhea",
+      "label": "Lactational Amenorrhea"
+    },
+    {
+      "sourceCode": "N",
+      "id": "natural_family_planning",
+      "label": "Natural Family Planning"
+    },
+    {
+      "sourceCode": "O",
+      "id": "norigynon",
+      "label": "Norigynon"
+    },
+    {
+      "sourceCode": "P",
+      "id": "implants",
+      "label": "Implants"
+    }
+  ],
+  "otherStatistics": [
+    {
+      "sourceCode": "M",
+      "id": "iud_removals",
+      "label": "IUD Removals"
+    },
+    {
+      "sourceCode": "N",
+      "id": "implants_removals",
+      "label": "Implants Removals"
+    },
+    {
+      "sourceCode": "O",
+      "id": "interval_btl",
+      "label": "Interval BTL"
+    },
+    {
+      "sourceCode": "P",
+      "id": "postpartum_btl",
+      "label": "Postpartum BTL"
+    }
+  ],
+  "sourceFidelityNote": "The supplied photographed B2 form visibly contains both 'C. Female Condom' and 'D. Female Condom'. Preserved as shown; confirm the intended C/D labels before production use.",
+  "footerText": "Engender Health Family Planning Service Statistics",
+  "storageRule": "Each report cell is null or a non-negative integer. Null means not reported; 0 means confirmed zero."
+}

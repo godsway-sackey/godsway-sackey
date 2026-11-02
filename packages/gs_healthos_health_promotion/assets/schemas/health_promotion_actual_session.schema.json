@@ -1,0 +1,397 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "$id": "https://healthos.local/schemas/health-promotion-actual-session.v1.json",
+  "title": "Health Promotion Actual Session",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Stable UUIDv7 or existing canonical ID"
+    },
+    "facilityId": {
+      "type": "string"
+    },
+    "recordedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "createdByWorkerId": {
+      "type": "string"
+    },
+    "planId": {
+      "type": "string"
+    },
+    "sourceHomeVisitId": {
+      "type": "string",
+      "description": "Link only if a real home visit included an actual promotion service"
+    },
+    "sourceCommunityActivityId": {
+      "type": "string"
+    },
+    "actualDate": {
+      "type": "string",
+      "format": "date"
+    },
+    "actualStart": {
+      "type": "string"
+    },
+    "actualEnd": {
+      "type": "string"
+    },
+    "communityId": {
+      "type": "string"
+    },
+    "communityDisplay": {
+      "type": "string"
+    },
+    "topicCodes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true,
+      "minItems": 1
+    },
+    "sessionType": {
+      "type": "string",
+      "enum": [
+        "advocacy",
+        "health_education"
+      ]
+    },
+    "channel": {
+      "type": "string",
+      "enum": [
+        "group_meetings",
+        "radio",
+        "one_on_one",
+        "drama_role_play",
+        "community_information_centre",
+        "video_show",
+        "television",
+        "social_media_digital",
+        "public_address_mobile_van",
+        "other"
+      ]
+    },
+    "materials": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "print",
+          "games",
+          "audio",
+          "video",
+          "models",
+          "other"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "partnerNames": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "venue": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "level": {
+          "type": "string",
+          "enum": [
+            "community",
+            "health_facility"
+          ]
+        },
+        "venue": {
+          "type": "string",
+          "enum": [
+            "school",
+            "community_centre",
+            "outreach_cwc",
+            "church",
+            "mosque",
+            "home",
+            "market",
+            "static_cwc",
+            "opd",
+            "rch_anc_fp_pnc",
+            "other"
+          ]
+        },
+        "otherSpecify": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "level",
+        "venue"
+      ]
+    },
+    "attendance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "byAgeAndSex": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "children_5_9": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "male": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "female": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "otherUnmapped": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Retain non-mappable responses internally; not added to binary paper report without approved mapping"
+                }
+              },
+              "required": [
+                "male",
+                "female"
+              ]
+            },
+            "adolescents_10_19": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "male": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "female": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "otherUnmapped": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Retain non-mappable responses internally; not added to binary paper report without approved mapping"
+                }
+              },
+              "required": [
+                "male",
+                "female"
+              ]
+            },
+            "adults_20_59": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "male": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "female": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "otherUnmapped": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Retain non-mappable responses internally; not added to binary paper report without approved mapping"
+                }
+              },
+              "required": [
+                "male",
+                "female"
+              ]
+            },
+            "aged_60_plus": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "male": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "female": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "otherUnmapped": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Retain non-mappable responses internally; not added to binary paper report without approved mapping"
+                }
+              },
+              "required": [
+                "male",
+                "female"
+              ]
+            }
+          },
+          "required": [
+            "children_5_9",
+            "adolescents_10_19",
+            "adults_20_59",
+            "aged_60_plus"
+          ],
+          "description": "Original paper form does not show 0-4 age group; do not assign an under-5 participant to an arbitrary band."
+        },
+        "byTargetCategory": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "pregnantWomen": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "nursingMothers": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "personsWithDisability": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "male": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "female": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "otherUnmapped": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Retain non-mappable responses internally; not added to binary paper report without approved mapping"
+                }
+              },
+              "required": [
+                "male",
+                "female"
+              ]
+            },
+            "opinionLeaders": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "male": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "female": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "otherUnmapped": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Retain non-mappable responses internally; not added to binary paper report without approved mapping"
+                }
+              },
+              "required": [
+                "male",
+                "female"
+              ]
+            },
+            "others": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "male": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "female": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "otherUnmapped": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Retain non-mappable responses internally; not added to binary paper report without approved mapping"
+                }
+              },
+              "required": [
+                "male",
+                "female"
+              ]
+            }
+          },
+          "description": "Original paper has overlapping special-population columns. Counts may overlap with age/sex strata; never sum group counts to derive distinct attendees."
+        },
+        "reportedMaleTotal": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reportedFemaleTotal": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "countMethod": {
+          "type": "string",
+          "enum": [
+            "verified_tally",
+            "direct_count",
+            "estimated_review_required"
+          ]
+        }
+      },
+      "required": [
+        "byAgeAndSex",
+        "byTargetCategory",
+        "countMethod"
+      ]
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "conducted",
+        "not_conducted"
+      ]
+    },
+    "reasonNotConducted": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "reportingEligibility": {
+      "type": "string",
+      "enum": [
+        "pending_review",
+        "approved",
+        "excluded"
+      ]
+    },
+    "approvalWorkerId": {
+      "type": "string"
+    },
+    "approvedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "eventKey": {
+      "type": "string",
+      "description": "Idempotent stable event origin ID"
+    }
+  },
+  "required": [
+    "id",
+    "facilityId",
+    "actualDate",
+    "topicCodes",
+    "sessionType",
+    "channel",
+    "venue",
+    "outcome",
+    "reportingEligibility",
+    "createdByWorkerId"
+  ],
+  "description": "Actual promotion event independent of household visit; with one stable link rather than duplicate records.",
+  "type": "object"
+}

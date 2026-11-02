@@ -1,0 +1,323 @@
+[
+  {
+    "section": "ANC register",
+    "printedHeading": "S/No",
+    "canonicalField": "registration.registerSerialNumber",
+    "phase": "booking",
+    "confidence": "clear",
+    "reviewNote": ""
+  },
+  {
+    "section": "ANC register",
+    "printedHeading": "Date",
+    "canonicalField": "registration.registrationDate / firstVisit.visitDate",
+    "phase": "booking+visit1",
+    "confidence": "clear",
+    "reviewNote": ""
+  },
+  {
+    "section": "ANC register",
+    "printedHeading": "Reg. No.",
+    "canonicalField": "registration.ancRegistrationNumber",
+    "phase": "booking",
+    "confidence": "clear",
+    "reviewNote": ""
+  },
+  {
+    "section": "ANC register",
+    "printedHeading": "Name",
+    "canonicalField": "registration.womanSnapshot.nameAtRegistration",
+    "phase": "booking",
+    "confidence": "clear",
+    "reviewNote": ""
+  },
+  {
+    "section": "ANC register",
+    "printedHeading": "Full Residential Address & Telephone No.",
+    "canonicalField": "registration.womanSnapshot.residentialAddress / phoneAsRecorded",
+    "phase": "booking",
+    "confidence": "clear",
+    "reviewNote": ""
+  },
+  {
+    "section": "ANC register",
+    "printedHeading": "Age",
+    "canonicalField": "registration.womanSnapshot.ageYearsAtRegistration",
+    "phase": "booking",
+    "confidence": "clear",
+    "reviewNote": ""
+  },
+  {
+    "section": "ANC register",
+    "printedHeading": "Parity",
+    "canonicalField": "registration.womanSnapshot.paritySourceText",
+    "phase": "booking",
+    "confidence": "clear",
+    "reviewNote": ""
+  },
+  {
+    "section": "ANC register",
+    "printedHeading": "BP",
+    "canonicalField": "firstVisit.bloodPressure",
+    "phase": "visit1; repeat/reassess in visit2+ as indicated",
+    "confidence": "clear",
+    "reviewNote": "",
+    "repeatCapture": "subsequentVisit.bloodPressure"
+  },
+  {
+    "section": "ANC register",
+    "printedHeading": "WT (kg)",
+    "canonicalField": "firstVisit.weightKg",
+    "phase": "visit1; repeat/reassess in visit2+ as indicated",
+    "confidence": "clear",
+    "reviewNote": "",
+    "repeatCapture": "subsequentVisit.weightKg"
+  },
+  {
+    "section": "ANC register",
+    "printedHeading": "HT (m)",
+    "canonicalField": "firstVisit.heightMetres",
+    "phase": "visit1 or prior verified record; later new measurement only if clinically indicated",
+    "confidence": "clear",
+    "reviewNote": ""
+  },
+  {
+    "section": "ANC register",
+    "printedHeading": "Gestation Age",
+    "canonicalField": "firstVisit.gestationalAge",
+    "phase": "visit1; repeat/reassess in visit2+ as indicated",
+    "confidence": "clear",
+    "reviewNote": "",
+    "repeatCapture": "subsequentVisit.gestationalAge"
+  },
+  {
+    "section": "ANC register",
+    "printedHeading": "EDD",
+    "canonicalField": "firstVisit.edd",
+    "phase": "visit1; repeat/reassess in visit2+ as indicated",
+    "confidence": "clear",
+    "reviewNote": "",
+    "repeatCapture": "subsequentVisit.edd"
+  },
+  {
+    "section": "ANC register",
+    "printedHeading": "Hb at Registration",
+    "canonicalField": "firstVisit.labProfile.haemoglobinGdl",
+    "phase": "visit1; repeat on later visit if indicated",
+    "confidence": "photo_plus_prior_clinicos",
+    "reviewNote": "Source exact sub-heading should be checked against higher-resolution paper copy",
+    "repeatCapture": "subsequentVisit.labProfile (only if newly assessed)"
+  },
+  {
+    "section": "ANC register",
+    "printedHeading": "Hb at 36 weeks",
+    "canonicalField": "firstVisit.labProfile.haemoglobinGdl OR subsequentVisit.labProfile.haemoglobinGdl when actual test performed at 36-week gestation",
+    "phase": "visit1 OR visit2+ depending on actual gestation/test date",
+    "confidence": "photo_plus_prior_clinicos",
+    "reviewNote": "Source exact sub-heading should be checked against higher-resolution paper copy"
+  },
+  {
+    "section": "ANC register",
+    "printedHeading": "Blood Group (ABO)",
+    "canonicalField": "firstVisit.labProfile.bloodGroupAbo",
+    "phase": "visit1; repeat on later visit if indicated",
+    "confidence": "photo_plus_prior_clinicos",
+    "reviewNote": "Source exact sub-heading should be checked against higher-resolution paper copy",
+    "repeatCapture": "subsequentVisit.labProfile (only if newly assessed)"
+  },
+  {
+    "section": "ANC register",
+    "printedHeading": "Sickling Status",
+    "canonicalField": "firstVisit.labProfile.sicklingStatus",
+    "phase": "visit1; repeat on later visit if indicated",
+    "confidence": "photo_plus_prior_clinicos",
+    "reviewNote": "Source exact sub-heading should be checked against higher-resolution paper copy",
+    "repeatCapture": "subsequentVisit.labProfile (only if newly assessed)"
+  },
+  {
+    "section": "ANC register",
+    "printedHeading": "Sickling Type",
+    "canonicalField": "firstVisit.labProfile.sicklingType",
+    "phase": "visit1; repeat on later visit if indicated",
+    "confidence": "photo_plus_prior_clinicos",
+    "reviewNote": "Source exact sub-heading should be checked against higher-resolution paper copy",
+    "repeatCapture": "subsequentVisit.labProfile (only if newly assessed)"
+  },
+  {
+    "section": "ANC register",
+    "printedHeading": "VDRL Status",
+    "canonicalField": "firstVisit.labProfile.vdrlStatus",
+    "phase": "visit1; repeat on later visit if indicated",
+    "confidence": "photo_plus_prior_clinicos",
+    "reviewNote": "Source exact sub-heading should be checked against higher-resolution paper copy",
+    "repeatCapture": "subsequentVisit.labProfile (only if newly assessed)"
+  },
+  {
+    "section": "ANC register",
+    "printedHeading": "PMTCT Pre-test counselling",
+    "canonicalField": "firstVisit.pmtct.preTestCounselling",
+    "phase": "visit1; repeat on later visit if indicated",
+    "confidence": "photo_plus_prior_clinicos",
+    "reviewNote": "Source exact sub-heading should be checked against higher-resolution paper copy",
+    "repeatCapture": "subsequentVisit.pmtct.preTestCounselling"
+  },
+  {
+    "section": "ANC register",
+    "printedHeading": "PMTCT Test Result",
+    "canonicalField": "firstVisit.pmtct.htsEventId / testResultSourceLabel",
+    "phase": "visit1; repeat on later visit if indicated",
+    "confidence": "photo_plus_prior_clinicos",
+    "reviewNote": "Source exact sub-heading should be checked against higher-resolution paper copy",
+    "repeatCapture": "subsequentVisit.pmtct.htsEventId / testResultSourceLabel"
+  },
+  {
+    "section": "ANC register",
+    "printedHeading": "PMTCT Post-test counselling",
+    "canonicalField": "firstVisit.pmtct.postTestCounselling",
+    "phase": "visit1; repeat on later visit if indicated",
+    "confidence": "photo_plus_prior_clinicos",
+    "reviewNote": "Source exact sub-heading should be checked against higher-resolution paper copy",
+    "repeatCapture": "subsequentVisit.pmtct.postTestCounselling"
+  },
+  {
+    "section": "ANC register",
+    "printedHeading": "PMTCT ARV",
+    "canonicalField": "firstVisit.pmtct.arvStatusSourceLabel",
+    "phase": "visit1; repeat on later visit if indicated",
+    "confidence": "photo_plus_prior_clinicos",
+    "reviewNote": "Source exact sub-heading should be checked against higher-resolution paper copy",
+    "repeatCapture": "subsequentVisit.pmtct.arvStatusSourceLabel"
+  },
+  {
+    "section": "ANC register",
+    "printedHeading": "TT Protected",
+    "canonicalField": "firstVisit.preventiveCare.protectiveTetanusStatus",
+    "phase": "visit1; repeat on later visit if indicated",
+    "confidence": "photo_plus_prior_clinicos",
+    "reviewNote": "Source exact sub-heading should be checked against higher-resolution paper copy",
+    "repeatCapture": "subsequentVisit.preventiveCare.protectiveTetanusStatus"
+  },
+  {
+    "section": "ANC register",
+    "printedHeading": "TT Not dosed",
+    "canonicalField": "firstVisit.preventiveCare.notDosedTetanus",
+    "phase": "visit1; repeat on later visit if indicated",
+    "confidence": "photo_plus_prior_clinicos",
+    "reviewNote": "Source exact sub-heading should be checked against higher-resolution paper copy",
+    "repeatCapture": "subsequentVisit.preventiveCare.notDosedTetanus"
+  },
+  {
+    "section": "ANC register",
+    "printedHeading": "IPT 1, 2, 3",
+    "canonicalField": "firstVisit.preventiveCare.ipt1EvidenceId/ipt2EvidenceId/ipt3EvidenceId",
+    "phase": "visit1; repeat on later visit if indicated",
+    "confidence": "photo_plus_prior_clinicos",
+    "reviewNote": "Source exact sub-heading should be checked against higher-resolution paper copy",
+    "repeatCapture": "subsequentVisit.preventiveCare.ipt1EvidenceId/ipt2EvidenceId/ipt3EvidenceId"
+  },
+  {
+    "section": "ANC register",
+    "printedHeading": "ITN Use",
+    "canonicalField": "firstVisit.preventiveCare.itnUse",
+    "phase": "visit1; repeat on later visit if indicated",
+    "confidence": "photo_plus_prior_clinicos",
+    "reviewNote": "Source exact sub-heading should be checked against higher-resolution paper copy",
+    "repeatCapture": "subsequentVisit.preventiveCare.itnUse"
+  },
+  {
+    "section": "ANC register",
+    "printedHeading": "Subsequent visit number",
+    "canonicalField": "followUp.visitNumber",
+    "phase": "visit2+",
+    "confidence": "photo_plus_prior_clinicos",
+    "reviewNote": "Source exact sub-heading should be checked against higher-resolution paper copy"
+  },
+  {
+    "section": "ANC register",
+    "printedHeading": "Subsequent visit date",
+    "canonicalField": "followUp.visitDate",
+    "phase": "visit2+",
+    "confidence": "photo_plus_prior_clinicos",
+    "reviewNote": "Source exact sub-heading should be checked against higher-resolution paper copy"
+  },
+  {
+    "section": "ANC register",
+    "printedHeading": "Subsequent BP",
+    "canonicalField": "followUp.bloodPressure",
+    "phase": "visit2+",
+    "confidence": "photo_plus_prior_clinicos",
+    "reviewNote": "Source exact sub-heading should be checked against higher-resolution paper copy"
+  },
+  {
+    "section": "ANC register",
+    "printedHeading": "Subsequent WT",
+    "canonicalField": "followUp.weightKg",
+    "phase": "visit2+",
+    "confidence": "photo_plus_prior_clinicos",
+    "reviewNote": "Source exact sub-heading should be checked against higher-resolution paper copy"
+  },
+  {
+    "section": "ANC register",
+    "printedHeading": "Subsequent FHt",
+    "canonicalField": "followUp.fundalHeightCm",
+    "phase": "visit2+",
+    "confidence": "photo_plus_prior_clinicos",
+    "reviewNote": "Source exact sub-heading should be checked against higher-resolution paper copy"
+  },
+  {
+    "section": "ANC register",
+    "printedHeading": "Subsequent BF / FHR",
+    "canonicalField": "followUp.foetalHeartFinding / foetalHeartRateBpm",
+    "phase": "visit2+",
+    "confidence": "photo_plus_prior_clinicos",
+    "reviewNote": "Source exact sub-heading should be checked against higher-resolution paper copy"
+  },
+  {
+    "section": "ANC register",
+    "printedHeading": "Subsequent Referred",
+    "canonicalField": "followUp.referred / referralId",
+    "phase": "visit2+",
+    "confidence": "photo_plus_prior_clinicos",
+    "reviewNote": "Source exact sub-heading should be checked against higher-resolution paper copy"
+  },
+  {
+    "section": "ANC register",
+    "printedHeading": "Complaints / Remarks",
+    "canonicalField": "firstVisit.complaintsRemarks / followUp.complaintsRemarks",
+    "phase": "visit1 and visit2+ as indicated",
+    "confidence": "photo_plus_prior_clinicos",
+    "reviewNote": "Source exact sub-heading should be checked against higher-resolution paper copy"
+  },
+  {
+    "section": "Register header",
+    "printedHeading": "Facility / Zone",
+    "canonicalField": "facilityMetadataSnapshot / registration.registerYear",
+    "phase": "booking",
+    "confidence": "prior_clinicos",
+    "reviewNote": "Facility header is not fully visible in this photo; verify from paper register cover/title."
+  },
+  {
+    "section": "Register header",
+    "printedHeading": "Subdistrict",
+    "canonicalField": "facilityMetadataSnapshot / registration.registerYear",
+    "phase": "booking",
+    "confidence": "prior_clinicos",
+    "reviewNote": "Facility header is not fully visible in this photo; verify from paper register cover/title."
+  },
+  {
+    "section": "Register header",
+    "printedHeading": "District",
+    "canonicalField": "facilityMetadataSnapshot / registration.registerYear",
+    "phase": "booking",
+    "confidence": "prior_clinicos",
+    "reviewNote": "Facility header is not fully visible in this photo; verify from paper register cover/title."
+  },
+  {
+    "section": "Register header",
+    "printedHeading": "Year",
+    "canonicalField": "facilityMetadataSnapshot / registration.registerYear",
+    "phase": "booking",
+    "confidence": "prior_clinicos",
+    "reviewNote": "Facility header is not fully visible in this photo; verify from paper register cover/title."
+  }
+]

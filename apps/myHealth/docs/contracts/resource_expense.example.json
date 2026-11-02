@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0",
+  "syntheticOnly": true,
+  "resourceEventId": "synthetic-resource-0001",
+  "subjectId": "synthetic-subject-001",
+  "activityId": "synthetic-session-0001",
+  "category": "glucose_test_strip",
+  "quantity": "1",
+  "unit": "each",
+  "costStatus": "actual_paid",
+  "currency": "GHS",
+  "cashOutlayMinor": "0",
+  "purchaser": "account_owner",
+  "payer": "account_owner",
+  "allocationMethod": "no_allocation_declared",
+  "isExplicitZero": true,
+  "isEstimate": false,
+  "notes": "Synthetic strip consumed; no additional cash paid this check; inventory acquisition separately logged to avoid double counting."
+}

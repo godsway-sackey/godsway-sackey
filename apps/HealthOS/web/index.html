@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Offline-first Electronic Medical Record for CHPS, Maternity Homes, Health Centres and Clinics.">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="HealthOS EMR">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+  <meta name="theme-color" content="#083B4C">
+
+  <title>HealthOS EMR — Frontline Clinical &amp; Facility EMR</title>
+  <link rel="manifest" href="manifest.json">
+
+</head>
+<body>
+  <div id="healthos-bootstrap-status" role="status" aria-live="polite">
+    Starting HealthOS EMR…
+  </div>
+  <script>
+    // The release build supplies flutter_bootstrap.js at the configured base
+    // path. Keep this small shell available while Flutter starts, including on
+    // a first offline revisit after the app has been cached.
+    window.addEventListener('flutter-first-frame', () => {
+      document.getElementById('healthos-bootstrap-status')?.remove();
+    }, { once: true });
+
+    // In local development/debug mode, bypass and clean up service workers so
+    // DWDS debug WebSockets and hot reload operate cleanly without reload loops.
+    const isLocalhost = window.location.hostname === 'localhost' ||
+                        window.location.hostname === '127.0.0.1' ||
+                        window.location.hostname === '::1';
+
+    if ('serviceWorker' in navigator) {
+      if (isLocalhost) {
+        navigator.serviceWorker.getRegistrations().then((registrations) => {
+          for (const registration of registrations) {
+            registration.unregister();
+          }
+        });
+      } else {
+        window.addEventListener('load', () => {
+          // Register service worker gracefully without forcing aggressive skipWaiting
+          // or automatic window.location.reload() during active clinical sessions.
+          navigator.serviceWorker.register('sw.js', {
+            scope: document.baseURI,
+            updateViaCache: 'none',
+          })
+            .then((registration) => {
+              registration.update().catch(() => {});
+            })
+            .catch((err) => console.warn('Service worker note:', err));
+        });
+      }
+    }
+  </script>
+
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://healthos.local/schemas/maternal/ghs_maternal_referral_projection.schema.json",
+  "title": "Form A Maternal Referral Projection",
+  "description": "Maps canonical referrals by ANC/labour/PNC, direction, month and age. Duplicate referrals must not arise solely for reporting.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "recordType",
+    "referralId",
+    "facilityId",
+    "patientId",
+    "pregnancyId",
+    "phase",
+    "direction",
+    "referralDate",
+    "status"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "description": "This proposed schema edition",
+      "enum": [
+        "1.0.0"
+      ]
+    },
+    "recordType": {
+      "type": "string",
+      "description": "Projection/link to canonical shared referral; do not write a second referral",
+      "enum": [
+        "maternal_referral_link"
+      ]
+    },
+    "referralId": {
+      "type": "string",
+      "description": "Canonical HealthOS referral ID"
+    },
+    "facilityId": {
+      "type": "string",
+      "description": "Canonical facility ID from shared facility registry",
+      "minLength": 1
+    },
+    "patientId": {
+      "type": "string",
+      "description": "Canonical maternal patient ID from shared patient service",
+      "minLength": 1
+    },
+    "pregnancyId": {
+      "type": "string",
+      "description": "Stable pregnancy ID linking ANC, delivery, postnatal and newborn records",
+      "minLength": 1
+    },
+    "phase": {
+      "type": "string",
+      "description": "Form A care stage",
+      "enum": [
+        "antenatal",
+        "labour",
+        "postnatal"
+      ]
+    },
+    "direction": {
+      "type": "string",
+      "description": "Direction at the reporting facility",
+      "enum": [
+        "in",
+        "out"
+      ]
+    },
+    "referralDate": {
+      "type": "string",
+      "description": "Date for source event/reporting period",
+      "format": "date"
+    },
+    "patientAgeAtReferralYears": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "status": {
+      "type": "string",
+      "description": "Canonical referral workflow state",
+      "enum": [
+        "draft",
+        "sent",
+        "received",
+        "acknowledged",
+        "completed",
+        "cancelled"
+      ]
+    },
+    "sourceEventIds": {
+      "type": "array",
+      "description": "Linked original service events; avoid rewriting source measurements or dispensing events",
+      "items": {
+        "type": "string",
+        "description": "Stable ID of the already recorded source event"
+      },
+      "uniqueItems": true,
+      "default": []
+    }
+  }
+}

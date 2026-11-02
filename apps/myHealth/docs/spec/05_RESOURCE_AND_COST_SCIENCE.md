@@ -1,0 +1,33 @@
+# 05. Money, resource utilization, affordability and health economics
+
+## 5.1 Scientific objective
+Cost and resource utilization are first-class optional observations, **not an afterthought**. Every monitoring session, intervention activity, clinical visit or trial phase may consume supplies, money, effort, travel or caregiver time. Link actual expenditures and clearly labelled estimates to the originating event and subject. This can support descriptive household affordability, research-quality N-of-1 cost-consequence summaries and later population research subject to appropriate consent, data-quality constraints and economic-review approval.
+
+## 5.2 Resource ontology
+- **Direct medical:** medicines actually purchased, test strips/lancets, dressings, consultation, diagnostics, physiotherapy, device hire/repair.
+- **Direct nonmedical:** transport, parking, delivery, connectivity/data, batteries/electricity where attributable, childcare and food costs incurred because of the activity (distinguish usual baseline food from incremental diet expense).
+- **Time/resource use:** minutes spent doing the intervention, monitoring, travelling, waiting, caregiving; separately record if paid leave or lost income actually occurred.
+- **Capital:** BP machine, glucose meter, scale, phone/device; acquisition as cash event but analytically amortized/depreciated only under a declared approach. Do not count full acquisition repeatedly across every check.
+- **Transfers/reimbursements:** who paid, NHIS/insurer/other coverage, reimbursements and retained out-of-pocket amount; avoid adding the same receipt to both caregiver and patient totals.
+- **Non-monetary burden:** inconvenience, pain, travel distance and perceived effort must not be converted to currency silently.
+
+## 5.3 A single event and multiple cost lines
+One `ExpenseEvent` is immutable with correction versions. Each contains ID, owning subject, source activity/measurement/trial, event timestamp, category, resource concept, quantity, standard unit, unit price, currency ISO 4217 (default display GHS, but persist code), actually paid amount, estimated amount and estimation basis, payer, insurer reimbursement, date/region of price, proof reference (optional), provenance, recorded vs accrued timing, notes, sensitivity class and `cost_allocation_id`. Use fixed decimal or integer minor units, never binary floating-point for money. A zero amount is valid only when explicitly declared; null means unknown, missing or declined according to a reason code.
+
+## 5.4 One-question-per-screen cost flow
+An eligible check-in asks: **"Did this check or activity use money, supplies or time?"** Options: No additional resources; Yes, record them; Not sure; Prefer not to answer. When Yes, one question each for resource type, quantity/unit, price actually paid (including GHS 0), payer/reimbursement, time minutes, estimated vs actual, notes and receipt optional. Multiple lines use "Add another item" after the current item. Final review shows exact amounts and totals before Confirm. Never force exact income, GPS or receipts. Show "Cost information stays private unless you separately choose to share it".
+
+## 5.5 Avoid double counting and improper causal claims
+A glucose strip purchased in a box belongs to inventory/resource acquisition. Record each used strip as resource consumption; allocation of acquisition cost to each strip occurs exactly once in an **analysis view**, not as another actual cash payment. Similarly, equipment purchase is a cash event separate from allocated per-use cost. A household member paying another person's clinic fee must not produce two household expenses. Expense allocation on one activity or observation is identified by `event_id + category + allocation_basis` unique constraint. Cost-per-measurement and trial cost summaries must declare whether they represent personal out-of-pocket cash, resource consumption, household cost, service provider or societal opportunity cost. These perspectives must never be casually mixed.
+
+## 5.6 Outcomes and economic analyses
+Primary descriptive summaries: amount paid, usage frequency, median cost per completed measurement/period, incremental cost compared with baseline, ratio of intervention days completed, resources consumed, proportion estimated and missing, reimbursement, time minutes. "Cost per Good Day" is an **exploratory metric**, defined in advance by each user or protocol: eligible cost numerator, good-day outcome threshold, time horizon, missing-day handling, discounting if relevant and denominator-zero result. No "winner" if denominator missing or comparison invalid. Trial exploratory comparison: \(\Delta C = C_B - C_A\), \(\Delta Y=Y_B-Y_A\), potentially net monetary benefit if a valid willingness-to-pay parameter is pre-specified. Never infer clinical cost-effectiveness just because one user reports lower spending. For later modelling use a joint cost/outcome distribution with within-person dependence and non-normal zero-inflated cost patterns; validate external transferability.
+
+## 5.7 Transparency aligned with CHEERS 2022
+Prior to scientific publication, document perspective, time horizon, resource quantities, unit prices, conversion dates/currency, outcomes, uncertainty, missingness, analysis/model, equity and price year. CHEERS 2022 is **reporting guidance** and does not independently validate methods; see https://www.bmj.com/content/376/bmj-2021-067975 and https://www.ispor.org/heor-resources/good-practices/cheers . In Ghana implement displayed Ghana cedi, support inflation/FX adjustments only for explicit research analysis with stored source and conversion date.
+
+## 5.8 Sharing and sensitivity
+Financial situation, medicine purchases, travel and household resources can reveal health conditions and location. Default private; summary by category/time when possible; external research use requires separate informed authorisation plus disclosure-risk review. No raw price receipts or addresses included in de-identified export by default. Research datasets retain cost and uncertainty definitions but not unnecessary household identity. Cost capture is optional for ordinary personal use; a particular pre-approved research study may require its cost instrument to join that study, with clear voluntary enrolment.
+
+## 5.9 Cost validation tests
+Currency round-trips, refunds/negative adjustments with a typed reason, discount allocation, distinct estimated vs paid, equipment amortization, multiple payers, duplicate receipt prevention, missing/no-cost distinction, ledger reconciliation, trial crossover phase dates, caregiver-payer context, exports, consent revocation and zero denominators.

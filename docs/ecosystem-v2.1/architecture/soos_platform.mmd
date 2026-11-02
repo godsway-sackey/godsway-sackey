@@ -1,0 +1,28 @@
+flowchart TB
+  U[Community Member / Vendor / Developer / Researcher]
+  A[SoOS Arena: optional gateway]
+  I[soosID: secure identity and consent]
+  R[Independent Apps and Games Registry]
+  C[Community Programs: non-transferable CC]
+  B[Barter and mutual-aid exchange: no coin needed]
+  O[openOracle: optional advisory]
+  W[OC Wallet and ledger: future regulatory-gated]
+  APP[Standalone apps: Church / SnapPOS / openExtract / openQual]
+  G[Games: local XP]
+  U --> A
+  U --> APP
+  A --> I
+  A --> R
+  A --> C
+  A --> B
+  A --> G
+  A -. future optional .-> W
+  APP -. explicit opt-in identity .-> I
+  APP -. regulated optional wallet adapter .-> W
+  R --> APP
+  R --> G
+  B --> O
+  B -. OC bridge only after authorization .-> W
+  C -. separate approved issuance event, not CC conversion .-> W
+  classDef gated stroke:#B42318,stroke-width:2px,stroke-dasharray:6 4;
+  class W gated;

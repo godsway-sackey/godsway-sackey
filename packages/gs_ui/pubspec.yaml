@@ -1,0 +1,14 @@
+name: gs_ui
+description: Reusable senior-friendly Flutter components for SoOS products.
+version: 1.0.0
+publish_to: none
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  gs_brand:
+    path: ../gs_brand
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

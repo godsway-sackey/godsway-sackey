@@ -1,0 +1,6 @@
+# Copy this file to android/key.properties. Do not commit the real file or key.
+# storeFile is resolved from the android/ directory.
+storeFile=keys/healthos-emr-upload.jks
+storePassword=REPLACE_WITH_APPROVED_STORE_PASSWORD
+keyAlias=healthos-emr-upload
+keyPassword=REPLACE_WITH_APPROVED_KEY_PASSWORD

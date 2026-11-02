@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SoOS SnapPOS v1 — normalized stock adjustment row",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["item_ref", "action", "quantity", "reason", "external_adjustment_key"],
+  "properties": {
+    "item_ref": {"type": "string", "minLength": 1, "maxLength": 32},
+    "action": {"type": "string", "enum": ["Add", "Remove", "Count"]},
+    "quantity": {"type": "number", "minimum": 0},
+    "reason": {"type": "string", "minLength": 1, "maxLength": 150},
+    "effective_date": {"type": ["string", "null"], "format": "date"},
+    "note": {"type": ["string", "null"], "maxLength": 500},
+    "external_adjustment_key": {"type": "string", "minLength": 1, "maxLength": 120}
+  }
+}

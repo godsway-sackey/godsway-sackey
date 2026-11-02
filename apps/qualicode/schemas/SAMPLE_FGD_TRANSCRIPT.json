@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "PROJECT-DEMO-001",
+  "source_id": "FGD-EXAMPLE-01",
+  "source_kind": "FGD",
+  "transcript_revision_id": "rev-001",
+  "verification_status": "speaker_review",
+  "original_source_sha256": null,
+  "speakers": [
+    {
+      "speaker_id": "MOD",
+      "role": "moderator",
+      "display_label": "Moderator",
+      "participant_ref": null,
+      "verified_by": null
+    },
+    {
+      "speaker_id": "P01",
+      "role": "participant",
+      "display_label": "Participant 01",
+      "participant_ref": "P01",
+      "verified_by": null
+    }
+  ],
+  "turns": [
+    {
+      "turn_id": "t001",
+      "speaker_id": "MOD",
+      "speaker_verified": false,
+      "text": "What was your experience?",
+      "raw_text": null,
+      "start_ms": 8000,
+      "end_ms": 17000,
+      "audio_segment_id": null,
+      "provenance": "import",
+      "language": "en",
+      "review_status": "unreviewed",
+      "overlap": false,
+      "uncertainty_note": null,
+      "reviewer_id": null
+    },
+    {
+      "turn_id": "t002",
+      "speaker_id": "P01",
+      "speaker_verified": false,
+      "text": "I had to wait for a long time.",
+      "raw_text": null,
+      "start_ms": 17000,
+      "end_ms": 31000,
+      "audio_segment_id": null,
+      "provenance": "import",
+      "language": "en",
+      "review_status": "unreviewed",
+      "overlap": false,
+      "uncertainty_note": null,
+      "reviewer_id": null
+    },
+    {
+      "turn_id": "t003",
+      "speaker_id": null,
+      "speaker_verified": false,
+      "text": "I agree.",
+      "raw_text": null,
+      "start_ms": 30000,
+      "end_ms": 35000,
+      "audio_segment_id": null,
+      "provenance": "import",
+      "language": "en",
+      "review_status": "unreviewed",
+      "overlap": true,
+      "uncertainty_note": "Speaker unknown due to overlapping speech",
+      "reviewer_id": null
+    }
+  ]
+}

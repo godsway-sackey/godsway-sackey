@@ -1,0 +1,364 @@
+{
+  "schemaVersion": "1.0.0",
+  "formId": "ghs-antenatal-care-register",
+  "title": "GHANA HEALTH SERVICE — ANTENATAL CARE REGISTER",
+  "artifactClass": "REGISTER",
+  "serviceGroup": "Maternal Health",
+  "recordUnit": "one pregnancy/ANC registration record with repeated subsequent visits",
+  "header": [
+    {
+      "key": "facilityZone",
+      "label": "Facility/Zone",
+      "type": "string",
+      "required": true
+    },
+    {
+      "key": "subDistrict",
+      "label": "Subdistrict",
+      "type": "string",
+      "required": true
+    },
+    {
+      "key": "district",
+      "label": "District",
+      "type": "string",
+      "required": true
+    },
+    {
+      "key": "year",
+      "label": "Year",
+      "type": "integer",
+      "minimum": 2000,
+      "required": true
+    }
+  ],
+  "initialRegistration": [
+    {
+      "key": "serialNo",
+      "label": "S/No",
+      "type": "integer",
+      "minimum": 1,
+      "required": true
+    },
+    {
+      "key": "date",
+      "label": "Date",
+      "type": "date",
+      "required": true
+    },
+    {
+      "key": "regNo",
+      "label": "Reg No",
+      "type": "string",
+      "required": true
+    },
+    {
+      "key": "name",
+      "label": "Name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "key": "address",
+      "label": "Address (Location/Community/Hse No.)",
+      "type": "string",
+      "required": true
+    },
+    {
+      "key": "telephoneNo",
+      "label": "Telephone No.",
+      "type": "string",
+      "required": false
+    },
+    {
+      "key": "ageYears",
+      "label": "Age",
+      "type": "integer",
+      "minimum": 10,
+      "maximum": 60,
+      "required": true
+    },
+    {
+      "key": "parity",
+      "label": "Parity",
+      "type": "string",
+      "required": true
+    },
+    {
+      "key": "bloodPressure",
+      "label": "BP",
+      "type": "string",
+      "required": true
+    },
+    {
+      "key": "heightMetres",
+      "label": "HT (m)",
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    {
+      "key": "weightKg",
+      "label": "WT (kg)",
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    {
+      "key": "gestation",
+      "label": "GEST",
+      "type": "string",
+      "required": true
+    },
+    {
+      "key": "fundalHeight",
+      "label": "FHt",
+      "type": [
+        "number",
+        "string",
+        "null"
+      ]
+    },
+    {
+      "key": "edd",
+      "label": "EDD",
+      "type": [
+        "date",
+        "null"
+      ]
+    },
+    {
+      "key": "hbAtRegistration",
+      "label": "HB AT REG",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    {
+      "key": "hbAt36Weeks",
+      "label": "HB AT 36 WEEKS",
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    {
+      "key": "bloodGroupAbo",
+      "label": "Blood Group (ABO)",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    {
+      "key": "sicklingStatus",
+      "label": "Sickling Status",
+      "type": [
+        "string",
+        "null"
+      ],
+      "allowed": [
+        "P",
+        "N",
+        null
+      ]
+    },
+    {
+      "key": "sicklingType",
+      "label": "Sickling Type",
+      "type": [
+        "string",
+        "null"
+      ],
+      "sourceNote": "Source note: type examples AS, SS or SC."
+    },
+    {
+      "key": "vdrlStatus",
+      "label": "VDRL Status",
+      "type": [
+        "string",
+        "null"
+      ],
+      "allowed": [
+        "P",
+        "N",
+        null
+      ]
+    }
+  ],
+  "pmtct": {
+    "label": "PMTCT",
+    "fields": [
+      {
+        "key": "preTestCounselling",
+        "label": "Pre-test counselling",
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      {
+        "key": "testResult",
+        "label": "Test result",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      {
+        "key": "postTestCounselling",
+        "label": "Post-test counselling",
+        "type": [
+          "boolean",
+          "null"
+        ]
+      },
+      {
+        "key": "arv",
+        "label": "ARV",
+        "type": [
+          "string",
+          "boolean",
+          "null"
+        ]
+      }
+    ]
+  },
+  "preventiveTreatment": {
+    "tt": {
+      "label": "TT",
+      "fields": [
+        {
+          "key": "protected",
+          "label": "Protected",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        {
+          "key": "notDosed",
+          "label": "Not dosed",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      ]
+    },
+    "ipt": {
+      "label": "IPT",
+      "fields": [
+        {
+          "key": "ipt1",
+          "label": "1",
+          "type": [
+            "string",
+            "boolean",
+            "null"
+          ]
+        },
+        {
+          "key": "ipt2",
+          "label": "2",
+          "type": [
+            "string",
+            "boolean",
+            "null"
+          ]
+        },
+        {
+          "key": "ipt3",
+          "label": "3",
+          "type": [
+            "string",
+            "boolean",
+            "null"
+          ]
+        }
+      ]
+    },
+    "itnUse": {
+      "key": "itnUse",
+      "label": "ITN Use",
+      "type": [
+        "boolean",
+        "null"
+      ]
+    }
+  },
+  "subsequentVisits": {
+    "label": "Subsequent Visits",
+    "type": "array",
+    "maxItems": 12,
+    "itemFields": [
+      {
+        "key": "visitNo",
+        "label": "Visit number",
+        "type": "integer",
+        "minimum": 1
+      },
+      {
+        "key": "date",
+        "label": "Date",
+        "type": "date"
+      },
+      {
+        "key": "bloodPressure",
+        "label": "BP",
+        "type": "string"
+      },
+      {
+        "key": "weightKg",
+        "label": "WT",
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      {
+        "key": "fundalHeight",
+        "label": "FHt",
+        "type": [
+          "number",
+          "string",
+          "null"
+        ]
+      },
+      {
+        "key": "foetalHeart",
+        "label": "BF/FHR",
+        "type": [
+          "string",
+          "null"
+        ],
+        "sourceNote": "Register column is abbreviated; ClinicOS retains the source meaning as foetal-heart/baby-heart finding."
+      },
+      {
+        "key": "referred",
+        "label": "Referred",
+        "type": [
+          "boolean",
+          "null"
+        ]
+      }
+    ]
+  },
+  "complaintsRemarks": {
+    "key": "complaintsRemarks",
+    "label": "Complaints / Remarks",
+    "type": [
+      "string",
+      "null"
+    ]
+  },
+  "sourceNotes": [
+    "The supplied photograph matches the older Ghana Health Service ANC register layout with repeated subsequent-visit panels.",
+    "Where the paper register uses abbreviated headings, ClinicOS stores a descriptive field while retaining the original label in metadata."
+  ]
+}

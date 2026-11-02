@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://healthos.local/schemas/maternal/ghs_maternal_outcome_event.schema.json",
+  "title": "Maternal Outcome & Morbidity Event",
+  "description": "Provides individual-source evidence for Form A mortality/morbidity; one verified source event must not be counted repeatedly across visits.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "recordType",
+    "outcomeEventId",
+    "facilityId",
+    "patientId",
+    "pregnancyId",
+    "eventDate",
+    "eventKind",
+    "sourceClinicalEventId",
+    "recordedByWorkerId",
+    "status",
+    "recordedAt"
+  ],
+  "properties": {
+    "recordType": {
+      "type": "string",
+      "description": "Maternal death or other verified morbidity event",
+      "enum": [
+        "maternal_outcome_event"
+      ]
+    },
+    "outcomeEventId": {
+      "type": "string",
+      "description": "Unique outcome event ID"
+    },
+    "schemaVersion": {
+      "type": "string",
+      "description": "This proposed schema edition",
+      "enum": [
+        "1.0.0"
+      ]
+    },
+    "facilityId": {
+      "type": "string",
+      "description": "Canonical facility ID from shared facility registry",
+      "minLength": 1
+    },
+    "patientId": {
+      "type": "string",
+      "description": "Canonical maternal patient ID from shared patient service",
+      "minLength": 1
+    },
+    "pregnancyId": {
+      "type": "string",
+      "description": "Stable pregnancy ID linking ANC, delivery, postnatal and newborn records",
+      "minLength": 1
+    },
+    "recordedByWorkerId": {
+      "type": "string",
+      "description": "Authenticated worker ID"
+    },
+    "status": {
+      "type": "string",
+      "description": "Only qualifying completed records may contribute to final report",
+      "enum": [
+        "draft",
+        "completed",
+        "voided"
+      ]
+    },
+    "recordedAt": {
+      "type": "string",
+      "description": "Timestamp with UTC offset",
+      "format": "date-time"
+    },
+    "sourceDocumentReference": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Optional reference for digitised historical register evidence"
+    },
+    "sourceEventIds": {
+      "type": "array",
+      "description": "Linked original service events; avoid rewriting source measurements or dispensing events",
+      "items": {
+        "type": "string",
+        "description": "Stable ID of the already recorded source event"
+      },
+      "uniqueItems": true,
+      "default": []
+    },
+    "importProvenance": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": true,
+      "description": "Historical register digitisation source and operator audit metadata"
+    },
+    "eventDate": {
+      "type": "string",
+      "description": "Actual date",
+      "format": "date"
+    },
+    "eventKind": {
+      "type": "string",
+      "description": "Derived Form A outcomes",
+      "enum": [
+        "maternal_death",
+        "maternal_death_audit",
+        "vesicovaginal_fistula_seen",
+        "vesicovaginal_fistula_repaired",
+        "vesicovaginal_fistula_referred",
+        "drop_foot",
+        "puerperal_psychosis",
+        "endometritis",
+        "mastitis",
+        "other"
+      ]
+    },
+    "patientAgeAtEventYears": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "linkedDeliveryEventId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Related delivery if known"
+    },
+    "sourceClinicalEventId": {
+      "type": "string",
+      "description": "Underlying verified encounter/procedure/diagnosis/death record used for count"
+    },
+    "remarks": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Clinical provenance and authorized audit comments"
+    }
+  }
+}

@@ -1,0 +1,20 @@
+name: gs_storage
+description: Shared offline-first IndexedDB persistence, AES-256-GCM cryptography, PBKDF2 PIN hashing, file I/O, and incremental sync outbox for Godsway Sackey PWAs.
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  crypto: ^3.0.3
+  cryptography: ^2.9.0
+  http: ^1.2.0
+  web: ^1.1.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+

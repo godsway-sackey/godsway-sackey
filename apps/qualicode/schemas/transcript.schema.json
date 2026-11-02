@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "openQual Canonical Transcript",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "project_id",
+    "source_id",
+    "source_kind",
+    "transcript_revision_id",
+    "verification_status",
+    "speakers",
+    "turns"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "project_id": {
+      "type": "string"
+    },
+    "source_id": {
+      "type": "string"
+    },
+    "source_kind": {
+      "enum": [
+        "IDI",
+        "FGD",
+        "field_note",
+        "document"
+      ]
+    },
+    "transcript_revision_id": {
+      "type": "string"
+    },
+    "verification_status": {
+      "enum": [
+        "imported",
+        "unverified",
+        "speaker_review",
+        "verified",
+        "coding_in_progress",
+        "locked"
+      ]
+    },
+    "original_source_sha256": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "speakers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "speaker_id",
+          "role",
+          "display_label"
+        ],
+        "properties": {
+          "speaker_id": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "display_label": {
+            "type": "string"
+          },
+          "participant_ref": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "verified_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "turns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "turn_id",
+          "speaker_id",
+          "speaker_verified",
+          "text",
+          "start_ms",
+          "end_ms",
+          "provenance",
+          "language",
+          "review_status"
+        ],
+        "properties": {
+          "turn_id": {
+            "type": "string"
+          },
+          "speaker_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "speaker_verified": {
+            "type": "boolean"
+          },
+          "text": {
+            "type": "string"
+          },
+          "raw_text": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "start_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "end_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "audio_segment_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "provenance": {
+            "enum": [
+              "manual",
+              "import",
+              "local_stt",
+              "remote_stt"
+            ]
+          },
+          "language": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "review_status": {
+            "enum": [
+              "unreviewed",
+              "reviewed",
+              "unknown_documented"
+            ]
+          },
+          "overlap": {
+            "type": "boolean"
+          },
+          "uncertainty_note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reviewer_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

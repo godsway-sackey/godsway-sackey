@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SoOS openShop public catalogue allowlist v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["shop_public_id", "slug", "display_name", "revision", "published_at", "currency", "categories", "items"],
+  "properties": {
+    "shop_public_id": {"type": "string", "minLength": 1},
+    "slug": {"type": "string", "pattern": "^[a-z0-9-]{3,70}$"},
+    "display_name": {"type": "string", "maxLength": 100},
+    "logo_public_url": {"type": ["string", "null"], "format": "uri"},
+    "public_contact": {"type": ["string", "null"], "maxLength": 120},
+    "public_area": {"type": ["string", "null"], "maxLength": 160},
+    "opening_hours": {"type": ["string", "null"], "maxLength": 500},
+    "revision": {"type": "integer", "minimum": 1},
+    "published_at": {"type": "string", "format": "date-time"},
+    "currency": {"const": "GHS"},
+    "categories": {"type": "array", "items": {"type": "string", "maxLength": 80}, "maxItems": 200},
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["item_ref", "name", "price_pesewas", "unit", "availability", "images_public_url"],
+        "properties": {
+          "item_ref": {"type": "string", "maxLength": 32},
+          "name": {"type": "string", "maxLength": 120},
+          "category": {"type": ["string", "null"], "maxLength": 80},
+          "description": {"type": ["string", "null"], "maxLength": 500},
+          "price_pesewas": {"type": "integer", "minimum": 0},
+          "unit": {"type": "string"},
+          "availability": {"enum": ["in_stock", "low_stock", "out_of_stock", "ask_shop"]},
+          "images_public_url": {"type": "array", "items": {"type": "string", "format": "uri"}, "maxItems": 3}
+        }
+      }
+    }
+  }
+}

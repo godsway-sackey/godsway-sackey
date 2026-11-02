@@ -1,0 +1,141 @@
+{
+  "schema_version": "1.0",
+  "profiles": [
+    {
+      "id": "general-register",
+      "label": "Register / table",
+      "mode": "table",
+      "sensitivity": "confidential",
+      "output_format": "csv",
+      "locale": "en-GH",
+      "include_only_selected_columns": true,
+      "ai_default": "off",
+      "columns": [
+        {
+          "key": "entry_id",
+          "label": "Entry ID",
+          "type": "text",
+          "required": false,
+          "aliases": [
+            "Number",
+            "Serial number",
+            "ID"
+          ],
+          "roi": null,
+          "normalization": "trim",
+          "validation": {
+            "maxLength": 40
+          }
+        },
+        {
+          "key": "name",
+          "label": "Name",
+          "type": "text",
+          "required": false,
+          "aliases": [
+            "Full name",
+            "Client name"
+          ],
+          "roi": null,
+          "normalization": "none",
+          "validation": {
+            "maxLength": 180
+          }
+        },
+        {
+          "key": "date",
+          "label": "Date",
+          "type": "date",
+          "required": false,
+          "aliases": [
+            "Entry date",
+            "Visit date"
+          ],
+          "roi": null,
+          "normalization": "ISO8601_on_confirmed",
+          "validation": {
+            "inputOrder": "DMY"
+          }
+        },
+        {
+          "key": "amount",
+          "label": "Amount (GHS)",
+          "type": "decimal",
+          "required": false,
+          "aliases": [
+            "Paid",
+            "Sum"
+          ],
+          "roi": null,
+          "normalization": "decimal_when_unambiguous",
+          "validation": {
+            "min": 0
+          }
+        }
+      ],
+      "review_policy": "review_every_record",
+      "instructions": "Capture only the selected columns in page order. Use null for unreadable cells; do not invent values.",
+      "notes": "Set ROI rectangles after the user selects a representative page. Coordinates are normalized between 0 and 1."
+    },
+    {
+      "id": "free-text-note",
+      "label": "Free-text / doctor's notes",
+      "mode": "plain_text",
+      "sensitivity": "medical",
+      "output_format": "txt",
+      "locale": "en-GH",
+      "include_only_selected_columns": false,
+      "ai_default": "off",
+      "columns": [],
+      "review_policy": "review_every_paragraph",
+      "instructions": "Faithfully transcribe visible text and preserve line breaks, even if clinical abbreviations are unclear. Never infer diagnosis, drug name or dose.",
+      "notes": "Remote free-tier AI must be disabled by default for this template. Export .txt only after careful human verification."
+    },
+    {
+      "id": "receipt-fields",
+      "label": "Receipt key fields",
+      "mode": "key_value",
+      "sensitivity": "standard",
+      "output_format": "json",
+      "locale": "en-GH",
+      "include_only_selected_columns": true,
+      "ai_default": "off",
+      "columns": [
+        {
+          "key": "vendor",
+          "label": "Vendor",
+          "type": "text",
+          "required": false,
+          "aliases": [
+            "Business",
+            "Seller"
+          ],
+          "roi": null
+        },
+        {
+          "key": "receipt_date",
+          "label": "Date",
+          "type": "date",
+          "required": false,
+          "aliases": [
+            "Transaction date"
+          ],
+          "roi": null
+        },
+        {
+          "key": "total",
+          "label": "Total (GHS)",
+          "type": "decimal",
+          "required": false,
+          "aliases": [
+            "Amount due",
+            "Grand total"
+          ],
+          "roi": null
+        }
+      ],
+      "review_policy": "review_every_field",
+      "instructions": "Only extract printed values matching supplied keys. Missing values are null."
+    }
+  ]
+}

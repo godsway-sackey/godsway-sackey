@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "ghs-fp-classification-source-2026-10",
+  "source": "Ghana Health Service — Key Family Planning Terms/Definitions",
+  "status": "source_based_requires_policy_signoff",
+  "ruleOrder": [
+    {
+      "when": "contact has counselling only and no method provided or method action",
+      "class": "counselling_only",
+      "note": "Not a new or continuing method acceptor; counted separately."
+    },
+    {
+      "when": "no prior modern FP method used in client lifetime, first modern method accepted, evidenced",
+      "class": "new_acceptor_first_ever",
+      "limit": "once in lifetime, across sites when history is available"
+    },
+    {
+      "when": "prior modern FP use, first qualifying facility contact in reporting calendar year, short-term method dispensed",
+      "class": "continuing_acceptor_with_commodities"
+    },
+    {
+      "when": "prior modern FP use, first qualifying facility contact in reporting calendar year, approved long-acting/permanent re-registration with no commodity",
+      "class": "continuing_acceptor_without_commodities"
+    },
+    {
+      "when": "subsequent qualifying visit same reporting year; method supplied or changed",
+      "class": "fp_visit_with_commodities"
+    },
+    {
+      "when": "subsequent visit same reporting year; review/removal but no new method",
+      "class": "fp_visit_without_commodities"
+    },
+    {
+      "when": "source evidence incomplete or mixed cases",
+      "class": "unresolved",
+      "block": "auto-aggregation until reviewer resolves"
+    }
+  ],
+  "safeguards": [
+    "Classification based on previous METHOD use, NOT first patient registration at the facility",
+    "Age calculated at service date",
+    "Do not count every physical commodity as an acceptor",
+    "Preserve methods for males as applicable; source definition of first-ever specifically says female, requiring GHS clarification for other client categories",
+    "Postpartum FP is an additional linked attribute, not separate patient or duplicated acceptance",
+    "Source re-registration durations are HISTORICAL report definitions, NOT clinical device replacement timing or evidence of efficacy"
+  ]
+}

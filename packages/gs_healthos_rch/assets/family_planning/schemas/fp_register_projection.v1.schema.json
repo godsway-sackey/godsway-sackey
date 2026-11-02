@@ -1,0 +1,433 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:healthos:ghana:fp:fp_register_projection:v1",
+  "title": "Fp Register Projection",
+  "description": "Derived register view, not separate manual data entry; monthly marks generated from contacts, preserving historic notations during migration.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "facilityId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reportYear": {
+      "type": "integer",
+      "minimum": 2000
+    },
+    "registerType": {
+      "type": "string",
+      "enum": [
+        "ghs-fp-client-register",
+        "ghs-fp-daily-logbook"
+      ]
+    },
+    "projectionAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "enrollmentId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "patientId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "firstRegisteredAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "contactId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contactDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "displayFields": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "monthlyMarks": {
+            "type": "object",
+            "properties": {
+              "jan": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "contactId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "notation": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "date",
+                    "contactId"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "feb": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "contactId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "notation": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "date",
+                    "contactId"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "mar": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "contactId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "notation": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "date",
+                    "contactId"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "apr": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "contactId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "notation": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "date",
+                    "contactId"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "may": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "contactId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "notation": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "date",
+                    "contactId"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "jun": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "contactId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "notation": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "date",
+                    "contactId"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "jul": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "contactId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "notation": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "date",
+                    "contactId"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "aug": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "contactId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "notation": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "date",
+                    "contactId"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "sep": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "contactId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "notation": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "date",
+                    "contactId"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "oct": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "contactId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "notation": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "date",
+                    "contactId"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "nov": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "contactId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "notation": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "date",
+                    "contactId"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "dec": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "contactId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "notation": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "date",
+                    "contactId"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "sourceEventIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "required": [
+          "enrollmentId",
+          "patientId",
+          "displayFields",
+          "sourceEventIds"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "sourceFormId": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "facilityId",
+    "reportYear",
+    "registerType",
+    "projectionAt",
+    "rows",
+    "sourceFormId"
+  ]
+}

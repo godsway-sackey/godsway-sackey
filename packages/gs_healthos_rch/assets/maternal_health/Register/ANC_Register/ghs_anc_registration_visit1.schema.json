@@ -1,0 +1,858 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://healthos.local/schemas/ghs/anc-registration-visit1-v1.schema.json",
+  "$comment": "Version 1.1.0 permits previous 1.0.0 fixtures and preserves initialLabProfile for migration; newer Visit 1 records should use labProfile.",
+  "title": "GHS ANC Pregnancy Registration and First Attendance (Visit 1)",
+  "description": "Pregnancy registration and completed/draft ANC Visit 1 are a single encounter. Registration, vital signs, laboratory tests, PMTCT and preventive services can all be performed and recorded on Visit 1. All those service groups remain available at later visits when indicated.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "recordType",
+    "pregnancyId",
+    "patientId",
+    "facilityId",
+    "registration",
+    "firstVisit"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "enum": [
+        "1.0.0",
+        "1.1.0"
+      ]
+    },
+    "recordType": {
+      "const": "anc_registration_visit1"
+    },
+    "pregnancyId": {
+      "type": "string",
+      "description": "Stable ID across ANC visits for this pregnancy; prefer UUIDv7 for newly created records",
+      "minLength": 1
+    },
+    "patientId": {
+      "type": "string",
+      "description": "Internal HealthOS patient ID; never use register serial as patient ID",
+      "minLength": 1
+    },
+    "facilityId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "facilityMetadataSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Read from effective-dated facility configuration; captured for historical report provenance.",
+      "properties": {
+        "facilityName": {
+          "type": "string"
+        },
+        "facilityZone": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "subDistrict": {
+          "type": "string"
+        },
+        "district": {
+          "type": "string"
+        },
+        "region": {
+          "type": "string"
+        },
+        "sourceEffectiveDate": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "registration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "registrationDate",
+        "ancRegistrationNumber",
+        "registerSerialNumber",
+        "womanSnapshot"
+      ],
+      "properties": {
+        "registrationDate": {
+          "type": "string",
+          "description": "Registration date in ISO date-only storage; display dd-MM-yyyy",
+          "format": "date",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "ancRegistrationNumber": {
+          "type": "string",
+          "description": "ANC register number (REG. NO.), independent of facility paper folder number",
+          "minLength": 1
+        },
+        "registerSerialNumber": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "S/NO as written in this facility register; not automatically the patient folder number"
+        },
+        "registerYear": {
+          "type": "integer",
+          "minimum": 1900,
+          "maximum": 2200
+        },
+        "womanSnapshot": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "nameAtRegistration",
+            "ageYearsAtRegistration",
+            "paritySourceText"
+          ],
+          "properties": {
+            "nameAtRegistration": {
+              "type": "string",
+              "minLength": 1
+            },
+            "residentialAddress": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "description": "Location/community/house number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "phoneE164": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\+[1-9]\\d{1,14}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "phoneAsRecorded": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "description": "Keep the original value for source fidelity"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "ageYearsAtRegistration": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 125
+            },
+            "paritySourceText": {
+              "type": "string",
+              "description": "Retain the parity exactly as given in the GHS paper register"
+            },
+            "gravidity": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "patientFolderNumber": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "description": "Facility folder number e.g. 123/26, distinct from ANC REG. NO."
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "patientDateOfBirth": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "description": "Only if confirmed; do not invent DOB from age",
+                  "format": "date",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "registeredByWorkerId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceReference": {
+          "enum": [
+            "ghs_anc_paper_register",
+            "clinic_os_import",
+            "digital_entry",
+            "legacy_csv_import"
+          ]
+        },
+        "originalPaperReference": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "firstVisit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "visitId",
+        "visitNumber",
+        "visitDate",
+        "attendanceType",
+        "status"
+      ],
+      "properties": {
+        "visitId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "visitNumber": {
+          "const": 1
+        },
+        "visitDate": {
+          "type": "string",
+          "description": "Must equal registrationDate; enforced by application cross-field validation",
+          "format": "date",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "attendanceType": {
+          "const": "anc_registration_visit"
+        },
+        "status": {
+          "enum": [
+            "draft",
+            "completed",
+            "corrected",
+            "voided"
+          ]
+        },
+        "providerId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bloodPressure": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/bloodPressure"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "weightKg": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 300
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "heightMetres": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Height measured at booking if needed, or reference prior confirmed patient height without claiming a new measurement."
+        },
+        "gestationalAge": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/gestationalAge"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fundalHeightCm": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 65
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "edd": {
+          "anyOf": [
+            {
+              "type": "string",
+              "description": "Estimated date of delivery; user-confirmed calculation/clinical estimate",
+              "format": "date",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "eddBasis": {
+          "enum": [
+            "lmp",
+            "ultrasound",
+            "clinical_estimate",
+            "unknown"
+          ]
+        },
+        "initialLabProfile": {
+          "$ref": "#/$defs/initialLabProfile",
+          "description": "Legacy Visit 1 compatibility field. Do not use alongside labProfile for the same observations."
+        },
+        "pmtct": {
+          "$ref": "#/$defs/pmtct"
+        },
+        "preventiveCare": {
+          "$ref": "#/$defs/preventiveCare"
+        },
+        "complaintsRemarks": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "referralId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "nextAppointmentDate": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "completedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceEventIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "labProfile": {
+          "$ref": "#/$defs/labProfile",
+          "description": "Preferred dated lab results for Visit 1; registration is also ANC attendance 1."
+        },
+        "foetalHeartFinding": {
+          "anyOf": [
+            {
+              "type": "string",
+              "description": "Recorded finding only if checked at this visit"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "foetalHeartRateBpm": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 300
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "haemoglobinGdl": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 30,
+              "description": "Legacy/compact observation accepted for compatibility; prefer labProfile"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "haemoglobinAt36Weeks": {
+          "anyOf": [
+            {
+              "type": "boolean",
+              "description": "Applicable if booking at approximately 36 weeks and Hb actually measured"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "referred": {
+          "anyOf": [
+            {
+              "type": "boolean",
+              "description": "Referral only if assessed, not defaulted to false"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "not": {
+        "required": [
+          "initialLabProfile",
+          "labProfile"
+        ]
+      }
+    },
+    "recordedAt": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "importProvenance": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Optional immutable metadata for historical paper-digitisation/import source."
+    }
+  },
+  "$defs": {
+    "bloodPressure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "systolic",
+        "diastolic"
+      ],
+      "properties": {
+        "systolic": {
+          "type": "integer",
+          "minimum": 30,
+          "maximum": 300
+        },
+        "diastolic": {
+          "type": "integer",
+          "minimum": 20,
+          "maximum": 200
+        },
+        "originalText": {
+          "anyOf": [
+            {
+              "type": "string",
+              "description": "Original paper value if transcribed; leave null for direct digital recording"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "gestationalAge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "weeks",
+        "days"
+      ],
+      "properties": {
+        "weeks": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 45
+        },
+        "days": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "derivation": {
+          "enum": [
+            "measured",
+            "calculated_from_lmp",
+            "clinical_estimate",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "pmtct": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Restricted PMTCT summary/provenance. Individual HIV test records belong in confidential HTS service; no inferred diagnosis.",
+      "properties": {
+        "preTestCounselling": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "testResultSourceLabel": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "htsEventId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "postTestCounselling": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "arvStatusSourceLabel": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "clinicalReviewStatus": {
+          "enum": [
+            "not_reviewed",
+            "reviewed",
+            "not_applicable"
+          ]
+        }
+      }
+    },
+    "preventiveCare": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "protectiveTetanusStatus": {
+          "enum": [
+            "protected",
+            "not_protected",
+            "unknown",
+            "not_assessed"
+          ]
+        },
+        "notDosedTetanus": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ipt1EvidenceId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ipt2EvidenceId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ipt3EvidenceId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "itnUse": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "itnIssuedEventId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "description": "Actual TT/Td, IPT and ITN observations/actions linked to their service evidence; a blank is not NO."
+    },
+    "initialLabProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "haemoglobinAtRegistrationGdl": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 30
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bloodGroupAbo": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sicklingStatus": {
+          "enum": [
+            "positive",
+            "negative",
+            "indeterminate",
+            "unknown",
+            "not_tested"
+          ]
+        },
+        "sicklingType": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "vdrlStatus": {
+          "enum": [
+            "positive",
+            "negative",
+            "indeterminate",
+            "unknown",
+            "not_tested"
+          ]
+        },
+        "labEventIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        }
+      },
+      "description": "Laboratory fields from initial paper columns; no required auto-defaults."
+    },
+    "labProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "haemoglobinAtRegistrationGdl": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 30
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Legacy field retained for prior Visit 1 records. Prefer haemoglobinGdl on new dated visit records; map registration Hb from actual Visit 1 result."
+        },
+        "bloodGroupAbo": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sicklingStatus": {
+          "enum": [
+            "positive",
+            "negative",
+            "indeterminate",
+            "unknown",
+            "not_tested"
+          ]
+        },
+        "sicklingType": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "vdrlStatus": {
+          "enum": [
+            "positive",
+            "negative",
+            "indeterminate",
+            "unknown",
+            "not_tested"
+          ]
+        },
+        "labEventIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "haemoglobinGdl": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 30
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "haemoglobinAt36Weeks": {
+          "anyOf": [
+            {
+              "type": "boolean",
+              "description": "Set true only when recorded Hb measurement corresponds to the 36-week timing requirement; late booking may occur at 36 weeks."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "description": "Dated ANC visit laboratory observations and references; may be entered on Visit 1 or any subsequent visit when actually tested. Do not infer repeat testing."
+    }
+  }
+}

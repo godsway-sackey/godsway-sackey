@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.soos.example/v2/app-manifest.schema.json",
+  "title": "SoOS App Manifest (proposal)",
+  "description": "This is a draft contract, not a live endpoint. Replace soos.example with the approved domain.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "app_id", "display_name", "category", "version", "publisher_id", "platforms", "permissions", "data_policy", "release_class"],
+  "properties": {
+    "schema_version": {"const": "2.0-draft"},
+    "app_id": {"type": "string", "pattern": "^[a-z][a-z0-9_]{2,63}$"},
+    "display_name": {"type": "string", "minLength": 1, "maxLength": 80},
+    "category": {"enum": ["business", "productivity", "research", "community", "environment", "education", "game", "utility"]},
+    "version": {"type": "string", "minLength": 1},
+    "publisher_id": {"type": "string", "minLength": 3},
+    "platforms": {"type": "array", "items": {"enum": ["android", "ios", "web", "desktop"]}, "uniqueItems": true, "minItems": 1},
+    "permissions": {"type": "array", "items": {"type": "string", "enum": ["profile:basic:read", "organization:membership:read", "impact:summary:read", "notifications:send", "wallet:balance:read", "wallet:payment_request:create"]}, "uniqueItems": true},
+    "data_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["works_offline", "private_data_shared_by_default", "privacy_policy_url"],
+      "properties": {
+        "works_offline": {"type": "boolean"},
+        "private_data_shared_by_default": {"const": false},
+        "privacy_policy_url": {"type": "string", "format": "uri"}
+      }
+    },
+    "release_class": {"enum": ["concept", "prototype", "pilot", "regulated_sandbox", "production"]},
+    "open_source": {"type": "boolean"},
+    "license_spdx": {"type": "string"},
+    "repository_url": {"type": "string", "format": "uri"},
+    "age_classification": {"enum": ["all_ages", "teen", "adult", "not_rated"]},
+    "publisher_signature_ref": {"type": "string", "description": "Release signature/provenance verification reference; never embedded private key."}
+  }
+}

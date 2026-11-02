@@ -1,0 +1,16 @@
+name = "gs-api"
+main = "src/index.ts"
+compatibility_date = "2026-03-01"
+workers_dev = true
+
+[vars]
+FIREBASE_PROJECT_ID = "geesackey-2"
+DAILY_D1_WRITE_LIMIT = "100000"
+# OWNER_UID is intentionally set via `wrangler secret put OWNER_UID` (fail-closed until configured)
+
+[[d1_databases]]
+binding = "DB"
+database_name = "gs-core"
+database_id = "fddadb4e-c4f2-4db7-afba-651d55e7f0de"
+migrations_dir = "migrations"
+

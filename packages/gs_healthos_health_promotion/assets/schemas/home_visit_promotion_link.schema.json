@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "$id": "https://healthos.local/schemas/home-visit-promotion-link.v1.json",
+  "title": "Home Visit ↔ Health Promotion Link",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "facilityId": {
+      "type": "string"
+    },
+    "homeVisitId": {
+      "type": "string"
+    },
+    "promotionSessionId": {
+      "type": "string"
+    },
+    "samePhysicalActivity": {
+      "type": "boolean"
+    },
+    "note": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "facilityId",
+    "homeVisitId",
+    "promotionSessionId",
+    "samePhysicalActivity"
+  ],
+  "description": "Link home visit to completed promotion session only if content delivered and separately documented; one-to-one link for one component of visit. Do not double-count physical activities.",
+  "type": "object"
+}

@@ -1,0 +1,28 @@
+{
+  "standardVersion": "1.1",
+  "purpose": "Supported named colour variants; not a replacement for existing source palettes",
+  "sharedUiLanguage": "myHealth-derived form and interaction system",
+  "themes": [
+    {
+      "id": "myhealth_orange",
+      "displayName": "myHealth Orange",
+      "primaryAccent": "#F4511E",
+      "sourceOfTruth": "Uploaded myHealth lib/src/theme/gs_brand.dart",
+      "completeTokens": "See installed design-tokens.json"
+    },
+    {
+      "id": "chps_teal",
+      "displayName": "CHPS Teal",
+      "primaryAccent": null,
+      "sourceOfTruth": "Existing CHPS app theme files; agent must extract exact values",
+      "completeTokens": "Do not guess or use old Sackey palette",
+      "preserveExistingController": true
+    }
+  ],
+  "selection": {
+    "mustPreserveExistingSwitch": true,
+    "preservePreviouslySelectedTheme": true,
+    "preserveCurrentDefault": true,
+    "themeDependentWidgetsReadSelectedTheme": true
+  }
+}

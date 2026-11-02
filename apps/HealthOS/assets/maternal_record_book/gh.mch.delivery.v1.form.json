@@ -1,0 +1,2583 @@
+{
+  "format": "gh.mch.formpack.v1",
+  "manifest": {
+    "id": "gh.mch.delivery",
+    "version": "1.0.0",
+    "name": "Delivery",
+    "service": "delivery",
+    "required_role": "midwife",
+    "requires_capability": null,
+    "min_engine_version": "1.0.0",
+    "status": "reference_only",
+    "activation": "administrator_review_required",
+    "source_book": "Delivery",
+    "source_pdf": "Delivery(2).pdf",
+    "notes": [
+      "Source-derived fields are kept as printed; clinical validation rules require separate approved clinical policy review.",
+      "New version does not edit prior signed records."
+    ]
+  },
+  "form": {
+    "pages": [
+      {
+        "id": "page_23",
+        "printed_page": 23,
+        "source_pdf_page": 23,
+        "title": "E. Delivery Records",
+        "sections": [
+          {
+            "id": "care_entry",
+            "title": "1. Care Entry & Transfer Status",
+            "groups": [],
+            "items": [
+              {
+                "kind": "field",
+                "key": "is_transferred_in_delivery",
+                "label": "Mother transferred / referred in for delivery care?",
+                "value_type": "text",
+                "printed_options": [
+                  "No — local delivery record",
+                  "Yes — transferred/referred from another facility"
+                ],
+                "note": "Choose this first. Record verified source-book details before documenting care provided at this facility."
+              },
+              {
+                "kind": "printed_note",
+                "text": "Transferred-in delivery clients receive care locally. Preserve source-book history below; it must not be represented as care delivered by this facility."
+              },
+              {
+                "kind": "field",
+                "key": "source_delivery_facility",
+                "label": "Referring / previous facility name",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "source_delivery_book_no",
+                "label": "Registration number in the source MCH book",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "delivery_transfer_reason",
+                "label": "Transfer / referral reason",
+                "value_type": "multiline"
+              },
+              {
+                "kind": "field",
+                "key": "care_before_arrival",
+                "label": "Care and observations already recorded in the source book",
+                "value_type": "multiline"
+              },
+              {
+                "kind": "table",
+                "key": "prior_delivery_care_elsewhere",
+                "title": "Source-book delivery care before arrival",
+                "repeatable": true,
+                "x-ui-book-note": "Copy verified events from the source book; record new local care in the delivery record below.",
+                "columns": [
+                  {
+                    "key": "date_time",
+                    "label": "Date / time",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "facility",
+                    "label": "Facility",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "observation",
+                    "label": "Observation",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "care_given",
+                    "label": "Care given",
+                    "value_type": "text"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "delivery_outcome",
+            "title": "Delivery Outcome",
+            "groups": [],
+            "items": [
+              {
+                "kind": "field",
+                "key": "weeks_pregnancy",
+                "label": "Weeks of Pregnancy",
+                "value_type": "number",
+                "printed_unit": "Weeks"
+              },
+              {
+                "kind": "field",
+                "key": "date_delivery",
+                "label": "Date of Delivery",
+                "value_type": "date"
+              },
+              {
+                "kind": "field",
+                "key": "time_delivery",
+                "label": "Time of Delivery",
+                "value_type": "time",
+                "printed_options": [
+                  "am",
+                  "pm"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "time_placenta_delivery",
+                "label": "Time of Placenta Delivery",
+                "value_type": "time",
+                "printed_options": [
+                  "am",
+                  "pm"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "duration_labour_hours",
+                "label": "Duration of Labour & Delivery – Hours",
+                "value_type": "number",
+                "printed_unit": "Hours"
+              },
+              {
+                "kind": "field",
+                "key": "duration_labour_minutes",
+                "label": "Duration of Labour & Delivery – Minutes",
+                "value_type": "number",
+                "printed_unit": "Minutes"
+              },
+              {
+                "kind": "field",
+                "key": "type_delivery",
+                "label": "Type of Delivery",
+                "value_type": "text",
+                "printed_options": [
+                  "Normal",
+                  "Vacuum",
+                  "Caesarean Section",
+                  "Other"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "type_delivery_other",
+                "label": "Type of Delivery – Other",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "indication_vacuum_cs",
+                "label": "Indication for Vacuum / CS",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "anaesthesia",
+                "label": "Anaesthesia",
+                "value_type": "text",
+                "printed_options": [
+                  "No",
+                  "Yes: Epidural Anesthesia",
+                  "Yes: Spinal Anesthesia",
+                  "Yes: General Anesthesia"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "estimated_blood_loss",
+                "label": "Estimated Blood Loss",
+                "value_type": "number",
+                "printed_unit": "ml"
+              },
+              {
+                "kind": "field",
+                "key": "blood_transfusion",
+                "label": "Blood Transfusion",
+                "value_type": "text",
+                "printed_options": [
+                  "No",
+                  "Yes"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "placenta_membranes_state",
+                "label": "State of Placenta and Membranes",
+                "value_type": "text",
+                "printed_options": [
+                  "Complete",
+                  "Incomplete",
+                  "Other (Specify)"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "placenta_membranes_other",
+                "label": "State of Placenta and Membranes: Other (Specify)",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "manual_placenta_removal",
+                "label": "Manual Removal of Placenta",
+                "value_type": "text",
+                "printed_options": [
+                  "No",
+                  "Yes"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "perineum_state",
+                "label": "State of Perineum",
+                "value_type": "text",
+                "printed_options": [
+                  "Intact",
+                  "Tear",
+                  "Episiotomy"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "labour_delivery_complications",
+                "label": "Labour & Delivery Complications",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "birth_attendant_role",
+                "label": "Birth Attendant",
+                "value_type": "text",
+                "printed_options": [
+                  "Doctor",
+                  "Midwife",
+                  "Nurse",
+                  "TBA",
+                  "Relative",
+                  "Other"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "birth_attendant_other",
+                "label": "Birth Attendant – Other",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "birth_attendant_name",
+                "label": "Name of Birth Attendant",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "delivery_place",
+                "label": "Place of Delivery",
+                "value_type": "text",
+                "printed_options": [
+                  "Hospital",
+                  "Health Centre",
+                  "CHPS",
+                  "Home",
+                  "Other"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "delivery_place_other",
+                "label": "Place of Delivery – Other",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "delivery_facility_name",
+                "label": "Name of Health Facility",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "breastfeeding_started_within_30_minutes",
+                "label": "Did breastfeeding start within 30 minutes after delivery?",
+                "value_type": "text",
+                "printed_options": [
+                  "Yes",
+                  "No"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "skin_to_skin_contact",
+                "label": "Was infant placed in skin-to-skin contact with mother?",
+                "value_type": "text",
+                "printed_options": [
+                  "Yes",
+                  "No"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "skin_to_skin_no_reason",
+                "label": "If no, why?",
+                "value_type": "text"
+              }
+            ]
+          },
+          {
+            "id": "mother_discharge",
+            "title": "Mother’s Condition at Discharge",
+            "groups": [],
+            "items": [
+              {
+                "kind": "field",
+                "key": "discharge_date",
+                "label": "Date",
+                "value_type": "date"
+              },
+              {
+                "kind": "field",
+                "key": "discharge_bp",
+                "label": "General Examination: BP",
+                "value_type": "text",
+                "printed_unit": "mmHg"
+              },
+              {
+                "kind": "field",
+                "key": "discharge_pulse",
+                "label": "General Examination: Pulse",
+                "value_type": "number",
+                "printed_unit": "b/min"
+              },
+              {
+                "kind": "field",
+                "key": "discharge_temperature",
+                "label": "General Examination: Temp",
+                "value_type": "number",
+                "printed_unit": "°C"
+              },
+              {
+                "kind": "field",
+                "key": "discharge_uterus_condition",
+                "label": "Condition of Uterus",
+                "value_type": "text",
+                "printed_options": [
+                  "Contracted",
+                  "Not Contracted"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "discharge_fundal_height",
+                "label": "Fundal Height",
+                "value_type": "number",
+                "printed_unit": "cm"
+              },
+              {
+                "kind": "field",
+                "key": "discharge_lochia_colour",
+                "label": "Lochia: Colour",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "discharge_lochia_odour",
+                "label": "Lochia: Odour",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "discharge_incision",
+                "label": "Incision Perineum / CS",
+                "value_type": "text",
+                "printed_options": [
+                  "Clean",
+                  "Infected",
+                  "Other"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "discharge_incision_other",
+                "label": "Incision Perineum / CS: Other",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "discharge_breast_condition",
+                "label": "Condition of Breast",
+                "value_type": "text",
+                "printed_options": [
+                  "Lactating",
+                  "Not Lactating",
+                  "Engorged"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "discharge_ifa_days",
+                "label": "Number of days IFA Supplied",
+                "value_type": "integer",
+                "printed_unit": "days"
+              },
+              {
+                "kind": "field",
+                "key": "discharge_next_visit_date",
+                "label": "Date of Next Visit",
+                "value_type": "date"
+              }
+            ]
+          },
+          {
+            "id": "planned_pnc_dates",
+            "title": "Planned dates for PNC",
+            "groups": [],
+            "items": [
+              {
+                "kind": "field",
+                "key": "pnc1",
+                "label": "PNC1 (24 – 48hrs)",
+                "value_type": "date"
+              },
+              {
+                "kind": "field",
+                "key": "pnc2",
+                "label": "PNC2 (6th / 7th day)",
+                "value_type": "date"
+              },
+              {
+                "kind": "field",
+                "key": "pnc3",
+                "label": "PNC3 (at 6 weeks)",
+                "value_type": "date"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "page_24",
+        "printed_page": 24,
+        "source_pdf_page": 24,
+        "title": "Baby’s Condition at Birth / Discharge Summary",
+        "sections": [
+          {
+            "id": "baby_birth_condition",
+            "title": "Baby’s Condition at Birth",
+            "groups": [],
+            "items": [
+              {
+                "kind": "field",
+                "key": "baby_delivery_outcome",
+                "label": "Delivery Outcome",
+                "value_type": "text",
+                "printed_options": [
+                  "Live Birth",
+                  "Stillbirth",
+                  "Early Neonatal Death"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "baby_sex",
+                "label": "Sex of Babies",
+                "value_type": "text",
+                "printed_options": [
+                  "Male",
+                  "Female",
+                  "Unidentified"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "number_babies",
+                "label": "Number of Babies",
+                "value_type": "text",
+                "printed_options": [
+                  "Single",
+                  "Multiple: Twin",
+                  "Multiple: Triplet",
+                  "Other"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "multiple_other",
+                "label": "Number of Babies: Other",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "birth_weight",
+                "label": "Baby’s Body Measurements: Weight",
+                "value_type": "number",
+                "printed_unit": "kg"
+              },
+              {
+                "kind": "field",
+                "key": "birth_length",
+                "label": "Baby’s Body Measurements: Length",
+                "value_type": "number",
+                "printed_unit": "cm"
+              },
+              {
+                "kind": "field",
+                "key": "head_circumference",
+                "label": "Baby’s Body Measurements: Head Circumference",
+                "value_type": "number",
+                "printed_unit": "cm"
+              },
+              {
+                "kind": "field",
+                "key": "apgar_1_min",
+                "label": "APGAR Score: 1min",
+                "value_type": "number",
+                "printed_unit": "/10"
+              },
+              {
+                "kind": "field",
+                "key": "apgar_5_min",
+                "label": "APGAR Score: 5min",
+                "value_type": "number",
+                "printed_unit": "/10"
+              },
+              {
+                "kind": "field",
+                "key": "resuscitation",
+                "label": "Resuscitation",
+                "value_type": "text",
+                "printed_options": [
+                  "No",
+                  "Yes"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "resuscitation_specify",
+                "label": "Resuscitation: (Specify)",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "congenital_malformation",
+                "label": "Congenital Malformation",
+                "value_type": "text",
+                "printed_options": [
+                  "No",
+                  "Yes"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "congenital_malformation_specify",
+                "label": "Congenital Malformation: (Specify)",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "complications_at_birth",
+                "label": "Complications at Birth",
+                "value_type": "text",
+                "printed_options": [
+                  "No",
+                  "Yes"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "complications_at_birth_diagnosis",
+                "label": "Yes: Diagnosis",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "complications_referred_to",
+                "label": "Referred to",
+                "value_type": "text"
+              }
+            ]
+          },
+          {
+            "id": "baby_discharge",
+            "title": "Discharge Summary",
+            "groups": [],
+            "items": [
+              {
+                "kind": "field",
+                "key": "discharge_date",
+                "label": "Date",
+                "value_type": "date"
+              },
+              {
+                "kind": "field",
+                "key": "heart_rate",
+                "label": "General Examination: Heart Rate",
+                "value_type": "number",
+                "printed_unit": "b/min"
+              },
+              {
+                "kind": "field",
+                "key": "respiratory_rate",
+                "label": "General Examination: Respiratory Rate",
+                "value_type": "number",
+                "printed_unit": "c/min"
+              },
+              {
+                "kind": "field",
+                "key": "temperature",
+                "label": "General Examination: Temperature",
+                "value_type": "number",
+                "printed_unit": "°C"
+              },
+              {
+                "kind": "field",
+                "key": "weight_nicu_discharge",
+                "label": "General Examination: Weight (For the baby discharged from NICU)",
+                "value_type": "number",
+                "printed_unit": "kg"
+              },
+              {
+                "kind": "field",
+                "key": "breastfeeding_initiation",
+                "label": "Breastfeeding / Breast Milk Initiation",
+                "value_type": "text",
+                "printed_options": [
+                  "Yes",
+                  "No"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "suckling_established",
+                "label": "Baby Suckling established",
+                "value_type": "text",
+                "printed_options": [
+                  "Yes",
+                  "No"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "meconium_passed",
+                "label": "Meconium passed",
+                "value_type": "text",
+                "printed_options": [
+                  "Yes",
+                  "No"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "urine_passed",
+                "label": "Urine passed",
+                "value_type": "text",
+                "printed_options": [
+                  "Yes",
+                  "No"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "eye_care",
+                "label": "Chloramphenicol / Tetracycline for eye care",
+                "value_type": "text",
+                "printed_options": [
+                  "Yes",
+                  "No"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "cord_care",
+                "label": "Cord care",
+                "value_type": "text",
+                "printed_options": [
+                  "Yes",
+                  "No"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "vitamin_k_date",
+                "label": "Vitamin K: Date",
+                "value_type": "date"
+              },
+              {
+                "kind": "field",
+                "key": "bcg_date",
+                "label": "BCG: Date",
+                "value_type": "date"
+              },
+              {
+                "kind": "field",
+                "key": "hepatitis_b_date",
+                "label": "Hepatitis B: Date",
+                "value_type": "date"
+              },
+              {
+                "kind": "field",
+                "key": "oral_polio_date",
+                "label": "Oral Polio: Date",
+                "value_type": "date"
+              },
+              {
+                "kind": "field",
+                "key": "baby_discharge_condition",
+                "label": "Baby’s condition at discharge",
+                "value_type": "text",
+                "printed_options": [
+                  "Normal",
+                  "Abnormal"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "baby_discharge_abnormal",
+                "label": "Baby’s condition at discharge: Abnormal (details)",
+                "value_type": "text"
+              },
+              {
+                "kind": "printed_note",
+                "text": "Please fill in the Immunization Records on page 53."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "data_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://schemas.local/mch-records/delivery.schema.json",
+    "title": "MCH Record Book – Delivery",
+    "description": "Source-grounded data schema for the exact supplied pages, in PDF page and printed section order. Printed instructions, notes, choices and row layouts are retained in x-source-* extensions; no extra clinical rules inferred.",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "page_23": {
+        "type": "object",
+        "title": "E. Delivery Records",
+        "additionalProperties": false,
+        "properties": {
+          "care_entry": {
+            "type": "object",
+            "title": "1. Care Entry & Transfer Status",
+            "additionalProperties": false,
+            "properties": {
+              "is_transferred_in_delivery": {
+                "title": "Mother transferred / referred in for delivery care?",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "No — local delivery record",
+                  "Yes — transferred/referred from another facility",
+                  null
+                ]
+              },
+              "source_delivery_facility": {
+                "title": "Referring / previous facility name",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "source_delivery_book_no": {
+                "title": "Registration number in the source MCH book",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "delivery_transfer_reason": {
+                "title": "Transfer / referral reason",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "care_before_arrival": {
+                "title": "Care and observations already recorded in the source book",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "prior_delivery_care_elsewhere": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "date_time": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "facility": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "observation": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "care_given": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "x-source-layout": [
+              {
+                "kind": "field",
+                "key": "is_transferred_in_delivery",
+                "label": "Mother transferred / referred in for delivery care?",
+                "value_type": "text",
+                "printed_options": [
+                  "No — local delivery record",
+                  "Yes — transferred/referred from another facility"
+                ],
+                "note": "Choose this first. Record verified source-book details before documenting care provided at this facility."
+              },
+              {
+                "kind": "printed_note",
+                "text": "Transferred-in delivery clients receive care locally. Preserve source-book history below; it must not be represented as care delivered by this facility."
+              },
+              {
+                "kind": "field",
+                "key": "source_delivery_facility",
+                "label": "Referring / previous facility name",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "source_delivery_book_no",
+                "label": "Registration number in the source MCH book",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "delivery_transfer_reason",
+                "label": "Transfer / referral reason",
+                "value_type": "multiline"
+              },
+              {
+                "kind": "field",
+                "key": "care_before_arrival",
+                "label": "Care and observations already recorded in the source book",
+                "value_type": "multiline"
+              },
+              {
+                "kind": "table",
+                "key": "prior_delivery_care_elsewhere",
+                "title": "Source-book delivery care before arrival",
+                "repeatable": true,
+                "x-ui-book-note": "Copy verified events from the source book; record new local care in the delivery record below.",
+                "columns": [
+                  {
+                    "key": "date_time",
+                    "label": "Date / time",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "facility",
+                    "label": "Facility",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "observation",
+                    "label": "Observation",
+                    "value_type": "text"
+                  },
+                  {
+                    "key": "care_given",
+                    "label": "Care given",
+                    "value_type": "text"
+                  }
+                ]
+              }
+            ]
+          },
+          "delivery_outcome": {
+            "type": "object",
+            "title": "Delivery Outcome",
+            "additionalProperties": false,
+            "properties": {
+              "weeks_pregnancy": {
+                "title": "Weeks of Pregnancy",
+                "x-source-label": "Weeks of Pregnancy",
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "x-printed-unit": "Weeks"
+              },
+              "date_delivery": {
+                "title": "Date of Delivery",
+                "x-source-label": "Date of Delivery",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-input-format": "Date (printed slash-separated entry)"
+              },
+              "time_delivery": {
+                "title": "Time of Delivery",
+                "x-source-label": "Time of Delivery",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-printed-options": [
+                  "am",
+                  "pm"
+                ],
+                "enum": [
+                  "am",
+                  "pm",
+                  null
+                ],
+                "x-input-format": "Time with printed am/pm options"
+              },
+              "time_placenta_delivery": {
+                "title": "Time of Placenta Delivery",
+                "x-source-label": "Time of Placenta Delivery",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-printed-options": [
+                  "am",
+                  "pm"
+                ],
+                "enum": [
+                  "am",
+                  "pm",
+                  null
+                ],
+                "x-input-format": "Time with printed am/pm options"
+              },
+              "duration_labour_hours": {
+                "title": "Duration of Labour & Delivery – Hours",
+                "x-source-label": "Duration of Labour & Delivery – Hours",
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "x-printed-unit": "Hours"
+              },
+              "duration_labour_minutes": {
+                "title": "Duration of Labour & Delivery – Minutes",
+                "x-source-label": "Duration of Labour & Delivery – Minutes",
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "x-printed-unit": "Minutes"
+              },
+              "type_delivery": {
+                "title": "Type of Delivery",
+                "x-source-label": "Type of Delivery",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-printed-options": [
+                  "Normal",
+                  "Vacuum",
+                  "Caesarean Section",
+                  "Other"
+                ],
+                "enum": [
+                  "Normal",
+                  "Vacuum",
+                  "Caesarean Section",
+                  "Other",
+                  null
+                ]
+              },
+              "type_delivery_other": {
+                "title": "Type of Delivery – Other",
+                "x-source-label": "Type of Delivery – Other",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "indication_vacuum_cs": {
+                "title": "Indication for Vacuum / CS",
+                "x-source-label": "Indication for Vacuum / CS",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "anaesthesia": {
+                "title": "Anaesthesia",
+                "x-source-label": "Anaesthesia",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-printed-options": [
+                  "No",
+                  "Yes: Epidural Anesthesia",
+                  "Yes: Spinal Anesthesia",
+                  "Yes: General Anesthesia"
+                ]
+              },
+              "estimated_blood_loss": {
+                "title": "Estimated Blood Loss",
+                "x-source-label": "Estimated Blood Loss",
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "x-printed-unit": "ml"
+              },
+              "blood_transfusion": {
+                "title": "Blood Transfusion",
+                "x-source-label": "Blood Transfusion",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-printed-options": [
+                  "No",
+                  "Yes"
+                ],
+                "enum": [
+                  "No",
+                  "Yes",
+                  null
+                ]
+              },
+              "placenta_membranes_state": {
+                "title": "State of Placenta and Membranes",
+                "x-source-label": "State of Placenta and Membranes",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-printed-options": [
+                  "Complete",
+                  "Incomplete",
+                  "Other (Specify)"
+                ]
+              },
+              "placenta_membranes_other": {
+                "title": "State of Placenta and Membranes: Other (Specify)",
+                "x-source-label": "State of Placenta and Membranes: Other (Specify)",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "manual_placenta_removal": {
+                "title": "Manual Removal of Placenta",
+                "x-source-label": "Manual Removal of Placenta",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-printed-options": [
+                  "No",
+                  "Yes"
+                ],
+                "enum": [
+                  "No",
+                  "Yes",
+                  null
+                ]
+              },
+              "perineum_state": {
+                "title": "State of Perineum",
+                "x-source-label": "State of Perineum",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-printed-options": [
+                  "Intact",
+                  "Tear",
+                  "Episiotomy"
+                ],
+                "enum": [
+                  "Intact",
+                  "Tear",
+                  "Episiotomy",
+                  null
+                ]
+              },
+              "labour_delivery_complications": {
+                "title": "Labour & Delivery Complications",
+                "x-source-label": "Labour & Delivery Complications",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "birth_attendant_role": {
+                "title": "Birth Attendant",
+                "x-source-label": "Birth Attendant",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-printed-options": [
+                  "Doctor",
+                  "Midwife",
+                  "Nurse",
+                  "TBA",
+                  "Relative",
+                  "Other"
+                ],
+                "enum": [
+                  "Doctor",
+                  "Midwife",
+                  "Nurse",
+                  "TBA",
+                  "Relative",
+                  "Other",
+                  null
+                ]
+              },
+              "birth_attendant_other": {
+                "title": "Birth Attendant – Other",
+                "x-source-label": "Birth Attendant – Other",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "birth_attendant_name": {
+                "title": "Name of Birth Attendant",
+                "x-source-label": "Name of Birth Attendant",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "delivery_place": {
+                "title": "Place of Delivery",
+                "x-source-label": "Place of Delivery",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-printed-options": [
+                  "Hospital",
+                  "Health Centre",
+                  "CHPS",
+                  "Home",
+                  "Other"
+                ],
+                "enum": [
+                  "Hospital",
+                  "Health Centre",
+                  "CHPS",
+                  "Home",
+                  "Other",
+                  null
+                ]
+              },
+              "delivery_place_other": {
+                "title": "Place of Delivery – Other",
+                "x-source-label": "Place of Delivery – Other",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "delivery_facility_name": {
+                "title": "Name of Health Facility",
+                "x-source-label": "Name of Health Facility",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "breastfeeding_started_within_30_minutes": {
+                "title": "Did breastfeeding start within 30 minutes after delivery?",
+                "x-source-label": "Did breastfeeding start within 30 minutes after delivery?",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-printed-options": [
+                  "Yes",
+                  "No"
+                ],
+                "enum": [
+                  "Yes",
+                  "No",
+                  null
+                ]
+              },
+              "skin_to_skin_contact": {
+                "title": "Was infant placed in skin-to-skin contact with mother?",
+                "x-source-label": "Was infant placed in skin-to-skin contact with mother?",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-printed-options": [
+                  "Yes",
+                  "No"
+                ],
+                "enum": [
+                  "Yes",
+                  "No",
+                  null
+                ]
+              },
+              "skin_to_skin_no_reason": {
+                "title": "If no, why?",
+                "x-source-label": "If no, why?",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "x-item-order": [
+              "weeks_pregnancy",
+              "date_delivery",
+              "time_delivery",
+              "time_placenta_delivery",
+              "duration_labour_hours",
+              "duration_labour_minutes",
+              "type_delivery",
+              "type_delivery_other",
+              "indication_vacuum_cs",
+              "anaesthesia",
+              "estimated_blood_loss",
+              "blood_transfusion",
+              "placenta_membranes_state",
+              "placenta_membranes_other",
+              "manual_placenta_removal",
+              "perineum_state",
+              "labour_delivery_complications",
+              "birth_attendant_role",
+              "birth_attendant_other",
+              "birth_attendant_name",
+              "delivery_place",
+              "delivery_place_other",
+              "delivery_facility_name",
+              "breastfeeding_started_within_30_minutes",
+              "skin_to_skin_contact",
+              "skin_to_skin_no_reason"
+            ],
+            "x-source-layout": [
+              {
+                "kind": "field",
+                "key": "weeks_pregnancy",
+                "label": "Weeks of Pregnancy",
+                "value_type": "number",
+                "printed_unit": "Weeks"
+              },
+              {
+                "kind": "field",
+                "key": "date_delivery",
+                "label": "Date of Delivery",
+                "value_type": "date"
+              },
+              {
+                "kind": "field",
+                "key": "time_delivery",
+                "label": "Time of Delivery",
+                "value_type": "time",
+                "printed_options": [
+                  "am",
+                  "pm"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "time_placenta_delivery",
+                "label": "Time of Placenta Delivery",
+                "value_type": "time",
+                "printed_options": [
+                  "am",
+                  "pm"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "duration_labour_hours",
+                "label": "Duration of Labour & Delivery – Hours",
+                "value_type": "number",
+                "printed_unit": "Hours"
+              },
+              {
+                "kind": "field",
+                "key": "duration_labour_minutes",
+                "label": "Duration of Labour & Delivery – Minutes",
+                "value_type": "number",
+                "printed_unit": "Minutes"
+              },
+              {
+                "kind": "field",
+                "key": "type_delivery",
+                "label": "Type of Delivery",
+                "value_type": "text",
+                "printed_options": [
+                  "Normal",
+                  "Vacuum",
+                  "Caesarean Section",
+                  "Other"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "type_delivery_other",
+                "label": "Type of Delivery – Other",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "indication_vacuum_cs",
+                "label": "Indication for Vacuum / CS",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "anaesthesia",
+                "label": "Anaesthesia",
+                "value_type": "text",
+                "printed_options": [
+                  "No",
+                  "Yes: Epidural Anesthesia",
+                  "Yes: Spinal Anesthesia",
+                  "Yes: General Anesthesia"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "estimated_blood_loss",
+                "label": "Estimated Blood Loss",
+                "value_type": "number",
+                "printed_unit": "ml"
+              },
+              {
+                "kind": "field",
+                "key": "blood_transfusion",
+                "label": "Blood Transfusion",
+                "value_type": "text",
+                "printed_options": [
+                  "No",
+                  "Yes"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "placenta_membranes_state",
+                "label": "State of Placenta and Membranes",
+                "value_type": "text",
+                "printed_options": [
+                  "Complete",
+                  "Incomplete",
+                  "Other (Specify)"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "placenta_membranes_other",
+                "label": "State of Placenta and Membranes: Other (Specify)",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "manual_placenta_removal",
+                "label": "Manual Removal of Placenta",
+                "value_type": "text",
+                "printed_options": [
+                  "No",
+                  "Yes"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "perineum_state",
+                "label": "State of Perineum",
+                "value_type": "text",
+                "printed_options": [
+                  "Intact",
+                  "Tear",
+                  "Episiotomy"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "labour_delivery_complications",
+                "label": "Labour & Delivery Complications",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "birth_attendant_role",
+                "label": "Birth Attendant",
+                "value_type": "text",
+                "printed_options": [
+                  "Doctor",
+                  "Midwife",
+                  "Nurse",
+                  "TBA",
+                  "Relative",
+                  "Other"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "birth_attendant_other",
+                "label": "Birth Attendant – Other",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "birth_attendant_name",
+                "label": "Name of Birth Attendant",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "delivery_place",
+                "label": "Place of Delivery",
+                "value_type": "text",
+                "printed_options": [
+                  "Hospital",
+                  "Health Centre",
+                  "CHPS",
+                  "Home",
+                  "Other"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "delivery_place_other",
+                "label": "Place of Delivery – Other",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "delivery_facility_name",
+                "label": "Name of Health Facility",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "breastfeeding_started_within_30_minutes",
+                "label": "Did breastfeeding start within 30 minutes after delivery?",
+                "value_type": "text",
+                "printed_options": [
+                  "Yes",
+                  "No"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "skin_to_skin_contact",
+                "label": "Was infant placed in skin-to-skin contact with mother?",
+                "value_type": "text",
+                "printed_options": [
+                  "Yes",
+                  "No"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "skin_to_skin_no_reason",
+                "label": "If no, why?",
+                "value_type": "text"
+              }
+            ]
+          },
+          "mother_discharge": {
+            "type": "object",
+            "title": "Mother’s Condition at Discharge",
+            "additionalProperties": false,
+            "properties": {
+              "discharge_date": {
+                "title": "Date",
+                "x-source-label": "Date",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-input-format": "Date (printed slash-separated entry)"
+              },
+              "discharge_bp": {
+                "title": "General Examination: BP",
+                "x-source-label": "General Examination: BP",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-printed-unit": "mmHg"
+              },
+              "discharge_pulse": {
+                "title": "General Examination: Pulse",
+                "x-source-label": "General Examination: Pulse",
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "x-printed-unit": "b/min"
+              },
+              "discharge_temperature": {
+                "title": "General Examination: Temp",
+                "x-source-label": "General Examination: Temp",
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "x-printed-unit": "°C"
+              },
+              "discharge_uterus_condition": {
+                "title": "Condition of Uterus",
+                "x-source-label": "Condition of Uterus",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-printed-options": [
+                  "Contracted",
+                  "Not Contracted"
+                ],
+                "enum": [
+                  "Contracted",
+                  "Not Contracted",
+                  null
+                ]
+              },
+              "discharge_fundal_height": {
+                "title": "Fundal Height",
+                "x-source-label": "Fundal Height",
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "x-printed-unit": "cm"
+              },
+              "discharge_lochia_colour": {
+                "title": "Lochia: Colour",
+                "x-source-label": "Lochia: Colour",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "discharge_lochia_odour": {
+                "title": "Lochia: Odour",
+                "x-source-label": "Lochia: Odour",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "discharge_incision": {
+                "title": "Incision Perineum / CS",
+                "x-source-label": "Incision Perineum / CS",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-printed-options": [
+                  "Clean",
+                  "Infected",
+                  "Other"
+                ],
+                "enum": [
+                  "Clean",
+                  "Infected",
+                  "Other",
+                  null
+                ]
+              },
+              "discharge_incision_other": {
+                "title": "Incision Perineum / CS: Other",
+                "x-source-label": "Incision Perineum / CS: Other",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "discharge_breast_condition": {
+                "title": "Condition of Breast",
+                "x-source-label": "Condition of Breast",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-printed-options": [
+                  "Lactating",
+                  "Not Lactating",
+                  "Engorged"
+                ],
+                "enum": [
+                  "Lactating",
+                  "Not Lactating",
+                  "Engorged",
+                  null
+                ]
+              },
+              "discharge_ifa_days": {
+                "title": "Number of days IFA Supplied",
+                "x-source-label": "Number of days IFA Supplied",
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "x-printed-unit": "days"
+              },
+              "discharge_next_visit_date": {
+                "title": "Date of Next Visit",
+                "x-source-label": "Date of Next Visit",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-input-format": "Date (printed slash-separated entry)"
+              }
+            },
+            "x-item-order": [
+              "discharge_date",
+              "discharge_bp",
+              "discharge_pulse",
+              "discharge_temperature",
+              "discharge_uterus_condition",
+              "discharge_fundal_height",
+              "discharge_lochia_colour",
+              "discharge_lochia_odour",
+              "discharge_incision",
+              "discharge_incision_other",
+              "discharge_breast_condition",
+              "discharge_ifa_days",
+              "discharge_next_visit_date"
+            ],
+            "x-source-layout": [
+              {
+                "kind": "field",
+                "key": "discharge_date",
+                "label": "Date",
+                "value_type": "date"
+              },
+              {
+                "kind": "field",
+                "key": "discharge_bp",
+                "label": "General Examination: BP",
+                "value_type": "text",
+                "printed_unit": "mmHg"
+              },
+              {
+                "kind": "field",
+                "key": "discharge_pulse",
+                "label": "General Examination: Pulse",
+                "value_type": "number",
+                "printed_unit": "b/min"
+              },
+              {
+                "kind": "field",
+                "key": "discharge_temperature",
+                "label": "General Examination: Temp",
+                "value_type": "number",
+                "printed_unit": "°C"
+              },
+              {
+                "kind": "field",
+                "key": "discharge_uterus_condition",
+                "label": "Condition of Uterus",
+                "value_type": "text",
+                "printed_options": [
+                  "Contracted",
+                  "Not Contracted"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "discharge_fundal_height",
+                "label": "Fundal Height",
+                "value_type": "number",
+                "printed_unit": "cm"
+              },
+              {
+                "kind": "field",
+                "key": "discharge_lochia_colour",
+                "label": "Lochia: Colour",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "discharge_lochia_odour",
+                "label": "Lochia: Odour",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "discharge_incision",
+                "label": "Incision Perineum / CS",
+                "value_type": "text",
+                "printed_options": [
+                  "Clean",
+                  "Infected",
+                  "Other"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "discharge_incision_other",
+                "label": "Incision Perineum / CS: Other",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "discharge_breast_condition",
+                "label": "Condition of Breast",
+                "value_type": "text",
+                "printed_options": [
+                  "Lactating",
+                  "Not Lactating",
+                  "Engorged"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "discharge_ifa_days",
+                "label": "Number of days IFA Supplied",
+                "value_type": "integer",
+                "printed_unit": "days"
+              },
+              {
+                "kind": "field",
+                "key": "discharge_next_visit_date",
+                "label": "Date of Next Visit",
+                "value_type": "date"
+              }
+            ]
+          },
+          "planned_pnc_dates": {
+            "type": "object",
+            "title": "Planned dates for PNC",
+            "additionalProperties": false,
+            "properties": {
+              "pnc1": {
+                "title": "PNC1 (24 – 48hrs)",
+                "x-source-label": "PNC1 (24 – 48hrs)",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-input-format": "Date (printed slash-separated entry)"
+              },
+              "pnc2": {
+                "title": "PNC2 (6th / 7th day)",
+                "x-source-label": "PNC2 (6th / 7th day)",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-input-format": "Date (printed slash-separated entry)"
+              },
+              "pnc3": {
+                "title": "PNC3 (at 6 weeks)",
+                "x-source-label": "PNC3 (at 6 weeks)",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-input-format": "Date (printed slash-separated entry)"
+              }
+            },
+            "x-item-order": [
+              "pnc1",
+              "pnc2",
+              "pnc3"
+            ],
+            "x-source-layout": [
+              {
+                "kind": "field",
+                "key": "pnc1",
+                "label": "PNC1 (24 – 48hrs)",
+                "value_type": "date"
+              },
+              {
+                "kind": "field",
+                "key": "pnc2",
+                "label": "PNC2 (6th / 7th day)",
+                "value_type": "date"
+              },
+              {
+                "kind": "field",
+                "key": "pnc3",
+                "label": "PNC3 (at 6 weeks)",
+                "value_type": "date"
+              }
+            ]
+          }
+        },
+        "x-pdf-page": 1,
+        "x-printed-page": 23,
+        "x-section-order": [
+          "care_entry",
+          "delivery_outcome",
+          "mother_discharge",
+          "planned_pnc_dates"
+        ],
+        "x-source-page-image": "source_pages/Delivery_pdf_01_printed_23.jpg"
+      },
+      "page_24": {
+        "type": "object",
+        "title": "Baby’s Condition at Birth / Discharge Summary",
+        "additionalProperties": false,
+        "properties": {
+          "baby_birth_condition": {
+            "type": "object",
+            "title": "Baby’s Condition at Birth",
+            "additionalProperties": false,
+            "properties": {
+              "baby_delivery_outcome": {
+                "title": "Delivery Outcome",
+                "x-source-label": "Delivery Outcome",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-printed-options": [
+                  "Live Birth",
+                  "Stillbirth",
+                  "Early Neonatal Death"
+                ],
+                "enum": [
+                  "Live Birth",
+                  "Stillbirth",
+                  "Early Neonatal Death",
+                  null
+                ]
+              },
+              "baby_sex": {
+                "title": "Sex of Babies",
+                "x-source-label": "Sex of Babies",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-printed-options": [
+                  "Male",
+                  "Female",
+                  "Unidentified"
+                ],
+                "enum": [
+                  "Male",
+                  "Female",
+                  "Unidentified",
+                  null
+                ]
+              },
+              "number_babies": {
+                "title": "Number of Babies",
+                "x-source-label": "Number of Babies",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-printed-options": [
+                  "Single",
+                  "Multiple: Twin",
+                  "Multiple: Triplet",
+                  "Other"
+                ]
+              },
+              "multiple_other": {
+                "title": "Number of Babies: Other",
+                "x-source-label": "Number of Babies: Other",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "birth_weight": {
+                "title": "Baby’s Body Measurements: Weight",
+                "x-source-label": "Baby’s Body Measurements: Weight",
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "x-printed-unit": "kg"
+              },
+              "birth_length": {
+                "title": "Baby’s Body Measurements: Length",
+                "x-source-label": "Baby’s Body Measurements: Length",
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "x-printed-unit": "cm"
+              },
+              "head_circumference": {
+                "title": "Baby’s Body Measurements: Head Circumference",
+                "x-source-label": "Baby’s Body Measurements: Head Circumference",
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "x-printed-unit": "cm"
+              },
+              "apgar_1_min": {
+                "title": "APGAR Score: 1min",
+                "x-source-label": "APGAR Score: 1min",
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "x-printed-unit": "/10"
+              },
+              "apgar_5_min": {
+                "title": "APGAR Score: 5min",
+                "x-source-label": "APGAR Score: 5min",
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "x-printed-unit": "/10"
+              },
+              "resuscitation": {
+                "title": "Resuscitation",
+                "x-source-label": "Resuscitation",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-printed-options": [
+                  "No",
+                  "Yes"
+                ],
+                "enum": [
+                  "No",
+                  "Yes",
+                  null
+                ]
+              },
+              "resuscitation_specify": {
+                "title": "Resuscitation: (Specify)",
+                "x-source-label": "Resuscitation: (Specify)",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "congenital_malformation": {
+                "title": "Congenital Malformation",
+                "x-source-label": "Congenital Malformation",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-printed-options": [
+                  "No",
+                  "Yes"
+                ],
+                "enum": [
+                  "No",
+                  "Yes",
+                  null
+                ]
+              },
+              "congenital_malformation_specify": {
+                "title": "Congenital Malformation: (Specify)",
+                "x-source-label": "Congenital Malformation: (Specify)",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "complications_at_birth": {
+                "title": "Complications at Birth",
+                "x-source-label": "Complications at Birth",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-printed-options": [
+                  "No",
+                  "Yes"
+                ],
+                "enum": [
+                  "No",
+                  "Yes",
+                  null
+                ]
+              },
+              "complications_at_birth_diagnosis": {
+                "title": "Yes: Diagnosis",
+                "x-source-label": "Yes: Diagnosis",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "complications_referred_to": {
+                "title": "Referred to",
+                "x-source-label": "Referred to",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "x-item-order": [
+              "baby_delivery_outcome",
+              "baby_sex",
+              "number_babies",
+              "multiple_other",
+              "birth_weight",
+              "birth_length",
+              "head_circumference",
+              "apgar_1_min",
+              "apgar_5_min",
+              "resuscitation",
+              "resuscitation_specify",
+              "congenital_malformation",
+              "congenital_malformation_specify",
+              "complications_at_birth",
+              "complications_at_birth_diagnosis",
+              "complications_referred_to"
+            ],
+            "x-source-layout": [
+              {
+                "kind": "field",
+                "key": "baby_delivery_outcome",
+                "label": "Delivery Outcome",
+                "value_type": "text",
+                "printed_options": [
+                  "Live Birth",
+                  "Stillbirth",
+                  "Early Neonatal Death"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "baby_sex",
+                "label": "Sex of Babies",
+                "value_type": "text",
+                "printed_options": [
+                  "Male",
+                  "Female",
+                  "Unidentified"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "number_babies",
+                "label": "Number of Babies",
+                "value_type": "text",
+                "printed_options": [
+                  "Single",
+                  "Multiple: Twin",
+                  "Multiple: Triplet",
+                  "Other"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "multiple_other",
+                "label": "Number of Babies: Other",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "birth_weight",
+                "label": "Baby’s Body Measurements: Weight",
+                "value_type": "number",
+                "printed_unit": "kg"
+              },
+              {
+                "kind": "field",
+                "key": "birth_length",
+                "label": "Baby’s Body Measurements: Length",
+                "value_type": "number",
+                "printed_unit": "cm"
+              },
+              {
+                "kind": "field",
+                "key": "head_circumference",
+                "label": "Baby’s Body Measurements: Head Circumference",
+                "value_type": "number",
+                "printed_unit": "cm"
+              },
+              {
+                "kind": "field",
+                "key": "apgar_1_min",
+                "label": "APGAR Score: 1min",
+                "value_type": "number",
+                "printed_unit": "/10"
+              },
+              {
+                "kind": "field",
+                "key": "apgar_5_min",
+                "label": "APGAR Score: 5min",
+                "value_type": "number",
+                "printed_unit": "/10"
+              },
+              {
+                "kind": "field",
+                "key": "resuscitation",
+                "label": "Resuscitation",
+                "value_type": "text",
+                "printed_options": [
+                  "No",
+                  "Yes"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "resuscitation_specify",
+                "label": "Resuscitation: (Specify)",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "congenital_malformation",
+                "label": "Congenital Malformation",
+                "value_type": "text",
+                "printed_options": [
+                  "No",
+                  "Yes"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "congenital_malformation_specify",
+                "label": "Congenital Malformation: (Specify)",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "complications_at_birth",
+                "label": "Complications at Birth",
+                "value_type": "text",
+                "printed_options": [
+                  "No",
+                  "Yes"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "complications_at_birth_diagnosis",
+                "label": "Yes: Diagnosis",
+                "value_type": "text"
+              },
+              {
+                "kind": "field",
+                "key": "complications_referred_to",
+                "label": "Referred to",
+                "value_type": "text"
+              }
+            ]
+          },
+          "baby_discharge": {
+            "type": "object",
+            "title": "Discharge Summary",
+            "additionalProperties": false,
+            "properties": {
+              "discharge_date": {
+                "title": "Date",
+                "x-source-label": "Date",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-input-format": "Date (printed slash-separated entry)"
+              },
+              "heart_rate": {
+                "title": "General Examination: Heart Rate",
+                "x-source-label": "General Examination: Heart Rate",
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "x-printed-unit": "b/min"
+              },
+              "respiratory_rate": {
+                "title": "General Examination: Respiratory Rate",
+                "x-source-label": "General Examination: Respiratory Rate",
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "x-printed-unit": "c/min"
+              },
+              "temperature": {
+                "title": "General Examination: Temperature",
+                "x-source-label": "General Examination: Temperature",
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "x-printed-unit": "°C"
+              },
+              "weight_nicu_discharge": {
+                "title": "General Examination: Weight (For the baby discharged from NICU)",
+                "x-source-label": "General Examination: Weight (For the baby discharged from NICU)",
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "x-printed-unit": "kg"
+              },
+              "breastfeeding_initiation": {
+                "title": "Breastfeeding / Breast Milk Initiation",
+                "x-source-label": "Breastfeeding / Breast Milk Initiation",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-printed-options": [
+                  "Yes",
+                  "No"
+                ],
+                "enum": [
+                  "Yes",
+                  "No",
+                  null
+                ]
+              },
+              "suckling_established": {
+                "title": "Baby Suckling established",
+                "x-source-label": "Baby Suckling established",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-printed-options": [
+                  "Yes",
+                  "No"
+                ],
+                "enum": [
+                  "Yes",
+                  "No",
+                  null
+                ]
+              },
+              "meconium_passed": {
+                "title": "Meconium passed",
+                "x-source-label": "Meconium passed",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-printed-options": [
+                  "Yes",
+                  "No"
+                ],
+                "enum": [
+                  "Yes",
+                  "No",
+                  null
+                ]
+              },
+              "urine_passed": {
+                "title": "Urine passed",
+                "x-source-label": "Urine passed",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-printed-options": [
+                  "Yes",
+                  "No"
+                ],
+                "enum": [
+                  "Yes",
+                  "No",
+                  null
+                ]
+              },
+              "eye_care": {
+                "title": "Chloramphenicol / Tetracycline for eye care",
+                "x-source-label": "Chloramphenicol / Tetracycline for eye care",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-printed-options": [
+                  "Yes",
+                  "No"
+                ],
+                "enum": [
+                  "Yes",
+                  "No",
+                  null
+                ]
+              },
+              "cord_care": {
+                "title": "Cord care",
+                "x-source-label": "Cord care",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-printed-options": [
+                  "Yes",
+                  "No"
+                ],
+                "enum": [
+                  "Yes",
+                  "No",
+                  null
+                ]
+              },
+              "vitamin_k_date": {
+                "title": "Vitamin K: Date",
+                "x-source-label": "Vitamin K: Date",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-input-format": "Date (printed slash-separated entry)"
+              },
+              "bcg_date": {
+                "title": "BCG: Date",
+                "x-source-label": "BCG: Date",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-input-format": "Date (printed slash-separated entry)"
+              },
+              "hepatitis_b_date": {
+                "title": "Hepatitis B: Date",
+                "x-source-label": "Hepatitis B: Date",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-input-format": "Date (printed slash-separated entry)"
+              },
+              "oral_polio_date": {
+                "title": "Oral Polio: Date",
+                "x-source-label": "Oral Polio: Date",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-input-format": "Date (printed slash-separated entry)"
+              },
+              "baby_discharge_condition": {
+                "title": "Baby’s condition at discharge",
+                "x-source-label": "Baby’s condition at discharge",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "x-printed-options": [
+                  "Normal",
+                  "Abnormal"
+                ],
+                "enum": [
+                  "Normal",
+                  "Abnormal",
+                  null
+                ]
+              },
+              "baby_discharge_abnormal": {
+                "title": "Baby’s condition at discharge: Abnormal (details)",
+                "x-source-label": "Baby’s condition at discharge: Abnormal (details)",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "x-item-order": [
+              "discharge_date",
+              "heart_rate",
+              "respiratory_rate",
+              "temperature",
+              "weight_nicu_discharge",
+              "breastfeeding_initiation",
+              "suckling_established",
+              "meconium_passed",
+              "urine_passed",
+              "eye_care",
+              "cord_care",
+              "vitamin_k_date",
+              "bcg_date",
+              "hepatitis_b_date",
+              "oral_polio_date",
+              "baby_discharge_condition",
+              "baby_discharge_abnormal",
+              "printed_note"
+            ],
+            "x-source-layout": [
+              {
+                "kind": "field",
+                "key": "discharge_date",
+                "label": "Date",
+                "value_type": "date"
+              },
+              {
+                "kind": "field",
+                "key": "heart_rate",
+                "label": "General Examination: Heart Rate",
+                "value_type": "number",
+                "printed_unit": "b/min"
+              },
+              {
+                "kind": "field",
+                "key": "respiratory_rate",
+                "label": "General Examination: Respiratory Rate",
+                "value_type": "number",
+                "printed_unit": "c/min"
+              },
+              {
+                "kind": "field",
+                "key": "temperature",
+                "label": "General Examination: Temperature",
+                "value_type": "number",
+                "printed_unit": "°C"
+              },
+              {
+                "kind": "field",
+                "key": "weight_nicu_discharge",
+                "label": "General Examination: Weight (For the baby discharged from NICU)",
+                "value_type": "number",
+                "printed_unit": "kg"
+              },
+              {
+                "kind": "field",
+                "key": "breastfeeding_initiation",
+                "label": "Breastfeeding / Breast Milk Initiation",
+                "value_type": "text",
+                "printed_options": [
+                  "Yes",
+                  "No"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "suckling_established",
+                "label": "Baby Suckling established",
+                "value_type": "text",
+                "printed_options": [
+                  "Yes",
+                  "No"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "meconium_passed",
+                "label": "Meconium passed",
+                "value_type": "text",
+                "printed_options": [
+                  "Yes",
+                  "No"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "urine_passed",
+                "label": "Urine passed",
+                "value_type": "text",
+                "printed_options": [
+                  "Yes",
+                  "No"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "eye_care",
+                "label": "Chloramphenicol / Tetracycline for eye care",
+                "value_type": "text",
+                "printed_options": [
+                  "Yes",
+                  "No"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "cord_care",
+                "label": "Cord care",
+                "value_type": "text",
+                "printed_options": [
+                  "Yes",
+                  "No"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "vitamin_k_date",
+                "label": "Vitamin K: Date",
+                "value_type": "date"
+              },
+              {
+                "kind": "field",
+                "key": "bcg_date",
+                "label": "BCG: Date",
+                "value_type": "date"
+              },
+              {
+                "kind": "field",
+                "key": "hepatitis_b_date",
+                "label": "Hepatitis B: Date",
+                "value_type": "date"
+              },
+              {
+                "kind": "field",
+                "key": "oral_polio_date",
+                "label": "Oral Polio: Date",
+                "value_type": "date"
+              },
+              {
+                "kind": "field",
+                "key": "baby_discharge_condition",
+                "label": "Baby’s condition at discharge",
+                "value_type": "text",
+                "printed_options": [
+                  "Normal",
+                  "Abnormal"
+                ]
+              },
+              {
+                "kind": "field",
+                "key": "baby_discharge_abnormal",
+                "label": "Baby’s condition at discharge: Abnormal (details)",
+                "value_type": "text"
+              },
+              {
+                "kind": "printed_note",
+                "text": "Please fill in the Immunization Records on page 53."
+              }
+            ]
+          }
+        },
+        "x-pdf-page": 2,
+        "x-printed-page": 24,
+        "x-section-order": [
+          "baby_birth_condition",
+          "baby_discharge"
+        ],
+        "x-source-page-image": "source_pages/Delivery_pdf_02_printed_24.jpg"
+      }
+    },
+    "x-source-pdf": "Delivery(1).pdf",
+    "x-printed-pages-in-order": [
+      23,
+      24
+    ]
+  }
+}

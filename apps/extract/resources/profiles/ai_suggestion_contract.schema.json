@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SoOS openExtract AI suggestion contract v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "rows",
+    "unassigned_text",
+    "overall_warnings"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "rows": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source_page",
+          "source_row",
+          "fields",
+          "warnings"
+        ],
+        "properties": {
+          "source_page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "source_row": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "fields": {
+            "type": "object",
+            "description": "App runtime validator enforces selected keys and type constraints"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "unassigned_text": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "overall_warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

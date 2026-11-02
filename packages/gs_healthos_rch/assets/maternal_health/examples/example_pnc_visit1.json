@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0.0",
+  "recordType": "maternal_pnc_visit",
+  "pncVisitId": "demo-pnc-001",
+  "facilityId": "demo-hc-001",
+  "patientId": "demo-mother-001",
+  "pregnancyId": "demo-pregnancy-001",
+  "recordedByWorkerId": "demo-midwife-001",
+  "status": "completed",
+  "recordedAt": "2026-10-11T10:00:00Z",
+  "visitDate": "2026-10-11",
+  "visitNumber": 1,
+  "pncRegistrationDate": "2026-10-11",
+  "deliveryDate": "2026-10-10",
+  "deliveryEventId": "demo-delivery-001",
+  "postpartumDaysAtVisit": 1,
+  "linkedNewbornPatientIds": [
+    "demo-baby-001"
+  ]
+}

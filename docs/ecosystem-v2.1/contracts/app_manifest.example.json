@@ -1,0 +1,18 @@
+{
+  "schema_version": "2.0-draft",
+  "app_id": "snap_pos",
+  "display_name": "SoOS SnapPOS / openShop",
+  "category": "business",
+  "version": "0.1.0-prototype",
+  "publisher_id": "soos_official",
+  "platforms": ["android"],
+  "permissions": ["profile:basic:read"],
+  "data_policy": {
+    "works_offline": true,
+    "private_data_shared_by_default": false,
+    "privacy_policy_url": "https://example.org/privacy-placeholder"
+  },
+  "release_class": "prototype",
+  "open_source": false,
+  "age_classification": "not_rated"
+}

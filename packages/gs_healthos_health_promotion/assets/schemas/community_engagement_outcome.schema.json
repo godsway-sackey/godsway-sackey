@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "$id": "https://healthos.local/schemas/community-engagement-outcome.v1.json",
+  "title": "Community Engagement, Wellness and Screening Actual Outcome",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Stable UUIDv7 or existing canonical ID"
+    },
+    "facilityId": {
+      "type": "string"
+    },
+    "recordedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "createdByWorkerId": {
+      "type": "string"
+    },
+    "planId": {
+      "type": "string"
+    },
+    "communityActivityId": {
+      "type": "string"
+    },
+    "actualDate": {
+      "type": "string",
+      "format": "date"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "community_durbar",
+        "health_committee_meeting",
+        "household_visit",
+        "social_group_meeting",
+        "wellness_clinic",
+        "community_health_screening"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "conducted",
+        "missed",
+        "postponed",
+        "cancelled"
+      ]
+    },
+    "reasonIfNotConducted": {
+      "type": "string"
+    },
+    "participants": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "male": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "female": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "otherUnmapped": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Retain non-mappable responses internally; not added to binary paper report without approved mapping"
+        }
+      },
+      "required": [
+        "male",
+        "female"
+      ]
+    },
+    "newAttendance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "male": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "female": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "otherUnmapped": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Retain non-mappable responses internally; not added to binary paper report without approved mapping"
+        }
+      },
+      "required": [
+        "male",
+        "female"
+      ]
+    },
+    "totalAttendance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "male": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "female": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "otherUnmapped": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Retain non-mappable responses internally; not added to binary paper report without approved mapping"
+        }
+      },
+      "required": [
+        "male",
+        "female"
+      ]
+    },
+    "sessionsHeld": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "facilityId",
+    "actualDate",
+    "kind",
+    "status"
+  ],
+  "description": "Use existing Community Planner/home visit records as source; record wellness/screens independently where appropriate. Keep event IDs unique.",
+  "type": "object"
+}

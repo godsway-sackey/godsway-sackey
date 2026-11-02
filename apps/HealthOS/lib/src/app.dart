@@ -1,0 +1,846 @@
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:gs_healthos_core/gs_healthos_core.dart';
+import 'package:gs_healthos_onboarding/gs_healthos_onboarding.dart';
+import 'package:gs_healthos_hts/gs_healthos_hts.dart';
+import 'package:gs_healthos_client_portal/main.dart'
+    show ClientPortalApp, browserLocalGet, browserLocalSet;
+
+import 'theme/theme_controller.dart';
+import 'core/data/health_centre_local_store.dart';
+import 'core/domain/facility.dart' as local;
+import 'core/domain/worker.dart' as local;
+import 'core/security/facility_oidc_service.dart';
+import 'core/security/clinical_licence_access.dart';
+import 'features/auth/presentation/licence_recovery_screen.dart';
+import 'shared/widgets/responsive_scaffold.dart';
+import 'shared/widgets/update_banner.dart';
+
+import 'features/auth/presentation/login_screen.dart';
+import 'features/dashboard/presentation/dashboard_screen.dart';
+import 'features/dashboard/presentation/services_hub_screen.dart';
+import 'features/dashboard/presentation/paid_service_preview_screen.dart';
+import 'features/community/home_visits_home_screen.dart';
+import 'features/patients/domain/patient.dart';
+import 'features/patients/presentation/patient_list_screen.dart';
+import 'features/patients/presentation/patient_dossier_screen.dart';
+import 'features/patients/presentation/patient_register_screen.dart';
+import 'features/opd/domain/encounter.dart';
+import 'features/opd/presentation/opd_encounter_screen.dart';
+import 'features/diagnostics/presentation/diagnostics_workspace_screen.dart';
+import 'features/maternal/presentation/maternal_workspace_screen.dart';
+import 'features/child_health/presentation/child_health_workspace_screen.dart';
+import 'features/family_planning/presentation/fp_workspace_screen.dart';
+import 'features/health_promotion/presentation/health_promotion_workspace_screen.dart';
+import 'features/screening/presentation/screening_workspace_screen.dart';
+import 'features/stores/presentation/stores_workspace_screen.dart';
+import 'features/finance/presentation/finance_workspace_screen.dart';
+import 'features/referrals/presentation/referrals_workspace_screen.dart';
+import 'features/appointments/presentation/appointments_screen.dart';
+import 'features/nhis/presentation/nhis_workspace_screen.dart';
+import 'features/registers_reports/presentation/standard_registers_screen.dart';
+import 'features/registers_reports/presentation/reports_workspace_screen.dart';
+import 'features/registers_reports/presentation/dhims2_opd_reports_screen.dart';
+import 'features/exchange/presentation/exchange_screen.dart';
+import 'features/settings/presentation/settings_screen.dart';
+
+enum FirstLaunchChoice {
+  firstLaunchHome,
+  signIn,
+  joinFacility,
+  setupNewFacility,
+}
+
+class HealthOsEmrApp extends StatefulWidget {
+  final bool? forceOnboarding;
+  const HealthOsEmrApp({super.key, this.forceOnboarding});
+
+  @override
+  State<HealthOsEmrApp> createState() => _HealthCentreAppState();
+}
+
+/// Temporary Dart-library compatibility while the inherited test suite and
+/// package imports are migrated. The deployable product name is HealthOS EMR.
+@Deprecated('Use HealthOsEmrApp.')
+class HealthCentreApp extends HealthOsEmrApp {
+  const HealthCentreApp({super.key, super.forceOnboarding});
+}
+
+class _HealthCentreAppState extends State<HealthOsEmrApp> {
+  bool _loading = true;
+  bool _inAdministration = false;
+  FirstLaunchChoice _firstLaunchChoice = FirstLaunchChoice.firstLaunchHome;
+  local.Worker? _activeWorker;
+  local.Facility? _facility;
+
+  HealthCentreWorkspace _activeWorkspace = HealthCentreWorkspace.dashboard;
+  Patient? _selectedPatient;
+  Encounter? _activeEncounter;
+  bool _registeringPatient = false;
+
+  @override
+  void initState() {
+    super.initState();
+    ThemeController.init();
+    FacilityAdminWorkspace.globalOnSeedTrainingData = () async {
+      await HealthCentreLocalStore.instance.seedEvaluationData();
+      await HealthCentreLocalStore.instance.reload();
+      if (mounted) setState(() {});
+    };
+    FacilityAdminWorkspace.globalOnClearTrainingData = () async {
+      await HealthCentreLocalStore.instance.clearTrainingData();
+      await HealthCentreLocalStore.instance.reload();
+      if (mounted) setState(() {});
+    };
+    FacilityAdminWorkspace.globalGetTrainingDataCounts = () {
+      return HealthCentreLocalStore.instance.getEvaluationCounts();
+    };
+    _initialize();
+  }
+
+  Future<void> _initialize() async {
+    await HealthCentreLocalStore.instance.init();
+    await OnboardingService.instance.init();
+    var facility = await HealthCentreLocalStore.instance.facility.getFacility();
+    if (facility != null) {
+      final currentFacility = facility;
+      final raw = browserLocalGet('healthos_facilities');
+      List<Map<String, dynamic>> existing = [];
+      if (raw != null && raw.isNotEmpty) {
+        try {
+          existing = (jsonDecode(raw) as List).cast<Map<String, dynamic>>();
+        } catch (_) {}
+      }
+      final facilityJson = {
+        'id': currentFacility.id,
+        'display_name': currentFacility.name,
+        'facility_identifier': currentFacility.id,
+        'facility_type': currentFacility.facilityType,
+        'region': currentFacility.region,
+        'district': currentFacility.district,
+        'subdistrict': currentFacility.subdistrict,
+        'location': {
+          'country': currentFacility.country,
+          'community': currentFacility.community,
+        },
+        'state': 'active',
+        'created_at': currentFacility.createdAt.toIso8601String(),
+      };
+      existing.removeWhere((f) => f['id'] == currentFacility.id || f['facility_identifier'] == currentFacility.id);
+      existing.insert(0, facilityJson);
+      browserLocalSet('healthos_facilities', jsonEncode(existing));
+    } else {
+      final raw = browserLocalGet('healthos_facilities');
+      if (raw != null && raw.isNotEmpty) {
+        try {
+          final list = (jsonDecode(raw) as List);
+          if (list.isNotEmpty && list.first is Map) {
+            final fMap = Map<String, dynamic>.from(list.first as Map);
+            final fId = fMap['id']?.toString();
+            if (fId != null && fId.isNotEmpty) {
+              facility = local.Facility(
+                id: fId,
+                name: fMap['display_name']?.toString() ?? fMap['name']?.toString() ?? 'HealthOS Facility',
+                region: fMap['region']?.toString() ?? '',
+                district: fMap['district']?.toString() ?? '',
+                subdistrict: fMap['subdistrict']?.toString() ?? '',
+                community: (fMap['location'] is Map ? (fMap['location'] as Map)['community']?.toString() : fMap['community']?.toString()) ?? '',
+                country: (fMap['location'] is Map ? (fMap['location'] as Map)['country']?.toString() : fMap['country']?.toString()) ?? 'Ghana',
+                ownership: 'Public (GHS)',
+                facilityType: fMap['facility_type']?.toString() ?? 'CHPS_COMPOUND',
+                hefraLicenceNumber: '',
+                nhiaProviderCode: fId,
+                capabilities: const local.FacilityCapabilities(
+                  opd: true,
+                  diagnostics: false,
+                  anc: true,
+                  pnc: true,
+                  cwc: true,
+                  immunisation: true,
+                  familyPlanning: true,
+                  authorisedDelivery: false,
+                  observationBeds: false,
+                  nhisClaims: true,
+                ),
+                createdAt: DateTime.now(),
+              );
+              await HealthCentreLocalStore.instance.facility.saveFacility(facility);
+            }
+          }
+        } catch (_) {}
+      }
+    }
+    await ClinicalLicenceAccess.instance.loadForFacility(facility?.id);
+    // The persisted worker list is durable account data, but the active
+    // worker is a process session. Never reopen a clinical station with a
+    // previous session still trusted after the application is restarted.
+    final persistedWorker =
+        await HealthCentreLocalStore.instance.workers.getActiveWorker();
+    if (persistedWorker != null) {
+      await HealthCentreLocalStore.instance.workers.setActiveWorker(null);
+    }
+    // Keep the compatibility onboarding cache from retaining a second active
+    // session. It contains facility/staff metadata, never a cloud password,
+    // and must follow the same process-boundary rule as the clinical store.
+    if (OnboardingService.instance.activeWorker != null) {
+      await OnboardingService.instance.logout();
+    }
+    if (ClinicalLicenceAccess.instance.mode != ClinicalLicenceMode.readOnly) {
+      facility = await _reconcileFacilityConfiguration(facility);
+    }
+
+    if (!mounted) return;
+    setState(() {
+      _facility = facility;
+      _activeWorker = null;
+      // Facilities are provisioned in Client Portal, never in the EMR.
+      // An invited user or enrolled station goes directly to the same
+      // authenticated sign-in surface. Preserve the explicit test-only
+      // onboarding override for legacy test harnesses.
+      _firstLaunchChoice = widget.forceOnboarding == true
+          ? FirstLaunchChoice.setupNewFacility
+          : FirstLaunchChoice.firstLaunchHome;
+      _loading = false;
+    });
+  }
+
+  /// The onboarding profile is the authoritative facility classification. This
+  /// reconciles older local/demo records without touching clinical records.
+  Future<local.Facility?> _reconcileFacilityConfiguration(
+    local.Facility? facility,
+  ) async {
+    final configured = OnboardingService.instance.facility;
+    if (configured?.isOnboarded != true) return facility;
+    final configuredFacility = configured!;
+
+    final expectedType = configuredFacility.tier.code;
+    // Do not grant delivery capability implicitly to CHPS or any facility.
+    // Preserve an existing approved setting; new facilities default to no delivery.
+    final expectedDelivery = facility?.capabilities.authorisedDelivery ?? false;
+    final baseFacility = facility ??
+        local.Facility(
+          id: configuredFacility.id,
+          name: configuredFacility.name,
+          district: configuredFacility.district,
+          community: configuredFacility.communityOrTown,
+          capabilities: const local.FacilityCapabilities(
+            opd: true,
+            diagnostics: false,
+            anc: false,
+            pnc: false,
+            cwc: false,
+            immunisation: false,
+            familyPlanning: false,
+            authorisedDelivery: false,
+            observationBeds: false,
+            nhisClaims: false,
+          ),
+          createdAt: DateTime.now(),
+        );
+    final updated = baseFacility.copyWith(
+      id: configuredFacility.id,
+      name: configuredFacility.name,
+      region: configuredFacility.region,
+      district: configuredFacility.district,
+      subdistrict: configuredFacility.subdistrict,
+      community: configuredFacility.communityOrTown,
+      ownership: configuredFacility.ownership,
+      facilityType: expectedType,
+      hefraLicenceNumber: OnboardingService.instance.hefraConfig.licenceNumber,
+      nhiaProviderCode: OnboardingService.instance.nhisConfig.hiCode,
+      capabilities: baseFacility.capabilities.copyWith(
+        authorisedDelivery: expectedDelivery,
+        nhisClaims: OnboardingService.instance.nhisConfig.isAccredited,
+      ),
+    );
+
+    if (facility == null ||
+        updated.toJson().toString() != facility.toJson().toString()) {
+      await HealthCentreLocalStore.instance.facility.saveFacility(updated);
+    }
+    return updated;
+  }
+
+  Future<void> _signOut() async {
+    await HealthCentreLocalStore.instance.workers.setActiveWorker(null);
+    await OnboardingService.instance.logout();
+    FacilityOidcService.shared.clearSession();
+    if (mounted) {
+      setState(() {
+        _activeWorker = null;
+        _inAdministration = false;
+        _firstLaunchChoice = FirstLaunchChoice.signIn;
+      });
+    }
+  }
+
+  final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
+
+  void _navigateTo(HealthCentreWorkspace ws) {
+    if (ClinicalLicenceAccess.instance.mode == ClinicalLicenceMode.readOnly) {
+      setState(() {});
+      return; // No new clinical module after signed licence expiry.
+    }
+    if (ws == HealthCentreWorkspace.settings &&
+        !(_activeWorker?.isAdmin ?? false)) {
+      return;
+    }
+    if (_navigatorKey.currentState?.canPop() ?? false) {
+      _navigatorKey.currentState?.popUntil((route) => route.isFirst);
+    }
+    setState(() {
+      _activeWorkspace = ws;
+      if (ws != HealthCentreWorkspace.patients) {
+        _registeringPatient = false;
+      }
+      if (ws != HealthCentreWorkspace.opd) {
+        _activeEncounter = null;
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: ThemeController.notifier,
+      builder: (context, _) {
+        return MaterialApp(
+          navigatorKey: _navigatorKey,
+          title: 'HealthOS EMR',
+          debugShowCheckedModeBanner: false,
+          theme: ThemeController.instance.themeData,
+          builder: (context, child) {
+            final banner =
+                UpdateBanner(child: child ?? const SizedBox.shrink());
+            return _activeWorker == null
+                ? banner
+                : LogoutActionScope(
+                    onLogout: _signOut,
+                    child: banner,
+                  );
+          },
+          home: _loading
+              ? const Scaffold(body: Center(child: CircularProgressIndicator()))
+              : (_activeWorker == null || _inAdministration
+                  ? _buildFirstLaunchFlow()
+                  : ClinicalLicenceAccess.instance.enforcementEnabled
+                      ? (ClinicalLicenceAccess.instance.mode ==
+                              ClinicalLicenceMode.readOnly
+                          ? LicenceRecoveryScreen(
+                              facility: _facility,
+                              onActivated: () {
+                                if (mounted) setState(() {});
+                              },
+                              onLogout: _signOut,
+                            )
+                          : _buildActiveWorkspace())
+                      : _buildActiveWorkspace()),
+        );
+      },
+    );
+  }
+
+  Future<void> _handleOpenClinical([Map<String, dynamic>? facilityMap]) async {
+    local.Facility? fac = _facility ??
+        await HealthCentreLocalStore.instance.facility.getFacility();
+
+    if (fac == null && facilityMap != null) {
+      final name = facilityMap['display_name']?.toString() ??
+          facilityMap['name']?.toString() ??
+          'HealthOS Facility';
+      final id = facilityMap['id']?.toString() ??
+          facilityMap['facility_identifier']?.toString() ??
+          'fac_${DateTime.now().millisecondsSinceEpoch}';
+      final type =
+          facilityMap['facility_type']?.toString() ?? 'CHPS_COMPOUND';
+      final region = facilityMap['region']?.toString() ?? '';
+      final district = facilityMap['district']?.toString() ?? '';
+      final subdistrict = facilityMap['subdistrict']?.toString() ?? '';
+      final loc = facilityMap['location'] is Map
+          ? (facilityMap['location'] as Map)
+          : {};
+      final community = loc['community']?.toString() ??
+          facilityMap['community']?.toString() ??
+          '';
+      final country = loc['country']?.toString() ??
+          facilityMap['country']?.toString() ??
+          'Ghana';
+
+      fac = local.Facility(
+        id: id,
+        name: name,
+        region: region,
+        district: district,
+        subdistrict: subdistrict,
+        community: community,
+        country: country,
+        ownership: 'Public (GHS)',
+        facilityType: type,
+        hefraLicenceNumber: '',
+        nhiaProviderCode: id,
+        capabilities: local.FacilityCapabilities(
+          opd: true,
+          diagnostics: type != 'CHPS_COMPOUND',
+          anc: true,
+          pnc: true,
+          cwc: true,
+          immunisation: true,
+          familyPlanning: true,
+          authorisedDelivery: false,
+          observationBeds: false,
+          nhisClaims: true,
+        ),
+        createdAt: DateTime.now(),
+      );
+      await HealthCentreLocalStore.instance.facility.saveFacility(fac);
+    }
+
+    if (fac == null) {
+      final raw = browserLocalGet('healthos_facilities');
+      if (raw != null && raw.isNotEmpty) {
+        try {
+          final list = jsonDecode(raw) as List;
+          if (list.isNotEmpty && list.first is Map) {
+            final fMap = Map<String, dynamic>.from(list.first as Map);
+            return await _handleOpenClinical(fMap);
+          }
+        } catch (_) {}
+      }
+    }
+
+    if (fac == null) {
+      // No registered facility available yet; stay on portal home.
+      return;
+    }
+
+    var workers =
+        await HealthCentreLocalStore.instance.workers.getWorkers();
+    local.Worker worker;
+    if (workers.isNotEmpty) {
+      worker = workers.first;
+    } else {
+      final email =
+          browserLocalGet('healthos_user_email') ?? 'admin@facility.local';
+      final username = email.split('@').first;
+      final savedPinHash = browserLocalGet('healthos_workstation_pinhash');
+      worker = local.Worker(
+        id: 'worker_${DateTime.now().millisecondsSinceEpoch}',
+        displayName: 'Facility Administrator',
+        username: username,
+        pinHash: savedPinHash ?? local.Worker.hashPin('000000'),
+        role: 'Facility In-Charge / Administrator',
+        permissions: local.WorkerPermission.values,
+      );
+      await HealthCentreLocalStore.instance.workers.saveWorker(worker);
+    }
+
+    await HealthCentreLocalStore.instance.workers.setActiveWorker(worker);
+    await ClinicalLicenceAccess.instance.loadForFacility(fac.id);
+
+    if (mounted) {
+      setState(() {
+        _facility = fac;
+        _activeWorker = worker;
+        _inAdministration = false;
+        _activeWorkspace = HealthCentreWorkspace.dashboard;
+        _firstLaunchChoice = FirstLaunchChoice.firstLaunchHome;
+      });
+    }
+  }
+
+  Future<void> _handleSaveFacilityFromPortal(Map<String, dynamic> facilityMap) async {
+    final name = facilityMap['display_name']?.toString() ??
+        facilityMap['name']?.toString() ??
+        'HealthOS Facility';
+    final id = facilityMap['id']?.toString() ??
+        facilityMap['facility_identifier']?.toString() ??
+        'fac_${DateTime.now().millisecondsSinceEpoch}';
+    final type =
+        facilityMap['facility_type']?.toString() ?? 'CHPS_COMPOUND';
+    final region = facilityMap['region']?.toString() ?? '';
+    final district = facilityMap['district']?.toString() ?? '';
+    final subdistrict = facilityMap['subdistrict']?.toString() ?? '';
+    final loc = facilityMap['location'] is Map
+        ? (facilityMap['location'] as Map)
+        : {};
+    final community = loc['community']?.toString() ??
+        facilityMap['community']?.toString() ??
+        '';
+    final country = loc['country']?.toString() ??
+        facilityMap['country']?.toString() ??
+        'Ghana';
+
+    final fac = local.Facility(
+      id: id,
+      name: name,
+      region: region,
+      district: district,
+      subdistrict: subdistrict,
+      community: community,
+      country: country,
+      ownership: 'Public (GHS)',
+      facilityType: type,
+      hefraLicenceNumber: '',
+      nhiaProviderCode: id,
+      capabilities: local.FacilityCapabilities(
+        opd: true,
+        diagnostics: type != 'CHPS_COMPOUND',
+        anc: true,
+        pnc: true,
+        cwc: true,
+        immunisation: true,
+        familyPlanning: true,
+        authorisedDelivery: false,
+        observationBeds: false,
+        nhisClaims: true,
+      ),
+      createdAt: DateTime.now(),
+    );
+    await HealthCentreLocalStore.instance.facility.saveFacility(fac);
+    _facility = fac;
+
+    final raw = browserLocalGet('healthos_facilities');
+    List<Map<String, dynamic>> existing = [];
+    if (raw != null && raw.isNotEmpty) {
+      try {
+        existing = (jsonDecode(raw) as List).cast<Map<String, dynamic>>();
+      } catch (_) {}
+    }
+    existing.removeWhere((f) => f['id'] == id || f['facility_identifier'] == id);
+    existing.insert(0, facilityMap);
+    browserLocalSet('healthos_facilities', jsonEncode(existing));
+    if (mounted) setState(() {});
+  }
+
+  Widget _buildFirstLaunchFlow() {
+    switch (_firstLaunchChoice) {
+      case FirstLaunchChoice.firstLaunchHome:
+        // One application on web, Windows, Android, macOS and Linux:
+        // Firebase account, facility management and clinical entry.
+        return ClientPortalApp(
+          initiallyAuthenticated: _activeWorker != null,
+          onReturningUserPin: () => setState(() {
+            _inAdministration = false;
+            _firstLaunchChoice = FirstLaunchChoice.signIn;
+          }),
+          onOpenClinicalWorkspace: () =>
+              setState(() => _inAdministration = false),
+          onVerifiedClinicalEntry: (idToken, uid, expiresAt) async {
+            await FacilityOidcService.shared.acceptVerifiedFirebaseSession(
+                idToken: idToken, uid: uid, expiresAt: expiresAt);
+            await _handleOpenClinical();
+            if (mounted) setState(() => _inAdministration = false);
+          },
+          onOpenClinical: (facilityMap) async {
+            await _handleOpenClinical(facilityMap);
+            if (mounted) setState(() => _inAdministration = false);
+          },
+          onFacilityRegistered: (facilityMap) async =>
+              _handleSaveFacilityFromPortal(facilityMap),
+          onSignOut: () {
+            _signOut();
+            if (mounted) setState(() => _inAdministration = false);
+          },
+        );
+      case FirstLaunchChoice.signIn:
+        return LoginScreen(
+          hasEnrolledFacility: _facility != null,
+          onBack: () => setState(() =>
+              _firstLaunchChoice = FirstLaunchChoice.firstLaunchHome),
+          onLoginSuccess: () async {
+            final w =
+                await HealthCentreLocalStore.instance.workers.getActiveWorker();
+            final localFacility =
+                await HealthCentreLocalStore.instance.facility.getFacility();
+            await ClinicalLicenceAccess.instance
+                .loadForFacility(localFacility?.id);
+            _facility = localFacility;
+            setState(() {
+              _activeWorker = w;
+              _firstLaunchChoice = FirstLaunchChoice.firstLaunchHome;
+              _activeWorkspace = HealthCentreWorkspace.dashboard;
+            });
+          },
+        );
+      case FirstLaunchChoice.joinFacility:
+        // Distinct verified invitation workflow; never use legacy simulated join.
+        return LoginScreen(
+          entryMode: ClinicalEntryMode.joinFacility,
+          onBack: () => setState(
+              () => _firstLaunchChoice = FirstLaunchChoice.firstLaunchHome),
+          onLoginSuccess: () async {
+            final w =
+                await HealthCentreLocalStore.instance.workers.getActiveWorker();
+            final localFacility =
+                await HealthCentreLocalStore.instance.facility.getFacility();
+            await ClinicalLicenceAccess.instance
+                .loadForFacility(localFacility?.id);
+            _facility = localFacility;
+            if (!mounted) return;
+            setState(() {
+              _activeWorker = w;
+              _firstLaunchChoice = FirstLaunchChoice.firstLaunchHome;
+              _activeWorkspace = HealthCentreWorkspace.dashboard;
+            });
+          },
+        );
+      case FirstLaunchChoice.setupNewFacility:
+        // Distinct administrator verification and facility registration.
+        return LoginScreen(
+          entryMode: ClinicalEntryMode.setupFacility,
+          onBack: () => setState(
+              () => _firstLaunchChoice = FirstLaunchChoice.firstLaunchHome),
+          onLoginSuccess: () async {
+            final w =
+                await HealthCentreLocalStore.instance.workers.getActiveWorker();
+            final localFacility =
+                await HealthCentreLocalStore.instance.facility.getFacility();
+            await ClinicalLicenceAccess.instance
+                .loadForFacility(localFacility?.id);
+            _facility = localFacility;
+            if (!mounted) return;
+            setState(() {
+              _activeWorker = w;
+              _firstLaunchChoice = FirstLaunchChoice.firstLaunchHome;
+              _activeWorkspace = HealthCentreWorkspace.dashboard;
+            });
+          },
+        );
+    }
+  }
+
+  static const _previewPaidGates = bool.fromEnvironment(
+    'HEALTHOS_PREVIEW_PAID_GATES', defaultValue: false);
+
+  String? _paidModuleFor(HealthCentreWorkspace workspace) => switch (workspace) {
+    HealthCentreWorkspace.healthPromotion => 'health_promotion',
+    HealthCentreWorkspace.hts => 'hts',
+    HealthCentreWorkspace.screening => 'tb_screening',
+    HealthCentreWorkspace.nhis => 'nhis_billing',
+    HealthCentreWorkspace.reports => 'standard_registers',
+    HealthCentreWorkspace.monthlyReports ||
+    HealthCentreWorkspace.dhims2Reports => 'standard_reports',
+    _ => null,
+  };
+
+  Widget _buildActiveWorkspace() {
+    final workspace = _buildWorkspaceContent();
+    if (_activeWorker?.isAdmin == true) {
+      return AdministrationActionScope(
+        onOpenAdministration: () => setState(() => _inAdministration = true),
+        child: workspace,
+      );
+    }
+    return workspace;
+  }
+
+  Widget _buildWorkspaceContent() {
+    final paidModule = _paidModuleFor(_activeWorkspace);
+    if (paidModule != null &&
+        (ClinicalLicenceAccess.instance.enforcementEnabled || _previewPaidGates)) {
+      final verified = ClinicalLicenceAccess.instance.verifiedLicence;
+      if (verified?.canUsePremiumModuleAt(paidModule, DateTime.now()) != true) {
+        final label = switch (paidModule) {
+          'nhis_billing' => 'NHIS Claims & Billing',
+          'standard_registers' => 'Standard Registers',
+          'standard_reports' => 'Standard Reports',
+          'health_promotion' => 'Health Promotion',
+          'hts' => 'Standalone HIV Testing Services',
+          'tb_screening' => 'Standalone TB Services',
+          _ => 'Optional service',
+        };
+        return PaidServicePreviewScreen(title: label,
+          moduleId: paidModule, onNavigate: _navigateTo);
+      }
+    }
+    switch (_activeWorkspace) {
+      case HealthCentreWorkspace.dashboard:
+        return DashboardScreen(onNavigate: _navigateTo, onLogout: _signOut);
+
+      case HealthCentreWorkspace.patients:
+        if (_registeringPatient) {
+          return PatientRegisterScreen(
+            onNavigate: _navigateTo,
+            onRegistered: (p) {
+              setState(() {
+                _selectedPatient = p;
+                _registeringPatient = false;
+              });
+            },
+            onCancel: () => setState(() => _registeringPatient = false),
+          );
+        }
+        if (_selectedPatient != null) {
+          return PatientDossierScreen(
+            patient: _selectedPatient!,
+            onNavigate: _navigateTo,
+            onBack: () => setState(() => _selectedPatient = null),
+            onStartOpd: () => setState(() {
+              _activeEncounter = null;
+              _activeWorkspace = HealthCentreWorkspace.opd;
+            }),
+            onOpenEncounter: (enc) => setState(() {
+              _activeEncounter = enc;
+              _activeWorkspace = HealthCentreWorkspace.opd;
+            }),
+            onStartAnc: () => setState(
+                () => _activeWorkspace = HealthCentreWorkspace.maternal),
+            onStartCwc: () => setState(
+                () => _activeWorkspace = HealthCentreWorkspace.childHealth),
+            onStartFp: () => setState(
+                () => _activeWorkspace = HealthCentreWorkspace.familyPlanning),
+            onStartTb: () => setState(
+                () => _activeWorkspace = HealthCentreWorkspace.screening),
+            onStartHiv: () =>
+                setState(() => _activeWorkspace = HealthCentreWorkspace.hts),
+            onStartLab: () => setState(
+                () => _activeWorkspace = HealthCentreWorkspace.diagnostics),
+          );
+        }
+        return PatientListScreen(
+          onNavigate: _navigateTo,
+          onSelectPatient: (p) => setState(() => _selectedPatient = p),
+          onRegisterNew: () => setState(() => _registeringPatient = true),
+        );
+
+      case HealthCentreWorkspace.opd:
+        return OpdEncounterScreen(
+          onNavigate: _navigateTo,
+          initialPatient: _selectedPatient,
+          initialEncounter: _activeEncounter,
+          onSaved: () => setState(() {
+            _activeEncounter = null;
+            _activeWorkspace = HealthCentreWorkspace.dashboard;
+          }),
+          onCancel: () => setState(() {
+            _activeEncounter = null;
+            _activeWorkspace = HealthCentreWorkspace.dashboard;
+          }),
+        );
+
+      case HealthCentreWorkspace.diagnostics:
+        return DiagnosticsWorkspaceScreen(
+          onBack: () => _navigateTo(HealthCentreWorkspace.services),
+        );
+
+      case HealthCentreWorkspace.maternal:
+        return MaternalWorkspaceScreen(
+          onNavigate: _navigateTo,
+          initialPatient: _selectedPatient,
+        );
+
+      case HealthCentreWorkspace.childHealth:
+        return ChildHealthWorkspaceScreen(
+          onNavigate: _navigateTo,
+          initialChild: _selectedPatient,
+          onOpenDossier: (child) => setState(() {
+            _selectedPatient = child;
+            _activeWorkspace = HealthCentreWorkspace.patients;
+          }),
+        );
+
+      case HealthCentreWorkspace.familyPlanning:
+        return FpWorkspaceScreen(
+          onNavigate: _navigateTo,
+          initialPatient: _selectedPatient,
+        );
+
+      case HealthCentreWorkspace.homeVisits:
+        return HomeVisitsHomeScreen(onNavigate: _navigateTo);
+
+      case HealthCentreWorkspace.healthPromotion:
+        return HealthPromotionWorkspaceScreen(onNavigate: _navigateTo);
+
+      case HealthCentreWorkspace.screening:
+        return ScreeningWorkspaceScreen(
+          onNavigate: _navigateTo,
+          initialPatient: _selectedPatient,
+        );
+
+      case HealthCentreWorkspace.hts:
+        final fac = OnboardingService.instance.facility;
+        HtsPatientIdentity? htsPatient;
+        if (_selectedPatient != null) {
+          final p = _selectedPatient!;
+          DateTime? parsedDob;
+          try {
+            parsedDob = DateTime.parse(p.dateOfBirth);
+          } catch (_) {}
+          htsPatient = HtsPatientIdentity(
+            id: p.id,
+            fullName: p.fullName,
+            folderNumber: p.folderNumber,
+            dateOfBirth: parsedDob,
+            ageYears: p.ageYears > 0 ? p.ageYears : null,
+            sex: p.sex,
+            phone: p.phone,
+            address: p.community,
+            nhisNumber: p.nhisNumber,
+            ghanaCard: p.ghanaCard,
+            mpiId: p.mpiId,
+          );
+        }
+        return HtsWorkspaceScreen(
+          facilityId: fac?.id ?? 'fac-hc-01',
+          facilityName: fac?.name ?? 'Nkwanta Health Centre',
+          isHealthCentre: true,
+          canInitiateArt: true,
+          currentWorkerName:
+              _activeWorker?.displayName ?? 'Emmanuel Boateng, PA',
+          initialPatient: htsPatient,
+          onBack: () => _navigateTo(HealthCentreWorkspace.services),
+        );
+
+      case HealthCentreWorkspace.stores:
+        return StoresWorkspaceScreen(onNavigate: _navigateTo);
+
+      case HealthCentreWorkspace.finance:
+        return FinanceWorkspaceScreen(onNavigate: _navigateTo);
+
+      case HealthCentreWorkspace.nhis:
+        return NhisWorkspaceScreen(onNavigate: _navigateTo);
+
+      case HealthCentreWorkspace.reports:
+        return StandardRegistersScreen(onNavigate: _navigateTo);
+
+      case HealthCentreWorkspace.monthlyReports:
+        return ReportsWorkspaceScreen(onNavigate: _navigateTo);
+
+      case HealthCentreWorkspace.dhims2Reports:
+        return Dhims2OpdReportsScreen(
+          onNavigate: _navigateTo,
+          initialTab: Dhims2OpdReportsScreen.requestedTab,
+        );
+
+      case HealthCentreWorkspace.services:
+        return ServicesHubScreen(onNavigate: _navigateTo);
+
+      case HealthCentreWorkspace.exchange:
+        return ExchangeScreen(onNavigate: _navigateTo);
+
+      case HealthCentreWorkspace.referrals:
+        return ReferralsWorkspaceScreen(onNavigate: _navigateTo);
+
+      case HealthCentreWorkspace.appointments:
+        return AppointmentsScreen(onNavigate: _navigateTo);
+
+      case HealthCentreWorkspace.settings:
+        return SettingsScreen(
+          onNavigate: _navigateTo,
+          onLogout: _signOut,
+          onResetData: () async {
+            final w =
+                await HealthCentreLocalStore.instance.workers.getActiveWorker();
+            setState(() {
+              _activeWorker = w;
+              _activeWorkspace = HealthCentreWorkspace.dashboard;
+              _selectedPatient = null;
+            });
+          },
+        );
+
+      case HealthCentreWorkspace.more:
+        return ServicesHubScreen(onNavigate: _navigateTo);
+    }
+  }
+}

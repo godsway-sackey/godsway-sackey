@@ -1,0 +1,272 @@
+apps/HealthOS/test/nhis_claim_form_test.dart:172: expect(find.byType(AlertDialog), findsOneWidget);
+apps/HealthOS/test/patient_folder_pdf_generation_test.dart:109: // Must render full-screen Edit Patient Registration, not an AlertDialog
+apps/HealthOS/test/patient_folder_pdf_generation_test.dart:110: expect(find.byType(AlertDialog), findsNothing);
+apps/HealthOS/lib/src/features/patients/presentation/patient_dossier_screen.dart:147: await showDialog<void>(
+apps/HealthOS/lib/src/features/patients/presentation/patient_dossier_screen.dart:149: builder: (ctx) => AlertDialog(
+apps/HealthOS/lib/src/features/patients/presentation/patient_register_screen.dart:361: showDialog(
+apps/HealthOS/lib/src/features/patients/presentation/patient_register_screen.dart:369: return AlertDialog(
+apps/HealthOS/lib/src/features/settings/presentation/settings_screen.dart:67: await showDialog<void>(
+apps/HealthOS/lib/src/features/settings/presentation/settings_screen.dart:70: builder: (ctx, setDialogState) => AlertDialog(
+apps/HealthOS/lib/src/features/settings/presentation/settings_screen.dart:169: await showDialog<void>(
+apps/HealthOS/lib/src/features/settings/presentation/settings_screen.dart:172: builder: (ctx, setDialogState) => AlertDialog(
+apps/HealthOS/lib/src/features/settings/presentation/settings_screen.dart:276: await showDialog<void>(
+apps/HealthOS/lib/src/features/settings/presentation/settings_screen.dart:279: builder: (ctx, setDialogState) => AlertDialog(
+apps/HealthOS/lib/src/features/settings/presentation/settings_screen.dart:418: await showDialog<void>(
+apps/HealthOS/lib/src/features/settings/presentation/settings_screen.dart:421: builder: (ctx, setDialogState) => AlertDialog(
+apps/HealthOS/lib/src/features/settings/presentation/settings_screen.dart:549: showDialog<void>(
+apps/HealthOS/lib/src/features/settings/presentation/settings_screen.dart:551: builder: (ctx) => AlertDialog(
+apps/HealthOS/lib/src/features/settings/presentation/settings_screen.dart:610: await showDialog<void>(
+apps/HealthOS/lib/src/features/settings/presentation/settings_screen.dart:613: builder: (ctx, setDialogState) => AlertDialog(
+apps/HealthOS/lib/src/features/settings/presentation/settings_screen.dart:713: await showDialog<void>(
+apps/HealthOS/lib/src/features/settings/presentation/settings_screen.dart:716: builder: (ctx, setDialogState) => AlertDialog(
+apps/HealthOS/lib/src/features/settings/presentation/facility_fp_pricing_settings_screen.dart:55: final result = await showDialog<FacilityFpPricing>(
+apps/HealthOS/lib/src/features/settings/presentation/facility_fp_pricing_settings_screen.dart:60: return AlertDialog(
+apps/HealthOS/lib/src/features/settings/presentation/facility_fp_pricing_settings_screen.dart:204: final confirmed = await showDialog<bool>(
+apps/HealthOS/lib/src/features/settings/presentation/facility_fp_pricing_settings_screen.dart:206: builder: (ctx) => AlertDialog(
+apps/HealthOS/lib/src/features/settings/presentation/facility_lab_settings_screen.dart:67: final result = await showDialog<FacilityLabTest>(
+apps/HealthOS/lib/src/features/settings/presentation/facility_lab_settings_screen.dart:75: return AlertDialog(
+apps/HealthOS/lib/src/features/settings/presentation/facility_lab_settings_screen.dart:276: final confirmed = await showDialog<bool>(
+apps/HealthOS/lib/src/features/settings/presentation/facility_lab_settings_screen.dart:278: builder: (ctx) => AlertDialog(
+apps/HealthOS/lib/src/features/exchange/presentation/myhealth_sync_dialog.dart:29: return showDialog<void>(
+apps/HealthOS/lib/src/features/opd/presentation/opd_receipt_dialog.dart:41: return showDialog(
+apps/HealthOS/lib/src/features/opd/presentation/opd_encounter_screen.dart:324: final newPatient = await showModalBottomSheet<Patient>(
+apps/HealthOS/lib/src/features/opd/presentation/opd_encounter_screen.dart:345: showModalBottomSheet(
+apps/HealthOS/lib/src/features/registers_reports/presentation/standard_registers_screen.dart:1274: showModalBottomSheet(
+apps/HealthOS/lib/src/features/registers_reports/presentation/standard_registers_screen.dart:1405: showModalBottomSheet(
+apps/HealthOS/lib/src/features/stores/presentation/stores_workspace_screen.dart:90: final confirmed = await showDialog<bool>(
+apps/HealthOS/lib/src/features/stores/presentation/stores_workspace_screen.dart:92: builder: (ctx) => AlertDialog(
+apps/HealthOS/lib/src/features/stores/presentation/stores_workspace_screen.dart:144: await showDialog(
+apps/HealthOS/lib/src/features/stores/presentation/stores_workspace_screen.dart:148: return AlertDialog(
+apps/HealthOS/lib/src/features/stores/presentation/stores_workspace_screen.dart:320: await showDialog(
+apps/HealthOS/lib/src/features/stores/presentation/stores_workspace_screen.dart:324: return AlertDialog(
+apps/HealthOS/lib/src/features/nhis/presentation/nhis_claim_form_screen.dart:135: final result = await showDialog<String>(
+apps/HealthOS/lib/src/features/nhis/presentation/nhis_claim_form_screen.dart:137: builder: (ctx) => AlertDialog(
+apps/HealthOS/lib/src/features/nhis/presentation/nhis_claim_form_screen.dart:363: await showDialog<void>(
+apps/HealthOS/lib/src/features/nhis/presentation/nhis_claim_form_screen.dart:365: builder: (ctx) => AlertDialog(
+apps/HealthOS/lib/src/features/dashboard/presentation/module_activation_dialog.dart:20: return showDialog<void>(
+apps/HealthOS/lib/src/features/diagnostics/presentation/diagnostics_workspace_screen.dart:1567: showDialog(
+apps/HealthOS/lib/src/features/diagnostics/presentation/diagnostics_workspace_screen.dart:1569: builder: (ctx) => AlertDialog(
+apps/HealthOS/lib/src/features/diagnostics/presentation/diagnostics_workspace_screen.dart:1652: showDialog(
+apps/HealthOS/lib/src/features/diagnostics/presentation/diagnostics_workspace_screen.dart:1655: builder: (ctx, setDialogState) => AlertDialog(
+apps/HealthOS/lib/src/features/diagnostics/presentation/diagnostics_workspace_screen.dart:1759: showDialog(
+apps/HealthOS/lib/src/features/diagnostics/presentation/diagnostics_workspace_screen.dart:1762: builder: (ctx, setDialogState) => AlertDialog(
+apps/HealthOS/lib/src/features/diagnostics/presentation/diagnostics_workspace_screen.dart:1962: showDialog(
+apps/HealthOS/lib/src/features/diagnostics/presentation/diagnostics_workspace_screen.dart:1964: builder: (ctx) => AlertDialog(
+apps/HealthOS/lib/src/features/maternal/presentation/maternal_workspace_screen.dart:685: showModalBottomSheet(
+apps/HealthOS/lib/src/features/maternal/presentation/maternal_workspace_screen.dart:2701: await showModalBottomSheet(
+apps/HealthOS/lib/src/features/maternal/presentation/maternal_workspace_screen.dart:2961: await showModalBottomSheet(
+apps/HealthOS/lib/src/features/family_planning/presentation/fp_workspace_screen.dart:939: showModalBottomSheet(
+apps/HealthOS/lib/src/features/finance/presentation/finance_workspace_screen.dart:186: showDialog<void>(
+apps/HealthOS/lib/src/features/finance/presentation/finance_workspace_screen.dart:189: return AlertDialog(
+apps/HealthOS/lib/src/features/finance/presentation/finance_workspace_screen.dart:439: final result = await showDialog<FinanceTransaction>(
+apps/HealthOS/lib/src/features/finance/presentation/finance_workspace_screen.dart:444: return AlertDialog(
+apps/HealthOS/lib/src/features/child_health/presentation/child_health_workspace_screen.dart:746: final newPatient = await showModalBottomSheet<Patient>(
+apps/HealthOS/lib/src/features/child_health/presentation/epi_management_screen.dart:474: final ok = await showDialog<bool>(
+apps/HealthOS/lib/src/features/child_health/presentation/epi_management_screen.dart:477: builder: (context, setState) => AlertDialog(
+apps/HealthOS/lib/src/features/child_health/presentation/epi_management_screen.dart:550: final confirm = await showDialog<bool>(
+apps/HealthOS/lib/src/features/child_health/presentation/epi_management_screen.dart:552: builder: (context) => AlertDialog(
+apps/HealthOS/lib/src/features/child_health/presentation/epi_management_screen.dart:623: final ok = await showDialog<bool>(
+apps/HealthOS/lib/src/features/child_health/presentation/epi_management_screen.dart:625: builder: (context) => AlertDialog(
+apps/HealthOS/lib/src/features/screening/presentation/screening_workspace_screen.dart:216: final proceedWithoutSample = await showDialog<bool>(
+apps/HealthOS/lib/src/features/screening/presentation/screening_workspace_screen.dart:218: builder: (ctx) => AlertDialog(
+apps/HealthOS/lib/src/features/screening/presentation/screening_workspace_screen.dart:493: showModalBottomSheet(
+apps/HealthOS/lib/src/shared/widgets/occupation_search_field.dart:341: final selected = await showModalBottomSheet<GhanaOccupation>(
+apps/emr/lib/screens/standard_report_detail_page.dart:192: showDialog(
+apps/emr/lib/screens/standard_report_detail_page.dart:194: builder: (ctx) => AlertDialog(
+apps/emr/lib/screens/register_builder_page.dart:289: showDialog(
+apps/emr/lib/screens/register_builder_page.dart:292: builder: (context, setDlgState) => AlertDialog(
+apps/emr/lib/screens/register_builder_page.dart:388: showDialog(
+apps/emr/lib/screens/register_builder_page.dart:390: builder: (ctx) => AlertDialog(
+apps/emr/lib/screens/register_builder_page.dart:408: showDialog(
+apps/emr/lib/screens/register_builder_page.dart:410: builder: (ctx) => AlertDialog(
+apps/emr/lib/screens/patients_page.dart:246: showModalBottomSheet(
+apps/emr/lib/screens/register_entries_page.dart:237: showDialog(
+apps/emr/lib/screens/register_entries_page.dart:239: builder: (ctx) => AlertDialog(
+apps/emr/lib/screens/settings_page.dart:437: showDialog(
+apps/emr/lib/screens/settings_page.dart:439: builder: (ctx) => AlertDialog(
+apps/emr/lib/screens/settings_page.dart:481: showDialog(
+apps/emr/lib/screens/settings_page.dart:483: builder: (ctx) => AlertDialog(
+apps/emr/lib/screens/settings_page.dart:501: showDialog(
+apps/emr/lib/screens/settings_page.dart:503: builder: (ctx) => AlertDialog(
+apps/emr/lib/screens/patient_dossier_page.dart:363: showDialog(
+apps/emr/lib/screens/patient_dossier_page.dart:365: builder: (ctx) => AlertDialog(
+apps/emr/lib/screens/patient_dossier_page.dart:411: showModalBottomSheet(
+apps/emr/lib/screens/patient_dossier_page.dart:477: showDialog(
+apps/emr/lib/screens/patient_dossier_page.dart:479: builder: (ctx) => AlertDialog(
+apps/wealth/test/save_goal_routed_page_test.dart:9: testWidgets('tapping "Save As My Goal" pushes dedicated SaveGoalPage and presents NO AlertDialog', (tester) async {
+apps/wealth/test/save_goal_routed_page_test.dart:36: expect(find.byType(AlertDialog), findsNothing);
+apps/wealth/test/save_goal_routed_page_test.dart:37: expect(find.byType(SimpleDialog), findsNothing);
+apps/wealth/lib/screens/goals_page.dart:215: showDialog<void>(
+apps/wealth/lib/screens/goals_page.dart:217: builder: (ctx) => AlertDialog(
+apps/church/lib/screens/finance_page.dart:259: final confirmed = await showDialog<bool>(
+apps/church/lib/screens/finance_page.dart:262: builder: (ctx, setDialogState) => AlertDialog(
+apps/church/lib/screens/finance_page.dart:520: final confirmed = await showDialog<bool>(
+apps/church/lib/screens/finance_page.dart:522: builder: (ctx) => AlertDialog(
+apps/myHealth/lib/src/presentation/myhealth_nhis_screen.dart:63: showModalBottomSheet(
+apps/myHealth/lib/src/presentation/myhealth_tracking_screen.dart:74: showDialog(
+apps/myHealth/lib/src/presentation/myhealth_tracking_screen.dart:78: return AlertDialog(
+apps/myHealth/lib/src/presentation/myhealth_tracking_screen.dart:144: showModalBottomSheet(
+apps/myHealth/lib/src/presentation/myhealth_tracking_screen.dart:270: showModalBottomSheet(
+apps/myHealth/lib/src/presentation/myhealth_tracking_screen.dart:384: showModalBottomSheet(
+apps/myHealth/lib/src/presentation/myhealth_tracking_screen.dart:477: showModalBottomSheet(
+apps/myHealth/lib/src/presentation/myhealth_family_screen.dart:91: showDialog(
+apps/myHealth/lib/src/presentation/myhealth_family_screen.dart:93: builder: (ctx) => AlertDialog(
+apps/myHealth/lib/src/presentation/share_result_dialog.dart:22: return AlertDialog(
+apps/myHealth/lib/src/presentation/healthpath_screen.dart:118: final saved = await showDialog<bool>(
+apps/myHealth/lib/src/presentation/healthpath_screen.dart:139: await showDialog<void>(
+apps/myHealth/lib/src/presentation/healthpath_screen.dart:142: builder: (context, change) => AlertDialog(
+apps/myHealth/lib/src/presentation/healthpath_screen.dart:222: showModalBottomSheet(
+apps/myHealth/lib/src/presentation/healthpath_screen.dart:332: showDialog(
+apps/myHealth/lib/src/presentation/healthpath_screen.dart:335: builder: (ctx, setDialogState) => AlertDialog(
+apps/myHealth/lib/src/presentation/healthpath_screen.dart:395: showModalBottomSheet(
+apps/myHealth/lib/src/presentation/healthpath_screen.dart:564: showDialog(
+apps/myHealth/lib/src/presentation/healthpath_screen.dart:566: builder: (ctx) => AlertDialog(
+apps/myHealth/lib/src/presentation/healthpath_screen.dart:2020: return AlertDialog(
+apps/myHealth/lib/src/presentation/myhealth_profile_screen.dart:106: showDialog(
+apps/myHealth/lib/src/presentation/myhealth_profile_screen.dart:109: builder: (context, setDialogState) => AlertDialog(
+apps/myHealth/lib/src/presentation/myhealth_profile_screen.dart:266: showDialog(
+apps/myHealth/lib/src/presentation/myhealth_profile_screen.dart:269: builder: (context, setDialogState) => AlertDialog(
+apps/myHealth/lib/src/presentation/myhealth_profile_screen.dart:1378: showDialog(
+apps/myHealth/lib/src/presentation/myhealth_profile_screen.dart:1381: builder: (context, setDialogState) => AlertDialog(
+apps/myHealth/lib/src/presentation/myhealth_workspace_screen.dart:94: showModalBottomSheet(
+apps/myHealth/lib/src/presentation/myhealth_workspace_screen.dart:273: showModalBottomSheet(
+apps/myHealth/lib/src/presentation/myhealth_more_screen.dart:117: showDialog(
+apps/myHealth/lib/src/presentation/myhealth_more_screen.dart:119: builder: (ctx) => AlertDialog(
+apps/myHealth/lib/src/presentation/myhealth_more_screen.dart:201: showDialog(
+apps/myHealth/lib/src/presentation/myhealth_more_screen.dart:203: builder: (ctx) => AlertDialog(
+apps/myHealth/lib/src/presentation/myhealth_share_screen.dart:247: final confirmed = await showDialog<bool>(
+apps/myHealth/lib/src/presentation/myhealth_share_screen.dart:249: builder: (context) => AlertDialog(
+apps/myHealth/lib/src/presentation/profile_form_dialog.dart:54: return AlertDialog(
+apps/myHealth/lib/src/presentation/dialogs/export_records_dialog.dart:20: return showDialog<void>(
+apps/myHealth/lib/src/presentation/dialogs/export_records_dialog.dart:240: return AlertDialog(
+apps/qualicode/lib/features/home/openqual_home.dart:52: final project = await showDialog<ResearchProject>(
+apps/qualicode/lib/features/home/openqual_home.dart:272: Widget build(BuildContext context) => AlertDialog(
+apps/qualicode/lib/features/home/openqual_home.dart:347: final confirmed = await showDialog<bool>(
+apps/qualicode/lib/features/home/openqual_home.dart:349: builder: (context) => AlertDialog(
+apps/extract/lib/screens/capture_page.dart:51: showDialog<void>(
+apps/extract/lib/screens/capture_page.dart:53: builder: (ctx) => AlertDialog(
+apps/extract/lib/screens/job_detail_page.dart:28: showDialog<void>(
+apps/extract/lib/screens/job_detail_page.dart:30: builder: (ctx) => AlertDialog(
+apps/extract/lib/screens/job_detail_page.dart:61: showDialog<void>(
+apps/extract/lib/screens/job_detail_page.dart:63: builder: (ctx) => AlertDialog(
+apps/extract/lib/screens/job_detail_page.dart:114: showDialog<void>(
+apps/extract/lib/screens/job_detail_page.dart:116: builder: (ctx) => AlertDialog(
+apps/extract/lib/screens/review_page.dart:25: showModalBottomSheet<void>(
+apps/extract/lib/screens/settings_page.dart:27: showDialog<void>(
+apps/extract/lib/screens/settings_page.dart:30: builder: (context, setDialogState) => AlertDialog(
+apps/extract/lib/screens/settings_page.dart:147: showDialog<void>(
+apps/extract/lib/screens/settings_page.dart:150: builder: (context, setSubState) => AlertDialog(
+apps/extract/lib/screens/records_page.dart:21: showDialog<void>(
+apps/extract/lib/screens/records_page.dart:23: builder: (ctx) => AlertDialog(
+apps/store/test/pos_receipt_test.dart:86: onPressed: () => showDialog<void>(
+apps/store/test/pos_checkout_test.dart:70: final creditTender = find.descendant(of: find.byType(AlertDialog), matching: find.text('Credit'));
+apps/store/lib/screens/sell_page.dart:345: showModalBottomSheet<void>(
+apps/store/lib/screens/sell_page.dart:524: showDialog<void>(
+apps/store/lib/screens/sell_page.dart:530: return AlertDialog(
+apps/store/lib/screens/sell_page.dart:1071: showDialog<void>(
+apps/store/lib/screens/sell_page.dart:1082: showModalBottomSheet<void>(
+apps/store/lib/screens/stock_page.dart:301: showDialog<void>(
+apps/store/lib/screens/stock_page.dart:305: return AlertDialog(
+apps/store/lib/screens/stock_page.dart:430: showDialog<void>(
+apps/store/lib/screens/stock_page.dart:434: return AlertDialog(
+apps/store/lib/screens/credit_page.dart:327: showDialog<void>(
+apps/store/lib/screens/credit_page.dart:331: return AlertDialog(
+apps/store/lib/screens/credit_page.dart:452: showDialog<void>(
+apps/store/lib/screens/credit_page.dart:454: builder: (ctx) => AlertDialog(
+apps/store/lib/screens/credit_page.dart:555: showDialog<void>(
+apps/store/lib/screens/credit_page.dart:563: return AlertDialog(
+apps/store/lib/screens/settings_page.dart:281: final ok = await showDialog<bool>(
+apps/store/lib/screens/settings_page.dart:283: builder: (ctx) => AlertDialog(
+apps/store/lib/screens/finance_page.dart:242: showDialog<void>(
+apps/store/lib/screens/finance_page.dart:245: builder: (ctx, setDialogState) => AlertDialog(
+apps/store/lib/screens/finance_page.dart:369: showDialog<void>(
+apps/store/lib/screens/finance_page.dart:372: builder: (ctx, setDialogState) => AlertDialog(
+apps/store/lib/screens/finance_page.dart:493: showDialog<void>(
+apps/store/lib/screens/finance_page.dart:495: builder: (ctx) => AlertDialog(
+apps/store/lib/screens/finance_page.dart:522: final confirmed = await showDialog<bool>(
+apps/store/lib/screens/finance_page.dart:525: builder: (ctx, setDialogState) => AlertDialog(
+apps/store/lib/widgets/pos_receipt.dart:550: showModalBottomSheet<void>(
+apps/store/lib/widgets/pos_receipt.dart:673: showDialog<void>(
+apps/store/lib/widgets/pos_receipt.dart:675: builder: (printCtx) => AlertDialog(
+apps/store/lib/widgets/shift_management_dialog.dart:9: showModalBottomSheet<void>(
+apps/store/lib/widgets/shift_management_dialog.dart:319: showDialog<void>(
+apps/store/lib/widgets/shift_management_dialog.dart:321: builder: (ctx) => AlertDialog(
+apps/store/lib/widgets/shift_management_dialog.dart:395: showDialog<void>(
+apps/store/lib/widgets/shift_management_dialog.dart:405: return AlertDialog(
+packages/gs_healthos_onboarding/lib/src/presentation/wizard/step4_staff_roles_step.dart:44: showDialog<void>(
+packages/gs_healthos_onboarding/lib/src/presentation/wizard/step4_staff_roles_step.dart:47: builder: (ctx, setDialogState) => AlertDialog(
+packages/gs_healthos_onboarding/lib/src/presentation/wizard/facility_onboarding_wizard.dart:400: onPressed: () => showDialog<void>(
+packages/gs_healthos_onboarding/lib/src/presentation/admin/facility_admin_workspace.dart:435: await showDialog<void>(
+packages/gs_healthos_onboarding/lib/src/presentation/admin/facility_admin_workspace.dart:437: builder: (ctx) => AlertDialog(
+packages/gs_healthos_onboarding/lib/src/presentation/admin/facility_admin_workspace.dart:518: showDialog<void>(
+packages/gs_healthos_onboarding/lib/src/presentation/admin/facility_admin_workspace.dart:655: showDialog<void>(
+packages/gs_healthos_onboarding/lib/src/presentation/admin/facility_admin_workspace.dart:749: showDialog<void>(
+packages/gs_healthos_onboarding/lib/src/presentation/admin/facility_admin_workspace.dart:1196: showDialog<void>(
+packages/gs_healthos_onboarding/lib/src/presentation/admin/facility_admin_workspace.dart:1456: showDialog<void>(
+packages/gs_healthos_onboarding/lib/src/presentation/admin/facility_admin_workspace.dart:1459: builder: (ctx, setDialogState) => AlertDialog(
+packages/gs_healthos_onboarding/lib/src/presentation/admin/facility_admin_workspace.dart:1650: showDialog<void>(
+packages/gs_healthos_onboarding/lib/src/presentation/admin/facility_admin_workspace.dart:1653: builder: (context, setDialogState) => AlertDialog(
+packages/gs_healthos_onboarding/lib/src/presentation/admin/training_workspace.dart:73: return await showDialog<bool>(
+packages/gs_healthos_onboarding/lib/src/presentation/admin/training_workspace.dart:75: builder: (ctx) => AlertDialog(
+packages/gs_healthos_onboarding/lib/src/presentation/admin/training_workspace.dart:94: await showDialog<bool>(
+packages/gs_healthos_onboarding/lib/src/presentation/admin/training_workspace.dart:96: builder: (ctx) => AlertDialog(
+packages/gs_healthos_ui/lib/src/presentation/widgets/healthos_icd_search_picker.dart:31: return showModalBottomSheet<dynamic>(
+packages/gs_healthos_ui/lib/src/presentation/widgets/healthos_search_picker.dart:32: final result = await showModalBottomSheet<T>(
+packages/gs_healthos_ui/lib/src/presentation/widgets/healthos_device_token_dialog.dart:22: return showDialog<void>(
+packages/gs_healthos_ui/lib/src/presentation/widgets/healthos_device_token_dialog.dart:42: return AlertDialog(
+packages/gs_healthos_ui/lib/src/presentation/widgets/healthos_medicine_search_picker.dart:19: final results = await showModalBottomSheet<List<FormularyMedicineEntry>>(
+packages/gs_healthos_ui/lib/src/presentation/widgets/healthos_complaint_search_picker.dart:42: final result = await showModalBottomSheet<List<String>>(
+packages/gs_healthos_client_portal/lib/main.dart:1647: final saved = await showDialog<bool>(
+packages/gs_healthos_client_portal/lib/main.dart:1649: builder: (dialogContext) => AlertDialog(
+packages/gs_healthos_client_portal/lib/main.dart:1710: final result = await showDialog<String>(
+packages/gs_healthos_client_portal/lib/main.dart:1712: builder: (_) => AlertDialog(
+packages/gs_healthos_client_portal/lib/main.dart:1775: await showDialog(
+packages/gs_healthos_client_portal/lib/main.dart:1777: builder: (_) => AlertDialog(
+packages/gs_healthos_client_portal/lib/main.dart:1881: await showDialog<void>(
+packages/gs_healthos_client_portal/lib/main.dart:1883: builder: (dialogContext) => AlertDialog(
+packages/gs_healthos_client_portal/lib/main.dart:1917: final accepted = await showDialog<bool>(
+packages/gs_healthos_client_portal/lib/main.dart:1919: builder: (dialogContext) => AlertDialog(
+packages/gs_healthos_client_portal/lib/main.dart:1961: final confirmed = await showDialog<bool>(
+packages/gs_healthos_client_portal/lib/main.dart:1963: builder: (dialogContext) => AlertDialog(
+packages/gs_healthos_client_portal/lib/main.dart:1999: final confirmed = await showDialog<bool>(
+packages/gs_healthos_client_portal/lib/main.dart:2002: builder: (dialogContext, refresh) => AlertDialog(
+packages/gs_healthos_client_portal/lib/main.dart:2054: final enabled = await showDialog<bool>(
+packages/gs_healthos_client_portal/lib/main.dart:2056: builder: (_) => AlertDialog(
+packages/gs_healthos_health_promotion/lib/src/presentation/register_print_view.dart:221: showDialog(
+packages/gs_healthos_health_promotion/lib/src/presentation/register_print_view.dart:223: builder: (ctx) => AlertDialog(
+packages/gs_healthos_health_promotion/lib/src/presentation/monthly_report_view.dart:338: showDialog(
+packages/gs_healthos_health_promotion/lib/src/presentation/monthly_report_view.dart:340: builder: (ctx) => AlertDialog(
+packages/gs_healthos_health_promotion/lib/src/presentation/health_promotion_workspace.dart:64: showDialog(
+packages/gs_healthos_health_promotion/lib/src/presentation/health_promotion_workspace.dart:318: showDialog(
+packages/gs_healthos_health_promotion/lib/src/presentation/health_promotion_workspace.dart:321: builder: (context, setDlgState) => AlertDialog(
+packages/gs_healthos_health_promotion/lib/src/presentation/plan_form_dialog.dart:110: return AlertDialog(
+packages/gs_admin/lib/src/ui/users_management_view.dart:236: showDialog<void>(
+packages/gs_admin/lib/src/ui/users_management_view.dart:239: builder: (ctx, setDialogState) => AlertDialog(
+packages/gs_admin/lib/src/ui/users_management_view.dart:347: showDialog<void>(
+packages/gs_admin/lib/src/ui/users_management_view.dart:350: builder: (ctx, setDialogState) => AlertDialog(
+packages/gs_admin/lib/src/ui/users_management_view.dart:462: showDialog<void>(
+packages/gs_admin/lib/src/ui/users_management_view.dart:464: builder: (ctx) => AlertDialog(
+packages/gs_admin/lib/src/ui/users_management_view.dart:527: showDialog<void>(
+packages/gs_admin/lib/src/ui/users_management_view.dart:529: builder: (ctx) => AlertDialog(
+packages/gs_admin/lib/src/ui/roles_management_view.dart:183: showDialog<void>(
+packages/gs_admin/lib/src/ui/roles_management_view.dart:186: builder: (ctx, setDialogState) => AlertDialog(
+packages/gs_admin/lib/src/ui/roles_management_view.dart:330: showDialog<void>(
+packages/gs_admin/lib/src/ui/roles_management_view.dart:332: builder: (ctx) => AlertDialog(
+packages/gs_admin/lib/src/ui/backup_restore_view.dart:148: final confirmed = await showDialog<bool>(
+packages/gs_admin/lib/src/ui/backup_restore_view.dart:150: builder: (ctx) => AlertDialog(
+packages/gs_healthos_rch/lib/src/maternal_ui.dart:1238: final newborn = await showDialog<NewbornOutcome>(
+packages/gs_healthos_rch/lib/src/maternal_ui.dart:1241: builder: (context, setDialogState) => AlertDialog(
+packages/gs_healthos_rch/lib/src/fp_ui.dart:2251: showDialog(
+packages/gs_healthos_rch/lib/src/fp_ui.dart:2253: builder: (ctx) => AlertDialog(
+packages/gs_healthos_hts/lib/src/presentation/views/htc_register_view.dart:76: showModalBottomSheet<void>(
+packages/gs_healthos_hts/lib/src/presentation/views/htc_register_view.dart:214: showDialog<void>(
+packages/gs_healthos_hts/lib/src/presentation/views/htc_register_view.dart:217: return AlertDialog(
+packages/gs_healthos_hts/lib/src/presentation/views/patient_selection_view.dart:64: showModalBottomSheet<void>(
+packages/gs_healthos_hts/lib/src/presentation/views/logistics_view.dart:63: showModalBottomSheet<void>(
+packages/gs_healthos_hts/lib/src/presentation/views/logistics_view.dart:156: showDialog<void>(
+packages/gs_healthos_hts/lib/src/presentation/views/logistics_view.dart:159: return AlertDialog(
+packages/gs_healthos_hts/lib/src/presentation/views/confidential_referral_view.dart:59: showModalBottomSheet<void>(
+packages/gs_healthos_hts/lib/src/presentation/views/confidential_referral_view.dart:170: showModalBottomSheet<void>(
+packages/gs_healthos_hts/lib/src/presentation/views/hts_workspace_screen.dart:195: showModalBottomSheet<void>(
+packages/gs_healthos_hts/lib/src/presentation/views/monthly_returns_view.dart:68: showDialog<void>(
+packages/gs_healthos_hts/lib/src/presentation/views/monthly_returns_view.dart:71: return AlertDialog(

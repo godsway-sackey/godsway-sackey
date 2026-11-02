@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "1.0.0",
+  "recordType": "newborn_followup_event",
+  "newbornEventId": "demo-baby-check-001",
+  "facilityId": "demo-hc-001",
+  "newbornPatientId": "demo-baby-001",
+  "motherPatientId": "demo-mother-001",
+  "pregnancyId": "demo-pregnancy-001",
+  "eventDate": "2026-10-17",
+  "status": "completed",
+  "recordedAt": "2026-10-17T10:00:00Z",
+  "recordedByWorkerId": "demo-midwife-001",
+  "eventKind": "six_to_ten_day_weight_check",
+  "ageInDaysAtEvent": 7,
+  "weightGrams": 3200
+}

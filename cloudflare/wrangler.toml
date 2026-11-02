@@ -1,0 +1,14 @@
+name = "godsway-sackey-website"
+pages_build_output_dir = "website"
+compatibility_date = "2026-10-31"
+
+# Cloudflare Pages environment variables template
+[vars]
+ENVIRONMENT = "preview"
+SITE_URL = "https://godsway-sackey.org"
+OWNER = "Godsway Sackey"
+
+# Route rules for Cloudflare Pages (Configuration Template - not deployed to live production)
+[[routes]]
+pattern = "godsway-sackey.org/*"
+zone_name = "godsway-sackey.org"

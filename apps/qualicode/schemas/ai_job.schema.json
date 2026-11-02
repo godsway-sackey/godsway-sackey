@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "openQual AI Job Provenance",
+  "type": "object",
+  "required": [
+    "job_id",
+    "project_id",
+    "requested_by",
+    "provider",
+    "task",
+    "scope_source_ids",
+    "timestamp_utc",
+    "remote",
+    "consent_event_id",
+    "status"
+  ],
+  "properties": {
+    "job_id": {
+      "type": "string"
+    },
+    "project_id": {
+      "type": "string"
+    },
+    "requested_by": {
+      "type": "string"
+    },
+    "provider": {
+      "type": "string"
+    },
+    "model_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "agent_profile_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "prompt_template_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "prompt_sha256": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "task": {
+      "enum": [
+        "transcription",
+        "diarization",
+        "code_suggestion",
+        "theme_suggestion",
+        "report_draft",
+        "writing_edit"
+      ]
+    },
+    "scope_source_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "timestamp_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "remote": {
+      "type": "boolean"
+    },
+    "deidentified": {
+      "type": "boolean"
+    },
+    "consent_event_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "status": {
+      "enum": [
+        "requested",
+        "denied",
+        "completed",
+        "failed",
+        "canceled"
+      ]
+    },
+    "human_decision": {
+      "enum": [
+        "not_reviewed",
+        "accepted",
+        "modified",
+        "rejected",
+        "not_applicable"
+      ]
+    },
+    "settings_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": false
+}

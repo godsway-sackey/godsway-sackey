@@ -1,0 +1,39 @@
+{
+    "id": "/healthos/",
+    "name": "HealthOS EMR — Frontline Clinical & Facility EMR",
+    "short_name": "HealthOS EMR",
+    "start_url": "/healthos/",
+    "scope": "/healthos/",
+    "display": "standalone",
+    "background_color": "#F7F1E5",
+    "theme_color": "#083B4C",
+    "description": "Offline-first Electronic Medical Record for CHPS, Maternity Homes, Health Centres and Clinics.",
+    "orientation": "portrait-primary",
+    "prefer_related_applications": false,
+    "icons": [
+        {
+            "src": "icons/Icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "icons/Icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "icons/Icon-maskable-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "maskable"
+        },
+        {
+            "src": "icons/Icon-maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}

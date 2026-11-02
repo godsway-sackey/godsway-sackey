@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="Personal health passport, child immunization tracker, vitals diary, and clinical sync for patients and families.">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="myHealth">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="favicon.svg"/>
+  <link rel="alternate icon" href="favicon.ico"/>
+  <link rel="icon" type="image/png" href="favicon.png"/>
+  <meta name="theme-color" content="#FF4B00">
+
+  <title>myHealth — Personal Health Passport &amp; Family Companion</title>
+  <link rel="manifest" href="manifest.json">
+
+  <style>
+    /* Dynamic PWA Update Alert Banner */
+    #pwa-update-banner {
+      display: none;
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999999;
+      background: #1C1917;
+      color: #FFFFFF;
+      padding: 12px 20px;
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      align-items: center;
+      gap: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      max-width: 90vw;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      animation: pwaSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes pwaSlideUp {
+      from { transform: translate(-50%, 20px); opacity: 0; }
+      to { transform: translate(-50%, 0); opacity: 1; }
+    }
+    #pwa-update-banner .pwa-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    #pwa-update-banner .pwa-badge {
+      background: #FF4B00;
+      color: #fff;
+      font-weight: 800;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    #pwa-update-btn {
+      background: #FF4B00;
+      color: #FFFFFF;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    #pwa-update-btn:hover {
+      opacity: 0.92;
+    }
+    #pwa-update-btn:active {
+      transform: scale(0.96);
+    }
+  </style>
+</head>
+<body>
+  <!-- Dynamic PWA Update Alert Banner -->
+  <div id="pwa-update-banner" role="alert" aria-live="assertive">
+    <div class="pwa-info">
+      <span class="pwa-badge">Update</span>
+      <span>A new myHealth release is ready.</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button id="pwa-update-btn" type="button">Update Now</button>
+      <button id="pwa-dismiss-btn" type="button" aria-label="Dismiss banner" style="background:transparent;border:none;color:#FFFFFF;font-size:18px;cursor:pointer;padding:4px 8px;line-height:1;opacity:0.8;">&times;</button>
+    </div>
+  </div>
+
+  <script>
+    // Dynamic Service Worker & Safe Post-Install Update Prompt
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        // Track whether the app was already controlled on page load (indicates an installed PWA upgrade)
+        const hadControllerOnLoad = Boolean(navigator.serviceWorker.controller);
+        let refreshing = false;
+
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          // ONLY reload if an active running controller was upgraded upon user action
+          if (hadControllerOnLoad && !refreshing) {
+            refreshing = true;
+            window.location.reload();
+          }
+        });
+
+        function showUpdatePrompt(worker) {
+          // CRITICAL: The update prompt must ONLY appear when there is already an active running controller
+          if (!navigator.serviceWorker.controller) return;
+
+          const banner = document.getElementById('pwa-update-banner');
+          const updateBtn = document.getElementById('pwa-update-btn');
+          const dismissBtn = document.getElementById('pwa-dismiss-btn');
+          if (banner && updateBtn) {
+            banner.style.display = 'flex';
+            updateBtn.onclick = () => {
+              updateBtn.disabled = true;
+              updateBtn.textContent = 'Updating...';
+              worker.postMessage({ action: 'skipWaiting' });
+            };
+            if (dismissBtn) {
+              dismissBtn.onclick = () => {
+                banner.style.display = 'none';
+              };
+            }
+          }
+        }
+
+        navigator.serviceWorker.register('sw.js').then((registration) => {
+          // If a new worker is waiting AND the page already had an active controller, prompt update
+          if (registration.waiting && navigator.serviceWorker.controller) {
+            showUpdatePrompt(registration.waiting);
+          }
+
+          registration.addEventListener('updatefound', () => {
+            const newWorker = registration.installing;
+            if (newWorker) {
+              newWorker.addEventListener('statechange', () => {
+                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                  showUpdatePrompt(newWorker);
+                }
+              });
+            }
+          });
+
+          // Non-intrusively check for updates when window gains focus or on periodic intervals
+          window.addEventListener('focus', () => {
+            registration.update().catch(() => {});
+          });
+          setInterval(() => {
+            registration.update().catch(() => {});
+          }, 30 * 60 * 1000);
+        }).catch((err) => {
+          console.warn('Service worker note:', err);
+        });
+      });
+    }
+  </script>
+
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

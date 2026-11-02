@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "1.0",
+  "syntheticOnly": true,
+  "subjectId": "synthetic-subject-001",
+  "sessionId": "synthetic-session-0001",
+  "planId": "synthetic-plan-glucose",
+  "formVersion": "1.0",
+  "state": "saved_local",
+  "recordedAt": "2026-10-20T08:15:00+00:00",
+  "answers": [
+    {
+      "questionId": "glucose-value",
+      "answerType": "decimal",
+      "value": "5.5",
+      "unit": "mmol/L",
+      "source": "self_reported_device"
+    },
+    {
+      "questionId": "glucose-context",
+      "answerType": "single_select",
+      "value": "before_meal"
+    },
+    {
+      "questionId": "notes",
+      "answerType": "text",
+      "value": "Synthetic demonstration only"
+    }
+  ],
+  "observationIds": [
+    "synthetic-obs-0001"
+  ],
+  "resourceEventIds": [
+    "synthetic-resource-0001"
+  ],
+  "consentGrantIds": [],
+  "auditStatus": "local_only_not_shared"
+}

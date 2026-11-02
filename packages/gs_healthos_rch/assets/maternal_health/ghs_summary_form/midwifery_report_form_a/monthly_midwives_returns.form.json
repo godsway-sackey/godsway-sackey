@@ -1,0 +1,890 @@
+{
+  "schemaVersion": "1.0.0",
+  "formId": "ghs-monthly-midwives-returns-form-a",
+  "title": "MONTHLY MIDWIVES RETURNS",
+  "artifactClass": "MONTHLY REPORT",
+  "serviceGroup": "Maternal Health",
+  "frequency": "monthly",
+  "header": [
+    {
+      "key": "facilityName",
+      "label": "Facility Name",
+      "type": "string",
+      "required": true
+    },
+    {
+      "key": "district",
+      "label": "District",
+      "type": "string",
+      "required": true
+    },
+    {
+      "key": "region",
+      "label": "Region",
+      "type": "string",
+      "required": true
+    },
+    {
+      "key": "month",
+      "label": "Month",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 12,
+      "required": true
+    },
+    {
+      "key": "year",
+      "label": "Year",
+      "type": "integer",
+      "minimum": 2000,
+      "required": true
+    }
+  ],
+  "facilityCapabilities": [
+    {
+      "key": "emoncService",
+      "label": "EMONC Service",
+      "type": "enum",
+      "values": [
+        "none",
+        "basic",
+        "comprehensive"
+      ]
+    },
+    {
+      "key": "bloodTransfusionServices",
+      "label": "Blood Transfusion services",
+      "type": "boolean"
+    },
+    {
+      "key": "pmtct",
+      "label": "PMTCT",
+      "type": "boolean"
+    },
+    {
+      "key": "eidServices",
+      "label": "EID Services",
+      "type": "boolean"
+    },
+    {
+      "key": "conductDelivery",
+      "label": "Conduct Delivery",
+      "type": "boolean"
+    },
+    {
+      "key": "babyFriendlyServices",
+      "label": "Baby Friendly Services",
+      "type": "boolean"
+    }
+  ],
+  "sections": [
+    {
+      "id": "antenatal",
+      "title": "ANTENATAL",
+      "indicators": [
+        {
+          "id": "registrants",
+          "label": "# Registrants"
+        },
+        {
+          "id": "attendances",
+          "label": "Attendances"
+        },
+        {
+          "id": "making_4th_visit",
+          "label": "Making 4th visit"
+        },
+        {
+          "id": "making_8th_visit",
+          "label": "Making 8th visit"
+        },
+        {
+          "id": "td2_plus",
+          "label": "TD2+"
+        },
+        {
+          "id": "mothers_below_150cm",
+          "label": "Mothers below 150 cm/5 ft"
+        },
+        {
+          "id": "pregnant_women_seen_36_weeks",
+          "label": "# Pregnant women seen at 36 weeks"
+        }
+      ],
+      "ipt": [
+        {
+          "id": "ipt1",
+          "label": "IPT1"
+        },
+        {
+          "id": "ipt2",
+          "label": "IPT2"
+        },
+        {
+          "id": "ipt3",
+          "label": "IPT3"
+        },
+        {
+          "id": "ipt4",
+          "label": "IPT4"
+        },
+        {
+          "id": "ipt5",
+          "label": "IPT5"
+        },
+        {
+          "id": "with_reaction",
+          "label": "with reaction"
+        }
+      ],
+      "ifaSupplementation": [
+        {
+          "id": "ifa3",
+          "label": "IFA3"
+        },
+        {
+          "id": "ifa6",
+          "label": "IFA6"
+        }
+      ],
+      "durationPregnancyAtRegistration": [
+        {
+          "id": "first_trimester",
+          "label": "1st trimester"
+        },
+        {
+          "id": "second_trimester",
+          "label": "2nd trimester"
+        },
+        {
+          "id": "third_trimester",
+          "label": "3rd trimester"
+        }
+      ]
+    },
+    {
+      "id": "antenatal_profile",
+      "title": "ANTENATAL PROFILE",
+      "ageMotherAtRegistration": [
+        {
+          "id": "age10_14",
+          "label": "10–14"
+        },
+        {
+          "id": "age15_19",
+          "label": "15–19"
+        },
+        {
+          "id": "age20_24",
+          "label": "20–24"
+        },
+        {
+          "id": "age25_29",
+          "label": "25–29"
+        },
+        {
+          "id": "age30_34",
+          "label": "30–34"
+        },
+        {
+          "id": "age35_plus",
+          "label": "≥35"
+        }
+      ],
+      "parity": [
+        {
+          "id": "parity0",
+          "label": "0"
+        },
+        {
+          "id": "parity1_2",
+          "label": "1–2"
+        },
+        {
+          "id": "parity3_4",
+          "label": "3–4"
+        },
+        {
+          "id": "parity5_plus",
+          "label": "5+"
+        }
+      ],
+      "syphilisScreening": [
+        {
+          "id": "tested",
+          "label": "# Tested"
+        },
+        {
+          "id": "positive",
+          "label": "# Positive"
+        },
+        {
+          "id": "treated",
+          "label": "# Treated"
+        }
+      ],
+      "tbScreening": [
+        {
+          "id": "screened",
+          "label": "# Screen"
+        },
+        {
+          "id": "positive",
+          "label": "# Positive"
+        },
+        {
+          "id": "treated",
+          "label": "# Treated"
+        }
+      ],
+      "itnDistributed": {
+        "id": "itn_distributed",
+        "label": "# ITN Distributed"
+      }
+    },
+    {
+      "id": "anaemia_registration_36_weeks",
+      "title": "Anaemia at Registration and 36 weeks",
+      "indicators": [
+        {
+          "id": "hb_checked_registration",
+          "label": "Hb Checked at registration"
+        },
+        {
+          "id": "hb_less_11_registration",
+          "label": "<11gm/dl at registration"
+        },
+        {
+          "id": "hb_less_7_registration",
+          "label": "<7 gm/dl at registration"
+        },
+        {
+          "id": "hb_checked_36_weeks",
+          "label": "Hb Checked at 36 weeks"
+        },
+        {
+          "id": "hb_less_11_36_weeks",
+          "label": "<11gm/dl at 36 weeks"
+        },
+        {
+          "id": "hb_less_7_36_weeks",
+          "label": "<7 gm/dl at 36 weeks"
+        },
+        {
+          "id": "primigravidae_hb_checked_36_weeks",
+          "label": "Primigravidae Hb checked at 36 weeks"
+        },
+        {
+          "id": "primigravidae_hb_less_7_36_weeks",
+          "label": "Primigravidae with Hb <7 gm/dl at 36 weeks"
+        }
+      ]
+    },
+    {
+      "id": "pmtct",
+      "title": "PMTCT",
+      "indicators": [
+        {
+          "id": "mothers_counselled_registration",
+          "label": "# Mothers Counselled at Reg"
+        },
+        {
+          "id": "mothers_tested_registration",
+          "label": "# Mothers Tested at Reg"
+        },
+        {
+          "id": "mothers_positive_registration",
+          "label": "# Mothers Positive at Reg"
+        },
+        {
+          "id": "mothers_on_arv",
+          "label": "# Mothers on ARV"
+        },
+        {
+          "id": "mothers_retested_34_weeks",
+          "label": "# Mothers Retested at 34wks"
+        },
+        {
+          "id": "positive_mothers_34_weeks",
+          "label": "# Positive Mothers at 34wks"
+        },
+        {
+          "id": "babies_on_arv",
+          "label": "# Babies on ARV"
+        },
+        {
+          "id": "babies_eid_6_weeks",
+          "label": "# Babies EID at 6wks"
+        },
+        {
+          "id": "positive_6_weeks",
+          "label": "# Positive at 6wks"
+        }
+      ]
+    },
+    {
+      "id": "deliveries",
+      "title": "Deliveries",
+      "ageMotherAtDelivery": [
+        {
+          "id": "age10_14",
+          "label": "10–14"
+        },
+        {
+          "id": "age15_19",
+          "label": "15–19"
+        },
+        {
+          "id": "age20_24",
+          "label": "20–24"
+        },
+        {
+          "id": "age25_29",
+          "label": "25–29"
+        },
+        {
+          "id": "age30_34",
+          "label": "30–34"
+        },
+        {
+          "id": "age35_plus",
+          "label": "≥35"
+        }
+      ],
+      "essentialNewbornCare": [
+        {
+          "id": "breastfeeding_within_30min",
+          "label": "Breastfeeding within first 30 minutes"
+        },
+        {
+          "id": "eye_prophylaxis_at_birth",
+          "label": "# babies receiving Chloramphenicol/Tetracycline eye drops at birth"
+        },
+        {
+          "id": "cord_care_chlorhexidine",
+          "label": "# Babies receiving cord care with Chlorhexidine"
+        },
+        {
+          "id": "cord_care_methylated_spirit",
+          "label": "# Babies receiving cord care with Methylated Spirit"
+        },
+        {
+          "id": "exclusive_breastfeeding_discharge",
+          "label": "Exclusive breastfeeding at discharge"
+        }
+      ],
+      "birthWeight": {
+        "below2_5kg": [
+          {
+            "id": "primipara",
+            "label": "Primipara"
+          },
+          {
+            "id": "multipara",
+            "label": "Multipara"
+          },
+          {
+            "id": "total",
+            "label": "Total",
+            "computed": true
+          }
+        ],
+        "age2_5kg_and_above": {
+          "id": "weight2_5kg_plus",
+          "label": "2.5kg and above"
+        }
+      },
+      "primigravidaeOutcomes": [
+        {
+          "id": "live_births_male",
+          "label": "Live Births to Primigravidae — Male"
+        },
+        {
+          "id": "live_births_female",
+          "label": "Live Births to Primigravidae — Female"
+        },
+        {
+          "id": "still_births",
+          "label": "Primigravidae Still births"
+        }
+      ]
+    },
+    {
+      "id": "delivery_outcomes_morbidity_births",
+      "title": "Delivery Outcomes, Morbidities and Births",
+      "outcomeOfDelivery": {
+        "rows": [
+          "single",
+          "twins",
+          "triplet",
+          "others",
+          "total"
+        ],
+        "columns": [
+          "mothers",
+          "children"
+        ]
+      },
+      "eligibleWomenCorticosteroids": {
+        "id": "eligible_women_corticosteroids_28_34",
+        "label": "# Eligible Women Receiving Corticosteroids at 28–34 weeks"
+      },
+      "morbidities": {
+        "vesicoVaginalFistula": [
+          {
+            "id": "seen",
+            "label": "Seen"
+          },
+          {
+            "id": "repaired",
+            "label": "Repaired"
+          },
+          {
+            "id": "referred",
+            "label": "Referred"
+          }
+        ],
+        "other": [
+          {
+            "id": "drop_foot_cases",
+            "label": "Drop foot cases"
+          },
+          {
+            "id": "puerperal_psychosis",
+            "label": "Puerperal psychosis"
+          },
+          {
+            "id": "endometritis",
+            "label": "Endometritis (Infection)"
+          },
+          {
+            "id": "mastitis",
+            "label": "Mastitis"
+          }
+        ]
+      },
+      "totalBirths": {
+        "live": [
+          {
+            "id": "male",
+            "label": "Male"
+          },
+          {
+            "id": "female",
+            "label": "Female"
+          }
+        ],
+        "still": [
+          {
+            "id": "macerated",
+            "label": "Macerated"
+          },
+          {
+            "id": "fresh",
+            "label": "Fresh"
+          },
+          {
+            "id": "total",
+            "label": "Total",
+            "computed": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "maternal_neonatal_deaths",
+      "title": "Maternal and Neonatal Deaths",
+      "ageGroupMaternalDeaths": [
+        {
+          "id": "age10_14",
+          "label": "10–14"
+        },
+        {
+          "id": "age15_19",
+          "label": "15–19"
+        },
+        {
+          "id": "age20_24",
+          "label": "20–24"
+        },
+        {
+          "id": "age25_29",
+          "label": "25–29"
+        },
+        {
+          "id": "age30_34",
+          "label": "30–34"
+        },
+        {
+          "id": "age35_plus",
+          "label": "≥35"
+        }
+      ],
+      "indicators": [
+        {
+          "id": "total_maternal_deaths",
+          "label": "Total Maternal deaths"
+        },
+        {
+          "id": "maternal_deaths_audited",
+          "label": "Maternal deaths audited"
+        },
+        {
+          "id": "early_neonatal_deaths",
+          "label": "Early Neonatal deaths (birth to 7 days)"
+        },
+        {
+          "id": "late_neonatal_deaths",
+          "label": "Late Neonatal deaths (8 to 28 days)"
+        },
+        {
+          "id": "total_neonatal_deaths",
+          "label": "Total Neonatal deaths (<1 month)"
+        },
+        {
+          "id": "post_neonatal_deaths",
+          "label": "Post neonatal deaths (1–11 months)"
+        }
+      ],
+      "babyWeight6_10Days": [
+        {
+          "id": "below2_5kg",
+          "label": "<2.5 kg"
+        },
+        {
+          "id": "atLeast2_5kg",
+          "label": "≥2.5 kg"
+        }
+      ]
+    },
+    {
+      "id": "type_delivery_postnatal",
+      "title": "Type of Delivery and Postnatal",
+      "typeOfDelivery": [
+        {
+          "id": "normal",
+          "label": "Normal"
+        },
+        {
+          "id": "c_section",
+          "label": "C/section"
+        },
+        {
+          "id": "vacuum",
+          "label": "Vacuum"
+        },
+        {
+          "id": "forceps",
+          "label": "Forceps"
+        },
+        {
+          "id": "total",
+          "label": "Total",
+          "computed": true
+        }
+      ],
+      "postnatalRegistrants": [
+        {
+          "id": "first_pnc_day1_2",
+          "label": "1st PNC on day 1 or 2"
+        },
+        {
+          "id": "first_pnc_day3_7",
+          "label": "1st PNC on day 3–7"
+        },
+        {
+          "id": "first_pnc_day8_plus",
+          "label": "1st PNC from day 8 and above"
+        }
+      ],
+      "ageGroupPostnatalRegistrants": [
+        {
+          "id": "age10_14",
+          "label": "10–14"
+        },
+        {
+          "id": "age15_19",
+          "label": "15–19"
+        },
+        {
+          "id": "age20_24",
+          "label": "20–24"
+        },
+        {
+          "id": "age25_29",
+          "label": "25–29"
+        },
+        {
+          "id": "age30_34",
+          "label": "30–34"
+        },
+        {
+          "id": "age35_plus",
+          "label": "≥35"
+        }
+      ],
+      "additional": [
+        {
+          "id": "postpartum_fp_acceptors",
+          "label": "Post Partum FP Acceptors"
+        },
+        {
+          "id": "mother_infant_exclusive_bf_discharge",
+          "label": "Mother/Infant Baby pairs Exclusively Breastfeeding at Discharge"
+        },
+        {
+          "id": "ifa_given",
+          "label": "IFA Supplementation — No. with IFA given"
+        }
+      ]
+    },
+    {
+      "id": "site_delivery_male_involvement",
+      "title": "Site of Delivery and Male Involvement",
+      "siteOfDelivery": [
+        {
+          "id": "tba",
+          "label": "TBA (Trained/Untrained)"
+        },
+        {
+          "id": "government_hc_hp",
+          "label": "Government HC and HP"
+        },
+        {
+          "id": "teaching_hospital",
+          "label": "Teaching Hospital"
+        },
+        {
+          "id": "government_hospital",
+          "label": "Government Hospital (Region/District)"
+        },
+        {
+          "id": "private_hospital",
+          "label": "Private Hospital"
+        },
+        {
+          "id": "private_midwife",
+          "label": "Private Midwife"
+        },
+        {
+          "id": "chag",
+          "label": "CHAG"
+        },
+        {
+          "id": "quasi_government",
+          "label": "Quasi Govt Institution"
+        },
+        {
+          "id": "mines",
+          "label": "Mines"
+        }
+      ],
+      "maleInvolvement": [
+        {
+          "id": "anc",
+          "label": "ANC"
+        },
+        {
+          "id": "delivery",
+          "label": "Delivery"
+        },
+        {
+          "id": "pnc",
+          "label": "PNC"
+        },
+        {
+          "id": "fp",
+          "label": "FP"
+        },
+        {
+          "id": "cwc",
+          "label": "CWC"
+        }
+      ]
+    },
+    {
+      "id": "birth_abnormalities_newborn_complications",
+      "title": "Birth Abnormalities and Newborn Complications",
+      "birthAbnormalities": [
+        "Hare lip/Cleft palate",
+        "Anencephaly",
+        "Talipes",
+        "Hydrocephalus",
+        "Undescended Testes",
+        "Spina Bifida",
+        "Exomphalos",
+        "Down's syndrome",
+        "Imperforate Anus",
+        "Others"
+      ],
+      "newbornComplications": [
+        "Asphyxia",
+        "Jaundice",
+        "Sepsis of Cord",
+        "Ophthalmia Neonatorum",
+        "Others"
+      ]
+    },
+    {
+      "id": "referrals",
+      "title": "Referrals",
+      "stages": [
+        {
+          "id": "antenatal",
+          "label": "Antenatal",
+          "directions": [
+            "in",
+            "out"
+          ]
+        },
+        {
+          "id": "labour",
+          "label": "Labour",
+          "directions": [
+            "in",
+            "out"
+          ]
+        },
+        {
+          "id": "postnatal",
+          "label": "Postnatal",
+          "directions": [
+            "in",
+            "out"
+          ]
+        }
+      ],
+      "ageGroupForReferrals": [
+        {
+          "id": "age10_14",
+          "label": "10–14"
+        },
+        {
+          "id": "age15_19",
+          "label": "15–19"
+        },
+        {
+          "id": "age20_24",
+          "label": "20–24"
+        },
+        {
+          "id": "age25_29",
+          "label": "25–29"
+        },
+        {
+          "id": "age30_34",
+          "label": "30–34"
+        },
+        {
+          "id": "age35_plus",
+          "label": "≥35"
+        }
+      ]
+    },
+    {
+      "id": "abortions",
+      "title": "Abortions",
+      "type": [
+        {
+          "id": "elective",
+          "label": "Elective"
+        },
+        {
+          "id": "spontaneous",
+          "label": "Spontaneous"
+        },
+        {
+          "id": "induced",
+          "label": "Induced"
+        }
+      ],
+      "method": [
+        {
+          "id": "electric_manual_vacuum_aspiration",
+          "label": "Electric/Manual Vacuum Aspiration"
+        },
+        {
+          "id": "d_and_c",
+          "label": "D&C"
+        },
+        {
+          "id": "medical",
+          "label": "Medical"
+        }
+      ],
+      "deathsFromPostAbortionComplications": {
+        "id": "deaths_post_abortion",
+        "label": "Deaths from post-abortion complications"
+      },
+      "postAbortionComplications": [
+        {
+          "id": "haemorrhage",
+          "label": "Haemorrhage"
+        },
+        {
+          "id": "sepsis",
+          "label": "Sepsis"
+        },
+        {
+          "id": "perforations",
+          "label": "Perforations"
+        }
+      ],
+      "postAbortionFamilyPlanning": [
+        {
+          "id": "counselled",
+          "label": "Counselled"
+        },
+        {
+          "id": "acceptors",
+          "label": "Acceptors"
+        }
+      ],
+      "ageGroupMothers": [
+        {
+          "id": "age10_14",
+          "label": "10–14"
+        },
+        {
+          "id": "age15_19",
+          "label": "15–19"
+        },
+        {
+          "id": "age20_24",
+          "label": "20–24"
+        },
+        {
+          "id": "age25_29",
+          "label": "25–29"
+        },
+        {
+          "id": "age30_34",
+          "label": "30–34"
+        },
+        {
+          "id": "age35_plus",
+          "label": "≥35"
+        }
+      ]
+    }
+  ],
+  "signOff": [
+    {
+      "key": "completedBy",
+      "label": "Completed by",
+      "type": "string"
+    },
+    {
+      "key": "authorisedBy",
+      "label": "Authorised by",
+      "type": "string"
+    }
+  ],
+  "submissionNote": "To be submitted not less than the 5th day of the following month to the District Director of Health Services.",
+  "dataRules": [
+    "Report counts are non-negative integers or null.",
+    "Null means not reported/not yet entered; 0 means confirmed zero.",
+    "Dark/shaded cells on the source form indicate non-applicability and must not be treated as zero.",
+    "Computed totals are read-only and recalculated from source fields before validation."
+  ]
+}

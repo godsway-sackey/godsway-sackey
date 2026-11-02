@@ -1,0 +1,15 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - web/**
+  errors:
+    deprecated_member_use: ignore
+
+linter:
+  rules:
+    avoid_print: false
+    avoid_web_libraries_in_flutter: false
+    curly_braces_in_flow_control_structures: false
+    use_build_context_synchronously: false

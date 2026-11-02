@@ -1,0 +1,60 @@
+{
+  "name": "HealthOS myHealth-derived Godsway visual tokens",
+  "color": {
+    "background": "#F9FAFB",
+    "surface": "#FFFFFF",
+    "text": "#111827",
+    "accent": "#F4511E",
+    "utility": "#326B8C",
+    "highlight": "#E09F3E",
+    "border": "#D1D5DB",
+    "mutedSourceARGB": "0xB3111827",
+    "accentGlowSourceARGB": "0x1FF4511E"
+  },
+  "type": {
+    "headingFontFamily": "IBM Plex Sans",
+    "bodyFontFamily": "IBM Plex Sans",
+    "fontFallbacks": [
+      "SF Pro Text",
+      "Segoe UI",
+      "Roboto",
+      "Helvetica",
+      "Arial"
+    ],
+    "baseBodySize": 16,
+    "formTextSize": 18
+  },
+  "spacingPx": {
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "base": 16,
+    "lg": 20,
+    "xl": 24,
+    "xxl": 32,
+    "xxxl": 40,
+    "huge": 48,
+    "phonePagePadding": 22
+  },
+  "sizingPx": {
+    "minTouch": 44,
+    "preferredTouch": 48,
+    "fieldHeight": 52,
+    "primaryButtonHeight": 56
+  },
+  "shapePx": {
+    "themeCardRadius": 4,
+    "themeButtonRadius": 2,
+    "formIntroRadiusOverride": 14,
+    "formActionRadiusOverride": 12
+  },
+  "provenance": [
+    "lib/src/theme/gs_brand.dart",
+    "lib/src/theme/gs_brand_theme.dart",
+    "lib/src/theme/gs_spacing.dart",
+    "lib/src/theme/gs_typography.dart",
+    "lib/src/presentation/myhealth_diary_entry_screen.dart"
+  ],
+  "note": "Some form corner radii deliberately differ from theme defaults. Images represent one presentation state, not all behaviour.",
+  "format": "HealthOS simple token manifest; not a Design Tokens Community Group schema document"
+}

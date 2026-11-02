@@ -1,0 +1,469 @@
+{
+  "schemaVersion": "1.0.0",
+  "formId": "ghs-fp-form-b-monthly-returns",
+  "title": "FORM B — FAMILY PLANNING RETURNS",
+  "artifactClass": "MONTHLY REPORT",
+  "frequency": "monthly",
+  "header": [
+    {
+      "key": "facility",
+      "label": "Facility",
+      "type": "string",
+      "required": true
+    },
+    {
+      "key": "district",
+      "label": "District",
+      "type": "string",
+      "required": true
+    },
+    {
+      "key": "region",
+      "label": "Region",
+      "type": "string",
+      "required": true
+    },
+    {
+      "key": "month",
+      "label": "Month",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 12,
+      "required": true
+    },
+    {
+      "key": "year",
+      "label": "Year",
+      "type": "integer",
+      "minimum": 2000,
+      "required": true
+    }
+  ],
+  "page1CommodityReturn": {
+    "title": "Commodity Returns",
+    "commodities": [
+      {
+        "id": "male_condom_latex",
+        "label": "Male Condom (Latex)"
+      },
+      {
+        "id": "female_condom",
+        "label": "Female Condom"
+      },
+      {
+        "id": "jadelle",
+        "label": "Levonorgestrel 75 mg 2 rod (Jadelle)"
+      },
+      {
+        "id": "implanon_nxt",
+        "label": "Etonogestrel 68 mg 1 rod (Implanon NXT)"
+      },
+      {
+        "id": "sino_implant_zarin",
+        "label": "Sino-implant (Zarin)"
+      },
+      {
+        "id": "natural_cycle_beads",
+        "label": "Natural — Cycle Beads"
+      },
+      {
+        "id": "natural_others",
+        "label": "Natural — Others"
+      },
+      {
+        "id": "dmpa_150_depo_provera",
+        "label": "DMPA 150 mg (Depo Provera)"
+      },
+      {
+        "id": "dmpa_sc_provider_admin",
+        "label": "DMPA-SC (Sayana Press) — Provider Admin"
+      },
+      {
+        "id": "dmpa_sc_self_inject",
+        "label": "DMPA-SC (Sayana Press) — Self-Inject"
+      },
+      {
+        "id": "cic_norigynon",
+        "label": "CIC (Norigynon)"
+      },
+      {
+        "id": "copper_tcu380a_iud",
+        "label": "Copper TCu380A Intrauterine Device"
+      },
+      {
+        "id": "lng_ius",
+        "label": "Levonorgestrel Intra-uterine System (LNG-IUS)"
+      },
+      {
+        "id": "cs_btl",
+        "label": "C/S BTL"
+      },
+      {
+        "id": "btl",
+        "label": "BTL"
+      },
+      {
+        "id": "vasectomy",
+        "label": "Vasectomy"
+      },
+      {
+        "id": "lam",
+        "label": "LAM"
+      },
+      {
+        "id": "microgynon",
+        "label": "Ethinylestradiol/Levonorgestrel 0.03/0.15 mg (Microgynon)"
+      },
+      {
+        "id": "emergency_contraceptive_pills",
+        "label": "Levonorgestrel 0.75 mg (All Emergency Contraceptive Pills)"
+      },
+      {
+        "id": "microlut",
+        "label": "Levonorgestrel 30 mcg (Microlut)"
+      }
+    ],
+    "fields": [
+      {
+        "key": "beginningBalance",
+        "column": 1,
+        "label": "Beginning Balance",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      },
+      {
+        "key": "receivedGhs",
+        "column": 2,
+        "label": "Received — GHS",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      },
+      {
+        "key": "receivedOtherSources",
+        "column": 3,
+        "label": "Received — Other Sources",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      },
+      {
+        "key": "totalReceived",
+        "column": 4,
+        "label": "Received — Total",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "computed": "receivedGhs + receivedOtherSources"
+      },
+      {
+        "key": "issuedGhs",
+        "column": 5,
+        "label": "Issued/Dispensed — GHS",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      },
+      {
+        "key": "issuedOtherSources",
+        "column": 6,
+        "label": "Issued/Dispensed — Other Sources",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      },
+      {
+        "key": "totalIssued",
+        "column": 7,
+        "label": "Issued/Dispensed — Total",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "computed": "issuedGhs + issuedOtherSources"
+      },
+      {
+        "key": "lostDemonstrationExpired",
+        "column": 8,
+        "label": "Lost/Demonstration/Expired",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      },
+      {
+        "key": "endingBalance",
+        "column": 9,
+        "label": "Ending Balance",
+        "type": [
+          "integer",
+          "null"
+        ],
+        "computed": "beginningBalance + totalReceived - totalIssued - lostDemonstrationExpired"
+      },
+      {
+        "key": "unitPriceCedis",
+        "column": 10,
+        "label": "Unit Price — Cedis (if not an MOH agency)",
+        "type": [
+          "number",
+          "null"
+        ],
+        "minimum": 0
+      },
+      {
+        "key": "cedisCollected",
+        "column": 11,
+        "label": "CEDIS Collected",
+        "type": [
+          "number",
+          "null"
+        ],
+        "minimum": 0,
+        "sourceFormula": "Col 5 × Col 10"
+      },
+      {
+        "key": "cedisRetained",
+        "column": 12,
+        "label": "CEDIS Retained",
+        "type": [
+          "number",
+          "null"
+        ],
+        "minimum": 0,
+        "sourceFormula": "50% × Col 11"
+      }
+    ]
+  },
+  "page2TypesOfClients": {
+    "title": "Types of Clients",
+    "commodities": [
+      {
+        "id": "male_condom_latex",
+        "label": "Male Condom (Latex)"
+      },
+      {
+        "id": "female_condom",
+        "label": "Female Condom"
+      },
+      {
+        "id": "jadelle",
+        "label": "Levonorgestrel 75 mg 2 rod (Jadelle)"
+      },
+      {
+        "id": "implanon_nxt",
+        "label": "Etonogestrel 68 mg 1 rod (Implanon NXT)"
+      },
+      {
+        "id": "sino_implant_zarin",
+        "label": "Sino-implant (Zarin)"
+      },
+      {
+        "id": "natural_cycle_beads",
+        "label": "Natural — Cycle Beads"
+      },
+      {
+        "id": "natural_others",
+        "label": "Natural — Others"
+      },
+      {
+        "id": "dmpa_150_depo_provera",
+        "label": "DMPA 150 mg (Depo Provera)"
+      },
+      {
+        "id": "dmpa_sc_provider_admin",
+        "label": "DMPA-SC (Sayana Press) — Provider Admin"
+      },
+      {
+        "id": "dmpa_sc_self_inject",
+        "label": "DMPA-SC (Sayana Press) — Self-Inject"
+      },
+      {
+        "id": "cic_norigynon",
+        "label": "CIC (Norigynon)"
+      },
+      {
+        "id": "copper_tcu380a_iud",
+        "label": "Copper TCu380A Intrauterine Device"
+      },
+      {
+        "id": "lng_ius",
+        "label": "Levonorgestrel Intra-uterine System (LNG-IUS)"
+      },
+      {
+        "id": "cs_btl",
+        "label": "C/S BTL"
+      },
+      {
+        "id": "btl",
+        "label": "BTL"
+      },
+      {
+        "id": "vasectomy",
+        "label": "Vasectomy"
+      },
+      {
+        "id": "lam",
+        "label": "LAM"
+      },
+      {
+        "id": "microgynon",
+        "label": "Ethinylestradiol/Levonorgestrel 0.03/0.15 mg (Microgynon)"
+      },
+      {
+        "id": "emergency_contraceptive_pills",
+        "label": "Levonorgestrel 0.75 mg (All Emergency Contraceptive Pills)"
+      },
+      {
+        "id": "microlut",
+        "label": "Levonorgestrel 30 mcg (Microlut)"
+      }
+    ],
+    "clientTypes": [
+      {
+        "id": "newAcceptors",
+        "label": "New Acceptors"
+      },
+      {
+        "id": "continuingAcceptors",
+        "label": "Continuing Acceptors"
+      },
+      {
+        "id": "visits",
+        "label": "Visits"
+      }
+    ],
+    "ageGroups": [
+      {
+        "id": "age10_14",
+        "label": "10–14 yrs"
+      },
+      {
+        "id": "age15_19",
+        "label": "15–19 yrs"
+      },
+      {
+        "id": "age20_24",
+        "label": "20–24 yrs"
+      },
+      {
+        "id": "age25_29",
+        "label": "25–29 yrs"
+      },
+      {
+        "id": "age30_34",
+        "label": "30–34 yrs"
+      },
+      {
+        "id": "age35_plus",
+        "label": "35 yrs & Above"
+      }
+    ],
+    "valueType": "non-negative integer or null"
+  },
+  "maritalStatus": {
+    "ageGroups": [
+      {
+        "id": "age10_14",
+        "label": "10–14 yrs"
+      },
+      {
+        "id": "age15_19",
+        "label": "15–19 yrs"
+      },
+      {
+        "id": "age20_24",
+        "label": "20–24 yrs"
+      },
+      {
+        "id": "age25_29",
+        "label": "25–29 yrs"
+      },
+      {
+        "id": "age30_34",
+        "label": "30–34 yrs"
+      },
+      {
+        "id": "age35_plus",
+        "label": "35 yrs & Above"
+      }
+    ],
+    "statuses": [
+      {
+        "id": "neverMarried",
+        "label": "Never Married"
+      },
+      {
+        "id": "married",
+        "label": "Married"
+      },
+      {
+        "id": "cohabiting",
+        "label": "Co-Habiting"
+      },
+      {
+        "id": "divorced",
+        "label": "Divorced"
+      },
+      {
+        "id": "widowed",
+        "label": "Widowed"
+      }
+    ],
+    "computed": [
+      "total"
+    ],
+    "additional": [
+      {
+        "id": "counselledOnly",
+        "label": "Counselled Only"
+      }
+    ]
+  },
+  "signOff": [
+    {
+      "key": "nameOfInCharge",
+      "label": "Name of In-Charge",
+      "type": "string"
+    },
+    {
+      "key": "dateOfSubmission",
+      "label": "Date of Submission",
+      "type": "date"
+    },
+    {
+      "key": "signatureStamp",
+      "label": "Signature/Stamp",
+      "type": "signature-reference"
+    },
+    {
+      "key": "receivedBy",
+      "label": "Received by",
+      "type": "string"
+    },
+    {
+      "key": "dateReceived",
+      "label": "Date Received",
+      "type": "date"
+    },
+    {
+      "key": "receiverSign",
+      "label": "Sign",
+      "type": "signature-reference"
+    }
+  ],
+  "storageRule": "Store raw cells as null or non-negative values; compute totals. Null means not reported; 0 means confirmed zero."
+}
