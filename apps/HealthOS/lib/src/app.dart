@@ -16,7 +16,6 @@ import 'features/auth/presentation/licence_recovery_screen.dart';
 import 'shared/widgets/responsive_scaffold.dart';
 import 'shared/widgets/update_banner.dart';
 
-import 'features/auth/presentation/login_screen.dart';
 import 'features/dashboard/presentation/dashboard_screen.dart';
 import 'features/dashboard/presentation/services_hub_screen.dart';
 import 'features/dashboard/presentation/paid_service_preview_screen.dart';
@@ -513,100 +512,34 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
   }
 
   Widget _buildFirstLaunchFlow() {
-    switch (_firstLaunchChoice) {
-      case FirstLaunchChoice.firstLaunchHome:
-        // One application on web, Windows, Android, macOS and Linux:
-        // Firebase account, facility management and clinical entry.
-        return ClientPortalApp(
-          initiallyAuthenticated: _activeWorker != null,
-          onReturningUserPin: () => setState(() {
-            _inAdministration = false;
-            _firstLaunchChoice = FirstLaunchChoice.signIn;
-          }),
-          onOpenClinicalWorkspace: () =>
-              setState(() => _inAdministration = false),
-          onVerifiedClinicalEntry: (idToken, uid, expiresAt) async {
-            await FacilityOidcService.shared.acceptVerifiedFirebaseSession(
-                idToken: idToken, uid: uid, expiresAt: expiresAt);
-            await _handleOpenClinical();
-            if (mounted) setState(() => _inAdministration = false);
-          },
-          onOpenClinical: (facilityMap) async {
-            await _handleOpenClinical(facilityMap);
-            if (mounted) setState(() => _inAdministration = false);
-          },
-          onFacilityRegistered: (facilityMap) async =>
-              _handleSaveFacilityFromPortal(facilityMap),
-          onSignOut: () {
-            _signOut();
-            if (mounted) setState(() => _inAdministration = false);
-          },
-        );
-      case FirstLaunchChoice.signIn:
-        return LoginScreen(
-          hasEnrolledFacility: _facility != null,
-          onBack: () => setState(() =>
-              _firstLaunchChoice = FirstLaunchChoice.firstLaunchHome),
-          onLoginSuccess: () async {
-            final w =
-                await HealthCentreLocalStore.instance.workers.getActiveWorker();
-            final localFacility =
-                await HealthCentreLocalStore.instance.facility.getFacility();
-            await ClinicalLicenceAccess.instance
-                .loadForFacility(localFacility?.id);
-            _facility = localFacility;
-            setState(() {
-              _activeWorker = w;
-              _firstLaunchChoice = FirstLaunchChoice.firstLaunchHome;
-              _activeWorkspace = HealthCentreWorkspace.dashboard;
-            });
-          },
-        );
-      case FirstLaunchChoice.joinFacility:
-        // Distinct verified invitation workflow; never use legacy simulated join.
-        return LoginScreen(
-          entryMode: ClinicalEntryMode.joinFacility,
-          onBack: () => setState(
-              () => _firstLaunchChoice = FirstLaunchChoice.firstLaunchHome),
-          onLoginSuccess: () async {
-            final w =
-                await HealthCentreLocalStore.instance.workers.getActiveWorker();
-            final localFacility =
-                await HealthCentreLocalStore.instance.facility.getFacility();
-            await ClinicalLicenceAccess.instance
-                .loadForFacility(localFacility?.id);
-            _facility = localFacility;
-            if (!mounted) return;
-            setState(() {
-              _activeWorker = w;
-              _firstLaunchChoice = FirstLaunchChoice.firstLaunchHome;
-              _activeWorkspace = HealthCentreWorkspace.dashboard;
-            });
-          },
-        );
-      case FirstLaunchChoice.setupNewFacility:
-        // Distinct administrator verification and facility registration.
-        return LoginScreen(
-          entryMode: ClinicalEntryMode.setupFacility,
-          onBack: () => setState(
-              () => _firstLaunchChoice = FirstLaunchChoice.firstLaunchHome),
-          onLoginSuccess: () async {
-            final w =
-                await HealthCentreLocalStore.instance.workers.getActiveWorker();
-            final localFacility =
-                await HealthCentreLocalStore.instance.facility.getFacility();
-            await ClinicalLicenceAccess.instance
-                .loadForFacility(localFacility?.id);
-            _facility = localFacility;
-            if (!mounted) return;
-            setState(() {
-              _activeWorker = w;
-              _firstLaunchChoice = FirstLaunchChoice.firstLaunchHome;
-              _activeWorkspace = HealthCentreWorkspace.dashboard;
-            });
-          },
-        );
-    }
+    // One application on web, Windows, Android, macOS and Linux:
+    // Firebase account, facility management, offline file import, and clinical entry.
+    return ClientPortalApp(
+      key: ValueKey(_firstLaunchChoice),
+      initiallyAuthenticated: _activeWorker != null,
+      onReturningUserPin: () => setState(() {
+        _inAdministration = false;
+        _firstLaunchChoice = FirstLaunchChoice.firstLaunchHome;
+      }),
+      onOpenClinicalWorkspace: () =>
+          setState(() => _inAdministration = false),
+      onVerifiedClinicalEntry: (idToken, uid, expiresAt) async {
+        await FacilityOidcService.shared.acceptVerifiedFirebaseSession(
+            idToken: idToken, uid: uid, expiresAt: expiresAt);
+        await _handleOpenClinical();
+        if (mounted) setState(() => _inAdministration = false);
+      },
+      onOpenClinical: (facilityMap) async {
+        await _handleOpenClinical(facilityMap);
+        if (mounted) setState(() => _inAdministration = false);
+      },
+      onFacilityRegistered: (facilityMap) async =>
+          _handleSaveFacilityFromPortal(facilityMap),
+      onSignOut: () {
+        _signOut();
+        if (mounted) setState(() => _inAdministration = false);
+      },
+    );
   }
 
   static const _previewPaidGates = bool.fromEnvironment(

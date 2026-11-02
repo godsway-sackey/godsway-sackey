@@ -59,7 +59,8 @@ export async function handleGsApiRequest(
     // Firebase verified identity + per-facility RBAC are enforced in its handler.
     if (path === "/v1/organisations" || path === "/v1/onboarding/status" ||
         path === "/v1/activities" || path.startsWith("/v1/facilities/") ||
-        path.startsWith("/v1/facility-invitations/") || path.startsWith("/v1/healthos/")) {
+        path.startsWith("/v1/facility-invitations/") || path.startsWith("/v1/healthos/") ||
+        path.startsWith("/v1/owner/facilities/")) {
       return handleHealthOsAdminRequest(request, env, origin, path, verifier);
     }
 

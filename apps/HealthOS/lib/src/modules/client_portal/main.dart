@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
+import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
@@ -2710,10 +2711,21 @@ class _FacilityAdminState extends State<_FacilityAdmin> {
   String moduleFilter = 'all';
   String? serviceRequestsError;
   Map<String, dynamic>? licence, backup, renewal;
+  String? _activatingModuleId;
+  final _activationCodeCtrl = TextEditingController();
+  bool _isActivating = false;
+  String? _activationError;
+
   @override
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void dispose() {
+    _activationCodeCtrl.dispose();
+    super.dispose();
   }
 
   @override
@@ -3279,14 +3291,10 @@ class _FacilityAdminState extends State<_FacilityAdmin> {
                 subtitle: Text('Status: ${item['status'] ?? 'new'}'
                     '${(item['owner_response']?.toString().isNotEmpty == true) ? '\\nOwner response: ${item['owner_response']}' : ''}'))),
             const SizedBox(height: 8),
-            OutlinedButton.icon(
-                onPressed: () => _requestService(initialType: 'customisation'),
-                icon: const Icon(Icons.lightbulb_outline),
-                label: const Text('Request a custom feature')),
             FilledButton.tonalIcon(
                 onPressed: () => _requestService(),
                 icon: const Icon(Icons.handyman_outlined),
-                label: const Text('Request a professional service'))
+                label: const Text('Request a professional service or customisation'))
           ])),
       const SizedBox(height: 16),
       _card(
@@ -3359,7 +3367,19 @@ class _FacilityAdminState extends State<_FacilityAdmin> {
     await _load();
   }
 
-  Future<void> _activateModule(HealthOsModuleItem mod) async {
+  void _activateModule(HealthOsModuleItem mod) {
+    if (mod.isFree) {
+      _activateDirectly(mod);
+      return;
+    }
+    setState(() {
+      _activatingModuleId = mod.id;
+      _activationCodeCtrl.clear();
+      _activationError = null;
+    });
+  }
+
+  Future<void> _activateDirectly(HealthOsModuleItem mod) async {
     await ClinicalLicenceAccess.instance.setGroupActive(mod.id, true);
     try {
       await widget.api.request(
@@ -3376,6 +3396,51 @@ class _FacilityAdminState extends State<_FacilityAdmin> {
           content: Text('${mod.title} has been activated. Available in clinical workstations.'),
         ),
       );
+    }
+  }
+
+  Future<void> _confirmActivation(HealthOsModuleItem mod) async {
+    final raw = _activationCodeCtrl.text.trim();
+    final clean = raw.replaceAll(RegExp(r'[\s-]'), '').toUpperCase();
+    if (clean.length != 16) {
+      setState(() {
+        _activationError = 'Activation code must be 16 alphanumeric characters.';
+      });
+      return;
+    }
+    setState(() {
+      _isActivating = true;
+      _activationError = null;
+    });
+    try {
+      await widget.api.request(
+        '/facilities/${widget.facility['id']}/activate-module',
+        method: 'POST',
+        body: {
+          'activation_code': raw,
+          'module_code': mod.apiCode,
+        },
+      );
+      await ClinicalLicenceAccess.instance.setGroupActive(mod.id, true);
+      _activatingModuleId = null;
+      _activationCodeCtrl.clear();
+      _isActivating = false;
+      await _load();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            backgroundColor: const Color(0xFF065F46),
+            content: Text('${mod.title} activated successfully with GS Console license.'),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _isActivating = false;
+          _activationError = 'Activation failed: ${e.toString().replaceAll("Exception: ", "")}. Ensure this code was issued for this facility in GS Console and you are online.';
+        });
+      }
     }
   }
 
@@ -3463,173 +3528,235 @@ class _FacilityAdminState extends State<_FacilityAdmin> {
                 color: isAct ? const Color(0xFFE5E7EB) : const Color(0xFFF3F4F6),
               ),
             ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: isAct ? const Color(0xFFECFDF5) : const Color(0xFFF3F4F6),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Icon(
-                    mod.icon,
-                    size: 22,
-                    color: isAct ? const Color(0xFF065F46) : const Color(0xFF9CA3AF),
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Wrap(
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: 8,
-                        runSpacing: 4,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: isAct ? const Color(0xFFECFDF5) : const Color(0xFFF3F4F6),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Icon(
+                        mod.icon,
+                        size: 22,
+                        color: isAct ? const Color(0xFF065F46) : const Color(0xFF9CA3AF),
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            mod.title,
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                              color: Color(0xFF111827),
-                            ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: isAct ? const Color(0xFFECFDF5) : const Color(0xFFFFFBEB),
-                              borderRadius: BorderRadius.circular(4),
-                              border: Border.all(
-                                color: isAct ? const Color(0xFFA7F3D0) : const Color(0xFFFDE68A),
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  isAct ? Icons.check_circle : Icons.radio_button_unchecked,
-                                  size: 11,
-                                  color: isAct ? const Color(0xFF065F46) : const Color(0xFF92400E),
+                          Wrap(
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 8,
+                            runSpacing: 4,
+                            children: [
+                              Text(
+                                mod.title,
+                                style: const TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                  color: Color(0xFF111827),
                                 ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  isAct ? 'ACTIVE' : 'INACTIVE',
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.bold,
-                                    color: isAct ? const Color(0xFF065F46) : const Color(0xFF92400E),
+                              ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: isAct ? const Color(0xFFECFDF5) : const Color(0xFFFFFBEB),
+                                  borderRadius: BorderRadius.circular(4),
+                                  border: Border.all(
+                                    color: isAct ? const Color(0xFFA7F3D0) : const Color(0xFFFDE68A),
                                   ),
                                 ),
-                              ],
-                            ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: mod.isFree ? const Color(0xFFF3F4F6) : const Color(0xFFEEF2FF),
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: Text(
-                              mod.isFree ? 'Free Community' : 'Paid Extension',
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w600,
-                                color: mod.isFree ? const Color(0xFF4B5563) : const Color(0xFF4338CA),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      isAct ? Icons.check_circle : Icons.radio_button_unchecked,
+                                      size: 11,
+                                      color: isAct ? const Color(0xFF065F46) : const Color(0xFF92400E),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      isAct ? 'ACTIVE' : 'INACTIVE',
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.bold,
+                                        color: isAct ? const Color(0xFF065F46) : const Color(0xFF92400E),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: mod.isFree ? const Color(0xFFF3F4F6) : const Color(0xFFEEF2FF),
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                                child: Text(
+                                  mod.isFree ? 'Free Community' : 'Paid Extension',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w600,
+                                    color: mod.isFree ? const Color(0xFF4B5563) : const Color(0xFF4338CA),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            mod.description,
+                            style: const TextStyle(
+                              fontSize: 12.5,
+                              height: 1.35,
+                              color: Color(0xFF6B7280),
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        mod.description,
-                        style: const TextStyle(
-                          fontSize: 12.5,
-                          height: 1.35,
-                          color: Color(0xFF6B7280),
+                    ),
+                    const SizedBox(width: 12),
+                    if (mod.isFree)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF3F4F6),
+                          borderRadius: BorderRadius.circular(6),
                         ),
+                        child: const Text(
+                          'Included',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            color: Color(0xFF4B5563),
+                          ),
+                        ),
+                      )
+                    else if (!isAct)
+                      FilledButton.icon(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: const Color(0xFF0D9488),
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                          textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                        ),
+                        onPressed: () => _activateModule(mod),
+                        icon: const Icon(Icons.check_circle_outline, size: 16),
+                        label: const Text('Activate'),
+                      )
+                    else
+                      OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: const Color(0xFFDC2626),
+                          side: const BorderSide(color: Color(0xFFFCA5A5)),
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+                        ),
+                        onPressed: () => _deactivateModule(mod),
+                        icon: const Icon(Icons.pause_circle_outline, size: 16),
+                        label: const Text('Deactivate'),
                       ),
-                    ],
-                  ),
+                  ],
                 ),
-                const SizedBox(width: 12),
-                if (mod.isFree)
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF3F4F6),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: const Text(
-                      'Included',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        color: Color(0xFF4B5563),
-                      ),
-                    ),
-                  )
-                else if (!isAct)
-                  FilledButton.icon(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFF0D9488),
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                      textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-                    ),
-                    onPressed: () => _activateModule(mod),
-                    icon: const Icon(Icons.check_circle_outline, size: 16),
-                    label: const Text('Activate'),
-                  )
-                else
-                  OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFFDC2626),
-                      side: const BorderSide(color: Color(0xFFFCA5A5)),
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
-                    ),
-                    onPressed: () => _deactivateModule(mod),
-                    icon: const Icon(Icons.pause_circle_outline, size: 16),
-                    label: const Text('Deactivate'),
-                  ),
+                if (_activatingModuleId == mod.id)
+                  _buildInlineActivationForm(mod),
               ],
             ),
           );
         },
       ),
-      const SizedBox(height: 16),
-      FilledButton.tonalIcon(
-        onPressed: activationEnabled ? _redeemModuleCode : null,
-        icon: const Icon(Icons.vpn_key_outlined),
-        label: const Text('Enter a 16-digit activation code'),
-      ),
-      const SizedBox(height: 8),
-      Text(
-        activationEnabled
-            ? 'Codes are linked to this facility, can be redeemed once, and require an internet connection for activation.'
-            : 'Activation codes can also be entered to batch unlock authorized facility features.',
-        style: const TextStyle(fontSize: 11.5, color: Color(0xFF6B7280)),
-      ),
     ]);
   }
 
-  Future<void> _redeemModuleCode() async {
-    final activated = await Navigator.push<bool>(
-      context,
-      MaterialPageRoute(
-        builder: (_) => _RedeemModuleCodePage(
-          api: widget.api,
-          facility: widget.facility,
-        ),
+  Widget _buildInlineActivationForm(HealthOsModuleItem mod) {
+    return Container(
+      margin: const EdgeInsets.only(top: 14),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF0FDF4),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFFA7F3D0)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.vpn_key_outlined, size: 18, color: Color(0xFF065F46)),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Enter 16-character activation code for ${mod.title}',
+                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Color(0xFF065F46)),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Activation codes are issued per facility from GS Console (e.g. HO8K-92M4-PL7Q-33WX). Your device must be online to verify this code.',
+            style: TextStyle(fontSize: 12, color: Color(0xFF4B5563)),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: _activationCodeCtrl,
+            textCapitalization: TextCapitalization.characters,
+            maxLength: 19,
+            decoration: InputDecoration(
+              hintText: 'HOXX-XXXX-XXXX-XXXX',
+              labelText: '16-character Activation Code',
+              errorText: _activationError,
+              filled: true,
+              fillColor: Colors.white,
+              counterText: '',
+              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              border: const OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFF0D9488),
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: _isActivating ? null : () => _confirmActivation(mod),
+                icon: _isActivating
+                    ? const SizedBox(
+                        width: 14,
+                        height: 14,
+                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                      )
+                    : const Icon(Icons.check, size: 16),
+                label: Text(_isActivating ? 'Verifying online...' : 'Confirm Activation'),
+              ),
+              const SizedBox(width: 8),
+              TextButton(
+                onPressed: _isActivating
+                    ? null
+                    : () {
+                        setState(() {
+                          _activatingModuleId = null;
+                          _activationCodeCtrl.clear();
+                          _activationError = null;
+                        });
+                      },
+                child: const Text('Cancel'),
+              ),
+            ],
+          ),
+        ],
       ),
     );
-    if (activated == true) {
-      await _load();
-    }
   }
 
   Future<void> _requestService(
@@ -4082,58 +4209,27 @@ class _InviteStaffPageState extends State<_InviteStaffPage> {
                           children: [
                             const Row(
                               children: [
-                                Icon(Icons.check_circle,
+                                Icon(Icons.mark_email_read_outlined,
                                     color: Color(0xFF059669), size: 28),
                                 SizedBox(width: 12),
-                                Text(
-                                  'Invitation Generated Successfully',
-                                  style: TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w800,
-                                      color: Color(0xFF065F46)),
+                                Expanded(
+                                  child: Text(
+                                    'Account Provisioned & Verification Sent',
+                                    style: TextStyle(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w800,
+                                        color: Color(0xFF065F46)),
+                                  ),
                                 ),
                               ],
                             ),
                             const SizedBox(height: 12),
                             Text(
-                              'Share this private link with ${_email.text}. The link expires in 48 hours and can be redeemed once.',
+                              'A validation email has been dispatched to ${_email.text.trim()}. '
+                              'The user must open their email, click the validation link to verify their account, and sign in using their email and temporary password. '
+                              'Once verified, their account is bound to ${widget.facility['display_name']} with their assigned clinical role.',
                               style: const TextStyle(
-                                  fontSize: 14, color: Color(0xFF1F2937)),
-                            ),
-                            const SizedBox(height: 14),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 12, vertical: 8),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(6),
-                                border:
-                                    Border.all(color: const Color(0xFFD1D5DB)),
-                              ),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: SelectableText(
-                                      _invitationUrl!,
-                                      style: const TextStyle(
-                                          fontFamily: 'monospace',
-                                          fontSize: 13),
-                                    ),
-                                  ),
-                                  IconButton(
-                                    icon: const Icon(Icons.copy, size: 20),
-                                    tooltip: 'Copy Invitation Link',
-                                    onPressed: () {
-                                      Clipboard.setData(ClipboardData(
-                                          text: _invitationUrl!));
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(const SnackBar(
-                                              content: Text(
-                                                  'Invitation link copied to clipboard')));
-                                    },
-                                  ),
-                                ],
-                              ),
+                                  fontSize: 13.5, height: 1.45, color: Color(0xFF1F2937)),
                             ),
                             const SizedBox(height: 14),
                             const Text(
@@ -4417,6 +4513,24 @@ class _ImportProvisioningPageState extends State<_ImportProvisioningPage> {
     super.dispose();
   }
 
+  Future<void> _pickFile() async {
+    try {
+      const typeGroup = XTypeGroup(
+        label: 'HealthOS Provisioning (.json)',
+        extensions: <String>['json'],
+        mimeTypes: <String>['application/json'],
+      );
+      final file = await openFile(acceptedTypeGroups: <XTypeGroup>[typeGroup]);
+      if (file != null) {
+        final contents = await file.readAsString();
+        _jsonController.text = contents;
+        _onJsonChanged(contents);
+      }
+    } catch (e) {
+      setState(() => _error = 'Could not read file: $e');
+    }
+  }
+
   void _onJsonChanged(String raw) {
     final text = raw.trim();
     if (text.isEmpty) {
@@ -4560,19 +4674,46 @@ class _ImportProvisioningPageState extends State<_ImportProvisioningPage> {
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  'Paste your workstation provisioning file (.json) received from your facility administrator to activate this offline device.',
+                  'Select your workstation provisioning file (.json) received from your facility administrator to activate this offline device.',
                   style:
                       TextStyle(fontSize: 14, color: Color(0xFF4B5563)),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 18),
+                FilledButton.tonalIcon(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                    backgroundColor: const Color(0xFFEFF6FF),
+                    foregroundColor: const Color(0xFF1D4ED8),
+                  ),
+                  onPressed: _pickFile,
+                  icon: const Icon(Icons.file_open_outlined),
+                  label: const Text('Choose Provisioning File (.json)',
+                      style: TextStyle(fontWeight: FontWeight.bold)),
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    const Expanded(child: Divider()),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Text('OR PASTE JSON',
+                          style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.grey.shade500)),
+                    ),
+                    const Expanded(child: Divider()),
+                  ],
+                ),
+                const SizedBox(height: 16),
                 TextField(
                   controller: _jsonController,
-                  maxLines: 6,
+                  maxLines: 4,
                   style: const TextStyle(
                       fontFamily: 'monospace', fontSize: 13),
                   decoration: InputDecoration(
-                    labelText: 'Workstation Provisioning File JSON *',
-                    hintText: 'Paste the contents of healthos-provisioning-*.json here',
+                    labelText: 'Workstation Provisioning File JSON',
+                    hintText: 'Contents of healthos-provisioning-*.json',
                     filled: true,
                     fillColor: Colors.white,
                     border: OutlineInputBorder(
@@ -4734,6 +4875,24 @@ class _ImportStaffSyncPageState extends State<_ImportStaffSyncPage> {
     super.dispose();
   }
 
+  Future<void> _pickFile() async {
+    try {
+      const typeGroup = XTypeGroup(
+        label: 'HealthOS Staff Sync (.json)',
+        extensions: <String>['json'],
+        mimeTypes: <String>['application/json'],
+      );
+      final file = await openFile(acceptedTypeGroups: <XTypeGroup>[typeGroup]);
+      if (file != null) {
+        final contents = await file.readAsString();
+        _jsonController.text = contents;
+        _onJsonChanged(contents);
+      }
+    } catch (e) {
+      setState(() => _error = 'Could not read file: $e');
+    }
+  }
+
   void _onJsonChanged(String raw) {
     final text = raw.trim();
     if (text.isEmpty) {
@@ -4864,20 +5023,47 @@ class _ImportStaffSyncPageState extends State<_ImportStaffSyncPage> {
                       ),
                       const SizedBox(height: 8),
                       const Text(
-                        'When a clinician updates their password or workstation security offline, they export a sync file. Paste that file here to update their records online.',
+                        'When a clinician updates their password or workstation security offline, they export a sync file. Select that file here to update their records online.',
                         style: TextStyle(
                             fontSize: 14, color: Color(0xFF4B5563)),
                       ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 18),
+                      FilledButton.tonalIcon(
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size.fromHeight(48),
+                          backgroundColor: const Color(0xFFEFF6FF),
+                          foregroundColor: const Color(0xFF1D4ED8),
+                        ),
+                        onPressed: _pickFile,
+                        icon: const Icon(Icons.file_open_outlined),
+                        label: const Text('Choose Staff Sync File (.json)',
+                            style: TextStyle(fontWeight: FontWeight.bold)),
+                      ),
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          const Expanded(child: Divider()),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            child: Text('OR PASTE JSON',
+                                style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.grey.shade500)),
+                          ),
+                          const Expanded(child: Divider()),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
                       TextField(
                         controller: _jsonController,
-                        maxLines: 6,
+                        maxLines: 4,
                         style: const TextStyle(
                             fontFamily: 'monospace', fontSize: 13),
                         decoration: InputDecoration(
-                          labelText: 'Staff Sync File JSON *',
+                          labelText: 'Staff Sync File JSON',
                           hintText:
-                              'Paste the contents of healthos-staff-sync-*.json here',
+                              'Contents of healthos-staff-sync-*.json',
                           filled: true,
                           fillColor: Colors.white,
                           border: OutlineInputBorder(

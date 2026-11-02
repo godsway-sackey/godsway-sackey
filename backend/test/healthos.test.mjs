@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { handleGsApiRequest } from "../dist/index.js";
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
-const migrations = ["0001_init.sql","0002_healthos_admin.sql"]
+const migrations = ["0001_init.sql","0002_healthos_admin.sql","0003_healthos_activation_codes.sql"]
   .map(name => fs.readFileSync(path.join(dir,"../migrations",name),"utf8"));
 
 function database() {
@@ -187,4 +187,65 @@ test("Community modules require facility enablement and staff assignment; premiu
   assert.equal(r.status,200);
   r=await call("GET","/v1/facilities/"+fac+"/effective-modules","bob");
   assert.equal(r.status,404);
+});
+test("Universal 16-character activation code issued by GS Console allows facility module activation online", async () => {
+  const db = database(), call = app(db);
+  const signup = await call("POST", "/v1/facilities/self-onboarding", "alice",
+    { display_name: "Activation Facility", facility_type: "HEALTH_CENTRE", region: "Volta", district: "Ho" },
+    { "Idempotency-Key": "create-activation-001" });
+  const fac = signup.json.facility.id;
+  await call("POST", "/v1/healthos/owner/facilities/" + fac + "/approve", "owner");
+
+  // Non-owner cannot issue activation code
+  let r = await call("POST", "/v1/owner/facilities/" + fac + "/activation-codes", "alice", { module_id: "advanced_analytics" });
+  assert.equal(r.status, 403);
+
+  // Owner issues activation code
+  r = await call("POST", "/v1/owner/facilities/" + fac + "/activation-codes", "owner", { module_id: "advanced_analytics" });
+  assert.equal(r.status, 201);
+  const codeRaw = r.json.activation_code;
+  assert.match(codeRaw, /^HO[A-Z0-9]{2}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/);
+  assert.equal(codeRaw.replace(/-/g, "").length, 16);
+
+  // List codes for facility
+  r = await call("GET", "/v1/owner/facilities/" + fac + "/activation-codes", "owner");
+  assert.equal(r.json.items.length, 1);
+  assert.equal(r.json.items[0].activation_code, codeRaw);
+  assert.equal(r.json.items[0].state, "active");
+
+  // Invalid activation code rejected
+  r = await call("POST", "/v1/facilities/" + fac + "/activate-module", "alice", {
+    activation_code: "HO99-XXXX-YYYY-ZZZZ",
+    module_code: "advanced_analytics"
+  });
+  assert.equal(r.status, 404);
+
+  // Mismatched module rejected
+  r = await call("POST", "/v1/facilities/" + fac + "/activate-module", "alice", {
+    activation_code: codeRaw,
+    module_code: "opd"
+  });
+  assert.equal(r.status, 404);
+
+  // Correct activation code succeeds
+  r = await call("POST", "/v1/facilities/" + fac + "/activate-module", "alice", {
+    activation_code: codeRaw,
+    module_code: "advanced_analytics"
+  });
+  assert.equal(r.status, 200);
+  assert.equal(r.json.ok, true);
+  assert.equal(r.json.enabled, true);
+
+  // Duplicate redemption rejected (single-use)
+  r = await call("POST", "/v1/facilities/" + fac + "/activate-module", "alice", {
+    activation_code: codeRaw,
+    module_code: "advanced_analytics"
+  });
+  assert.equal(r.status, 409);
+
+  // Effective module reflects activation grant
+  r = await call("GET", "/v1/facilities/" + fac + "/modules", "alice");
+  const mod = r.json.modules.find(x => x.code === "advanced_analytics");
+  assert.ok(mod);
+  assert.equal(Boolean(mod.enabled), true);
 });

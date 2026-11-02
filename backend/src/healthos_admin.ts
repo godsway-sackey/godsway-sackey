@@ -341,6 +341,70 @@ export async function handleHealthOsAdminRequest(
       await audit(env,me.uid,facId,"capability.approved",code);
       return respond(200,{facility_id:facId,module:code,state:"approved"});
     }
+    const ownerActivationCodes = /^\/v1\/(?:healthos\/)?owner\/facilities\/([^/]+)\/activation-codes(?:\/([^/]+))?$/.exec(path);
+    if (ownerActivationCodes) {
+      await requireOwner(req, env, verifier);
+      const facId = parseId(ownerActivationCodes[1]!);
+      const codeId = ownerActivationCodes[2];
+
+      if (method === "GET") {
+        const rowsList = await rows(
+          env,
+          "SELECT id, facility_id, module_code, code_raw as activation_code, state, created_at, redeemed_at, expires_at " +
+          "FROM ho_activation_codes WHERE facility_id=? ORDER BY created_at DESC",
+          facId
+        );
+        return respond(200, { items: rowsList });
+      }
+
+      if (method === "POST" && !codeId) {
+        const p = await bodyOf(req);
+        const moduleCode = String(p.module_id || p.module_code || "").trim();
+        await knownModule(env, moduleCode);
+
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        const randomChunk = (len: number) => {
+          let s = "";
+          for (let i = 0; i < len; i++) {
+            s += chars[Math.floor(Math.random() * chars.length)];
+          }
+          return s;
+        };
+        const codeRaw = `HO${randomChunk(2)}-${randomChunk(4)}-${randomChunk(4)}-${randomChunk(4)}`;
+        const normalized = codeRaw.replace(/-/g, "");
+        const id = `code_${Date.now()}_${randomChunk(4).toLowerCase()}`;
+        const expiresAt = Math.floor(Date.now() / 1000) + 30 * 86400; // 30 days
+
+        await run(
+          env,
+          "INSERT INTO ho_activation_codes(id, facility_id, module_code, code_hash, code_raw, state, created_at, expires_at) " +
+          "VALUES(?,?,?,?,?,'active',?,?)",
+          id, facId, moduleCode, normalized, codeRaw, iso(), expiresAt
+        );
+
+        await audit(env, me.uid, facId, "activation_code.issued", `${moduleCode}:${id}`);
+
+        return respond(201, {
+          id,
+          facility_id: facId,
+          module_id: moduleCode,
+          activation_code: codeRaw,
+          state: "active",
+          created_at: iso(),
+          expires_at: expiresAt,
+        });
+      }
+
+      if (method === "DELETE" && codeId) {
+        await run(
+          env,
+          "UPDATE ho_activation_codes SET state='revoked' WHERE id=? AND facility_id=?",
+          codeId, facId
+        );
+        await audit(env, me.uid, facId, "activation_code.revoked", codeId);
+        return respond(200, { revoked: true, id: codeId });
+      }
+    }
     if (method === "GET" && path === "/v1/activities") {
       const allowed = await first(env, "SELECT id FROM ho_memberships WHERE uid=? AND state='active' AND role IN ('organisation_admin','facility_admin') LIMIT 1",me.uid);
       if (!allowed) throw new HoError(403,"admin_required","HealthOS administrator access required.");
@@ -455,6 +519,75 @@ export async function handleHealthOsAdminRequest(
       active(scope);
       const mods = await listModules(env,facId,me.uid,false);
       return respond(200,{modules:mods, items:mods});
+    }
+    if (suffix==="activate-module" && method==="POST") {
+      active(scope);
+      const p = await bodyOf(req);
+      const rawCode = String(p.activation_code || "").trim();
+      const moduleCode = String(p.module_code || p.module_id || "").trim();
+      if (!rawCode || !moduleCode) {
+        throw new HoError(400, "missing_fields", "activation_code and module_code are required.");
+      }
+      await knownModule(env, moduleCode);
+
+      const normalized = rawCode.replace(/[\s-]/g, "").toUpperCase();
+      if (normalized.length !== 16) {
+        throw new HoError(400, "invalid_code_format", "Activation code must be 16 alphanumeric characters.");
+      }
+
+      const codeRecord = await first(
+        env,
+        "SELECT id, facility_id, module_code, state, expires_at FROM ho_activation_codes " +
+        "WHERE facility_id=? AND module_code=? AND (code_hash=? OR code_raw=? OR replace(code_raw,'-','')=?)",
+        facId, moduleCode, normalized, rawCode, normalized
+      );
+
+      if (!codeRecord) {
+        throw new HoError(404, "code_not_found", "Activation code does not exist for this facility and module. Please check the code in GS Console.");
+      }
+
+      if (codeRecord.state === "redeemed") {
+        throw new HoError(409, "code_already_redeemed", "This activation code has already been redeemed.");
+      }
+
+      if (codeRecord.state !== "active") {
+        throw new HoError(400, "code_inactive", `This activation code is ${codeRecord.state}.`);
+      }
+
+      const nowSec = Math.floor(Date.now() / 1000);
+      if (Number(codeRecord.expires_at) < nowSec) {
+        throw new HoError(410, "code_expired", "This activation code has expired.");
+      }
+
+      await run(
+        env,
+        "UPDATE ho_activation_codes SET state='redeemed', redeemed_at=?, redeemed_by_uid=? WHERE id=?",
+        iso(), me.uid, codeRecord.id
+      );
+
+      await run(
+        env,
+        "INSERT INTO ho_premium_grants(facility_id, module_code, issued_by, issued_at, revoked_at) VALUES(?,?,?,?,NULL) " +
+        "ON CONFLICT(facility_id, module_code) DO UPDATE SET issued_by=excluded.issued_by, issued_at=excluded.issued_at, revoked_at=NULL",
+        facId, moduleCode, me.uid, iso()
+      );
+
+      await run(
+        env,
+        "INSERT INTO ho_module_settings(facility_id, module_code, enabled, updated_by, updated_at) VALUES(?,?,1,?,?) " +
+        "ON CONFLICT(facility_id, module_code) DO UPDATE SET enabled=1, updated_by=excluded.updated_by, updated_at=excluded.updated_at",
+        facId, moduleCode, me.uid, iso()
+      );
+
+      await audit(env, me.uid, facId, "module.activated_by_code", `${moduleCode}:${codeRecord.id}`);
+
+      return respond(200, {
+        ok: true,
+        facility_id: facId,
+        module_code: moduleCode,
+        enabled: true,
+        redeemed_at: iso(),
+      });
     }
     const moduleAction=/^modules\/([a-z_]+)$/.exec(suffix);
     if (moduleAction && method==="PUT") {
