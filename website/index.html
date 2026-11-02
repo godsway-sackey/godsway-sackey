@@ -23,6 +23,60 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/site.css">
+  <style>
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 16px;
+      margin-top: 24px;
+      margin-bottom: 32px;
+    }
+    .hub-card {
+      display: block;
+      background: #FFFFFF;
+      border: 1px solid #dbe4e8;
+      border-radius: 16px;
+      padding: 22px;
+      color: inherit;
+      text-decoration: none;
+      transition: box-shadow .2s ease, border-color .2s ease, transform .15s ease;
+    }
+    .hub-card:focus-visible, .hub-card:hover {
+      outline: 2px solid #137184;
+      outline-offset: 2px;
+      box-shadow: 0 8px 24px rgba(19, 113, 132, .12);
+      border-color: #137184;
+      transform: translateY(-2px);
+    }
+    .hub-card h2 {
+      margin: 12px 0 8px;
+      font-size: 1.35rem;
+      color: #1a3040;
+    }
+    .hub-card p {
+      color: #526575;
+      min-height: 3em;
+      line-height: 1.45;
+      margin: 0;
+      font-size: 0.95rem;
+    }
+    .hub-pill {
+      border-radius: 99px;
+      background: #e8eff3;
+      padding: 5px 12px;
+      font-size: .76rem;
+      font-weight: 600;
+      color: #1e3a5f;
+      display: inline-block;
+    }
+    .hub-path {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      color: #116778;
+      font-size: .85rem;
+      display: inline-block;
+      margin-top: 8px;
+    }
+  </style>
 </head>
 <body>
 
@@ -45,235 +99,71 @@
     <main class="content-card" id="main-content">
       
       <!-- Introduction Header -->
-      <section class="hero-section">
-        <span class="hero-eyebrow">Software Portfolio</span>
-        <h1 class="hero-title">Independent Digital Applications</h1>
-        <p class="hero-description">
-          A catalogue of practical, offline-first digital applications developed by Godsway Sackey. 
-          Each application is engineered for clear purpose, data privacy, and accessible operation without mandatory central accounts.
+      <section class="hero-section" style="margin-bottom: 1.5rem;">
+        <h1 class="hero-title" style="font-size: clamp(2rem, 4vw, 2.75rem); margin-bottom: 0.75rem;">Godsway Sackey Applications</h1>
+        <p class="hero-description" style="color: #526575; line-height: 1.55; max-width: 850px; margin: 0;">
+          Eight independent application workspaces in controlled testing. Do not enter real patient, financial, research-participant, or other confidential records into this test environment. Offline device storage and encrypted local state are active on all applications.
         </p>
       </section>
 
-      <!-- Free PWA Availability Banner -->
-      <div class="info-banner" role="region" aria-label="Access statement">
-        <h3>Free Progressive Web Apps</h3>
-        <p>
-          Applications are available for immediate free use as Progressive Web Apps (PWAs). They install directly from modern web browsers, work offline, and store data securely on your local device.
-        </p>
+      <!-- Application Grid (Unified Single Source) -->
+      <div class="hub-grid">
+        <a class="hub-card" href="https://apps.godsway-sackey.org/church/" target="_blank" rel="noopener">
+          <span class="hub-pill">Pilot</span>
+          <h2>Church</h2>
+          <p>Membership, attendance and cashbook</p>
+          <span class="hub-path">/church/</span>
+        </a>
+
+        <a class="hub-card" href="https://apps.godsway-sackey.org/store/" target="_blank" rel="noopener">
+          <span class="hub-pill">Pilot</span>
+          <h2>Store</h2>
+          <p>Point of sale, inventory and credit</p>
+          <span class="hub-path">/store/</span>
+        </a>
+
+        <a class="hub-card" href="https://apps.godsway-sackey.org/wealth/" target="_blank" rel="noopener">
+          <span class="hub-pill">Preview</span>
+          <h2>Wealth</h2>
+          <p>Susu goals and pension planning</p>
+          <span class="hub-path">/wealth/</span>
+        </a>
+
+        <a class="hub-card" href="https://apps.godsway-sackey.org/extract/" target="_blank" rel="noopener">
+          <span class="hub-pill">Preview</span>
+          <h2>Extract</h2>
+          <p>Document extraction and review</p>
+          <span class="hub-path">/extract/</span>
+        </a>
+
+        <a class="hub-card" href="https://apps.godsway-sackey.org/qualicode/" target="_blank" rel="noopener">
+          <span class="hub-pill">Foundation preview</span>
+          <h2>QualiCode</h2>
+          <p>Research coding; incomplete features remain restricted</p>
+          <span class="hub-path">/qualicode/</span>
+        </a>
+
+        <a class="hub-card" href="https://apps.godsway-sackey.org/emr/" target="_blank" rel="noopener">
+          <span class="hub-pill">Synthetic demo</span>
+          <h2>EMR</h2>
+          <p>Electronic records demonstration; synthetic data only</p>
+          <span class="hub-path">/emr/</span>
+        </a>
+
+        <a class="hub-card" href="https://apps.godsway-sackey.org/healthos/" target="_blank" rel="noopener">
+          <span class="hub-pill">Training preview</span>
+          <h2>HealthOS</h2>
+          <p>CHPS and facility EMR; synthetic data only</p>
+          <span class="hub-path">/healthos/</span>
+        </a>
+
+        <a class="hub-card" href="https://apps.godsway-sackey.org/myhealth/" target="_blank" rel="noopener">
+          <span class="hub-pill">Training preview</span>
+          <h2>myHealth</h2>
+          <p>Patient and family companion; synthetic data only</p>
+          <span class="hub-path">/myhealth/</span>
+        </a>
       </div>
-
-      <!-- Application Grid -->
-      <section class="app-grid" aria-label="Product Catalogue">
-        
-        <!-- 1. Church -->
-        <article class="app-card">
-          <div>
-            <div class="app-header">
-              <div class="app-icon-badge icon-church" aria-hidden="true">C</div>
-              <div class="app-title-group">
-                <span style="font-size: 0.75rem; font-weight: 600; color: #1e3a5f; background: #e8eff3; padding: 2px 8px; border-radius: 99px; display: inline-block; margin-bottom: 4px;">Pilot</span>
-                <h2>Church</h2>
-              </div>
-            </div>
-            <p class="app-body" style="margin-top: 1rem;">
-              Lightweight church management system for member directories, service attendance tracking, visitor follow-up, and pesewa-accurate cashbook accounting.
-            </p>
-            <ul class="app-features">
-              <li>Local encrypted admin PIN protection</li>
-              <li>Attendance registers with meeting metrics</li>
-              <li>Dual-entry income and expenditure ledger</li>
-              <li>Encrypted backup and CSV portability</li>
-            </ul>
-          </div>
-          <div class="app-actions">
-            <a href="https://apps.godsway-sackey.org/church/" class="btn btn-primary" target="_blank" rel="noopener">Open App</a>
-            <a href="/church/" class="btn btn-secondary">Details</a>
-          </div>
-        </article>
-
-        <!-- 2. Store -->
-        <article class="app-card">
-          <div>
-            <div class="app-header">
-              <div class="app-icon-badge icon-store" aria-hidden="true">S</div>
-              <div class="app-title-group">
-                <span style="font-size: 0.75rem; font-weight: 600; color: #1e3a5f; background: #e8eff3; padding: 2px 8px; border-radius: 99px; display: inline-block; margin-bottom: 4px;">Pilot</span>
-                <h2>Store</h2>
-              </div>
-            </div>
-            <p class="app-body" style="margin-top: 1rem;">
-              Autonomous point of sale and stock management tool for independent retailers, corner stores, and service desks operating in low-connectivity settings.
-            </p>
-            <ul class="app-features">
-              <li>Rapid item lookup and cashier cart checkout</li>
-              <li>Customer credit ledgers and payment logging</li>
-              <li>Tamper-evident receipt security verification</li>
-              <li>Configurable currency and multi-format exports</li>
-            </ul>
-          </div>
-          <div class="app-actions">
-            <a href="https://apps.godsway-sackey.org/store/" class="btn btn-primary" target="_blank" rel="noopener">Open App</a>
-            <a href="/store/" class="btn btn-secondary">Details</a>
-          </div>
-        </article>
-
-        <!-- 3. Wealth -->
-        <article class="app-card">
-          <div>
-            <div class="app-header">
-              <div class="app-icon-badge icon-wealth" aria-hidden="true">W</div>
-              <div class="app-title-group">
-                <span style="font-size: 0.75rem; font-weight: 600; color: #1e3a5f; background: #e8eff3; padding: 2px 8px; border-radius: 99px; display: inline-block; margin-bottom: 4px;">Preview</span>
-                <h2>Wealth</h2>
-              </div>
-            </div>
-            <p class="app-body" style="margin-top: 1rem;">
-              Dual-mode personal wealth, daily Susu, and Tier 3 pension tax planner for Ghana's informal sector traders and salaried formal employees.
-            </p>
-            <ul class="app-features">
-              <li>Daily &amp; weekly Susu compound growth vs mattress cash</li>
-              <li>Official GRA progressive PAYE monthly tax calculation</li>
-              <li>Act 766 voluntary Tier 3 tax-exempt relief (up to 16.5%)</li>
-              <li>Offline target saving &amp; NPRA approved trustee directory</li>
-            </ul>
-          </div>
-          <div class="app-actions">
-            <a href="https://apps.godsway-sackey.org/wealth/" class="btn btn-primary" target="_blank" rel="noopener">Open App</a>
-            <a href="/wealth/" class="btn btn-secondary">Details</a>
-          </div>
-        </article>
-
-        <!-- 4. Extract -->
-        <article class="app-card">
-          <div>
-            <div class="app-header">
-              <div class="app-icon-badge icon-extract" aria-hidden="true">E</div>
-              <div class="app-title-group">
-                <span style="font-size: 0.75rem; font-weight: 600; color: #1e3a5f; background: #e8eff3; padding: 2px 8px; border-radius: 99px; display: inline-block; margin-bottom: 4px;">Preview</span>
-                <h2>Extract</h2>
-              </div>
-            </div>
-            <p class="app-body" style="margin-top: 1rem;">
-              On-device document scanner and data extraction tool converting paper forms, invoices, and survey registers into clean structured records with zero cloud dependency.
-            </p>
-            <ul class="app-features">
-              <li>On-device optical capture and recognition</li>
-              <li>Modular profile-driven extraction templates</li>
-              <li>Record review and validation workspace</li>
-              <li>CSV and JSON tabular data exports</li>
-            </ul>
-          </div>
-          <div class="app-actions">
-            <a href="https://apps.godsway-sackey.org/extract/" class="btn btn-primary" target="_blank" rel="noopener">Open App</a>
-            <a href="/extract/" class="btn btn-secondary">Details</a>
-          </div>
-        </article>
-
-        <!-- 5. QualiCode -->
-        <article class="app-card">
-          <div>
-            <div class="app-header">
-              <div class="app-icon-badge icon-qualicode" aria-hidden="true">Q</div>
-              <div class="app-title-group">
-                <span style="font-size: 0.75rem; font-weight: 600; color: #1e3a5f; background: #e8eff3; padding: 2px 8px; border-radius: 99px; display: inline-block; margin-bottom: 4px;">Foundation preview</span>
-                <h2>QualiCode</h2>
-              </div>
-            </div>
-            <p class="app-body" style="margin-top: 1rem;">
-              Qualitative research and field study workstation supporting audio note transcription, participant consent tokenisation, codebook tagging, and thematic analysis.
-            </p>
-            <ul class="app-features">
-              <li>AES-256 encrypted participant data vault</li>
-              <li>Standardised research codebook hierarchy</li>
-              <li>Four-module workflow: Projects, Data, Coding, Analysis</li>
-              <li>Strict participant anonymity safeguards</li>
-            </ul>
-          </div>
-          <div class="app-actions">
-            <a href="https://apps.godsway-sackey.org/qualicode/" class="btn btn-primary" target="_blank" rel="noopener">Open App</a>
-            <a href="/qualicode/" class="btn btn-secondary">Details</a>
-          </div>
-        </article>
-
-        <!-- 6. EMR -->
-        <article class="app-card">
-          <div>
-            <div class="app-header">
-              <div class="app-icon-badge icon-emr" aria-hidden="true">H</div>
-              <div class="app-title-group">
-                <span style="font-size: 0.75rem; font-weight: 600; color: #1e3a5f; background: #e8eff3; padding: 2px 8px; border-radius: 99px; display: inline-block; margin-bottom: 4px;">Synthetic demo</span>
-                <h2>EMR</h2>
-              </div>
-            </div>
-            <p class="app-body" style="margin-top: 1rem;">
-              Primary healthcare electronic medical record and clinical registers system for CHPS compounds and community clinics, featuring GHS standard returns and peer-to-peer sync.
-            </p>
-            <ul class="app-features">
-              <li>13-character Master Patient Index (MPI) with QR cards</li>
-              <li>22 Ghana Health Service clinical registers built-in</li>
-              <li>Real-time clinical alerts (fever, BP, child MUAC)</li>
-              <li>Air-gapped peer-to-peer chunked QR sync and audit log</li>
-            </ul>
-          </div>
-          <div class="app-actions">
-            <a href="https://apps.godsway-sackey.org/emr/" class="btn btn-primary" target="_blank" rel="noopener">Open App</a>
-            <a href="/emr/" class="btn btn-secondary">Details</a>
-          </div>
-        </article>
-
-        <!-- 7. HealthOS -->
-        <article class="app-card">
-          <div>
-            <div class="app-header">
-              <div class="app-icon-badge" style="background: #0D9488;" aria-hidden="true">H</div>
-              <div class="app-title-group">
-                <span style="font-size: 0.75rem; font-weight: 600; color: #1e3a5f; background: #e8eff3; padding: 2px 8px; border-radius: 99px; display: inline-block; margin-bottom: 4px;">Training preview</span>
-                <h2>HealthOS</h2>
-              </div>
-            </div>
-            <p class="app-body" style="margin-top: 1rem;">
-              CHPS and facility EMR; synthetic data only. Offline clinical registers, maternal and child health, facility administration, and sovereign on-device encryption.
-            </p>
-            <ul class="app-features">
-              <li>Master Patient Index (MPI) with offline verification</li>
-              <li>Maternal &amp; Child Health (ANC/PNC, EPI immunization)</li>
-              <li>On-device sovereign encrypted storage with offline PIN</li>
-              <li>Facility administration, role delegation &amp; workstation control</li>
-            </ul>
-          </div>
-          <div class="app-actions">
-            <a href="https://apps.godsway-sackey.org/healthos/" class="btn btn-primary" target="_blank" rel="noopener">Open App</a>
-            <a href="mailto:info@godsway-sackey.org?subject=HealthOS%20Enquiry" class="btn btn-secondary">Enquiries</a>
-          </div>
-        </article>
-
-        <!-- 8. myHealth -->
-        <article class="app-card">
-          <div>
-            <div class="app-header">
-              <div class="app-icon-badge" style="background: #0284C7;" aria-hidden="true">M</div>
-              <div class="app-title-group">
-                <span style="font-size: 0.75rem; font-weight: 600; color: #1e3a5f; background: #e8eff3; padding: 2px 8px; border-radius: 99px; display: inline-block; margin-bottom: 4px;">Training preview</span>
-                <h2>myHealth</h2>
-              </div>
-            </div>
-            <p class="app-body" style="margin-top: 1rem;">
-              Patient and family companion; synthetic data only. Personal wellness logs, vaccination tracking, and offline appointment reminders with zero cloud exposure.
-            </p>
-            <ul class="app-features">
-              <li>Personal vaccination &amp; immunisation schedule tracking</li>
-              <li>Daily wellbeing check-in and dynamic symptom logs</li>
-              <li>Zero-cloud privacy: records remain solely on your device</li>
-              <li>Offline companion for family primary healthcare</li>
-            </ul>
-          </div>
-          <div class="app-actions">
-            <a href="https://apps.godsway-sackey.org/myhealth/" class="btn btn-primary" target="_blank" rel="noopener">Open App</a>
-            <a href="mailto:info@godsway-sackey.org?subject=myHealth%20Enquiry" class="btn btn-secondary">Enquiries</a>
-          </div>
-        </article>
-
-      </section>
 
       <!-- Consultancy and Customisation Section -->
       <section class="consultancy-card">
@@ -316,4 +206,3 @@
   </script>
 </body>
 </html>
-

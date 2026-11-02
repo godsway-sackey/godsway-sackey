@@ -1162,6 +1162,20 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
                 : _settings();
     return Scaffold(
         appBar: AppBar(title: const Text('HealthOS'), actions: [
+          if (facilities.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+              child: FilledButton.tonalIcon(
+                key: const Key('btn_open_clinical_overview'),
+                style: FilledButton.styleFrom(
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8)),
+                ),
+                onPressed: () => _openClinical(),
+                icon: const Icon(Icons.medical_services_outlined, size: 18),
+                label: const Text('Open Clinical Workspace'),
+              ),
+            ),
           IconButton(
               tooltip: 'Refresh',
               onPressed: () async {
@@ -1299,57 +1313,114 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
           );
         },
       ),
-      if (facilities.isNotEmpty) ...[
-        const SizedBox(height: 18),
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: const Color(0xFFF0FDF4),
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: const Color(0xFFA7F3D0)),
-          ),
-          child: Row(
-            children: [
-              const CircleAvatar(
-                backgroundColor: Color(0xFFCCFBF1),
-                child: Icon(Icons.local_hospital, color: _orange),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      facilities.first['display_name']?.toString() ??
-                          'HealthOS Facility',
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w700, fontSize: 16),
+      const SizedBox(height: 20),
+      _card(
+        'Administration Readiness & Sovereign Data Protection',
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: const [
+                Expanded(
+                  child: ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: CircleAvatar(
+                      backgroundColor: Color(0xFFCCFBF1),
+                      child: Icon(Icons.check_circle, color: _orange),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${facilities.first['facility_type'] ?? 'CHPS Compound'} · ${facilities.first['district'] ?? 'District'}',
-                      style:
-                          TextStyle(fontSize: 13, color: Colors.grey.shade700),
+                    title: Text('Access Control & Authority',
+                        style: TextStyle(fontWeight: FontWeight.w700)),
+                    subtitle:
+                        Text('Enforced by Cloudflare & Firebase geesackey-2'),
+                  ),
+                ),
+                Expanded(
+                  child: ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: CircleAvatar(
+                      backgroundColor: Color(0xFFEFF6FF),
+                      child:
+                          Icon(Icons.shield_outlined, color: Color(0xFF2563EB)),
                     ),
-                  ],
+                    title: Text('Encrypted Clinical Boundary',
+                        style: TextStyle(fontWeight: FontWeight.w700)),
+                    subtitle: Text(
+                        'Clinical patient data isolated from admin control plane'),
+                  ),
                 ),
-              ),
-              FilledButton.icon(
-                key: const Key('btn_open_clinical_overview'),
-                style: FilledButton.styleFrom(
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8)),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                ),
-                onPressed: () => _openClinical(facilities.first),
-                icon: const Icon(Icons.medical_services_outlined, size: 18),
-                label: const Text('Open Clinical Workspace'),
-              ),
-            ],
-          ),
+              ],
+            ),
+            const Divider(height: 24),
+            Text(
+              'Facility Sites (${facilities.length} registered)',
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+            ),
+            const SizedBox(height: 10),
+            if (facilities.isEmpty)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 8),
+                child: Text(
+                    'No facilities enrolled yet. Add a facility to view status.'),
+              )
+            else
+              ...facilities.map((fac) {
+                final type = fac['facility_type']
+                        ?.toString()
+                        .replaceAll('_', ' ') ??
+                    'CHPS';
+                final district = fac['district']?.toString() ?? 'District';
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF9FAFB),
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: const Color(0xFFE5E7EB)),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              fac['display_name']?.toString() ?? 'Facility',
+                              style: const TextStyle(fontWeight: FontWeight.w700),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '$type · $district · Free Community Tier Active',
+                              style: TextStyle(
+                                  fontSize: 12, color: Colors.grey.shade600),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFECFDF5),
+                          borderRadius: BorderRadius.circular(99),
+                          border: Border.all(color: const Color(0xFFA7F3D0)),
+                        ),
+                        child: const Text(
+                          'Operational',
+                          style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF065F46)),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }),
+          ],
         ),
-      ],
+      ),
       const SizedBox(height: 24),
       _card(
         'Recent activities',
@@ -2268,7 +2339,7 @@ class _FacilityManagementPage extends StatelessWidget {
               child: FilledButton.icon(
                 onPressed: onOpenClinicalWorkspace,
                 icon: const Icon(Icons.medical_services_outlined, size: 18),
-                label: const Text('Clinical Workspace'),
+                label: const Text('Open Clinical Workspace'),
               ),
             ),
         ],
