@@ -1,6 +1,6 @@
 import 'package:meta/meta.dart';
-import 'package:gs_domain_common/gs_domain_common.dart';
-import 'package:gs_patient_identity/gs_patient_identity.dart';
+import 'package:health_centre_app/gs_domain_common.dart';
+import 'package:health_centre_app/gs_patient_identity.dart';
 
 @immutable
 class GhanaCodePreset {

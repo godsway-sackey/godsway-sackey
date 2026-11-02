@@ -5,7 +5,7 @@ import 'package:health_centre_app/src/core/domain/facility.dart';
 import 'package:health_centre_app/src/features/nhis/presentation/nhis_workspace_screen.dart';
 import 'package:health_centre_app/src/features/opd/domain/encounter.dart';
 import 'package:health_centre_app/src/features/patients/domain/patient.dart';
-import 'package:gs_healthos_ui/gs_healthos_ui.dart';
+import 'package:health_centre_app/gs_healthos_ui.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

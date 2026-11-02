@@ -17,32 +17,6 @@ dependencies:
     path: ../../packages/gs_admin
   gs_mpi:
     path: ../../packages/gs_mpi
-  gs_healthos_client_portal:
-    path: ../../packages/gs_healthos_client_portal
-  gs_healthos_core:
-    path: ../../packages/gs_healthos_core
-  gs_healthos_rch:
-    path: ../../packages/gs_healthos_rch
-  gs_healthos_onboarding:
-    path: ../../packages/gs_healthos_onboarding
-  gs_healthos_hts:
-    path: ../../packages/gs_healthos_hts
-  gs_healthos_health_promotion:
-    path: ../../packages/gs_healthos_health_promotion
-  gs_reporting_engine:
-    path: ../../packages/gs_reporting_engine
-  gs_healthos_ui:
-    path: ../../packages/gs_healthos_ui
-  gs_patient_identity:
-    path: ../../packages/gs_patient_identity
-  gs_domain_common:
-    path: ../../packages/gs_domain_common
-  gs_country_profiles:
-    path: ../../packages/gs_country_profiles
-  gs_facility_domain:
-    path: ../../packages/gs_facility_domain
-  gs_screening_domain:
-    path: ../../packages/gs_screening_domain
   shared_preferences: ^2.3.2
   # Native Android/Windows clients keep the existing HealthCentreLocalStore
   # keys in an on-device SQLite file. The browser continues to use localStorage.

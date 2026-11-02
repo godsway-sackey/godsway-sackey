@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:gs_healthos_health_promotion/gs_healthos_health_promotion.dart';
-import 'package:gs_healthos_onboarding/gs_healthos_onboarding.dart';
+import 'package:health_centre_app/gs_healthos_health_promotion.dart';
+import 'package:health_centre_app/gs_healthos_onboarding.dart';
 
 import '../../../theme/gs_brand.dart';
 import '../../../theme/gs_spacing.dart';

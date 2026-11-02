@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:gs_healthos_core/gs_healthos_core.dart';
+import 'package:health_centre_app/gs_healthos_core.dart';
 import 'package:printing/printing.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import '../../../theme/gs_brand.dart';

@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
-import 'package:gs_healthos_onboarding/gs_healthos_onboarding.dart';
+import 'package:health_centre_app/gs_healthos_onboarding.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 

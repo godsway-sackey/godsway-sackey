@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:gs_healthos_core/gs_healthos_core.dart';
-import 'package:gs_healthos_onboarding/gs_healthos_onboarding.dart';
+import 'package:health_centre_app/gs_healthos_core.dart';
+import 'package:health_centre_app/gs_healthos_onboarding.dart';
 
 import '../../../theme/gs_brand.dart';
 import '../../../theme/gs_spacing.dart';

@@ -1,8 +1,8 @@
 import 'dart:convert';
-import 'package:gs_country_profiles/gs_country_profiles.dart';
+import 'package:health_centre_app/gs_country_profiles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:gs_healthos_core/gs_healthos_core.dart';
+import 'package:health_centre_app/gs_healthos_core.dart';
 
 import '../../../core/data/health_centre_local_store.dart';
 import '../../../shared/widgets/guard_banner.dart';

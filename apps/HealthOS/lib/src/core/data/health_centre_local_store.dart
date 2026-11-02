@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:gs_healthos_onboarding/gs_healthos_onboarding.dart' hide AuditEvent;
-import 'package:gs_patient_identity/gs_patient_identity.dart';
-import 'package:gs_healthos_core/gs_healthos_core.dart';
+import 'package:health_centre_app/gs_healthos_onboarding.dart' hide AuditEvent;
+import 'package:health_centre_app/gs_patient_identity.dart';
+import 'package:health_centre_app/gs_healthos_core.dart';
 import '../domain/facility.dart';
 import '../domain/worker.dart';
 import '../domain/audit_event.dart';

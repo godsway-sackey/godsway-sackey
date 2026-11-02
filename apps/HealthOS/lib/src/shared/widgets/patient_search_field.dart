@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:gs_healthos_ui/gs_healthos_ui.dart';
+import 'package:health_centre_app/gs_healthos_ui.dart';
 
 import '../../features/patients/domain/patient.dart';
 

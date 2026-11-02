@@ -5,8 +5,8 @@ import 'package:health_centre_app/src/app.dart';
 import 'package:health_centre_app/src/core/data/health_centre_local_store.dart';
 import 'package:health_centre_app/src/core/data/evaluation_fixtures.dart';
 import 'package:health_centre_app/src/features/auth/presentation/login_screen.dart';
-import 'package:gs_healthos_onboarding/gs_healthos_onboarding.dart';
-import 'package:gs_healthos_client_portal/main.dart';
+import 'package:health_centre_app/gs_healthos_onboarding.dart';
+import 'package:health_centre_app/src/modules/client_portal/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

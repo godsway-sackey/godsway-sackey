@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:crypto/crypto.dart';
-import 'package:gs_healthos_core/gs_healthos_core.dart';
+import 'package:health_centre_app/gs_healthos_core.dart';
 import 'package:http/http.dart' as http;
 
 import 'health_centre_local_store.dart';

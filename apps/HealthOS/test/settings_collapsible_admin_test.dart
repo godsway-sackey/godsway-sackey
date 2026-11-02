@@ -5,8 +5,8 @@ import 'package:health_centre_app/src/features/settings/presentation/settings_sc
 import 'package:health_centre_app/src/core/data/health_centre_local_store.dart';
 import 'package:health_centre_app/src/core/domain/facility.dart';
 import 'package:health_centre_app/src/core/domain/worker.dart';
-import 'package:gs_healthos_core/gs_healthos_core.dart';
-import 'package:gs_healthos_onboarding/gs_healthos_onboarding.dart';
+import 'package:health_centre_app/gs_healthos_core.dart';
+import 'package:health_centre_app/gs_healthos_onboarding.dart';
 
 void main() {
   setUp(() async {

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:gs_healthos_onboarding/gs_healthos_onboarding.dart';
+import 'package:health_centre_app/gs_healthos_onboarding.dart';
 
 import '../../../core/data/health_centre_local_store.dart';
 import '../../../core/domain/facility.dart';

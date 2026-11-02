@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:gs_healthos_rch/gs_healthos_rch.dart';
-import 'package:gs_healthos_hts/gs_healthos_hts.dart';
-import 'package:gs_healthos_core/gs_healthos_core.dart';
+import 'package:health_centre_app/gs_healthos_rch.dart';
+import 'package:health_centre_app/gs_healthos_hts.dart';
+import 'package:health_centre_app/gs_healthos_core.dart';
 import '../../config/module_registry.dart';
 import '../widgets/page_title.dart';
 import '../widgets/section_card.dart';

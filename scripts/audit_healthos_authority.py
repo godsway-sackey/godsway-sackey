@@ -12,7 +12,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PORTAL = Path("packages/gs_healthos_client_portal/lib/main.dart")
+PORTAL = Path("apps/HealthOS/lib/src/modules/client_portal/main.dart")
 CLINICAL = Path("apps/HealthOS/lib/src/app.dart")
 
 RULES = {

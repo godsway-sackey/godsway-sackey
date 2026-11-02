@@ -1,4 +1,4 @@
-import 'package:gs_healthos_core/gs_healthos_core.dart';
+import 'package:health_centre_app/gs_healthos_core.dart';
 import 'persistent_evaluation_repository.dart';
 
 /// Dependency injection boundary. Replace only the repository implementation

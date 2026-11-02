@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:health_centre_app/src/app.dart';
 import 'package:health_centre_app/src/config/starter_config.dart';
 import 'package:health_centre_app/src/presentation/screens/more_screen.dart';
-import 'package:gs_healthos_onboarding/gs_healthos_onboarding.dart';
+import 'package:health_centre_app/gs_healthos_onboarding.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

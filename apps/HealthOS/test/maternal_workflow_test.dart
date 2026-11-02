@@ -1,7 +1,7 @@
 import 'package:health_centre_app/src/features/registers_reports/domain/reports.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gs_healthos_ui/gs_healthos_ui.dart';
+import 'package:health_centre_app/gs_healthos_ui.dart';
 import 'package:health_centre_app/src/features/maternal/domain/maternal.dart';
 import 'package:health_centre_app/src/features/maternal/presentation/maternal_workspace_screen.dart';
 import 'package:health_centre_app/src/core/data/health_centre_local_store.dart';

@@ -1,6 +1,6 @@
-import 'package:gs_domain_common/gs_domain_common.dart';
+import 'package:health_centre_app/gs_domain_common.dart';
 import 'package:meta/meta.dart';
-import 'package:gs_screening_domain/gs_screening_domain.dart';
+import 'package:health_centre_app/gs_screening_domain.dart';
 
 @immutable
 class TbScreeningRecord {

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gs_country_profiles/gs_country_profiles.dart';
+import 'package:health_centre_app/gs_country_profiles.dart';
 import 'package:health_centre_app/src/core/domain/facility.dart';
 import 'package:health_centre_app/src/features/screening/domain/screening.dart';
 

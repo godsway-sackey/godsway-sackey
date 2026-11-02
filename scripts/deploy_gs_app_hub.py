@@ -328,7 +328,7 @@ Application information &amp; platform architecture</a></footer>
 
 
 def stage_auth_action_handler(stage: Path) -> None:
-    source_action = ROOT / "packages" / "gs_healthos_client_portal" / "web" / "action" / "index.html"
+    source_action = ROOT / "apps" / "HealthOS" / "web" / "action" / "index.html"
     if not source_action.is_file():
         raise RuntimeError(f"Missing action handler template at {source_action}")
     

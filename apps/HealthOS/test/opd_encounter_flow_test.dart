@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_centre_app/src/features/opd/presentation/opd_encounter_screen.dart';
 import 'package:health_centre_app/src/features/patients/domain/patient.dart';
-import 'package:gs_healthos_ui/gs_healthos_ui.dart';
+import 'package:health_centre_app/gs_healthos_ui.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

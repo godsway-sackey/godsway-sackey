@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:gs_domain_common/gs_domain_common.dart';
-import 'package:gs_healthos_ui/gs_healthos_ui.dart';
+import 'package:health_centre_app/gs_domain_common.dart';
+import 'package:health_centre_app/gs_healthos_ui.dart';
 
 import '../../../theme/gs_brand.dart';
 import '../../../theme/gs_spacing.dart';

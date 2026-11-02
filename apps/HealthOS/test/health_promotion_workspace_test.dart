@@ -4,7 +4,7 @@ import 'package:health_centre_app/src/features/health_promotion/presentation/hea
 import 'package:health_centre_app/src/features/registers_reports/presentation/reports_workspace_screen.dart';
 import 'package:health_centre_app/src/theme/gs_brand.dart';
 import 'package:health_centre_app/src/theme/gs_brand_theme.dart';
-import 'package:gs_healthos_health_promotion/gs_healthos_health_promotion.dart';
+import 'package:health_centre_app/gs_healthos_health_promotion.dart';
 
 import 'package:shared_preferences/shared_preferences.dart';
 

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gs_healthos_core/gs_healthos_core.dart';
-import 'package:gs_healthos_onboarding/gs_healthos_onboarding.dart';
-import 'package:gs_healthos_rch/gs_healthos_rch.dart';
+import 'package:health_centre_app/gs_healthos_core.dart';
+import 'package:health_centre_app/gs_healthos_onboarding.dart';
+import 'package:health_centre_app/gs_healthos_rch.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:health_centre_app/src/core/data/health_centre_local_store.dart';
 import 'package:health_centre_app/src/core/data/healthos_backup_manager.dart';

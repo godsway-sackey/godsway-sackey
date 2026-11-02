@@ -1,4 +1,4 @@
-import 'package:gs_healthos_core/gs_healthos_core.dart';
+import 'package:health_centre_app/gs_healthos_core.dart';
 
 /// Fictional evaluation facility; NOT a HeFRA licence or an NHIA credential.
 const evaluationFacility = FacilityProfile(

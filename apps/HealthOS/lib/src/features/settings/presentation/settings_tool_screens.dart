@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:gs_healthos_onboarding/gs_healthos_onboarding.dart';
+import 'package:health_centre_app/gs_healthos_onboarding.dart';
 
 import '../../../shared/widgets/responsive_action_group.dart';
 import '../../../theme/gs_brand.dart';

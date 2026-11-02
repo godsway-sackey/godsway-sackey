@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:gs_reporting_engine/gs_reporting_engine.dart';
+import 'package:health_centre_app/gs_reporting_engine.dart';
 
 import '../../../theme/gs_brand.dart';
 import '../../../core/data/health_centre_local_store.dart';
@@ -7,7 +7,7 @@ import '../../../core/domain/facility.dart';
 import '../../../core/domain/report_draft.dart';
 import '../../../shared/widgets/responsive_scaffold.dart';
 import '../../../shared/services/print_service.dart';
-import 'package:gs_healthos_onboarding/gs_healthos_onboarding.dart';
+import 'package:health_centre_app/gs_healthos_onboarding.dart';
 import 'dhims2_opd_reports_screen.dart';
 import 'widgets/embedded_html_report_view.dart';
 

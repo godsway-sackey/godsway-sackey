@@ -13,8 +13,8 @@ import '../../child_health/presentation/epi_annual_target_form_screen.dart';
 import '../../dashboard/presentation/module_activation_dialog.dart';
 
 import 'package:flutter/services.dart';
-import 'package:gs_healthos_core/gs_healthos_core.dart';
-import 'package:gs_healthos_onboarding/gs_healthos_onboarding.dart';
+import 'package:health_centre_app/gs_healthos_core.dart';
+import 'package:health_centre_app/gs_healthos_onboarding.dart';
 import '../../../core/data/healthos_backup_manager.dart';
 import '../../../shared/utils/file_download_helper.dart';
 

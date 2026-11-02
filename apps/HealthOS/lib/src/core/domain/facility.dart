@@ -1,4 +1,4 @@
-import 'package:gs_country_profiles/gs_country_profiles.dart';
+import 'package:health_centre_app/gs_country_profiles.dart';
 import 'package:meta/meta.dart';
 
 @immutable

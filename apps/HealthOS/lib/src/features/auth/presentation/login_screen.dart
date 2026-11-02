@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
-import 'package:gs_healthos_core/gs_healthos_core.dart';
-import 'package:gs_healthos_onboarding/gs_healthos_onboarding.dart';
-import 'package:gs_healthos_client_portal/main.dart'
+import 'package:health_centre_app/gs_healthos_core.dart';
+import 'package:health_centre_app/gs_healthos_onboarding.dart';
+import 'package:health_centre_app/src/modules/client_portal/main.dart'
     show browserLocalGet, browserLocalSet;
 
 import '../../../theme/gs_brand.dart';

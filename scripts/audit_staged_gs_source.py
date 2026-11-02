@@ -75,8 +75,8 @@ def main() -> int:
         print("Do not commit until every flagged item is reviewed and resolved.")
         return 1
     for required in ("apps/HealthOS/pubspec.yaml", "apps/myHealth/pubspec.yaml",
-                     "services/gs-api/src/healthos_admin.ts",
-                     "services/gs-api/migrations/0002_healthos_admin.sql"):
+                     "backend/src/healthos_admin.ts",
+                     "backend/migrations/0002_healthos_admin.sql"):
         if not (ROOT / required).is_file():
             errors.append("missing required current source: " + required)
     if errors:

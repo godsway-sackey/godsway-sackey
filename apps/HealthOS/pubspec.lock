@@ -262,76 +262,6 @@ packages:
       relative: true
     source: path
     version: "1.0.0"
-  gs_country_profiles:
-    dependency: "direct main"
-    description:
-      path: "../../packages/gs_country_profiles"
-      relative: true
-    source: path
-    version: "1.0.0"
-  gs_domain_common:
-    dependency: "direct main"
-    description:
-      path: "../../packages/gs_domain_common"
-      relative: true
-    source: path
-    version: "1.0.0"
-  gs_facility_domain:
-    dependency: "direct main"
-    description:
-      path: "../../packages/gs_facility_domain"
-      relative: true
-    source: path
-    version: "1.0.0"
-  gs_healthos_client_portal:
-    dependency: "direct main"
-    description:
-      path: "../../packages/gs_healthos_client_portal"
-      relative: true
-    source: path
-    version: "0.1.0+1"
-  gs_healthos_core:
-    dependency: "direct main"
-    description:
-      path: "../../packages/gs_healthos_core"
-      relative: true
-    source: path
-    version: "0.1.0"
-  gs_healthos_health_promotion:
-    dependency: "direct main"
-    description:
-      path: "../../packages/gs_healthos_health_promotion"
-      relative: true
-    source: path
-    version: "0.1.0"
-  gs_healthos_hts:
-    dependency: "direct main"
-    description:
-      path: "../../packages/gs_healthos_hts"
-      relative: true
-    source: path
-    version: "0.1.0"
-  gs_healthos_onboarding:
-    dependency: "direct main"
-    description:
-      path: "../../packages/gs_healthos_onboarding"
-      relative: true
-    source: path
-    version: "0.1.0"
-  gs_healthos_rch:
-    dependency: "direct main"
-    description:
-      path: "../../packages/gs_healthos_rch"
-      relative: true
-    source: path
-    version: "0.1.0"
-  gs_healthos_ui:
-    dependency: "direct main"
-    description:
-      path: "../../packages/gs_healthos_ui"
-      relative: true
-    source: path
-    version: "1.0.0"
   gs_mpi:
     dependency: "direct main"
     description:
@@ -339,27 +269,6 @@ packages:
       relative: true
     source: path
     version: "0.1.0+1"
-  gs_patient_identity:
-    dependency: "direct main"
-    description:
-      path: "../../packages/gs_patient_identity"
-      relative: true
-    source: path
-    version: "1.0.0"
-  gs_reporting_engine:
-    dependency: "direct main"
-    description:
-      path: "../../packages/gs_reporting_engine"
-      relative: true
-    source: path
-    version: "1.0.0"
-  gs_screening_domain:
-    dependency: "direct main"
-    description:
-      path: "../../packages/gs_screening_domain"
-      relative: true
-    source: path
-    version: "1.0.0"
   gs_storage:
     dependency: transitive
     description:

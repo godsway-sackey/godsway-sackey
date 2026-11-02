@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:gs_healthos_core/gs_healthos_core.dart';
+import 'package:health_centre_app/gs_healthos_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Synthetic evaluation persistence only. It must be replaced by the encrypted

@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:health_centre_app/src/core/data/evaluation_fixtures.dart';
 import 'package:health_centre_app/src/core/data/health_centre_local_store.dart';
 import 'package:health_centre_app/src/features/family_planning/presentation/fp_workspace_screen.dart';
-import 'package:gs_healthos_rch/gs_healthos_rch.dart' as rch;
+import 'package:health_centre_app/gs_healthos_rch.dart' as rch;
 
 void main() {
   late rch.MemoryFpRepository repo;

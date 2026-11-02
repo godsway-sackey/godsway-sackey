@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:gs_healthos_core/gs_healthos_core.dart';
+import 'package:health_centre_app/gs_healthos_core.dart';
 import '../widgets/page_title.dart';
 import '../widgets/section_card.dart';
 

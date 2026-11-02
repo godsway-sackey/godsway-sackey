@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:gs_healthos_ui/gs_healthos_ui.dart';
+import 'package:health_centre_app/gs_healthos_ui.dart';
 
 import '../../../core/data/health_centre_local_store.dart';
 import '../domain/exchange_bundle.dart';

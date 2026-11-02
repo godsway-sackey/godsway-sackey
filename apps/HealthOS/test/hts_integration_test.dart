@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_centre_app/src/presentation/screens/services_screen.dart';
 import 'package:health_centre_app/src/config/starter_config.dart';
-import 'package:gs_healthos_hts/gs_healthos_hts.dart';
+import 'package:health_centre_app/gs_healthos_hts.dart';
 
 void main() {
   group('Health Centre App HTS Module Integration Tests', () {
