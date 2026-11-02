@@ -104,13 +104,16 @@ void main() {
 
     await tester.tap(find.text('Facilities').first);
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Manage').first);
+    await tester.pumpAndSettle();
+
     expect(find.text('facility-a nurse'), findsOneWidget);
     expect(find.text('facility-a tablet'), findsOneWidget);
     expect(find.text('Authorisation: active-facility-a'), findsOneWidget);
 
-    await tester.tap(find.text('Facility A'));
+    await tester.pageBack();
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Facility B').last);
+    await tester.tap(find.text('Manage').last);
     await tester.pumpAndSettle();
 
     expect(find.text('facility-a nurse'), findsNothing);
@@ -192,6 +195,8 @@ void main() {
     await tester.pumpWidget(ClientPortalApp(api: api, initiallyAuthenticated: true));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Facilities').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Manage').first);
     await tester.pumpAndSettle();
     expect(find.textContaining('Standard Community access does not require payment'), findsOneWidget);
     expect(find.byKey(const Key('client_request_renewal')), findsNothing);

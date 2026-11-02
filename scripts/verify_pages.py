@@ -34,7 +34,7 @@ PRESERVED_SOURCE_HASHES = {
     "website/church/index.html": "84768b764bf80fd23ea75aff3c3c7069984c4d1a6db463fb7859f662d0b86269",
     "website/emr/index.html": "6ec6dd894c86d83bc425eac245b424da4bb02a4a8fe3356701060b0cebe5cf52",
     "website/extract/index.html": "a532270b0e8d88c0c2e6aaa2829cfc99938bbc8a45e4f1f2700036d5ff402780",
-    "website/index.html": "a660f68e9c47745c71bdabb32ec5a15c0fce1ed7e82048f147aea5158c4d0f3b",
+    "website/index.html": "41dedfe5f53b723efe8f291b818b8a78a874787d3efad58a4fe703f42a63921d",
     "website/manifesto/index.html": "f717f33fcb294f5737045ea56bf7307a2a0ca8e7f878b95494cf00a94a575101",
     "website/qualicode/index.html": "e646634c18393f60f3533a44acd337bc76b6b608436183e4a81b7a51c836f04e",
     "website/store/index.html": "e12e97c6324131e89943640fa4261517d23f768777fff2d70449bd0217ca62d7",

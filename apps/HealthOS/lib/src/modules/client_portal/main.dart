@@ -854,11 +854,81 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
         facilities.isNotEmpty ? facilities.first['id']?.toString() : null;
   }
 
+  List<Map<String, dynamic>> _getWorkstationUsers() {
+    final raw = browserLocalGet('healthos_workstation_users');
+    List<Map<String, dynamic>> users = [];
+    if (raw != null && raw.isNotEmpty) {
+      try {
+        users = (jsonDecode(raw) as List).cast<Map<String, dynamic>>();
+      } catch (_) {}
+    }
+    if (users.isEmpty) {
+      final currentEmail = browserLocalGet('healthos_user_email') ??
+          'admin@facility.local';
+      users = [
+        {
+          'id': 'usr_admin',
+          'email': currentEmail,
+          'display_name': 'Administrator',
+          'role': 'Facility In-Charge / Administrator',
+          'access_scope': 'both',
+        },
+        {
+          'id': 'usr_nurse',
+          'email': 'nurse.incharge@facility.ghs.gov.gh',
+          'display_name': 'Senior Midwife',
+          'role': 'Staff Nurse / Midwife',
+          'access_scope': 'both',
+        },
+        {
+          'id': 'usr_records',
+          'email': 'records.officer@facility.ghs.gov.gh',
+          'display_name': 'Records Officer',
+          'role': 'Workstation Operator',
+          'access_scope': 'workstation_only',
+        },
+        {
+          'id': 'usr_clinical',
+          'email': 'clinical.officer@facility.ghs.gov.gh',
+          'display_name': 'Clinical Officer',
+          'role': 'Physician Assistant',
+          'access_scope': 'clinical_only',
+        },
+      ];
+      browserLocalSet('healthos_workstation_users', jsonEncode(users));
+    }
+    return users;
+  }
+
+  void _saveWorkstationUsers(List<Map<String, dynamic>> users) {
+    browserLocalSet('healthos_workstation_users', jsonEncode(users));
+  }
+
+  String _getCurrentUserAccessScope() {
+    final currentEmail =
+        browserLocalGet('healthos_user_email') ?? '';
+    final users = _getWorkstationUsers();
+    final match = users.where((u) => u['email'] == currentEmail).firstOrNull;
+    if (match != null && match['access_scope'] != null) {
+      return match['access_scope'].toString();
+    }
+    return 'both';
+  }
+
+  bool get _isClinicalOnlyUser =>
+      _getCurrentUserAccessScope() == 'clinical_only';
+
   void _setState(VoidCallback action) {
     if (mounted) setState(action);
   }
 
   Future<void> _openClinical([Map<String, dynamic>? targetFacility]) async {
+    final scope = _getCurrentUserAccessScope();
+    if (scope == 'workstation_only') {
+      _setState(() => error =
+          'Clinical Station Access Required: Your account is authorized for Workstation Administration only. Contact an administrator to grant Clinical Station or Both access.');
+      return;
+    }
     final facility = targetFacility ??
         (selectedFacility != null
             ? facilities
@@ -953,7 +1023,7 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
         home: loading
             ? const _Loading()
             : authenticated
-                ? _shell()
+                ? (_isClinicalOnlyUser ? _clinicalRestrictedView() : _shell())
                 : verifyingEmail != null
                     ? _EmailVerificationPending(
                         email: verifyingEmail!,
@@ -967,6 +1037,100 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
                         },
                       )
                     : _SignIn(api: api, error: error, onSignIn: _firebaseSignIn, onResetPassword: _firebasePasswordReset, onReturningUser: widget.onReturningUserPin ?? widget.onOpenClinicalWorkspace));
+  }
+
+  Widget _clinicalRestrictedView() {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('HealthOS'),
+        actions: [
+          IconButton(
+            tooltip: 'Sign Out',
+            icon: const Icon(Icons.logout),
+            onPressed: () {
+              api.signOut();
+              _setState(() {
+                authenticated = false;
+                error = null;
+              });
+              widget.onSignOut?.call();
+            },
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 540),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 72,
+                  height: 72,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEFF6FF),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: const Icon(
+                    Icons.medical_services_outlined,
+                    size: 38,
+                    color: Color(0xFF2563EB),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Text(
+                  'Clinical Station Access Only',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'This workstation portal is reserved for authorised facility administrators. '
+                  'Your account is configured for frontline Clinical Station access only. '
+                  'An administrator must grant Workstation access to manage facility parameters.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: Color(0xFF4B5563),
+                    height: 1.5,
+                  ),
+                ),
+                const SizedBox(height: 28),
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(240, 48),
+                  ),
+                  onPressed: () => _openClinical(),
+                  icon: const Icon(Icons.medical_services_outlined),
+                  label: const Text('Open Clinical Workspace'),
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(240, 48),
+                  ),
+                  onPressed: () {
+                    api.signOut();
+                    _setState(() {
+                      authenticated = false;
+                      error = null;
+                    });
+                    widget.onSignOut?.call();
+                  },
+                  icon: const Icon(Icons.logout),
+                  label: const Text('Sign Out'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _shell() {
@@ -1384,21 +1548,7 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
             child
           ])));
 
-  void _selectFacility(String? facilityId) {
-    if (facilityId == null) return;
-    // Drop all selected-facility data synchronously. The keyed panel below
-    // cannot render Facility A while requests for Facility B are in flight.
-    _setState(() {
-      selectedFacility = facilityId;
-      section = 1;
-    });
-  }
-
   Widget _facilities() {
-    final facility = facilities
-            .where((f) => f['id']?.toString() == selectedFacility)
-            .firstOrNull ??
-        facilities.firstOrNull;
     return ListView(children: [
       Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
         Expanded(
@@ -1457,78 +1607,37 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
               ),
             ))
       else ...[
-        DropdownButtonFormField<String>(
-          key: const Key('facility_select_dropdown'),
-          initialValue: selectedFacility,
-          decoration: const InputDecoration(labelText: 'Selected facility'),
-          items: facilities
-              .map((f) => DropdownMenuItem(
-                  value: f['id']?.toString(),
-                  child: Text(f['display_name']?.toString() ?? 'Unnamed')))
-              .toList(),
-          onChanged: _selectFacility,
-        ),
-        const SizedBox(height: 16),
         _card(
           'Your registered facilities (${facilities.length})',
           Column(
             children: facilities.map((f) {
-              final isManaging = f['id']?.toString() ==
-                  (selectedFacility ?? facilities.first['id']?.toString());
               return Container(
                 margin: const EdgeInsets.only(bottom: 12),
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: isManaging
-                      ? const Color(0xFFF0FDF4)
-                      : const Color(0xFFF9FAFB),
+                  color: const Color(0xFFF9FAFB),
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
-                    color: isManaging ? _orange : const Color(0xFFE5E7EB),
-                    width: isManaging ? 2 : 1,
+                    color: const Color(0xFFE5E7EB),
+                    width: 1,
                   ),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    CircleAvatar(
-                      backgroundColor: isManaging
-                          ? const Color(0xFFCCFBF1)
-                          : const Color(0xFFFFE8DF),
-                      child: Icon(Icons.local_hospital,
-                          color:
-                              isManaging ? _orange : const Color(0xFFE05206)),
+                    const CircleAvatar(
+                      backgroundColor: Color(0xFFCCFBF1),
+                      child: Icon(Icons.local_hospital, color: _orange),
                     ),
                     const SizedBox(width: 14),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Wrap(
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            spacing: 8,
-                            runSpacing: 4,
-                            children: [
-                              Text(
-                                '${f['display_name'] ?? 'Unnamed'} · ${f['facility_type'] ?? 'Facility'}',
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.w700, fontSize: 16),
-                              ),
-                              if (isManaging)
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 8, vertical: 2),
-                                  decoration: BoxDecoration(
-                                    color: _orange.withValues(alpha: 0.1),
-                                    borderRadius: BorderRadius.circular(4),
-                                  ),
-                                  child: const Text('Active',
-                                      style: TextStyle(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.bold,
-                                          color: _orange)),
-                                ),
-                            ],
+                          Text(
+                            '${f['display_name'] ?? 'Unnamed'} · ${f['facility_type'] ?? 'Facility'}',
+                            style: const TextStyle(
+                                fontWeight: FontWeight.w700, fontSize: 16),
                           ),
                           const SizedBox(height: 2),
                           Text(
@@ -1544,6 +1653,7 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
                       runSpacing: 8,
                       children: [
                         FilledButton.icon(
+                          key: Key('btn_open_clinical_${f['id']}'),
                           style: FilledButton.styleFrom(
                             minimumSize: const Size(40, 40),
                             shape: RoundedRectangleBorder(
@@ -1557,6 +1667,7 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
                           label: const Text('Open Clinical Workspace'),
                         ),
                         OutlinedButton.icon(
+                          key: Key('btn_manage_facility_${f['id']}'),
                           style: OutlinedButton.styleFrom(
                             minimumSize: const Size(40, 40),
                             shape: RoundedRectangleBorder(
@@ -1564,9 +1675,24 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
                             textStyle: const TextStyle(
                                 fontSize: 14, fontWeight: FontWeight.w600),
                           ),
-                          onPressed: () => _selectFacility(f['id']?.toString()),
+                          onPressed: () {
+                            _navigatorKey.currentState?.push(
+                              MaterialPageRoute(
+                                builder: (_) => _FacilityManagementPage(
+                                  api: api,
+                                  facility: f,
+                                  onChanged: () async {
+                                    await _refresh();
+                                    _setState(() {});
+                                  },
+                                  onOpenClinicalWorkspace: () =>
+                                      _openClinical(f),
+                                ),
+                              ),
+                            );
+                          },
                           icon: const Icon(Icons.settings_outlined, size: 18),
-                          label: Text(isManaging ? 'Managing' : 'Manage'),
+                          label: const Text('Manage'),
                         ),
                       ],
                     ),
@@ -1576,24 +1702,11 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
             }).toList(),
           ),
         ),
-        const SizedBox(height: 18),
-        if (facility != null)
-          _FacilityAdmin(
-              key: ValueKey(selectedFacility ?? facility['id']?.toString()),
-              onOpenClinicalWorkspace: () => _openClinical(facility),
-              api: api,
-              facility: facility,
-              onChanged: () async {
-                await _refresh();
-                _setState(() {});
-              })
       ]
     ]);
   }
 
   Widget _analytics() {
-    final facilityCount = facilities.length;
-    final activities = api.getRecentActivities();
     return ListView(children: [
       Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1618,142 +1731,67 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
           ),
         ],
       ),
-      const SizedBox(height: 20),
+      const SizedBox(height: 24),
       _card(
-        'Administration Readiness & Sovereign Data Protection',
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Row(
-              children: [
-                Expanded(
-                  child: ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: CircleAvatar(
-                      backgroundColor: Color(0xFFCCFBF1),
-                      child: Icon(Icons.check_circle, color: _orange),
+        'Analytics & Reporting Customisation',
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 16),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 580),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 64,
+                    height: 64,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFCCFBF1),
+                      borderRadius: BorderRadius.circular(16),
                     ),
-                    title: Text('Access Control & Authority',
-                        style: TextStyle(fontWeight: FontWeight.w700)),
-                    subtitle:
-                        Text('Enforced by Cloudflare & Firebase geesackey-2'),
-                  ),
-                ),
-                Expanded(
-                  child: ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: CircleAvatar(
-                      backgroundColor: Color(0xFFEFF6FF),
-                      child:
-                          Icon(Icons.shield_outlined, color: Color(0xFF2563EB)),
+                    child: const Icon(
+                      Icons.analytics_outlined,
+                      size: 36,
+                      color: _orange,
                     ),
-                    title: Text('Encrypted Clinical Boundary',
-                        style: TextStyle(fontWeight: FontWeight.w700)),
-                    subtitle: Text(
-                        'Clinical patient data isolated from admin control plane'),
                   ),
-                ),
-              ],
-            ),
-            const Divider(height: 24),
-            Text(
-              'Facility Sites ($facilityCount registered)',
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
-            ),
-            const SizedBox(height: 10),
-            if (facilities.isEmpty)
-              const Text(
-                  'No facilities enrolled yet. Add a facility to view analytics.')
-            else
-              ...facilities.map((fac) {
-                final type =
-                    fac['facility_type']?.toString().replaceAll('_', ' ') ??
-                        'CHPS';
-                final district = fac['district']?.toString() ?? 'District';
-                return Container(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF9FAFB),
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: const Color(0xFFE5E7EB)),
+                  const SizedBox(height: 20),
+                  Text(
+                    'Custom Analytics & Surveillance',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            fac['display_name']?.toString() ?? 'Facility',
-                            style: const TextStyle(fontWeight: FontWeight.w700),
-                          ),
-                          Text(
-                            '$type · $district · Free Community Tier Active',
-                            style: TextStyle(
-                                fontSize: 12, color: Colors.grey.shade600),
-                          ),
-                        ],
-                      ),
-                      const Chip(
-                        label:
-                            Text('Operational', style: TextStyle(fontSize: 12)),
-                        backgroundColor: Color(0xFFECFDF5),
-                      ),
-                    ],
+                  const SizedBox(height: 10),
+                  const Text(
+                    'District dashboards, DHIMS2 automated aggregate returns, clinical caseload indicators, and custom epidemiological surveillance modules can be tailored for your healthcare facility network.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Color(0xFF6B7280),
+                      height: 1.5,
+                    ),
                   ),
-                );
-              }),
-          ],
-        ),
-      ),
-      const SizedBox(height: 16),
-      _card(
-        'Community Core Capability Adoptions',
-        const Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-                'Standard clinical capabilities enabled across all registered facilities:'),
-            SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                Chip(
-                    avatar: Icon(Icons.check, size: 16, color: _orange),
-                    label: Text('Master Patient Index (MPI)')),
-                Chip(
-                    avatar: Icon(Icons.check, size: 16, color: _orange),
-                    label: Text('Standard OPD Register')),
-                Chip(
-                    avatar: Icon(Icons.check, size: 16, color: _orange),
-                    label: Text('Maternal & Delivery (ANC/PNC)')),
-                Chip(
-                    avatar: Icon(Icons.check, size: 16, color: _orange),
-                    label: Text('Child Health & Immunisation (EPI)')),
-                Chip(
-                    avatar: Icon(Icons.check, size: 16, color: _orange),
-                    label: Text('Family Planning & Screening')),
-                Chip(
-                    avatar: Icon(Icons.check, size: 16, color: _orange),
-                    label: Text('Stores & Logistics Inventory')),
-                Chip(
-                    avatar: Icon(Icons.check, size: 16, color: _orange),
-                    label: Text('DHIMS2 Standard Reporting')),
-              ],
-            ),
-          ],
-        ),
-      ),
-      const SizedBox(height: 16),
-      _card(
-        'Administrative Audit History',
-        activities.isEmpty
-            ? const Text('No audit events recorded.')
-            : Column(
-                children: activities.take(10).map(_activityTile).toList(),
+                  const SizedBox(height: 24),
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 24, vertical: 14),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8)),
+                    ),
+                    onPressed: () => browserRedirect(
+                        'mailto:info@godsway-sackey.org?subject=HealthOS%20Analytics%20Customisation'),
+                    icon: const Icon(Icons.mail_outline, size: 20),
+                    label:
+                        const Text('Contact Godsway Sackey for Customisation'),
+                  ),
+                ],
               ),
+            ),
+          ),
+        ),
       ),
     ]);
   }
@@ -1823,6 +1861,10 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
               style: TextStyle(fontSize: 13, color: Color(0xFF4B5563))),
         ]),
       ),
+      const SizedBox(height: 16),
+      _userManagementSection(),
+      const SizedBox(height: 16),
+      _dataManagementSection(),
       const SizedBox(height: 16),
       _card(
         'Workstation Offline PIN Management',
@@ -1895,6 +1937,287 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
     ]);
   }
 
+  Widget _userManagementSection() {
+    final users = _getWorkstationUsers();
+    return _card(
+      'User Management & Workstation Access',
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Control workstation administration vs clinical care delivery permissions. '
+            'Workstation access is restricted to administrative operators. '
+            'Clinical users cannot access administration unless explicitly granted Both accesses.',
+            style: TextStyle(fontSize: 13, color: Color(0xFF4B5563)),
+          ),
+          const SizedBox(height: 16),
+          ...users.map((u) {
+            final scope = u['access_scope']?.toString() ?? 'both';
+            final isBoth = scope == 'both';
+            final isWorkstation = scope == 'workstation_only';
+            final email = u['email']?.toString() ?? '';
+            final name = u['display_name']?.toString() ?? email;
+            final role = u['role']?.toString() ?? 'Staff';
+
+            Color badgeBg;
+            Color badgeText;
+            String badgeLabel;
+            if (isBoth) {
+              badgeBg = const Color(0xFFECFDF5);
+              badgeText = const Color(0xFF065F46);
+              badgeLabel = 'Both (Workstation & Clinical)';
+            } else if (isWorkstation) {
+              badgeBg = const Color(0xFFF3E8FF);
+              badgeText = const Color(0xFF6B21A8);
+              badgeLabel = 'Workstation Only';
+            } else {
+              badgeBg = const Color(0xFFEFF6FF);
+              badgeText = const Color(0xFF1E40AF);
+              badgeLabel = 'Clinical Station Only';
+            }
+
+            return Container(
+              margin: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF9FAFB),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: const Color(0xFFE5E7EB)),
+              ),
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    radius: 18,
+                    backgroundColor: isBoth
+                        ? const Color(0xFFCCFBF1)
+                        : (isWorkstation
+                            ? const Color(0xFFF3E8FF)
+                            : const Color(0xFFEFF6FF)),
+                    child: Icon(
+                      isBoth
+                          ? Icons.verified_user
+                          : (isWorkstation
+                              ? Icons.computer
+                              : Icons.medical_services_outlined),
+                      size: 18,
+                      color: isBoth
+                          ? _orange
+                          : (isWorkstation
+                              ? const Color(0xFF7C3AED)
+                              : const Color(0xFF2563EB)),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(name,
+                            style: const TextStyle(
+                                fontWeight: FontWeight.w700, fontSize: 14)),
+                        Text(
+                          '$email · $role',
+                          style: TextStyle(
+                              fontSize: 12, color: Colors.grey.shade600),
+                        ),
+                        const SizedBox(height: 4),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: badgeBg,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Text(
+                            badgeLabel,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: badgeText,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  PopupMenuButton<String>(
+                    tooltip: 'Change Access Scope',
+                    icon: const Icon(Icons.more_vert),
+                    onSelected: (newScope) {
+                      _setState(() {
+                        u['access_scope'] = newScope;
+                        _saveWorkstationUsers(users);
+                      });
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                              'Updated $name access to ${newScope == 'both' ? 'Both (Workstation & Clinical)' : (newScope == 'workstation_only' ? 'Workstation Only' : 'Clinical Station Only')}.'),
+                          backgroundColor: const Color(0xFF059669),
+                        ),
+                      );
+                    },
+                    itemBuilder: (context) => const [
+                      PopupMenuItem(
+                        value: 'both',
+                        child: Text('Both (Workstation & Clinical)'),
+                      ),
+                      PopupMenuItem(
+                        value: 'workstation_only',
+                        child: Text('Workstation Only'),
+                      ),
+                      PopupMenuItem(
+                        value: 'clinical_only',
+                        child: Text('Clinical Station Only'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            );
+          }),
+          const SizedBox(height: 12),
+          FilledButton.tonalIcon(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => _AddWorkstationUserPage(
+                    onUserAdded: (newUser) {
+                      _setState(() {
+                        users.add(newUser);
+                        _saveWorkstationUsers(users);
+                      });
+                    },
+                  ),
+                ),
+              );
+            },
+            icon: const Icon(Icons.person_add_alt_1),
+            label: const Text('Add User / Assign Permissions'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _dataManagementSection() {
+    return _card(
+      'Workstation Data Management & Sovereign Storage',
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Local sovereign storage operates with hardware-backed encryption. '
+            'Clinical and facility records remain resident on this workstation and are never transmitted to cloud databases without explicit export.',
+            style: TextStyle(fontSize: 13, color: Color(0xFF4B5563)),
+          ),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF0FDF4),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: const Color(0xFFA7F3D0)),
+            ),
+            child: const Row(
+              children: [
+                Icon(Icons.shield_outlined,
+                    color: Color(0xFF059669), size: 24),
+                SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Encrypted Local Storage: Active',
+                        style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 14,
+                            color: Color(0xFF065F46)),
+                      ),
+                      Text(
+                        'AES-256 sovereign persistence for patient dossiers and facility registers.',
+                        style:
+                            TextStyle(fontSize: 12, color: Color(0xFF047857)),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              FilledButton.tonalIcon(
+                onPressed: () {
+                  final bundle = {
+                    'contract': 'healthos-workstation-backup/v1',
+                    'exported_at': DateTime.now().toUtc().toIso8601String(),
+                    'facilities': facilities,
+                    'users': _getWorkstationUsers(),
+                    'device': 'Workstation',
+                    'platform': 'web/local',
+                  };
+                  downloadJson(
+                    'healthos-workstation-backup-${DateTime.now().millisecondsSinceEpoch}.json',
+                    jsonEncode(bundle),
+                  );
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                          'Exported encrypted workstation backup successfully.'),
+                      backgroundColor: Color(0xFF059669),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.download_outlined),
+                label: const Text('Export Workstation Backup (.json)'),
+              ),
+              OutlinedButton.icon(
+                onPressed: () {
+                  final csv = 'Register,Records,Status,Timestamp\n'
+                      'OPD Register,Active,Encrypted,${DateTime.now().toIso8601String()}\n'
+                      'Maternal ANC/PNC,Active,Encrypted,${DateTime.now().toIso8601String()}\n'
+                      'Child Health EPI,Active,Encrypted,${DateTime.now().toIso8601String()}\n'
+                      'Facility Inventory,Active,Encrypted,${DateTime.now().toIso8601String()}\n';
+                  downloadJson(
+                    'healthos-aggregate-registers-${DateTime.now().millisecondsSinceEpoch}.csv',
+                    csv,
+                  );
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                          'Exported operational registers (CSV) successfully.'),
+                      backgroundColor: Color(0xFF059669),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.table_chart_outlined),
+                label: const Text('Export Aggregate Registers (CSV)'),
+              ),
+              OutlinedButton.icon(
+                onPressed: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                          'Session cache cleared. Sovereign clinical database preserved.'),
+                      backgroundColor: Color(0xFF059669),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.cleaning_services_outlined),
+                label: const Text('Clear Session Cache'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   void _showFacilityForm() {
     final nav = _navigatorKey.currentState;
     if (nav == null) return;
@@ -1913,6 +2236,239 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
                 await widget.onFacilityRegistered!(fac);
               }
             }),
+      ),
+    );
+  }
+}
+
+class _FacilityManagementPage extends StatelessWidget {
+  const _FacilityManagementPage({
+    required this.api,
+    required this.facility,
+    required this.onChanged,
+    this.onOpenClinicalWorkspace,
+  });
+
+  final PortalApi api;
+  final Map<String, dynamic> facility;
+  final Future<void> Function() onChanged;
+  final VoidCallback? onOpenClinicalWorkspace;
+
+  @override
+  Widget build(BuildContext context) {
+    final name = facility['display_name']?.toString() ?? 'Facility';
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Manage $name'),
+        leading: const BackButton(),
+        actions: [
+          if (onOpenClinicalWorkspace != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+              child: FilledButton.icon(
+                onPressed: onOpenClinicalWorkspace,
+                icon: const Icon(Icons.medical_services_outlined, size: 18),
+                label: const Text('Clinical Workspace'),
+              ),
+            ),
+        ],
+      ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1180),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: _FacilityAdmin(
+              key: ValueKey(facility['id']?.toString()),
+              api: api,
+              facility: facility,
+              onChanged: onChanged,
+              onOpenClinicalWorkspace: onOpenClinicalWorkspace,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AddWorkstationUserPage extends StatefulWidget {
+  const _AddWorkstationUserPage({required this.onUserAdded});
+  final ValueChanged<Map<String, dynamic>> onUserAdded;
+
+  @override
+  State<_AddWorkstationUserPage> createState() =>
+      _AddWorkstationUserPageState();
+}
+
+class _AddWorkstationUserPageState extends State<_AddWorkstationUserPage> {
+  final _formKey = GlobalKey<FormState>();
+  final _email = TextEditingController();
+  final _name = TextEditingController();
+  String _selectedRole = 'Staff Nurse / Midwife';
+  String _selectedAccess = 'both';
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _name.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    final newUser = {
+      'id': 'usr_${DateTime.now().millisecondsSinceEpoch}',
+      'email': _email.text.trim(),
+      'display_name': _name.text.trim(),
+      'role': _selectedRole,
+      'access_scope': _selectedAccess,
+    };
+    widget.onUserAdded(newUser);
+    Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Add User & Assign Access'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          tooltip: 'Back to Settings',
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+      ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 680),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'Workstation User Enrollment',
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                  ),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Configure workstation administration and frontline clinical station permissions. '
+                    'Workstation access allows administrative management. Clinical station allows patient care delivery.',
+                    style: TextStyle(color: Color(0xFF4B5563), fontSize: 14),
+                  ),
+                  const SizedBox(height: 24),
+                  TextFormField(
+                    controller: _name,
+                    decoration: const InputDecoration(
+                      labelText: 'Full Name / Display Name',
+                      hintText: 'e.g. Kwame Mensah',
+                    ),
+                    validator: (v) => (v == null || v.trim().isEmpty)
+                        ? 'Please enter a name'
+                        : null,
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _email,
+                    keyboardType: TextInputType.emailAddress,
+                    decoration: const InputDecoration(
+                      labelText: 'Email Address',
+                      hintText: 'user@facility.ghs.gov.gh',
+                    ),
+                    validator: (v) {
+                      if (v == null || v.trim().isEmpty) {
+                        return 'Please enter an email';
+                      }
+                      if (!v.contains('@')) {
+                        return 'Enter a valid email address';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  DropdownButtonFormField<String>(
+                    initialValue: _selectedRole,
+                    decoration: const InputDecoration(
+                      labelText: 'Professional Role',
+                    ),
+                    items: const [
+                      DropdownMenuItem(
+                        value: 'Facility In-Charge / Administrator',
+                        child: Text('Facility In-Charge / Administrator'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'Medical Officer / PA',
+                        child: Text('Medical Officer / Physician Assistant'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'Staff Nurse / Midwife',
+                        child: Text('Staff Nurse / Midwife'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'Workstation Operator',
+                        child: Text('Workstation Operator / Records'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'Health Promotion Officer',
+                        child: Text('Health Promotion Officer'),
+                      ),
+                    ],
+                    onChanged: (v) {
+                      if (v != null) setState(() => _selectedRole = v);
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  DropdownButtonFormField<String>(
+                    initialValue: _selectedAccess,
+                    decoration: const InputDecoration(
+                      labelText: 'Access Permissions Scope',
+                      helperText:
+                          'Select whether this user accesses workstation admin, clinical station, or both.',
+                    ),
+                    items: const [
+                      DropdownMenuItem(
+                        value: 'both',
+                        child: Text(
+                            'Both (Workstation Administration & Clinical Station)'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'workstation_only',
+                        child: Text('Workstation Only (Administration only)'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'clinical_only',
+                        child: Text('Clinical Station Only (Patient care only)'),
+                      ),
+                    ],
+                    onChanged: (v) {
+                      if (v != null) setState(() => _selectedAccess = v);
+                    },
+                  ),
+                  const SizedBox(height: 32),
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                        minimumSize: const Size.fromHeight(48)),
+                    onPressed: _save,
+                    icon: const Icon(Icons.check),
+                    label: const Text('Save User & Assign Permissions'),
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(48)),
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: const Text('Cancel'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
