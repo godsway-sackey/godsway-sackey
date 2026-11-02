@@ -29,9 +29,9 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-REGISTRY = ROOT / 'cloudflare/apps.json'
-HEADERS_TEMPLATE = ROOT / 'cloudflare/pwa/_headers'
-SW_TEMPLATE = ROOT / 'cloudflare/pwa/gs-sw.js'
+REGISTRY = ROOT / 'backend/cloudflare/apps.json'
+HEADERS_TEMPLATE = ROOT / 'backend/cloudflare/pwa/_headers'
+SW_TEMPLATE = ROOT / 'backend/cloudflare/pwa/gs-sw.js'
 CF_API = 'https://api.cloudflare.com/client/v4'
 REQUIRED_OUTPUT = ('index.html', 'flutter_bootstrap.js', 'main.dart.js', 'manifest.json')
 

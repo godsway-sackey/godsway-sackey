@@ -39,12 +39,15 @@ trap cleanup SIGINT SIGTERM EXIT
 
 if command -v cloudflared &> /dev/null; then
   echo ">>> [OK] cloudflared CLI found: $(cloudflared --version)"
-  if [ -f "${REPO_ROOT}/cloudflare/config.yml" ]; then
-    echo ">>> Running cloudflared tunnel using cloudflare/config.yml..."
-    cloudflared tunnel --config "${REPO_ROOT}/cloudflare/config.yml" run
+  if [ -f "${REPO_ROOT}/backend/cloudflare/config.yml" ]; then
+    echo ">>> Running cloudflared tunnel using backend/cloudflare/config.yml..."
+    cloudflared tunnel --config "${REPO_ROOT}/backend/cloudflare/config.yml" run
+  elif [ -f "${REPO_ROOT}/backend/config.yml" ]; then
+    echo ">>> Running cloudflared tunnel using backend/config.yml..."
+    cloudflared tunnel --config "${REPO_ROOT}/backend/config.yml" run
   else
-    echo ">>> [INFO] No cloudflare/config.yml found. Using local server only."
-    echo ">>> To tunnel, copy cloudflare/config.yml.example to cloudflare/config.yml."
+    echo ">>> [INFO] No backend/cloudflare/config.yml found. Using local server only."
+    echo ">>> To tunnel, copy backend/cloudflare/config.yml.example to backend/cloudflare/config.yml."
     wait "${SERVER_PID}"
   fi
 else

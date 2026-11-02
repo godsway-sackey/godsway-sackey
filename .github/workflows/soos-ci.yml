@@ -31,25 +31,25 @@ jobs:
           test -f apps/qualicode/pubspec.yaml
           test -f apps/extract/pubspec.yaml
 
-  identity-api:
-    name: Identity API (TypeScript)
+  backend-api:
+    name: Backend API (TypeScript)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
       run:
-        working-directory: services/identity-api
+        working-directory: backend
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: services/identity-api/package-lock.json
-      - name: Install locked dependencies
-        run: npm ci
+          cache-dependency-path: backend/package.json
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
       - name: Type-check
         run: npm run check
-      - name: Run identity boundary tests
+      - name: Run backend tests
         run: npm test
 
   flutter:

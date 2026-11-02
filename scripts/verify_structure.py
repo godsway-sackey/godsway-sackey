@@ -39,8 +39,8 @@ need = [
     f'{packages_dir}/gs_brand/lib/src/generated_tokens.dart',
     f'{packages_dir}/gs_ui/lib/src/gs_bottom_nav.dart',
     f'{packages_dir}/gs_ui/lib/src/soos_bottom_nav.dart',
-    'cloudflare/wrangler.toml',
-    'cloudflare/config.yml.example',
+    'backend/wrangler.toml',
+    'backend/contracts/HEALTHOS_ADMIN_CONTROL_PLANE_V1.md',
 ]
 
 errors = []

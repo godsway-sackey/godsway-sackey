@@ -91,4 +91,4 @@ firebase-debug.log
 /website/robots.txt
 
 # Local-only legacy SoOS identity prototype
-/services/identity-api/
+/backend/legacy_identity_api/
