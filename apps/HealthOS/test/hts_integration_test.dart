@@ -3,11 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:health_centre_app/src/presentation/screens/services_screen.dart';
 import 'package:health_centre_app/src/config/starter_config.dart';
 import 'package:health_centre_app/gs_healthos_hts.dart';
+import 'package:health_centre_app/src/core/security/clinical_licence_access.dart';
 
 void main() {
   group('Health Centre App HTS Module Integration Tests', () {
     testWidgets('ServicesScreen displays HTS module card and navigates to HtsWorkspaceScreen',
         (WidgetTester tester) async {
+      await ClinicalLicenceAccess.instance.setGroupActive('healthos_hiv', true);
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(

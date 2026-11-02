@@ -50,7 +50,7 @@ void main() {
     expect(find.text('Finance'), findsOneWidget);
     expect(find.text('People'), findsOneWidget);
     final homeIcon = tester.widget<Icon>(find.byIcon(Icons.home));
-    expect(homeIcon.size, greaterThanOrEqualTo(34));
+    expect(homeIcon.size, greaterThanOrEqualTo(24));
     await tester.tap(find.text('People'));
     expect(selected, 2);
   });

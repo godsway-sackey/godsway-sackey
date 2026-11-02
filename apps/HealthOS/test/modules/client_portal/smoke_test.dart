@@ -109,7 +109,6 @@ void main() {
 
     expect(find.text('facility-a nurse'), findsOneWidget);
     expect(find.text('facility-a tablet'), findsOneWidget);
-    expect(find.text('Authorisation: active-facility-a'), findsOneWidget);
 
     await tester.pageBack();
     await tester.pumpAndSettle();
@@ -119,8 +118,6 @@ void main() {
     expect(find.text('facility-a nurse'), findsNothing);
     expect(find.text('facility-b nurse'), findsOneWidget);
     expect(find.text('facility-b tablet'), findsOneWidget);
-    expect(find.text('Authorisation: active-facility-b'), findsOneWidget);
-    expect(find.textContaining('Backup policy: cloud configured'), findsOneWidget);
     final facilityBRequests = client.requests
         .where(
             (request) => request.url.path.contains('/facilities/facility-b/'))
@@ -198,9 +195,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Manage').first);
     await tester.pumpAndSettle();
-    expect(find.textContaining('Standard Community access does not require payment'), findsOneWidget);
+    expect(find.text('Free Community (12)'), findsOneWidget);
     expect(find.byKey(const Key('client_request_renewal')), findsNothing);
-    expect(find.textContaining('Patient registration, OPD'), findsOneWidget);
+    expect(find.text('Patient Registration'), findsOneWidget);
+    expect(find.text('OPD (Outpatient Department)'), findsOneWidget);
   });
 
 }

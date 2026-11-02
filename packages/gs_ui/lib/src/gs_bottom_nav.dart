@@ -33,7 +33,7 @@ class GsBottomNav extends StatelessWidget {
   Widget build(BuildContext context) {
     final textScale = MediaQuery.textScalerOf(context)
         .scale(GsSizes.navLabel) / GsSizes.navLabel;
-    final barHeight = (78.0 + (textScale - 1).clamp(0.0, 2.0) * 16).clamp(72.0, 96.0);
+    final barHeight = (64.0 + (textScale - 1).clamp(0.0, 2.0) * 8).clamp(60.0, 76.0);
     return Material(
       color: GsColors.surface,
       elevation: 4,

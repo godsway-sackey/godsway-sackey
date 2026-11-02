@@ -4,6 +4,7 @@ import '../../../core/data/health_centre_local_store.dart';
 import '../../../core/domain/facility.dart';
 import '../../../core/domain/worker.dart';
 import '../../../shared/widgets/clinical_module_home.dart';
+import '../../../shared/widgets/responsive_scaffold.dart';
 import '../../../shared/widgets/section_card.dart';
 import '../../../shared/widgets/shared_client_summary.dart';
 import '../../../shared/widgets/tap_chip_group.dart';
@@ -22,8 +23,9 @@ enum _DiagnosticsViewMode {
 
 class DiagnosticsWorkspaceScreen extends StatefulWidget {
   final VoidCallback? onBack;
+  final ValueChanged<HealthCentreWorkspace>? onNavigate;
 
-  const DiagnosticsWorkspaceScreen({super.key, this.onBack});
+  const DiagnosticsWorkspaceScreen({super.key, this.onBack, this.onNavigate});
 
   @override
   State<DiagnosticsWorkspaceScreen> createState() =>
@@ -332,39 +334,35 @@ class _DiagnosticsWorkspaceScreenState
     final brand = Theme.of(context).extension<GSBrandExtension>() ??
         GSBrandExtension.godsway;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          switch (_viewMode) {
-            _DiagnosticsViewMode.moduleHome => 'Diagnostics & Laboratory',
-            _DiagnosticsViewMode.clientSummary =>
-              'Laboratory Summary — ${_selectedPatient?.fullName ?? ""}',
-            _DiagnosticsViewMode.addOrderForm =>
-              'Add Laboratory Order — ${_selectedPatient?.fullName ?? ""}',
-          },
+    return ResponsiveScaffold(
+      title: switch (_viewMode) {
+        _DiagnosticsViewMode.moduleHome => 'Diagnostics & Laboratory',
+        _DiagnosticsViewMode.clientSummary =>
+          'Laboratory Summary — ${_selectedPatient?.fullName ?? ""}',
+        _DiagnosticsViewMode.addOrderForm =>
+          'Add Laboratory Order — ${_selectedPatient?.fullName ?? ""}',
+      },
+      activeWorkspace: HealthCentreWorkspace.diagnostics,
+      onWorkspaceSelected: widget.onNavigate,
+      showBack: true,
+      onBack: () {
+        if (_viewMode == _DiagnosticsViewMode.addOrderForm) {
+          setState(() => _viewMode = _DiagnosticsViewMode.clientSummary);
+        } else if (_viewMode == _DiagnosticsViewMode.clientSummary) {
+          setState(() => _viewMode = _DiagnosticsViewMode.moduleHome);
+        } else if (widget.onBack != null) {
+          widget.onBack!();
+        } else {
+          Navigator.of(context).maybePop();
+        }
+      },
+      actions: [
+        IconButton(
+          tooltip: 'Refresh Laboratory Workspace',
+          onPressed: _loadData,
+          icon: const Icon(Icons.refresh),
         ),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () {
-            if (_viewMode == _DiagnosticsViewMode.addOrderForm) {
-              setState(() => _viewMode = _DiagnosticsViewMode.clientSummary);
-            } else if (_viewMode == _DiagnosticsViewMode.clientSummary) {
-              setState(() => _viewMode = _DiagnosticsViewMode.moduleHome);
-            } else if (widget.onBack != null) {
-              widget.onBack!();
-            } else {
-              Navigator.of(context).maybePop();
-            }
-          },
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'Refresh Laboratory Workspace',
-            onPressed: _loadData,
-            icon: const Icon(Icons.refresh),
-          ),
-        ],
-      ),
+      ],
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : switch (_viewMode) {

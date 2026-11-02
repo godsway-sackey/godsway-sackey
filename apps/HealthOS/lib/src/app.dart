@@ -625,7 +625,7 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
 
   Widget _buildActiveWorkspace() {
     final workspace = _buildWorkspaceContent();
-    if (_activeWorker?.isAdmin == true) {
+    if (_activeWorker?.hasBothAccess == true && _activeWorker?.isAdmin == true) {
       return AdministrationActionScope(
         onOpenAdministration: () => setState(() => _inAdministration = true),
         child: workspace,
@@ -721,6 +721,7 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
       case HealthCentreWorkspace.diagnostics:
         return DiagnosticsWorkspaceScreen(
           onBack: () => _navigateTo(HealthCentreWorkspace.services),
+          onNavigate: _navigateTo,
         );
 
       case HealthCentreWorkspace.maternal:
@@ -758,7 +759,10 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
         );
 
       case HealthCentreWorkspace.hts:
-        final fac = OnboardingService.instance.facility;
+        final currentFac = HealthCentreLocalStore.instance.currentFacility;
+        final onbFac = OnboardingService.instance.facility;
+        final facId = currentFac?.id ?? onbFac?.id ?? 'fac-hc-01';
+        final facName = currentFac?.name ?? onbFac?.name ?? 'Health Facility';
         HtsPatientIdentity? htsPatient;
         if (_selectedPatient != null) {
           final p = _selectedPatient!;
@@ -781,14 +785,15 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
           );
         }
         return HtsWorkspaceScreen(
-          facilityId: fac?.id ?? 'fac-hc-01',
-          facilityName: fac?.name ?? 'Nkwanta Health Centre',
+          facilityId: facId,
+          facilityName: facName,
           isHealthCentre: true,
           canInitiateArt: true,
           currentWorkerName:
               _activeWorker?.displayName ?? 'Emmanuel Boateng, PA',
           initialPatient: htsPatient,
           onBack: () => _navigateTo(HealthCentreWorkspace.services),
+          onNavigate: _navigateTo,
         );
 
       case HealthCentreWorkspace.stores:

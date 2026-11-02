@@ -372,21 +372,12 @@ class _HtcRegisterViewState extends State<HtcRegisterView> {
             ),
           )
         else if (_filteredEpisodes.isEmpty)
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(28),
-              child: Column(
-                children: [
-                  Icon(Icons.inventory_outlined, size: 48, color: theme.colorScheme.outline),
-                  const SizedBox(height: 12),
-                  const Text('No HTC register records matching search'),
-                  const SizedBox(height: 12),
-                  FilledButton.icon(
-                    onPressed: widget.onNewEncounter,
-                    icon: const Icon(Icons.add),
-                    label: const Text('Record New Encounter'),
-                  ),
-                ],
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 24),
+            child: Center(
+              child: Text(
+                'No HTC register records matching search.',
+                style: TextStyle(color: Color(0xFF6B7280), fontSize: 13),
               ),
             ),
           )

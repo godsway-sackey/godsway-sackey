@@ -25,10 +25,10 @@
     "softTeal": "#DDF6F1"
   },
   "layout": {
-    "navIcon": 34,
-    "navLabel": 15,
-    "navHeight": 92,
-    "minTap": 56,
+    "navIcon": 26,
+    "navLabel": 12,
+    "navHeight": 64,
+    "minTap": 48,
     "bodyText": 17,
     "formLabel": 17,
     "screenTitle": 24,

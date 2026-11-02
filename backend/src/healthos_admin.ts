@@ -83,7 +83,14 @@ async function count(env: GsApiEnv, sql: string, ...vals: unknown[]): Promise<nu
   return Number(row?.n ?? 0);
 }
 async function knownModule(env: GsApiEnv, code: string): Promise<Row> {
-  const mod = await first(env, "SELECT * FROM ho_module_catalog WHERE code=?", code);
+  const clean = code.startsWith("healthos_") ? code.substring("healthos_".length) : code;
+  let mod = await first(env, "SELECT * FROM ho_module_catalog WHERE code=?", code);
+  if (!mod && clean !== code) {
+    mod = await first(env, "SELECT * FROM ho_module_catalog WHERE code=?", clean);
+  }
+  if (!mod) {
+    mod = await first(env, "SELECT * FROM ho_module_catalog WHERE code=?", "healthos_" + code);
+  }
   if (!mod) throw new HoError(404, "module_not_found", "Unknown module.");
   return mod;
 }
@@ -440,10 +447,14 @@ export async function handleHealthOsAdminRequest(
       await audit(env,me.uid,facId,"capability.requested",code);
       return respond(202,{facility_id:facId,module:code,state:"pending"});
     }
-    if (suffix==="modules" && method==="GET") return respond(200,{modules:await listModules(env,facId,me.uid,true)});
+    if (suffix==="modules" && method==="GET") {
+      const mods = await listModules(env,facId,me.uid,true);
+      return respond(200,{modules:mods, items:mods});
+    }
     if (suffix==="effective-modules" && method==="GET") {
       active(scope);
-      return respond(200,{modules:await listModules(env,facId,me.uid,false)});
+      const mods = await listModules(env,facId,me.uid,false);
+      return respond(200,{modules:mods, items:mods});
     }
     const moduleAction=/^modules\/([a-z_]+)$/.exec(suffix);
     if (moduleAction && method==="PUT") {

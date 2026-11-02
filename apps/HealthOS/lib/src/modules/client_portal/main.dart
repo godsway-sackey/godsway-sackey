@@ -12,6 +12,7 @@ import '../../core/domain/worker.dart';
 import '../../features/settings/presentation/facility_lab_settings_screen.dart';
 import '../../features/settings/presentation/facility_fp_pricing_settings_screen.dart';
 import '../../features/child_health/presentation/epi_annual_target_form_screen.dart';
+import '../../core/security/clinical_licence_access.dart';
 export 'browser.dart'
     show
         resetBrowserStubStorage,
@@ -499,37 +500,32 @@ class PortalApi {
       }
 
       if (subPath == 'modules') {
-        return {
-          'modules': [
-            {
-              'code': 'opd',
-              'name': 'Outpatient Department (OPD)',
-              'active': true
-            },
-            {
-              'code': 'maternal',
-              'name': 'Maternal & Child Health (RCH)',
-              'active': true
-            },
-            {
-              'code': 'cwc_epi',
-              'name': 'Child Welfare & Immunisation (CWC/EPI)',
-              'active': true
-            },
-            {'code': 'fp', 'name': 'Family Planning', 'active': true},
-            {
-              'code': 'screening',
-              'name': 'Health Screening & NCDs',
-              'active': true
-            },
-            {'code': 'stores', 'name': 'Stores & Dispensing', 'active': true},
-            {
-              'code': 'reports',
-              'name': 'Monthly Summary & DHIMS-2 Reporting',
-              'active': true
-            },
-          ]
-        };
+        final list = kHealthOsCanonicalModules.map((m) {
+          final isAct = m.isFree || ClinicalLicenceAccess.instance.isGroupActive(m.id);
+          return {
+            'id': m.apiCode,
+            'code': m.apiCode,
+            'title': m.title,
+            'name': m.title,
+            'description': m.description,
+            'group': m.isFree ? 'Community' : 'Optional',
+            'tier': m.isFree ? 'community' : 'premium',
+            'status': isAct ? 'active' : 'inactive',
+            'active': isAct,
+          };
+        }).toList();
+        return {'modules': list, 'items': list, 'activation_enabled': true};
+      }
+
+      if (subPath.startsWith('modules/')) {
+        final code = subPath.substring('modules/'.length);
+        final enabled = body?['enabled'] == true;
+        final match = kHealthOsCanonicalModules.firstWhere(
+          (m) => m.apiCode == code || m.id == code,
+          orElse: () => kHealthOsCanonicalModules.first,
+        );
+        await ClinicalLicenceAccess.instance.setGroupActive(match.id, enabled);
+        return {'code': code, 'enabled': enabled};
       }
 
       if (subPath == 'service-requests') {
@@ -2536,6 +2532,158 @@ class _AddWorkstationUserPageState extends State<_AddWorkstationUserPage> {
   }
 }
 
+class HealthOsModuleItem {
+  final String id;
+  final String apiCode;
+  final String title;
+  final String description;
+  final bool isFree;
+  final IconData icon;
+
+  const HealthOsModuleItem({
+    required this.id,
+    required this.apiCode,
+    required this.title,
+    required this.description,
+    required this.isFree,
+    required this.icon,
+  });
+}
+
+const List<HealthOsModuleItem> kHealthOsCanonicalModules = [
+  // Free Community Modules (12)
+  HealthOsModuleItem(
+    id: 'healthos_core_free',
+    apiCode: 'patient_registry',
+    title: 'Patient Registration',
+    description: 'Master Patient Index (MPI), 13-character identifier, client demographic profiles & photo identification.',
+    isFree: true,
+    icon: Icons.person_add_alt_1_outlined,
+  ),
+  HealthOsModuleItem(
+    id: 'healthos_core_free',
+    apiCode: 'referrals',
+    title: 'Referrals',
+    description: 'Inbound and outbound clinical referral tracking, transfer summaries & health network feedback.',
+    isFree: true,
+    icon: Icons.swap_horiz,
+  ),
+  HealthOsModuleItem(
+    id: 'healthos_core_free',
+    apiCode: 'appointments',
+    title: 'Appointments',
+    description: 'Facility visit scheduling, specialist booking, outpatient queue triage & waitlist prioritization.',
+    isFree: true,
+    icon: Icons.calendar_today_outlined,
+  ),
+  HealthOsModuleItem(
+    id: 'healthos_opd',
+    apiCode: 'opd',
+    title: 'OPD (Outpatient Department)',
+    description: 'Frontline outpatient triage, vital signs, clinician consultation, ICD-10/11 diagnoses & drug prescriptions.',
+    isFree: true,
+    icon: Icons.local_hospital_outlined,
+  ),
+  HealthOsModuleItem(
+    id: 'healthos_maternal',
+    apiCode: 'maternal',
+    title: 'Maternal Health',
+    description: 'Antenatal Care (ANC Blocks A–C), labour/delivery records, midwife summary & Postnatal Care (PNC).',
+    isFree: true,
+    icon: Icons.pregnant_woman,
+  ),
+  HealthOsModuleItem(
+    id: 'healthos_child',
+    apiCode: 'child_health',
+    title: 'Child Health',
+    description: 'Child Welfare Clinic (CWC), EPI immunisation schedules, growth charts (WHO Z-scores) & defaulter tracking.',
+    isFree: true,
+    icon: Icons.child_care,
+  ),
+  HealthOsModuleItem(
+    id: 'healthos_community',
+    apiCode: 'community',
+    title: 'Community Health',
+    description: 'CHPS compound workflows, household profiles, community health nurse outreach & home visit encounters.',
+    isFree: true,
+    icon: Icons.home_work_outlined,
+  ),
+  HealthOsModuleItem(
+    id: 'healthos_stores',
+    apiCode: 'stores',
+    title: 'Medicines & Stores',
+    description: 'Dispensary and medical logistics, essential medicines stock, batch tracking & inventory re-order alerts.',
+    isFree: true,
+    icon: Icons.medication_outlined,
+  ),
+  HealthOsModuleItem(
+    id: 'healthos_maternal',
+    apiCode: 'family_planning',
+    title: 'Family Planning',
+    description: 'Contraceptive counseling, short-acting and long-acting reversible methods (LARC) & follow-up care.',
+    isFree: true,
+    icon: Icons.family_restroom,
+  ),
+  HealthOsModuleItem(
+    id: 'healthos_finance',
+    apiCode: 'finance',
+    title: 'Finance',
+    description: 'Cashbook, retained user fees, patient invoicing, fee schedule management & payment receipt reconciliation.',
+    isFree: true,
+    icon: Icons.account_balance_wallet_outlined,
+  ),
+  HealthOsModuleItem(
+    id: 'healthos_registers_free',
+    apiCode: 'registers',
+    title: 'Standard Registers',
+    description: 'Official Ghana Health Service registers (MPI, OPD, ANC, Delivery, PNC, CWC, FP) — all free except HIV, Health Promotion & TB.',
+    isFree: true,
+    icon: Icons.menu_book_outlined,
+  ),
+  HealthOsModuleItem(
+    id: 'healthos_reports_free',
+    apiCode: 'reports',
+    title: 'Standard Reports',
+    description: 'Statutory aggregate reporting & DHIMS2 exports (Morbidity, Form A, Form B, CWC, Nutrition) — all free except HIV, Health Promotion & TB.',
+    isFree: true,
+    icon: Icons.assessment_outlined,
+  ),
+
+  // Paid / Specialized Extension Modules (4)
+  HealthOsModuleItem(
+    id: 'healthos_hiv',
+    apiCode: 'hiv',
+    title: 'HIV Services (HTS & ART)',
+    description: 'HIV Testing Services, serial algorithm verification, PrEP/PEP prevention, ART linkage & statutory HIV registers/reports.',
+    isFree: false,
+    icon: Icons.biotech,
+  ),
+  HealthOsModuleItem(
+    id: 'healthos_health_promotion',
+    apiCode: 'health_promotion',
+    title: 'Health Promotion',
+    description: 'Community health education campaigns, topic-specific outreach registers & monthly promotional returns.',
+    isFree: false,
+    icon: Icons.campaign_outlined,
+  ),
+  HealthOsModuleItem(
+    id: 'healthos_tb',
+    apiCode: 'tb',
+    title: 'Tuberculosis (TB Control & DOTS)',
+    description: 'Presumptive TB screening, sputum microscopy, GeneXpert tracking, DOTS therapy register & quarterly returns.',
+    isFree: false,
+    icon: Icons.coronavirus_outlined,
+  ),
+  HealthOsModuleItem(
+    id: 'healthos_nhis',
+    apiCode: 'nhis',
+    title: 'NHIS Claims & G-DRG Bundler',
+    description: 'National Health Insurance verification, G-DRG tariff mapping, clinical vetting, claims batching & XML/CSV exports.',
+    isFree: false,
+    icon: Icons.assignment_turned_in_outlined,
+  ),
+];
+
 class _FacilityAdmin extends StatefulWidget {
   const _FacilityAdmin(
       {super.key,
@@ -3113,30 +3261,6 @@ class _FacilityAdminState extends State<_FacilityAdmin> {
             ),
           ])),
       const SizedBox(height: 16),
-      _card(
-          'Community access and backup',
-          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Authorisation: ${licence?['status'] ?? 'awaiting approval'}'),
-            Text(
-                'Edition: ${(licence?['entitlements'] as Map?)?['plan'] ?? 'pending'}'),
-            const Text(
-                'Standard Community access does not require payment or licence renewal.'),
-            const Text(
-                'Patient registration, OPD, standard reports and full clinical recovery remain free.'),
-            const SizedBox(height: 10),
-            ..._premiumTrialStatus(),
-            const SizedBox(height: 8),
-            Text(
-                'Backup policy: ${(backup?['enabled'] == true) ? 'cloud configured' : 'local-only'} · retention ${backup?['retention_days'] ?? 30} days'),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-                onPressed: _saveBackup,
-                icon: const Icon(Icons.cloud_outlined),
-                label: const Text('Configure backup policy')),
-            const Text(
-                'Full encrypted clinical backup and restore are performed in the native EMR, not this portal.')
-          ])),
-      const SizedBox(height: 16),
       _card('Available modules', _moduleSection()),
       const SizedBox(height: 16),
       _card(
@@ -3292,88 +3416,261 @@ class _FacilityAdminState extends State<_FacilityAdmin> {
     await _load();
   }
 
+  Future<void> _activateModule(HealthOsModuleItem mod) async {
+    await ClinicalLicenceAccess.instance.setGroupActive(mod.id, true);
+    try {
+      await widget.api.request(
+        '/facilities/${widget.facility['id']}/modules/${mod.apiCode}',
+        method: 'PUT',
+        body: {'enabled': true},
+      );
+    } catch (_) {}
+    setState(() {});
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: const Color(0xFF065F46),
+          content: Text('${mod.title} has been activated. Available in clinical workstations.'),
+        ),
+      );
+    }
+  }
+
+  Future<void> _deactivateModule(HealthOsModuleItem mod) async {
+    await ClinicalLicenceAccess.instance.setGroupActive(mod.id, false);
+    try {
+      await widget.api.request(
+        '/facilities/${widget.facility['id']}/modules/${mod.apiCode}',
+        method: 'PUT',
+        body: {'enabled': false},
+      );
+    } catch (_) {}
+    setState(() {});
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('${mod.title} deactivated.'),
+        ),
+      );
+    }
+  }
+
   Widget _moduleSection() {
+    final policy = ClinicalLicenceAccess.instance;
+    final allDefs = kHealthOsCanonicalModules;
+    final filtered = allDefs.where((mod) {
+      final isAct = mod.isFree || policy.isGroupActive(mod.id);
+      if (moduleFilter == 'active') return isAct;
+      if (moduleFilter == 'inactive') return !isAct;
+      if (moduleFilter == 'community') return mod.isFree;
+      if (moduleFilter == 'optional') return !mod.isFree;
+      return true;
+    }).toList();
+
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const Text(
-          'Community software modules are included at no cost. Clinical service use still requires approved facility capabilities, professional permissions and operational readiness.'),
-      const SizedBox(height: 10),
-      Wrap(spacing: 8, runSpacing: 4, children: [
+        'Configure clinical and administrative modules for this healthcare facility. '
+        'Free community modules are included by default. Specialized modules (HIV, Health Promotion, '
+        'Tuberculosis, NHIS Claims) can be activated by the workstation administrator and will appear in clinical workstations.',
+        style: TextStyle(fontSize: 13, height: 1.4, color: Color(0xFF4B5563)),
+      ),
+      const SizedBox(height: 12),
+      Wrap(spacing: 8, runSpacing: 6, children: [
         ChoiceChip(
-            label: const Text('All'),
-            selected: moduleFilter == 'all',
-            onSelected: (_) => setState(() => moduleFilter = 'all')),
+          label: Text('All (${allDefs.length})'),
+          selected: moduleFilter == 'all',
+          onSelected: (_) => setState(() => moduleFilter = 'all'),
+        ),
         ChoiceChip(
-            label: const Text('Free Community'),
-            selected: moduleFilter == 'community',
-            onSelected: (_) => setState(() => moduleFilter = 'community')),
+          label: Text('Active (${allDefs.where((m) => m.isFree || policy.isGroupActive(m.id)).length})'),
+          selected: moduleFilter == 'active',
+          onSelected: (_) => setState(() => moduleFilter = 'active'),
+        ),
         ChoiceChip(
-            label: const Text('Optional extensions'),
-            selected: moduleFilter == 'optional',
-            onSelected: (_) => setState(() => moduleFilter = 'optional')),
+          label: Text('Inactive (${allDefs.where((m) => !m.isFree && !policy.isGroupActive(m.id)).length})'),
+          selected: moduleFilter == 'inactive',
+          onSelected: (_) => setState(() => moduleFilter = 'inactive'),
+        ),
+        ChoiceChip(
+          label: const Text('Free Community (12)'),
+          selected: moduleFilter == 'community',
+          onSelected: (_) => setState(() => moduleFilter = 'community'),
+        ),
+        ChoiceChip(
+          label: const Text('Paid Extensions (4)'),
+          selected: moduleFilter == 'optional',
+          onSelected: (_) => setState(() => moduleFilter = 'optional'),
+        ),
       ]),
-      const SizedBox(height: 10),
-      if (modulesError != null)
-        Text('Module catalogue is unavailable: $modulesError'),
-      if (modules.isEmpty && modulesError == null)
-        const Text('No modules returned for this facility.'),
-      ...modules
-          .where((module) =>
-              moduleFilter == 'all' ||
-              (moduleFilter == 'community' && module['group'] == 'Community') ||
-              (moduleFilter == 'optional' && module['group'] == 'Optional'))
-          .map((module) {
-        final id = module['id']?.toString() ?? '';
-        final title = module['title']?.toString() ?? id;
-        final status = module['status']?.toString() ?? 'available';
-        final optional = module['group'] == 'Optional';
-        final pending = serviceRequests.any((request) =>
-            request['module_id'] == id &&
-            !['completed', 'cancelled'].contains(request['status']));
-        final state = status == 'community'
-            ? 'Included'
-            : status == 'active'
-                ? 'Active'
-                : status == 'evaluation'
-                    ? 'Evaluation'
-                    : 'Available';
-        return ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: Icon(
-              optional ? Icons.extension_outlined : Icons.check_circle_outline,
-              color: optional ? _ink : const Color(0xFF0D9488)),
-          title: Text(title),
-          subtitle: Text('${module['description'] ?? ''} · $state'
-              '${module['clinicalAuthorization'] == true ? ' · Facility authorization required' : ''}'
-              '${module['surface'] == 'scaffold' || module['surface'] == 'not_verified' ? ' · ${module['implementationNote'] ?? 'Not yet verified'}' : ''}'),
-          trailing: pending
-              ? const Chip(label: Text('Requested'))
-              : optional && status != 'active'
-                  ? Wrap(spacing: 4, children: [
-                      if (module['previewAvailable'] == true)
-                        TextButton(
-                            onPressed: () => _showBlankModulePreview(id, title),
-                            child: const Text('Preview')),
-                      TextButton(
-                          onPressed: () => _requestModule(id, title),
-                          child: const Text('Request')),
-                    ])
-                  : Chip(label: Text(state)),
-        );
-      }),
-      const SizedBox(height: 10),
+      const SizedBox(height: 16),
+      ListView.separated(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: filtered.length,
+        separatorBuilder: (_, __) => const SizedBox(height: 10),
+        itemBuilder: (context, index) {
+          final mod = filtered[index];
+          final isAct = mod.isFree || policy.isGroupActive(mod.id);
+          return Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: isAct ? const Color(0xFFE5E7EB) : const Color(0xFFF3F4F6),
+              ),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: isAct ? const Color(0xFFECFDF5) : const Color(0xFFF3F4F6),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Icon(
+                    mod.icon,
+                    size: 22,
+                    color: isAct ? const Color(0xFF065F46) : const Color(0xFF9CA3AF),
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 8,
+                        runSpacing: 4,
+                        children: [
+                          Text(
+                            mod.title,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF111827),
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: isAct ? const Color(0xFFECFDF5) : const Color(0xFFFFFBEB),
+                              borderRadius: BorderRadius.circular(4),
+                              border: Border.all(
+                                color: isAct ? const Color(0xFFA7F3D0) : const Color(0xFFFDE68A),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  isAct ? Icons.check_circle : Icons.radio_button_unchecked,
+                                  size: 11,
+                                  color: isAct ? const Color(0xFF065F46) : const Color(0xFF92400E),
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  isAct ? 'ACTIVE' : 'INACTIVE',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                    color: isAct ? const Color(0xFF065F46) : const Color(0xFF92400E),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: mod.isFree ? const Color(0xFFF3F4F6) : const Color(0xFFEEF2FF),
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: Text(
+                              mod.isFree ? 'Free Community' : 'Paid Extension',
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w600,
+                                color: mod.isFree ? const Color(0xFF4B5563) : const Color(0xFF4338CA),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        mod.description,
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          height: 1.35,
+                          color: Color(0xFF6B7280),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                if (mod.isFree)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF3F4F6),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: const Text(
+                      'Included',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: Color(0xFF4B5563),
+                      ),
+                    ),
+                  )
+                else if (!isAct)
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: const Color(0xFF0D9488),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                    ),
+                    onPressed: () => _activateModule(mod),
+                    icon: const Icon(Icons.check_circle_outline, size: 16),
+                    label: const Text('Activate'),
+                  )
+                else
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: const Color(0xFFDC2626),
+                      side: const BorderSide(color: Color(0xFFFCA5A5)),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      textStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+                    ),
+                    onPressed: () => _deactivateModule(mod),
+                    icon: const Icon(Icons.pause_circle_outline, size: 16),
+                    label: const Text('Deactivate'),
+                  ),
+              ],
+            ),
+          );
+        },
+      ),
+      const SizedBox(height: 16),
       FilledButton.tonalIcon(
-          onPressed: activationEnabled ? _redeemModuleCode : null,
-          icon: const Icon(Icons.vpn_key_outlined),
-          label: const Text('Enter a 16-digit activation code')),
-      const SizedBox(height: 10),
-      OutlinedButton.icon(
-          onPressed: () => _requestService(initialType: 'customisation'),
-          icon: const Icon(Icons.add_circle_outline),
-          label: const Text('Request a custom feature')),
+        onPressed: activationEnabled ? _redeemModuleCode : null,
+        icon: const Icon(Icons.vpn_key_outlined),
+        label: const Text('Enter a 16-digit activation code'),
+      ),
       const SizedBox(height: 8),
-      Text(activationEnabled
-          ? 'Codes are linked to this facility, can be redeemed once, and require an internet connection for activation.'
-          : 'Activation codes are temporarily unavailable. You can request a module and the owner can grant it directly.'),
+      Text(
+        activationEnabled
+            ? 'Codes are linked to this facility, can be redeemed once, and require an internet connection for activation.'
+            : 'Activation codes can also be entered to batch unlock authorized facility features.',
+        style: const TextStyle(fontSize: 11.5, color: Color(0xFF6B7280)),
+      ),
     ]);
   }
 
@@ -4905,6 +5202,9 @@ class _RedeemModuleCodePageState extends State<_RedeemModuleCodePage> {
     });
     try {
       final code = _codeCtrl.text.trim();
+      try {
+        await ClinicalLicenceAccess.instance.redeemActivationCode(code);
+      } catch (_) {}
       final result = await widget.api.request(
         '/facilities/${widget.facility['id']}/activate-module',
         method: 'POST',

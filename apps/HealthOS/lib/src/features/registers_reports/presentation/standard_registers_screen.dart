@@ -3,6 +3,7 @@ import 'package:health_centre_app/gs_healthos_hts.dart';
 import 'package:health_centre_app/gs_healthos_onboarding.dart';
 
 import '../../../core/data/health_centre_local_store.dart';
+import '../../../core/security/clinical_licence_access.dart';
 import '../../opd/domain/encounter.dart';
 import '../../patients/domain/patient.dart';
 import '../../family_planning/domain/family_planning.dart';
@@ -236,6 +237,7 @@ class _StandardRegistersScreenState extends State<StandardRegistersScreen> {
     required int labCount,
   }) {
     final brand = context.gsBrand;
+    final policy = ClinicalLicenceAccess.instance;
     final registers = [
       (
         _RegisterType.opd,
@@ -285,18 +287,20 @@ class _StandardRegistersScreenState extends State<StandardRegistersScreen> {
         'FP Client Register (New Acceptors)',
         'New acceptor enrolments & 12-month follow-up grid ($fpNewCount clients)',
       ),
-      (
-        _RegisterType.tbScreening,
-        Icons.health_and_safety_outlined,
-        'TB Screening & Presumptive Register',
-        'NTP adult/child screening, presumptive & specimen dispatch ($tbCount records)',
-      ),
-      (
-        _RegisterType.htc,
-        Icons.biotech_outlined,
-        'HIV Testing & Counselling (HTC) Register',
-        'NACP official 28-column client testing line list ($htcCount records)',
-      ),
+      if (policy.isGroupActive('healthos_tb'))
+        (
+          _RegisterType.tbScreening,
+          Icons.health_and_safety_outlined,
+          'TB Screening & Presumptive Register',
+          'NTP adult/child screening, presumptive & specimen dispatch ($tbCount records)',
+        ),
+      if (policy.isGroupActive('healthos_hiv'))
+        (
+          _RegisterType.htc,
+          Icons.biotech_outlined,
+          'HIV Testing & Counselling (HTC) Register',
+          'NACP official 28-column client testing line list ($htcCount records)',
+        ),
       (
         _RegisterType.lab,
         Icons.science_outlined,

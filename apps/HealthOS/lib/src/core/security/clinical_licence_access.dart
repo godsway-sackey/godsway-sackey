@@ -235,15 +235,15 @@ class ClinicalLicenceAccess {
   }
 
   /// Checks whether a specific clinical module group is unlocked and active.
-  /// The Core Facility Suite ('healthos_core_free') is ALWAYS free and active.
+  /// Free Community modules are ALWAYS free and active.
+  /// HIV, Health Promotion, TB, and NHIS are paid/optional modules and require explicit activation.
   bool isGroupActive(String groupId) {
-    if (groupId == 'healthos_core_free') return true;
+    // 1. Explicitly activated groups or all-unlocked
     if (_activatedGroupIds.contains(groupId) || _activatedGroupIds.contains('healthos_all')) {
       return true;
     }
-    // If enforcement is disabled (pilot / evaluation mode), all clinical workflows are accessible.
-    if (!_enforcement) return true;
 
+    // 2. Verified licence entitlements check
     final licence = _licence;
     if (licence != null && licence.canWriteAt(clock())) {
       final premium = licence.entitlements['premium_modules'];
@@ -256,7 +256,8 @@ class ClinicalLicenceAccess {
           'healthos_opd': ['opd', 'diagnostics'],
           'healthos_maternal': ['maternal', 'rch', 'anc', 'pnc', 'fp'],
           'healthos_child': ['child_health', 'cwc', 'epi'],
-          'healthos_community': ['community', 'home_visits', 'health_promotion'],
+          'healthos_community': ['community', 'home_visits'],
+          'healthos_health_promotion': ['health_promotion'],
           'healthos_hiv': ['hts', 'hiv', 'art'],
           'healthos_tb': ['tb', 'tb_screening', 'screening'],
           'healthos_nhis': ['nhis', 'nhis_billing', 'claims'],
@@ -268,73 +269,58 @@ class ClinicalLicenceAccess {
         }
       }
     }
-    return false;
+
+    // 3. Paid/Specialized modules (HIV, Health Promotion, TB, NHIS) are NOT active until activated
+    if (groupId == 'healthos_hiv' ||
+        groupId == 'healthos_health_promotion' ||
+        groupId == 'healthos_tb' ||
+        groupId == 'healthos_nhis') {
+      return false;
+    }
+
+    // 4. All Core Free modules (Registration, Referrals, Appointments, OPD, Maternal, Child Health, Community Health, Medicines & Stores, FP, Finance) remain active:
+    return true;
+  }
+
+  /// Sets the active state of a module group and persists the state.
+  Future<void> setGroupActive(String groupId, bool active) async {
+    if (active) {
+      _activatedGroupIds.add(groupId);
+    } else {
+      _activatedGroupIds.remove(groupId);
+      _activatedGroupIds.remove('healthos_all');
+    }
+    await _persistActivatedGroups();
   }
 
   /// Checks whether a standard register is unlocked.
-  /// Every active clinical group includes its standard register for free!
+  /// Free modules include their registers free. HIV, Health Promotion, and TB registers require module activation.
   bool canAccessRegister(String registerKey) {
     final lower = registerKey.toLowerCase();
-    if (lower.contains('patient') || lower.contains('mpi') || lower.contains('appointment') || lower.contains('referral')) {
-      return true; // Free Core
-    }
-    if (lower.contains('opd') || lower.contains('consultation')) {
-      return isGroupActive('healthos_opd');
-    }
-    if (lower.contains('anc') || lower.contains('maternal') || lower.contains('delivery') || lower.contains('pnc') || lower.contains('family planning') || lower.contains('fp')) {
-      return isGroupActive('healthos_maternal');
-    }
-    if (lower.contains('child') || lower.contains('cwc') || lower.contains('immuniz') || lower.contains('epi')) {
-      return isGroupActive('healthos_child');
-    }
-    if (lower.contains('chps') || lower.contains('home visit') || lower.contains('promotion') || lower.contains('community')) {
-      return isGroupActive('healthos_community');
-    }
     if (lower.contains('hts') || lower.contains('hiv') || lower.contains('art')) {
       return isGroupActive('healthos_hiv');
     }
     if (lower.contains('tb') || lower.contains('sputum') || lower.contains('dots')) {
       return isGroupActive('healthos_tb');
     }
-    if (lower.contains('nhis') || lower.contains('claim')) {
-      return isGroupActive('healthos_nhis');
-    }
-    if (lower.contains('idsr') || lower.contains('surveillance') || lower.contains('analytic')) {
-      return isGroupActive('healthos_analytics');
+    if (lower.contains('promotion')) {
+      return isGroupActive('healthos_health_promotion');
     }
     return true;
   }
 
   /// Checks whether a statutory/DHIMS2 report is unlocked.
-  /// Every active clinical group includes its corresponding reports for free!
+  /// Free modules include their reports free. HIV, Health Promotion, and TB reports require module activation.
   bool canAccessReport(String reportKey) {
     final lower = reportKey.toLowerCase();
-    if (lower.contains('attendance') || lower.contains('operational')) {
-      return true; // Free Core
-    }
-    if (lower.contains('opd') || lower.contains('morbidity')) {
-      return isGroupActive('healthos_opd');
-    }
-    if (lower.contains('form a') || lower.contains('midwives') || lower.contains('form b') || lower.contains('maternal')) {
-      return isGroupActive('healthos_maternal');
-    }
-    if (lower.contains('cwc') || lower.contains('epi') || lower.contains('child')) {
-      return isGroupActive('healthos_child');
-    }
-    if (lower.contains('cho') || lower.contains('community') || lower.contains('promotion')) {
-      return isGroupActive('healthos_community');
-    }
     if (lower.contains('hts') || lower.contains('hiv')) {
       return isGroupActive('healthos_hiv');
     }
     if (lower.contains('tb') || lower.contains('case finding')) {
       return isGroupActive('healthos_tb');
     }
-    if (lower.contains('claims') || lower.contains('nhis') || lower.contains('reconciliation')) {
-      return isGroupActive('healthos_nhis');
-    }
-    if (lower.contains('idsr') || lower.contains('intelligence') || lower.contains('executive')) {
-      return isGroupActive('healthos_analytics');
+    if (lower.contains('promotion')) {
+      return isGroupActive('healthos_health_promotion');
     }
     return true;
   }

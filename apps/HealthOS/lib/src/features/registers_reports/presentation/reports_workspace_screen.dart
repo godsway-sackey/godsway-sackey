@@ -3,6 +3,7 @@ import 'package:health_centre_app/gs_reporting_engine.dart';
 
 import '../../../theme/gs_brand.dart';
 import '../../../core/data/health_centre_local_store.dart';
+import '../../../core/security/clinical_licence_access.dart';
 import '../../../core/domain/facility.dart';
 import '../../../core/domain/report_draft.dart';
 import '../../../shared/widgets/responsive_scaffold.dart';
@@ -255,7 +256,18 @@ class _ReportsWorkspaceScreenState extends State<ReportsWorkspaceScreen> {
         ),
         const SizedBox(height: 16),
         ...HealthReportingCatalog.reports
-            .where((definition) => definition.id != 'nhis_claims')
+            .where((definition) {
+              if (definition.id == 'nhis_claims') return false;
+              if (definition.id == 'htc_monthly_summary' &&
+                  !ClinicalLicenceAccess.instance.isGroupActive('healthos_hiv')) {
+                return false;
+              }
+              if (definition.id == 'health_promotion_monthly' &&
+                  !ClinicalLicenceAccess.instance.isGroupActive('healthos_health_promotion')) {
+                return false;
+              }
+              return true;
+            })
             .map(
               (definition) => Card(
                 child: ListTile(

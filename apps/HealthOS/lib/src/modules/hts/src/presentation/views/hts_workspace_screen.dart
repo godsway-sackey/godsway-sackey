@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../shared/widgets/responsive_scaffold.dart';
 import '../../domain/hts_models.dart';
 import '../../data/hts_repository.dart';
 import 'htc_register_view.dart';
@@ -15,18 +16,20 @@ class HtsWorkspaceScreen extends StatefulWidget {
   final String currentWorkerName;
   final HtsRepository? repository;
   final VoidCallback? onBack;
+  final ValueChanged<HealthCentreWorkspace>? onNavigate;
   final int initialTabIndex;
   final HtsPatientIdentity? initialPatient;
 
   const HtsWorkspaceScreen({
     super.key,
     this.facilityId = 'fac-chps-01',
-    this.facilityName = 'Kpassa CHPS Compound',
+    this.facilityName = 'Health Facility',
     this.isHealthCentre = false,
     this.canInitiateArt = false,
-    this.currentWorkerName = 'Faustina Mensah, CHO',
+    this.currentWorkerName = 'Health Worker',
     this.repository,
     this.onBack,
+    this.onNavigate,
     this.initialTabIndex = 0,
     this.initialPatient,
   });
@@ -65,54 +68,7 @@ class _HtsWorkspaceScreenState extends State<HtsWorkspaceScreen> {
     }
   }
 
-  Widget _metricPill(
-    String label,
-    String value,
-    IconData icon,
-    Color color,
-  ) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 14, color: color),
-          const SizedBox(width: 4),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              color: color,
-            ),
-          ),
-          const SizedBox(width: 6),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Text(
-              value,
-              style: const TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildMetricsBar(BuildContext context) {
+  Widget _buildMetricsGrid(BuildContext context) {
     final totalTests = _episodes.length;
     final reactiveCount = _episodes
         .where((e) =>
@@ -129,55 +85,127 @@ class _HtsWorkspaceScreenState extends State<HtsWorkspaceScreen> {
             e.registerRow.linkedToHivCare || e.registerRow.linkedToPrevention)
         .length;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: BoxDecoration(
-        color: Theme.of(context)
-            .colorScheme
-            .surfaceContainerHighest
-            .withValues(alpha: 0.4),
-        border: Border(
-          bottom: BorderSide(
-            color: Theme.of(context)
-                .colorScheme
-                .outlineVariant
-                .withValues(alpha: 0.5),
-          ),
-        ),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isNarrow = constraints.maxWidth < 600;
+          final width = isNarrow
+              ? (constraints.maxWidth - 12) / 2
+              : (constraints.maxWidth - 36) / 4;
+          return Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              _metricCard(
+                title: 'Tests Conducted',
+                value: '$totalTests',
+                subtitle: 'Total clients screened',
+                icon: Icons.biotech_outlined,
+                color: const Color(0xFF2563EB),
+                width: width,
+              ),
+              _metricCard(
+                title: 'Reactive (Positive)',
+                value: '$reactiveCount',
+                subtitle: 'Identified positive cases',
+                icon: Icons.warning_amber_rounded,
+                color: const Color(0xFFDC2626),
+                width: width,
+              ),
+              _metricCard(
+                title: 'Non-Reactive',
+                value: '$nonReactiveCount',
+                subtitle: 'Negative rapid test',
+                icon: Icons.check_circle_outline,
+                color: const Color(0xFF16A34A),
+                width: width,
+              ),
+              _metricCard(
+                title: 'Linked to Care',
+                value: '$linkedCount',
+                subtitle: 'Care / prevention enrolment',
+                icon: Icons.link_rounded,
+                color: const Color(0xFF0D9488),
+                width: width,
+              ),
+            ],
+          );
+        },
       ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            _metricPill(
-              'Tests Done',
-              '$totalTests',
-              Icons.biotech,
-              Colors.blue,
+    );
+  }
+
+  Widget _metricCard({
+    required String title,
+    required String value,
+    required String subtitle,
+    required IconData icon,
+    required Color color,
+    required double width,
+  }) {
+    return Container(
+      width: width,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE5E7EB)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Flexible(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF4B5563),
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(icon, size: 18, color: color),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w800,
+              color: Color(0xFF111827),
             ),
-            const SizedBox(width: 8),
-            _metricPill(
-              'Reactive (Positive)',
-              '$reactiveCount',
-              Icons.warning_amber,
-              Colors.red,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            subtitle,
+            style: const TextStyle(
+              fontSize: 11,
+              color: Color(0xFF6B7280),
             ),
-            const SizedBox(width: 8),
-            _metricPill(
-              'Non-Reactive',
-              '$nonReactiveCount',
-              Icons.check_circle_outline,
-              Colors.green,
-            ),
-            const SizedBox(width: 8),
-            _metricPill(
-              'Linked to Care',
-              '$linkedCount',
-              Icons.link,
-              Colors.teal,
-            ),
-          ],
-        ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
       ),
     );
   }
@@ -475,31 +503,31 @@ class _HtsWorkspaceScreenState extends State<HtsWorkspaceScreen> {
         content = const SizedBox.shrink();
     }
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'HIV',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            Text(
-              '${widget.facilityName}  •  ${widget.isHealthCentre ? "Health Centre" : "CHPS Frontline"}',
-              style: const TextStyle(fontSize: 12),
-            ),
-          ],
-        ),
-        leading: widget.onBack != null
-            ? IconButton(
-                icon: const Icon(Icons.arrow_back),
-                onPressed: widget.onBack,
-              )
-            : null,
-      ),
+    return ResponsiveScaffold(
+      title: 'HIV',
+      activeWorkspace: HealthCentreWorkspace.hts,
+      onWorkspaceSelected: widget.onNavigate,
+      showBack: true,
+      onBack: widget.onBack,
       body: Column(
         children: [
-          _buildMetricsBar(context),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                widget.facilityName,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  color: Color(0xFF6B7280),
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ),
+          _buildMetricsGrid(context),
           Expanded(child: content),
         ],
       ),

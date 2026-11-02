@@ -79,7 +79,7 @@ class _ServicesHubScreenState extends State<ServicesHubScreen> {
     ),
     (
       icon: Icons.home_outlined,
-      title: 'Community Health — Home Visits (Free)',
+      title: 'Community Health',
       workspace: HealthCentreWorkspace.homeVisits,
       groupId: 'healthos_core_free',
       color: const Color(0xFF16A34A),
@@ -89,7 +89,7 @@ class _ServicesHubScreenState extends State<ServicesHubScreen> {
       icon: Icons.campaign_outlined,
       title: 'Health Promotion',
       workspace: HealthCentreWorkspace.healthPromotion,
-      groupId: 'healthos_community',
+      groupId: 'healthos_health_promotion',
       color: const Color(0xFF059669),
       summary: 'GHS community health promotion topics & monthly returns',
     ),
@@ -127,11 +127,11 @@ class _ServicesHubScreenState extends State<ServicesHubScreen> {
     ),
     (
       icon: Icons.account_balance_wallet_outlined,
-      title: 'Basic Finance',
+      title: 'Finance',
       workspace: HealthCentreWorkspace.finance,
       groupId: 'healthos_core_free',
       color: const Color(0xFF047857),
-      summary: 'Shift cash tally, fee schedules & receipts (Core Free)',
+      summary: 'Shift cash tally, fee schedules & receipts',
     ),
     (
       icon: Icons.menu_book_outlined,
@@ -155,6 +155,9 @@ class _ServicesHubScreenState extends State<ServicesHubScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final policy = ClinicalLicenceAccess.instance;
+    final visibleServices = _services
+        .where((item) => policy.isGroupActive(item.groupId))
+        .toList();
 
     return ResponsiveScaffold(
       title: 'Clinical Hub',
@@ -241,7 +244,7 @@ class _ServicesHubScreenState extends State<ServicesHubScreen> {
                     ),
                   ),
                   Text(
-                    '${_services.length} workspaces available',
+                    '${visibleServices.length} workspaces available',
                     style: TextStyle(color: theme.hintColor, fontSize: 13),
                   ),
                 ],
@@ -255,9 +258,9 @@ class _ServicesHubScreenState extends State<ServicesHubScreen> {
                     final crossAxisCount =
                         (constraints.maxWidth / 300).floor().clamp(1, 3);
                     final rows = <Widget>[];
-                    for (int i = 0; i < _services.length; i += crossAxisCount) {
+                    for (int i = 0; i < visibleServices.length; i += crossAxisCount) {
                       final chunk =
-                          _services.skip(i).take(crossAxisCount).toList();
+                          visibleServices.skip(i).take(crossAxisCount).toList();
                       rows.add(
                         Padding(
                           padding: const EdgeInsets.only(bottom: 14),
@@ -289,7 +292,7 @@ class _ServicesHubScreenState extends State<ServicesHubScreen> {
                   },
                 )
               else
-                ..._services.map((item) {
+                ...visibleServices.map((item) {
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 12),
                     child: _buildServiceCard(item, policy, theme),

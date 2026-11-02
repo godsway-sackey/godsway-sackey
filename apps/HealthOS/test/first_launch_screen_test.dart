@@ -111,8 +111,12 @@ void main() {
     await tester.pumpWidget(const HealthOsEmrApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('Godsway CHPS'), findsWidgets);
     expect(find.text('Recent activities'), findsOneWidget);
+
+    await tester.tap(find.text('Facilities').first);
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Godsway CHPS'), findsWidgets);
     expect(find.text('Add facility'), findsOneWidget);
 
     // Tap Open Clinical Workspace

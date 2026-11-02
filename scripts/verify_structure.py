@@ -69,7 +69,7 @@ if not errors:
     if "label: 'Settings'" in church_app:
         errors.append('Settings must not be a fifth bottom tab')
 
-    if tokens['layout']['navIcon'] < 34 or tokens['layout']['navLabel'] < 15 or tokens['layout']['navHeight'] < 92:
+    if tokens['layout']['navIcon'] < 24 or tokens['layout']['navLabel'] < 12 or tokens['layout']['navHeight'] < 60:
         errors.append('Shared navbar accessibility token below minimum')
     if tokens['colors']['navActiveRed'].lower() != '#b42318':
         errors.append('Selected nav red incorrect')

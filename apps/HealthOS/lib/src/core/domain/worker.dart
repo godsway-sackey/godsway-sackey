@@ -40,6 +40,7 @@ class Worker {
   final List<WorkerPermission> permissions;
   final bool active;
   final String role;
+  final String accessScope;
 
   const Worker({
     required this.id,
@@ -49,6 +50,7 @@ class Worker {
     required this.permissions,
     this.active = true,
     this.role = 'Physician Assistant (In-Charge)',
+    this.accessScope = 'both',
   });
 
   static String hashPin(String pin) {
@@ -66,6 +68,9 @@ class Worker {
         lowerRole.contains('in-charge') ||
         permissions.contains(WorkerPermission.facilityManage);
   }
+
+  bool get hasBothAccess => accessScope == 'both';
+  bool get canAccessAdministration => accessScope == 'both' || accessScope == 'workstation_only';
 
   bool hasPermission(WorkerPermission permission) {
     if (permission == WorkerPermission.facilityManage && isAdmin) return true;
@@ -103,6 +108,7 @@ class Worker {
         'permissions': permissions.map((p) => p.value).toList(),
         'active': active,
         'role': role,
+        'accessScope': accessScope,
       };
 
   factory Worker.fromJson(Map<String, dynamic> json) => Worker(
@@ -115,5 +121,8 @@ class Worker {
             .toList(),
         active: json['active'] as bool? ?? true,
         role: json['role'] as String? ?? 'Physician Assistant (In-Charge)',
+        accessScope: json['accessScope'] as String? ??
+            json['access_scope'] as String? ??
+            'both',
       );
 }

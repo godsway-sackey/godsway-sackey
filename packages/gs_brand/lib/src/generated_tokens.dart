@@ -23,10 +23,10 @@ abstract final class GsColors {
 }
 
 abstract final class GsSizes {
-  static const double navIcon = 34.0;
-  static const double navLabel = 15.0;
-  static const double navHeight = 92.0;
-  static const double minTap = 56.0;
+  static const double navIcon = 26.0;
+  static const double navLabel = 12.0;
+  static const double navHeight = 64.0;
+  static const double minTap = 48.0;
   static const double bodyText = 17.0;
   static const double formLabel = 17.0;
   static const double screenTitle = 24.0;
