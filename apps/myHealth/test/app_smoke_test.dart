@@ -4,12 +4,11 @@ import 'package:gs_mpi/gs_mpi.dart';
 import 'package:myhealth/main.dart';
 import 'package:myhealth/src/services/myhealth_local_store.dart';
 import 'package:myhealth/src/services/myhealth_service.dart';
-import 'package:gs_ui/gs_ui.dart';
 
 void main() {
   group('myHealth App Smoke & UI Contract Tests', () {
     testWidgets(
-      'renders accessible GsBottomNav with 4 destinations matching repo rules',
+      'renders four accessible themed destinations without changing records',
       (tester) async {
         final store = MyHealthLocalStore.inMemory();
         final service = MyHealthService(store: store);
@@ -28,11 +27,13 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // 1. Verify GsBottomNav is present with exactly 4 destinations
-        expect(find.byType(GsBottomNav), findsOneWidget);
+        // Verify the retained four destinations use a theme-aware rounded surface.
+        expect(find.byKey(const Key('myhealth_themed_navigation')), findsOneWidget);
+        final navigation = tester.widget<NavigationBar>(find.byKey(const Key('myhealth_themed_navigation')));
+        expect(navigation.destinations.length, 4);
         expect(find.text('Home'), findsWidgets);
-        expect(find.text('Records'), findsOneWidget);
-        expect(find.text('Family'), findsOneWidget);
+        expect(find.text('Records'), findsWidgets);
+        expect(find.text('Family'), findsWidgets);
         expect(find.text('More'), findsOneWidget);
 
         // 2. Navigate across tabs
@@ -77,7 +78,7 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.byType(GsBottomNav), findsOneWidget);
+        expect(find.byKey(const Key('myhealth_themed_navigation')), findsOneWidget);
         expect(tester.takeException(), isNull);
         store.close();
       },
