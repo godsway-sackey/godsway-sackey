@@ -5,14 +5,24 @@ Unified static source repository for **https://godsway-sackey.org** — the pers
 ## Repository Structure
 
 ```text
-├── profile/                    # Homepage (/), 404, headers, redirects, robots, sitemap, assets
-│   ├── privacy-policy/         # Single canonical Privacy Policy (/privacy-policy/)
-│   └── terms-of-service/       # Single canonical Terms of Service (/terms-of-service/)
-├── website/                    # Applications catalogue (/applications/), manifesto, and app overview pages
+├── site/                       # One canonical static website source
+│   ├── index.html              # Consultant homepage /
+│   ├── applications/           # Public applications catalogue
+│   ├── manifesto/              # Principles and approach
+│   ├── church/ store/ ...      # Public app information pages
+│   ├── privacy-policy/         # Canonical legal pages
+│   ├── terms-of-service/
+│   └── assets/                 # Shared CSS and profile photograph
+├── apps/                       # Separately hosted Flutter PWAs
 └── scripts/
-    ├── build_pages.py          # Dependency-free static builder -> dist/
-    └── verify_pages.py         # Source-preservation, canonical-link, and redirect verification
+    ├── build_pages.py          # site/ -> dist/ (no deploy)
+    ├── verify_pages.py         # Canonicals, links, redirects and assets
+    └── deploy_gs_app_hub.py    # Separate opt-in PWA hub
 ```
+
+The public domain always serves the profile at `/` and the catalogue at
+`/applications/`. The separate PWA hub is hosted at
+`apps.godsway-sackey.org` and links back to the public profile.
 
 ## Build & Verification
 
