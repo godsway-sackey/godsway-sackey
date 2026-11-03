@@ -86,8 +86,8 @@ class _EncryptedExportPageState extends State<EncryptedExportPage> {
       );
       final filename = 'emr_${widget.purpose}_'
           '${DateTime.now().toUtc().toIso8601String().substring(0, 10)}.enc.json';
-      await Share.shareXFiles(
-        [XFile.fromData(
+      await SharePlus.instance.share(ShareParams(
+        files: [XFile.fromData(
           Uint8List.fromList(utf8.encode(encrypted)),
           name: filename,
           mimeType: 'application/json',
@@ -95,7 +95,7 @@ class _EncryptedExportPageState extends State<EncryptedExportPage> {
         text: 'Encrypted EMR ${widget.purpose} file. '
             'Send the recovery passphrase separately through a trusted channel.',
         fileNameOverrides: [filename],
-      );
+      ));
       if (!mounted) return;
       setState(() {
         _message = 'Encrypted file prepared. Check that it was saved or sent '
