@@ -85,6 +85,7 @@ class EmrRootShell extends StatefulWidget {
 class _EmrRootShellState extends State<EmrRootShell> {
   int _currentIndex = 0;
   bool _showLanding = false;
+  bool _showSettings = false;
   @override
   void initState() {
     super.initState();
@@ -106,15 +107,12 @@ class _EmrRootShellState extends State<EmrRootShell> {
     ));
   }
 
-  void _selectTab(int index) => setState(() => _currentIndex = index);
+  void _selectTab(int index) => setState(() {
+    _showSettings = false;
+    _currentIndex = index;
+  });
 
-  void _openSettings(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => SettingsPage(store: widget.store),
-      ),
-    );
-  }
+  void _openSettings(BuildContext context) => setState(() => _showSettings = true);
 
   @override
   Widget build(BuildContext context) {
@@ -140,7 +138,7 @@ class _EmrRootShellState extends State<EmrRootShell> {
 
     return Scaffold(
       backgroundColor: const Color(0xFFF3F3F5),
-      appBar: AppBar(
+      appBar: _showSettings ? null : AppBar(
         backgroundColor: const Color(0xFFF3F3F5),
         centerTitle: true,
         title: const Text(
@@ -194,7 +192,9 @@ class _EmrRootShellState extends State<EmrRootShell> {
           ),
         ],
       ),
-      body: pages[_currentIndex],
+      body: _showSettings
+          ? SettingsPage(store: store, onClose: () => setState(() => _showSettings = false))
+          : pages[_currentIndex],
       bottomNavigationBar: _EmrPillBottomNav(
         selectedIndex: _currentIndex,
         onSelected: _selectTab,
