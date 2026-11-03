@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:gs_brand/gs_brand.dart';
 import '../data/emr_store.dart';
 
+/// Compact, settings-style facility dashboard. Navigation remains owned by
+/// EmrRootShell; this screen never edits or caches clinical records.
 class HomePage extends StatelessWidget {
   final EmrStore store;
   final VoidCallback onNavigateToPatients;
-  final Function(String? programFilter) onNavigateToRegisters;
+  final void Function(String? programFilter) onNavigateToRegisters;
   final VoidCallback onNavigateToReports;
   final VoidCallback onNavigateToSync;
 
@@ -18,332 +19,286 @@ class HomePage extends StatelessWidget {
     required this.onNavigateToSync,
   });
 
+  static const _canvas = Color(0xFFF3F3F5);
+  static const _ink = Color(0xFF1A1A1D);
+  static const _muted = Color(0xFF747478);
+
   @override
   Widget build(BuildContext context) {
     final facility = store.facility;
-
-    // Compute program activity counts
-    final progCounts = <String, int>{};
-    for (final reg in store.registers) {
-      progCounts[reg.programTag] = 0;
+    final programCounts = <String, int>{
+      for (final register in store.registers) register.programTag: 0,
+    };
+    for (final entry in store.entries) {
+      programCounts[entry.programTag] =
+          (programCounts[entry.programTag] ?? 0) + 1;
     }
-    for (final en in store.entries) {
-      progCounts[en.programTag] = (progCounts[en.programTag] ?? 0) + 1;
-    }
+    final programs = programCounts.keys.toList()..sort();
 
-    return Scaffold(
-      backgroundColor: GsColors.canvas,
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Facility Welcome Header
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.92),
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: GsColors.crimson.withValues(alpha: 0.16), width: 1.2),
-                boxShadow: [
-                  BoxShadow(
-                    color: GsColors.crimson.withValues(alpha: 0.06),
-                    blurRadius: 18,
-                    offset: const Offset(0, 6),
-                  ),
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.02),
-                    blurRadius: 4,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return ColoredBox(
+      color: _canvas,
+      child: SingleChildScrollView(
+        key: const Key('emr_home_scroll'),
+        padding: const EdgeInsets.fromLTRB(18, 18, 18, 28),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 740),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 4, 8, 18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        child: Text(
-                          facility.name,
-                          style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                            color: GsColors.ink,
-                          ),
+                      Text(
+                        facility.name,
+                        style: const TextStyle(
+                          fontSize: 23,
+                          fontWeight: FontWeight.w700,
+                          color: _ink,
                         ),
                       ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: GsColors.crimson.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          'Code: ${facility.facilityCode}',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                            color: GsColors.crimson,
-                          ),
-                        ),
+                      const SizedBox(height: 5),
+                      Text(
+                        '${facility.type} · ${facility.subDistrict ?? facility.district}, ${facility.region} · ${facility.facilityCode}',
+                        style: const TextStyle(fontSize: 13, color: _muted),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 6),
-                  Text(
-                    '${facility.type} • ${facility.subDistrict ?? facility.district}, ${facility.region} • In-Charge: ${facility.inCharge ?? "Staff"}',
-                    style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // Metrics Grid (2x2)
-            Row(
-              children: [
-                Expanded(
-                  child: _buildMetricCard(
-                    label: 'Registered Patients',
-                    value: store.totalPatientsCount.toString(),
-                    icon: Icons.people_alt_rounded,
-                    color: GsColors.crimson,
+                ),
+                _group([
+                  _menuRow(
+                    key: const Key('emr_home_patients'),
+                    icon: Icons.people_outline_rounded,
+                    title: 'Registered Patients',
+                    detail: store.totalPatientsCount.toString(),
                     onTap: onNavigateToPatients,
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _buildMetricCard(
-                    label: 'Encounters Today',
-                    value: store.todayVisitsCount.toString(),
-                    icon: Icons.event_available_rounded,
-                    color: GsColors.blue,
+                  _menuRow(
+                    icon: Icons.event_note_outlined,
+                    title: 'Encounters Today',
+                    detail: store.todayVisitsCount.toString(),
                     onTap: () => onNavigateToRegisters(null),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: _buildMetricCard(
-                    label: 'Standard Registers',
-                    value: store.totalRegistersCount.toString(),
-                    icon: Icons.menu_book_rounded,
-                    color: GsColors.emerald,
+                  _menuRow(
+                    icon: Icons.menu_book_outlined,
+                    title: 'Standard Registers',
+                    detail: store.totalRegistersCount.toString(),
                     onTap: () => onNavigateToRegisters(null),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _buildMetricCard(
-                    label: 'Pending Sync',
-                    value: store.unsyncedRecordsCount.toString(),
-                    icon: Icons.cloud_sync_rounded,
-                    color: store.unsyncedRecordsCount > 0 ? Colors.orange.shade700 : Colors.grey.shade600,
-                    onTap: onNavigateToSync,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 24),
-
-            // Quick Actions Bar
-            const Text(
-              'Quick Actions',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: GsColors.ink,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: _buildActionButton(
-                    icon: Icons.person_add_alt_1_rounded,
-                    label: 'Register Patient',
-                    onTap: onNavigateToPatients,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _buildActionButton(
-                    icon: Icons.edit_note_rounded,
-                    label: 'Enter Register',
-                    onTap: () => onNavigateToRegisters(null),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _buildActionButton(
-                    icon: Icons.bar_chart_rounded,
-                    label: 'GHS Reports',
+                  _menuRow(
+                    key: const Key('emr_home_reports'),
+                    icon: Icons.assessment_outlined,
+                    title: 'GHS Monthly Reports',
                     onTap: onNavigateToReports,
                   ),
+                  _menuRow(
+                    icon: Icons.sync_rounded,
+                    title: 'Pending Sync',
+                    detail: store.unsyncedRecordsCount.toString(),
+                    onTap: onNavigateToSync,
+                  ),
+                ]),
+                const SizedBox(height: 28),
+                _sectionHeading('Quick Actions'),
+                const SizedBox(height: 12),
+                Material(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(30),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 22, 10, 19),
+                    child: Row(
+                      children: [
+                        _shortcut(
+                          key: const Key('emr_quick_patients'),
+                          icon: Icons.person_add_alt_1_outlined,
+                          label: 'Patients',
+                          onTap: onNavigateToPatients,
+                        ),
+                        _shortcut(
+                          key: const Key('emr_quick_registers'),
+                          icon: Icons.edit_note_outlined,
+                          label: 'Registers',
+                          onTap: () => onNavigateToRegisters(null),
+                        ),
+                        _shortcut(
+                          key: const Key('emr_quick_reports'),
+                          icon: Icons.bar_chart_outlined,
+                          label: 'Reports',
+                          onTap: onNavigateToReports,
+                        ),
+                        _shortcut(
+                          key: const Key('emr_quick_sync'),
+                          icon: Icons.qr_code_2_rounded,
+                          label: 'Sync',
+                          onTap: onNavigateToSync,
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
+                const SizedBox(height: 28),
+                _sectionHeading('Service Delivery by Program'),
+                const SizedBox(height: 12),
+                if (programs.isEmpty)
+                  _group([
+                    const Padding(
+                      padding: EdgeInsets.all(22),
+                      child: Text(
+                        'No service programs configured yet.',
+                        style: TextStyle(color: _muted),
+                      ),
+                    ),
+                  ])
+                else
+                  _group([
+                    for (final program in programs)
+                      _menuRow(
+                        icon: Icons.medical_services_outlined,
+                        title: program,
+                        detail: '${programCounts[program] ?? 0} entries',
+                        onTap: () => onNavigateToRegisters(program),
+                      ),
+                  ]),
               ],
             ),
-            const SizedBox(height: 24),
-
-            // Program Breakdown Section
-            const Text(
-              'Service Delivery Activity by Program',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: GsColors.ink,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Material(
-              color: Colors.white.withValues(alpha: 0.92),
-              shape: RoundedRectangleBorder(
-                side: BorderSide(color: GsColors.crimson.withValues(alpha: 0.16), width: 1.2),
-                borderRadius: BorderRadius.circular(22),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: ListView.separated(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: progCounts.keys.length,
-                separatorBuilder: (_, __) => Divider(height: 1, color: Colors.grey.shade200),
-                itemBuilder: (context, idx) {
-                  final prog = progCounts.keys.elementAt(idx);
-                  final count = progCounts[prog] ?? 0;
-                  return ListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                    title: Text(
-                      '$prog Program Registers',
-                      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
-                    ),
-                    trailing: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: count > 0 ? GsColors.crimson.withOpacity(0.12) : Colors.grey.shade100,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        '$count Entries',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: count > 0 ? GsColors.crimson : Colors.grey.shade600,
-                        ),
-                      ),
-                    ),
-                    onTap: () => onNavigateToRegisters(prog),
-                  );
-                },
-              ),
-            ),
-            const SizedBox(height: 20),
-          ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildMetricCard({
-    required String label,
-    required String value,
+  Widget _sectionHeading(String label) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: Text(
+        label,
+        style: const TextStyle(
+          color: _ink,
+          fontWeight: FontWeight.w700,
+          fontSize: 17,
+        ),
+      ),
+    );
+  }
+
+  Widget _group(List<Widget> rows) {
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(30),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          for (var index = 0; index < rows.length; index++) ...[
+            if (index > 0)
+              const Padding(
+                padding: EdgeInsets.only(left: 70, right: 20),
+                child: Divider(
+                  color: Color(0xFFE8E8EA),
+                  height: 1,
+                  thickness: 1,
+                ),
+              ),
+            rows[index],
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _menuRow({
+    Key? key,
     required IconData icon,
-    required Color color,
+    required String title,
     required VoidCallback onTap,
+    String? detail,
   }) {
     return InkWell(
+      key: key,
       onTap: onTap,
-      borderRadius: BorderRadius.circular(22),
-      child: Container(
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.92),
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: color.withValues(alpha: 0.18), width: 1.2),
-          boxShadow: [
-            BoxShadow(
-              color: color.withValues(alpha: 0.08),
-              blurRadius: 18,
-              offset: const Offset(0, 6),
-            ),
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.02),
-              blurRadius: 4,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Icon(icon, color: color, size: 26),
-                const SizedBox(width: 4),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 68),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 15),
+          child: Row(
+            children: [
+              Icon(icon, color: _ink, size: 27),
+              const SizedBox(width: 21),
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    color: _ink,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+              if (detail != null) ...[
+                const SizedBox(width: 6),
                 Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerRight,
-                    child: Text(
-                      value,
-                      style: TextStyle(
-                        fontSize: 26,
-                        fontWeight: FontWeight.w800,
-                        color: color,
-                      ),
+                  child: Text(
+                    detail,
+                    textAlign: TextAlign.end,
+                    style: const TextStyle(fontSize: 13, color: _muted),
+                  ),
+                ),
+              ],
+              const SizedBox(width: 8),
+              const Icon(Icons.chevron_right_rounded, color: _muted, size: 24),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _shortcut({
+    required Key key,
+    required IconData icon,
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    return Expanded(
+      child: Semantics(
+        button: true,
+        label: label,
+        child: InkWell(
+          key: key,
+          borderRadius: BorderRadius.circular(20),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 58,
+                  height: 58,
+                  decoration: const BoxDecoration(
+                    color: _canvas,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(icon, color: _ink, size: 29),
+                ),
+                const SizedBox(height: 9),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    style: const TextStyle(
+                      color: _ink,
+                      fontWeight: FontWeight.w500,
+                      fontSize: 13,
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 10),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: Colors.grey.shade700,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildActionButton({
-    required IconData icon,
-    required String label,
-    required VoidCallback onTap,
-  }) {
-    return ElevatedButton(
-      style: ElevatedButton.styleFrom(
-        backgroundColor: Colors.white.withValues(alpha: 0.92),
-        foregroundColor: GsColors.ink,
-        padding: const EdgeInsets.symmetric(vertical: 16),
-        elevation: 1,
-        shadowColor: GsColors.crimson.withValues(alpha: 0.12),
-        side: BorderSide(color: GsColors.crimson.withValues(alpha: 0.18), width: 1.2),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-      ),
-      onPressed: onTap,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, color: GsColors.crimson, size: 24),
-          const SizedBox(height: 6),
-          Text(
-            label,
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
-            textAlign: TextAlign.center,
           ),
-        ],
+        ),
       ),
     );
   }
