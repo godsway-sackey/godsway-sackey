@@ -35,3 +35,9 @@ jobs:
         run: |
           flutter test test/first_launch_screen_test.dart
           flutter test test/navigation_simplification_test.dart
+      - name: Build HealthOS production web preview and deferred online portal
+        working-directory: apps/HealthOS
+        run: |
+          flutter build web --release
+          test -f build/web/index.html
+          du -sh build/web
