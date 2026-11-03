@@ -2,6 +2,52 @@ import 'package:csv/csv.dart';
 import '../data/models.dart';
 
 class ExportService {
+  /// External sharing only. No names, patient identifiers, exact dates,
+  /// location, contact information, notes or free-text fields leave the app.
+  /// This is a de-identified line list, NOT a guarantee of anonymity:
+  /// users must still review disclosure risk and obtain required approval.
+  static String exportDeidentifiedLineList(List<Patient> patients,
+      {DateTime? asOf}) {
+    final active = patients.where((p) => !p.isDeleted).toList();
+    if (active.length < 5) {
+      throw StateError(
+        'At least five records are required for an external line list. '
+        'Small datasets can identify patients.');
+    }
+    final referenceDate = asOf ?? DateTime.now();
+    String ageBand(Patient p) {
+      final age = p.dob == null
+          ? p.estimatedAge
+          : _fullYears(p.dob!, referenceDate);
+      if (age == null || age < 0) return 'Not recorded';
+      if (age < 5) return '0-4';
+      if (age < 18) return '5-17';
+      if (age < 40) return '18-39';
+      if (age < 65) return '40-64';
+      return '65+';
+    }
+    final rows = <List<dynamic>>[
+      ['Row', 'Sex', 'Age band'],
+    ];
+    for (var i = 0; i < active.length; i++) {
+      final p = active[i];
+      // Reject injected values and only allow the expected categorical sex.
+      final sex = (p.sex == 'Male' || p.sex == 'Female')
+          ? p.sex : 'Not recorded';
+      rows.add([i + 1, sex, ageBand(p)]);
+    }
+    return const ListToCsvConverter().convert(rows);
+  }
+
+  static int _fullYears(DateTime birth, DateTime onDate) {
+    var years = onDate.year - birth.year;
+    if (onDate.month < birth.month ||
+        (onDate.month == birth.month && onDate.day < birth.day)) {
+      years--;
+    }
+    return years;
+  }
+
   /// Converts the Master Patient Index to CSV string.
   static String exportMpiCsv(List<Patient> patients, [List<CustomFieldDef> customFields = const []]) {
     final rows = <List<dynamic>>[];
