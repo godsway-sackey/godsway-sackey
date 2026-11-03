@@ -1,7 +1,7 @@
 import 'models.dart';
 
 class SeedRegisters {
-  static List<RegisterDef> get officialRegisters => [
+  static List<RegisterDef> get starterRegisters => [
         RegisterDef(
           id: 'reg_opd_encounter',
           name: 'OPD Consulting Room Register',
@@ -822,16 +822,16 @@ class SeedRegisters {
         ),
         RegisterDef(
           id: 'reg_nhis_claims',
-          name: 'NHIS Claims Register',
+          name: 'Coverage Claims Register',
           description: 'Health insurance claims, G-DRG tariffs, diagnosis codes, and billed amounts.',
           patientLinked: true,
-          programTag: 'NHIS',
+          programTag: 'Coverage',
           version: 2,
           fields: [
             RegisterField(
               registerId: 'reg_nhis_claims',
               fieldKey: 'nhis_card_no',
-              label: 'NHIS Card / Membership Number',
+              label: 'Coverage / Membership Number',
               type: FieldType.text,
               required: true,
             ),
@@ -852,7 +852,7 @@ class SeedRegisters {
             RegisterField(
               registerId: 'reg_nhis_claims',
               fieldKey: 'claim_amount_ghs',
-              label: 'Claim Amount (GH₵)',
+              label: 'Claim Amount (local currency)',
               type: FieldType.number,
               required: true,
             ),
@@ -894,7 +894,7 @@ class SeedRegisters {
               label: 'Means of Transport',
               type: FieldType.select,
               required: true,
-              options: ['National Ambulance Service', 'Commercial Taxi / Vehicle', 'Motorbike / Tricycle', 'Foot'],
+              options: ['Ambulance Service', 'Commercial Taxi / Vehicle', 'Motorbike / Tricycle', 'Foot'],
             ),
             RegisterField(
               registerId: 'reg_referral_coord',
@@ -953,7 +953,7 @@ class SeedRegisters {
             RegisterField(
               registerId: 'reg_cho_daily_activity',
               fieldKey: 'sick_person_identified',
-              label: 'Sick Individual Identified and Referred to CHPS',
+              label: 'Sick Individual Identified and Referred to a Clinic',
               type: FieldType.boolean,
               required: true,
             ),
