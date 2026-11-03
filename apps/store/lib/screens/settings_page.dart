@@ -24,11 +24,7 @@ class SettingsPage extends StatelessWidget {
         return Scaffold(
           backgroundColor: GsColors.canvas,
           appBar: AppBar(
-            leading: onClose == null ? null : IconButton(
-              tooltip: 'Back to Store',
-              icon: const Icon(Icons.arrow_back),
-              onPressed: onClose,
-            ),
+            leading: onClose == null ? null : BackButton(onPressed: onClose),
             title: const Text('Settings & Administration'),
           ),
           body: ListView(
