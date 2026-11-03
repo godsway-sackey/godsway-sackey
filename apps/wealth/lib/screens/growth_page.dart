@@ -61,6 +61,101 @@ class GrowthPage extends StatelessWidget {
             ? store.susuResult.interestEarnedPesewas
             : store.pensionResult.interestEarnedPesewas;
 
+        // Standalone apps keep detailed year-by-year figures behind one
+        // optional disclosure. Home and Growth never show fake unsaved metrics.
+        if (store.isModeLocked) {
+          return Scaffold(
+            backgroundColor: Theme.of(context).colorScheme.surfaceContainerLowest,
+            body: ListView(
+              key: const Key('finance_simple_growth'),
+              padding: const EdgeInsets.fromLTRB(18, 20, 18, 32),
+              children: [
+                Center(child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 760),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        isSusu ? 'How your money could grow'
+                            : 'Your retirement estimate',
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        isSusu ? 'Based on the plan you saved.'
+                            : 'Based on your saved salary and pension plan.',
+                        style: const TextStyle(fontSize: 14),
+                      ),
+                      const SizedBox(height: 16),
+                      GsWorkstationGroup(children: [
+                        GsWorkstationRow(
+                          icon: Icons.savings_outlined,
+                          label: isSusu ? 'Money you put in' : 'Total contributions',
+                          value: formatPesewas(totalCash, includeDecimals: false),
+                        ),
+                        GsWorkstationRow(
+                          icon: Icons.trending_up_outlined,
+                          label: isSusu ? 'Possible extra' : 'Estimated growth',
+                          value: formatPesewas(totalInterest, includeDecimals: false),
+                        ),
+                        GsWorkstationRow(
+                          icon: Icons.account_balance_wallet_outlined,
+                          label: isSusu ? 'Possible total' : 'Estimated final total',
+                          value: formatPesewas(totalFuture, includeDecimals: false),
+                        ),
+                      ]),
+                      const SizedBox(height: 12),
+                      Text(
+                        'Estimate uses an assumed ${(store.annualReturnRate * 100).toStringAsFixed(1)}% annual return. This may change. It is not guaranteed.',
+                        style: TextStyle(fontSize: 12,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant),
+                      ),
+                      const SizedBox(height: 24),
+                      Material(
+                        color: Theme.of(context).colorScheme.surface,
+                        borderRadius: BorderRadius.circular(22),
+                        clipBehavior: Clip.antiAlias,
+                        child: ExpansionTile(
+                          key: const Key('finance_growth_details'),
+                          title: Text(isSusu
+                              ? 'See each year' : 'See yearly estimates'),
+                          childrenPadding: const EdgeInsets.fromLTRB(8, 8, 8, 16),
+                          children: [
+                            if (isSusu)
+                              _buildSusuTimeline(store.susuResult.yearlyBreakdown)
+                            else
+                              _buildPensionTimeline(store.pensionResult.ageBreakdown),
+                          ],
+                        ),
+                      ),
+                      if (sessionGoals.isNotEmpty) ...[
+                        const SizedBox(height: 24),
+                        const Text('My goals',
+                            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                        const SizedBox(height: 12),
+                        GsWorkstationGroup(children: [
+                          for (final goal in sessionGoals)
+                            GsWorkstationRow(
+                              icon: Icons.track_changes_outlined,
+                              label: goal.title,
+                              value: formatPesewas(goal.targetAmountPesewas,
+                                  includeDecimals: false),
+                            ),
+                        ]),
+                        const SizedBox(height: 8),
+                        const Text('Open Settings to manage goals.',
+                            style: TextStyle(fontSize: 12)),
+                      ],
+                    ],
+                  ),
+                )),
+              ],
+            ),
+          );
+        }
+
         final themeAccent = isSusu ? const Color(0xFF10B981) : GsColors.blue;
         final headerTitle = isSusu ? 'Smart Susu Wealth Timeline' : 'Retirement Wealth Timeline';
 
