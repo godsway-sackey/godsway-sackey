@@ -5,7 +5,7 @@ import json
 
 root = Path(__file__).resolve().parents[1]
 packages_dir = root / 'packages'
-source = packages_dir / 'gs_brand/tokens/soos.tokens.json'
+source = packages_dir / 'gs_brand/tokens/gs.tokens.json'
 data = json.loads(source.read_text(encoding='utf-8'))
 colors = data['colors']
 sizes = data['layout']
@@ -52,4 +52,4 @@ css += ["}", ""]
 tokens_css_path = root / 'website/assets/css/tokens.css' if (root / 'website/assets/css').is_dir() else root / 'site/tokens.css'
 tokens_css_path.parent.mkdir(parents=True, exist_ok=True)
 tokens_css_path.write_text('\n'.join(css), encoding='utf-8')
-print('Synced Flutter and CSS SoOS tokens')
+print('Synced Flutter and CSS GS tokens')
