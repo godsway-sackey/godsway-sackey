@@ -1,122 +1,140 @@
 import 'dart:convert';
 import 'package:csv/csv.dart';
 import '../data/models.dart';
+import 'field_key_service.dart';
+import 'xlsform_field_types.dart';
 
+/// A survey-CSV representation of XLSForm definitions, plus a separate
+/// choices-sheet CSV. This is NOT a complete XLSX importer/exporter: skip
+/// logic, images, appearances and external files require a full XLSForm engine.
 class XlsFormService {
-  /// Converts a [RegisterDef] into standard XLSForm-compatible CSV string.
+  static const _surveyColumns = [
+    'type', 'name', 'label', 'required', 'calculation',
+    'constraint', 'appearance', 'choices',
+  ];
+
   static String exportToCsv(RegisterDef reg) {
-    final rows = <List<dynamic>>[];
-
-    // Survey Sheet Header
-    rows.add([
-      'type',
-      'name',
-      'label',
-      'required',
-      'calculation',
-      'validation_rule',
-      'choices',
-    ]);
-
+    final rows = <List<dynamic>>[_surveyColumns];
     for (final field in reg.fields) {
-      String typeStr = field.type.name;
-      if (field.type == FieldType.select) {
-        typeStr = 'select_one ${field.fieldKey}_choices';
-      }
-
+      final type = field.type.xlsformType;
+      final isChoice = field.type.needsOptions;
+      final source = field.typeArgument?.trim();
+      final listName = isChoice ? (source?.isNotEmpty == true
+          ? source! : '${field.fieldKey}_choices') : null;
+      final argument = isChoice
+          ? listName
+          : field.type == FieldType.selectOneFromFile ||
+                  field.type == FieldType.selectMultipleFromFile ||
+                  field.type == FieldType.xmlExternal
+              ? source : null;
       rows.add([
-        typeStr,
+        argument != null && argument.isNotEmpty ? '$type $argument' : type,
         field.fieldKey,
         field.label,
         field.required ? 'yes' : 'no',
         field.calculatedFormula ?? '',
         field.validationRule ?? '',
-        field.options.join('|'),
+        '',
+        field.options.join(', '), // Convenience field, not a standard sheet.
       ]);
     }
-
     return const ListToCsvConverter().convert(rows);
   }
 
-  /// Converts a [RegisterDef] into a JSON representation for export.
-  static String exportToJson(RegisterDef reg) {
-    return const JsonEncoder.withIndent('  ').convert(reg.toMap());
+  /// XLSForm choices-sheet CSV. For a full XLSForm workbook, put this data
+  /// in a `choices` sheet and the survey CSV in a `survey` sheet.
+  static String exportChoicesToCsv(RegisterDef reg) {
+    final rows = <List<dynamic>>[
+      ['list_name', 'name', 'label'],
+    ];
+    for (final field in reg.fields.where((f) => f.type.needsOptions)) {
+      final listName = field.typeArgument?.isNotEmpty == true
+          ? field.typeArgument! : '${field.fieldKey}_choices';
+      final used = <String>[];
+      for (final label in field.options) {
+        final key = FieldKeyService.create(label, existingKeys: used);
+        used.add(key);
+        rows.add([listName, key, label]);
+      }
+    }
+    return const ListToCsvConverter().convert(rows);
   }
 
-  /// Imports a [RegisterDef] from CSV string.
-  static RegisterDef importFromCsv(String csvContent, {String? registerName, String? programTag}) {
+  static String exportToJson(RegisterDef reg) =>
+      const JsonEncoder.withIndent('  ').convert(reg.toMap());
+
+  static RegisterDef importFromCsv(
+    String csvContent, {
+    String? registerName,
+    String? programTag,
+  }) {
     final rows = const CsvToListConverter().convert(csvContent);
-    if (rows.isEmpty) {
-      throw const FormatException('Empty CSV content');
+    if (rows.isEmpty) throw const FormatException('Empty CSV content');
+    final headers = rows.first
+        .map((value) => value.toString().trim().toLowerCase())
+        .toList();
+    int col(String name) => headers.indexOf(name);
+    if (col('type') < 0 || col('name') < 0 || col('label') < 0) {
+      throw const FormatException('Survey CSV requires type, name and label columns');
+    }
+    String value(List<dynamic> row, String name) {
+      final index = col(name);
+      return index < 0 || index >= row.length ? '' : row[index].toString().trim();
     }
 
-    final headers = rows.first.map((e) => e.toString().trim().toLowerCase()).toList();
-    final typeIdx = headers.indexOf('type');
-    final nameIdx = headers.indexOf('name');
-    final labelIdx = headers.indexOf('label');
-    final reqIdx = headers.indexOf('required');
-    final calcIdx = headers.indexOf('calculation');
-    final valIdx = headers.indexOf('validation_rule');
-    final choiceIdx = headers.indexOf('choices');
-
-    if (nameIdx == -1 || labelIdx == -1) {
-      throw const FormatException('CSV missing mandatory "name" or "label" columns');
-    }
-
+    final registerId = 'reg_${DateTime.now().millisecondsSinceEpoch}';
     final fields = <RegisterField>[];
-    final regId = 'reg_${DateTime.now().millisecondsSinceEpoch}';
-
-    for (int i = 1; i < rows.length; i++) {
+    for (var i = 1; i < rows.length; i++) {
       final row = rows[i];
-      if (row.isEmpty) continue;
-
-      final key = row[nameIdx].toString().trim();
-      final label = row[labelIdx].toString().trim();
-      if (key.isEmpty || label.isEmpty) continue;
-
-      String rawType = typeIdx != -1 && typeIdx < row.length ? row[typeIdx].toString().trim().toLowerCase() : 'text';
-      FieldType fType = FieldType.text;
-      List<String> options = [];
-
-      if (rawType.startsWith('select_one') || rawType.startsWith('select')) {
-        fType = FieldType.select;
-      } else if (rawType.contains('int') || rawType.contains('dec') || rawType.contains('num')) {
-        fType = FieldType.number;
-      } else if (rawType.contains('date')) {
-        fType = FieldType.date;
-      } else if (rawType.contains('bool') || rawType.contains('yesno')) {
-        fType = FieldType.boolean;
+      if (row.isEmpty || row.every((item) => item.toString().trim().isEmpty)) {
+        continue;
       }
-
-      if (choiceIdx != -1 && choiceIdx < row.length) {
-        final optStr = row[choiceIdx].toString().trim();
-        if (optStr.isNotEmpty) {
-          options = optStr.split('|').map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
-        }
+      final rawType = value(row, 'type');
+      if (rawType.isEmpty) throw FormatException('Row ${i + 1} has no type');
+      final type = XlsFormFieldType.parse(rawType);
+      final label = value(row, 'label');
+      final key = value(row, 'name');
+      final isEndMarker = type == FieldType.endGroup ||
+          type == FieldType.endRepeat;
+      if (key.isEmpty && !isEndMarker) {
+        throw FormatException('Row ${i + 1} has no name');
       }
-
-      final required = reqIdx != -1 && reqIdx < row.length
-          ? (row[reqIdx].toString().toLowerCase() == 'yes' || row[reqIdx].toString() == '1' || row[reqIdx].toString().toLowerCase() == 'true')
-          : false;
-
-      final formula = calcIdx != -1 && calcIdx < row.length ? row[calcIdx].toString().trim() : null;
-      final valRule = valIdx != -1 && valIdx < row.length ? row[valIdx].toString().trim() : null;
-
+      if (label.isEmpty && type.entrySupported &&
+          type != FieldType.note) {
+        throw FormatException('Row ${i + 1} has no label');
+      }
+      final argumentParts = rawType.trim().split(RegExp(r'\s+'));
+      final arg = argumentParts.length > 1
+          ? argumentParts.skip(1).join(' ')
+          : '';
+      final choices = value(row, 'choices');
+      final options = choices.isEmpty
+          ? <String>[]
+          : choices.split(choices.contains('|') ? '|' : ',')
+              .map((item) => item.trim())
+              .where((item) => item.isNotEmpty).toList();
+      final isRequired = value(row, 'required').toLowerCase();
+      final formula = value(row, 'calculation');
+      final constraint = value(row, 'constraint').isNotEmpty
+          ? value(row, 'constraint') : value(row, 'validation_rule');
       fields.add(RegisterField(
-        registerId: regId,
-        fieldKey: key,
+        registerId: registerId,
+        fieldKey: key.isEmpty ? 'end_${i}' : key,
         label: label,
-        type: fType,
-        required: required,
+        type: type,
+        required: isRequired == 'yes' ||
+            isRequired == 'true' || isRequired == 'true()' ||
+            isRequired == '1',
         options: options,
-        calculatedFormula: formula?.isEmpty == true ? null : formula,
-        validationRule: valRule?.isEmpty == true ? null : valRule,
-        sortOrder: i - 1,
+        typeArgument: arg.isEmpty ? null : arg,
+        calculatedFormula: formula.isEmpty ? null : formula,
+        validationRule: constraint.isEmpty ? null : constraint,
+        sortOrder: fields.length,
       ));
     }
 
     return RegisterDef(
-      id: regId,
+      id: registerId,
       name: registerName ?? 'Imported Register',
       programTag: programTag ?? 'CUSTOM',
       patientLinked: true,
@@ -124,10 +142,8 @@ class XlsFormService {
     );
   }
 
-  /// Imports a [RegisterDef] from JSON string.
   static RegisterDef importFromJson(String jsonString) {
-    final Map<String, dynamic> data = jsonDecode(jsonString) as Map<String, dynamic>;
+    final data = jsonDecode(jsonString) as Map<String, dynamic>;
     return RegisterDef.fromMap(data);
   }
 }
-
