@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gs_brand/gs_brand.dart';
+import 'package:gs_ui/gs_ui.dart';
 import '../data/models.dart';
 import '../data/wealth_store.dart';
 import 'save_goal_page.dart';
@@ -31,13 +32,15 @@ class PlannerPage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // 1. Dual Mode Persona Selector
-                _buildModeSelector(context),
-                const SizedBox(height: 18),
-
-                // 2. Hero copy matching the authentic prototype
-                _buildHeroHeader(context, mode),
-                const SizedBox(height: 16),
+                if (!store.isModeLocked) ...[
+                  _buildModeSelector(context),
+                  const SizedBox(height: 18),
+                  _buildHeroHeader(context, mode),
+                  const SizedBox(height: 16),
+                ] else ...[
+                  _buildCompactOverview(context, mode),
+                  const SizedBox(height: 24),
+                ],
 
                 // 3. Mode-Specific Content
                 if (mode == WealthMode.susu) ...[
@@ -53,13 +56,119 @@ class PlannerPage extends StatelessWidget {
                 const SizedBox(height: 24),
 
                 // 4. Action Buttons (Save Goal, View Growth & Advisors)
-                _buildActionRow(context),
+                if (!store.isModeLocked) _buildActionRow(context),
                 const SizedBox(height: 32),
               ],
             ),
           ),
         );
       },
+    );
+  }
+
+  Widget _buildCompactOverview(BuildContext context, WealthMode mode) {
+    final isSusu = mode == WealthMode.susu;
+    final future = isSusu
+        ? store.susuResult.futureValuePesewas
+        : store.pensionResult.futureValuePesewas;
+    final deposited = isSusu
+        ? store.susuResult.totalCashDepositedPesewas
+        : store.pensionResult.totalCashDepositedPesewas;
+    final interest = isSusu
+        ? store.susuResult.interestEarnedPesewas
+        : store.pensionResult.interestEarnedPesewas;
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 760),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Text(
+                isSusu ? 'Your savings overview' : 'Your pension overview',
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            GsWorkstationGroup(
+              children: [
+                GsWorkstationRow(
+                  icon: Icons.account_balance_wallet_outlined,
+                  label: 'Projected value',
+                  description: 'Illustrative estimate, not a guaranteed return',
+                  value: formatCompactPesewas(future),
+                ),
+                GsWorkstationRow(
+                  icon: Icons.savings_outlined,
+                  label: 'Your contributions',
+                  value: formatCompactPesewas(deposited),
+                ),
+                GsWorkstationRow(
+                  icon: Icons.trending_up_outlined,
+                  label: 'Projected interest',
+                  value: formatCompactPesewas(interest),
+                ),
+                if (!isSusu)
+                  GsWorkstationRow(
+                    icon: Icons.receipt_long_outlined,
+                    label: 'Estimated monthly tax change',
+                    value: formatCompactPesewas(
+                      store.pensionResult.monthlyTaxSavingsPesewas,
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 22),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 8),
+              child: Text(
+                'Quick Actions',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              ),
+            ),
+            const SizedBox(height: 12),
+            GsWorkstationShortcuts(actions: [
+              GsWorkstationAction(
+                key: const Key('wealth_quick_save'),
+                icon: Icons.bookmark_add_outlined,
+                label: 'Save Goal',
+                onTap: () => _promptSaveGoal(context),
+              ),
+              GsWorkstationAction(
+                key: const Key('wealth_quick_growth'),
+                icon: Icons.trending_up_outlined,
+                label: 'Growth',
+                onTap: onNavigateToGrowth,
+              ),
+              GsWorkstationAction(
+                key: const Key('wealth_quick_goals'),
+                icon: Icons.track_changes_outlined,
+                label: 'Goals',
+                onTap: onNavigateToGoals,
+              ),
+              GsWorkstationAction(
+                key: const Key('wealth_quick_support'),
+                icon: Icons.support_agent_outlined,
+                label: 'Support',
+                onTap: onNavigateToAdvisors,
+              ),
+            ]),
+            const SizedBox(height: 22),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Text(
+                isSusu ? 'Savings plan' : 'Pension and tax assumptions',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
