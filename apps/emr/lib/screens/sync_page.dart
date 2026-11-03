@@ -29,13 +29,13 @@ class SyncPage extends StatelessWidget {
     try {
       final csv = ExportService.exportDeidentifiedLineList(store.patients);
       const filename = 'emr_deidentified_external_line_list.csv';
-      await Share.shareXFiles([
+      await SharePlus.instance.share(ShareParams(files: [
         XFile.fromData(
           Uint8List.fromList(utf8.encode(csv)),
           mimeType: 'text/csv',
           name: filename,
         ),
-      ], fileNameOverrides: const [filename]);
+      ], fileNameOverrides: const [filename]));
       messenger.showSnackBar(const SnackBar(
         content: Text('Review the recipient and confirm that sharing was completed.'),
       ));
