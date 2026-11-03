@@ -1314,7 +1314,6 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
           child: Padding(padding: const EdgeInsets.all(24), child: child)));
   Widget _overview() {
     final activities = api.getRecentActivities();
-    final hasFacilities = facilities.isNotEmpty;
 
     return ListView(
       key: const Key('healthos_admin_overview'),
