@@ -35,4 +35,6 @@ jobs:
           flutter test \
             test/workstation_ui_test.dart \
             test/responsive_scaffold_logout_test.dart \
-            test/settings_collapsible_admin_test.dart
+            test/settings_collapsible_admin_test.dart \
+            test/app_smoke_test.dart \
+            test/navigation_simplification_test.dart
