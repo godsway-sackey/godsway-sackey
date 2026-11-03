@@ -1,0 +1,30 @@
+name: Public site static build validation
+
+on:
+  pull_request:
+    paths:
+      - 'site/**'
+      - 'profile/**'
+      - 'website/**'
+      - 'scripts/build_pages.py'
+      - 'scripts/verify_pages.py'
+      - 'scripts/deploy_gs_app_hub.py'
+      - '.github/workflows/public-site.yml'
+      - 'README.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build public website with consultant profile at /
+        run: python3 scripts/build_pages.py
+      - name: Verify routes, legal pages, links, assets and redirects
+        run: python3 scripts/verify_pages.py
+      - name: Validate separate PWA hub generator syntax
+        run: python3 -m py_compile scripts/deploy_gs_app_hub.py
