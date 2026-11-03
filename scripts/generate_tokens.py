@@ -49,7 +49,7 @@ for k, val in sizes.items():
     css.append(f"  --gs-{name}: {val}px;")
     css.append(f"  --soos-{name}: {val}px;")
 css += ["}", ""]
-tokens_css_path = root / 'website/assets/css/tokens.css' if (root / 'website/assets/css').is_dir() else root / 'site/tokens.css'
+tokens_css_path = root / 'site/assets/css/tokens.css'
 tokens_css_path.parent.mkdir(parents=True, exist_ok=True)
 tokens_css_path.write_text('\n'.join(css), encoding='utf-8')
 print('Synced Flutter and CSS GS tokens')
