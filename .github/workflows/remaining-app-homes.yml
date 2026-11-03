@@ -1,0 +1,45 @@
+name: Extract QualiCode myHealth grouped-home validation
+
+on:
+  pull_request:
+    paths:
+      - 'apps/extract/**'
+      - 'apps/qualicode/**'
+      - 'apps/myHealth/**'
+      - '.github/workflows/remaining-app-homes.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  application:
+    name: Validate ${{ matrix.app }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: extract
+          - app: qualicode
+          - app: myHealth
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Resolve, analyze, and exercise the app's smoke tests
+        working-directory: apps/${{ matrix.app }}
+        shell: bash
+        run: |
+          flutter pub get
+          flutter analyze --no-fatal-infos
+          flutter test test/app_smoke_test.dart
+      - name: Verify web entrypoint compiles
+        working-directory: apps/${{ matrix.app }}
+        shell: bash
+        run: |
+          flutter build web --release --base-href /${{ matrix.app == 'myHealth' && 'myhealth' || matrix.app }}/ --no-web-resources-cdn --no-wasm-dry-run
+          test -s build/web/main.dart.js

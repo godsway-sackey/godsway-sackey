@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gs_ui/gs_ui.dart';
 
 import '../models/health_record.dart';
 import '../models/patient_profile.dart';
@@ -313,67 +314,71 @@ class _MyHealthHomeDashboardState extends State<MyHealthHomeDashboard> {
 
           const SizedBox(height: 24),
 
-          // 3. 2x2 Grid of Quick Cards
-          Row(
-            children: [
-              Expanded(
-                child: _buildQuickCard(
-                  brand: brand,
-                  icon: Icons.folder_outlined,
-                  title: isManagingDependant && activeDependant != null
-                      ? '${activeDependant.givenName}\'s Records'
-                      : 'My Records',
-                  subtitle: 'View health history',
-                  onTap: widget.onOpenRecords,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: isManagingDependant
-                    ? _buildQuickCard(
-                        brand: brand,
-                        icon: Icons.qr_code_2_rounded,
-                        title: 'Share Records',
-                        subtitle: 'Receive & share',
-                        onTap: widget.onOpenShare ?? () {},
-                      )
-                    : _buildQuickCard(
-                        brand: brand,
-                        icon: Icons.people_outline,
-                        title: 'My Family',
-                        subtitle: 'Manage loved ones',
-                        onTap: widget.onOpenFamily,
-                      ),
-              ),
-            ],
+          // One calm, grouped home shared by the Godsway and Sackey palettes.
+          GsWorkstationGroup(children: [
+            GsWorkstationRow(
+              key: const Key('myhealth_home_records'),
+              icon: Icons.folder_outlined,
+              label: 'Health Records',
+              value: '${_recentRecords.length}',
+              description: 'Records currently available to this profile',
+              onTap: widget.onOpenRecords,
+            ),
+            GsWorkstationRow(
+              icon: Icons.person_outline_rounded,
+              label: 'Active Profile',
+              value: isManagingDependant ? 'Family' : 'Self',
+            ),
+            GsWorkstationRow(
+              icon: Icons.local_hospital_outlined,
+              label: 'My Facilities',
+              onTap: widget.onOpenFacilities,
+            ),
+            GsWorkstationRow(
+              icon: Icons.monitor_heart_outlined,
+              label: 'Health Tracking',
+              onTap: widget.onOpenTracking,
+            ),
+          ]),
+          const SizedBox(height: 24),
+          Text(
+            'Quick Actions',
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: brand.text,
+            ),
           ),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: _buildQuickCard(
-                  brand: brand,
-                  icon: Icons.local_hospital_outlined,
-                  title: isManagingDependant ? 'Link Facility' : 'My Facilities',
-                  subtitle: 'Connect & share',
-                  onTap: widget.onOpenFacilities,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _buildQuickCard(
-                  brand: brand,
-                  icon: Icons.shield_outlined,
-                  title: isManagingDependant && activeDependant != null
-                      ? '${activeDependant.givenName}\'s NHIS'
-                      : 'My NHIS',
-                  subtitle: 'Membership details',
-                  onTap: widget.onOpenNhis,
-                ),
-              ),
-            ],
-          ),
-
+          GsWorkstationShortcuts(actions: [
+            GsWorkstationAction(
+              key: const Key('myhealth_quick_records'),
+              icon: Icons.folder_outlined,
+              label: 'Records',
+              onTap: widget.onOpenRecords,
+            ),
+            GsWorkstationAction(
+              key: const Key('myhealth_quick_family'),
+              icon: isManagingDependant
+                  ? Icons.qr_code_2_outlined
+                  : Icons.people_outline,
+              label: isManagingDependant ? 'Share' : 'Family',
+              onTap: isManagingDependant
+                  ? widget.onOpenShare
+                  : widget.onOpenFamily,
+            ),
+            GsWorkstationAction(
+              key: const Key('myhealth_quick_facilities'),
+              icon: Icons.local_hospital_outlined,
+              label: 'Facilities',
+              onTap: widget.onOpenFacilities,
+            ),
+            GsWorkstationAction(
+              key: const Key('myhealth_quick_nhis'),
+              icon: Icons.shield_outlined,
+              label: 'NHIS',
+              onTap: widget.onOpenNhis,
+            ),
+          ]),
           const SizedBox(height: 16),
 
           // 4. Wide Card: My Health Tracking (Optional)
@@ -475,57 +480,6 @@ class _MyHealthHomeDashboardState extends State<MyHealthHomeDashboard> {
               );
             }),
         ],
-      ),
-    );
-  }
-
-  Widget _buildQuickCard({
-    required GSBrandExtension brand,
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required VoidCallback onTap,
-  }) {
-    return Card(
-      elevation: 0,
-      color: brand.cardSolid,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(
-          color: brand.border.withValues(alpha: 0.8),
-          width: 1.2,
-        ),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(icon, size: 26, color: brand.text),
-              const SizedBox(height: 14),
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.2,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                subtitle,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: brand.muted,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

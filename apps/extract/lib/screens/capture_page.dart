@@ -86,90 +86,61 @@ class _CapturePageState extends State<CapturePage> {
           body: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              // Offline Status Card
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: GsColors.surface,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: GsColors.line),
-                  boxShadow: const [
-                    BoxShadow(color: Color(0x0A000000), blurRadius: 4, offset: Offset(0, 2)),
-                  ],
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 6),
+                child: Text(
+                  'Document workspace',
+                  style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700),
                 ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: GsColors.softTeal,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: const Icon(Icons.shield_outlined, color: GsColors.teal, size: 26),
-                    ),
-                    const SizedBox(width: 14),
-                    const Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Offline OCR Ready · Local Only',
-                            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
-                          ),
-                          SizedBox(height: 2),
-                          Text(
-                            'Stage 2 AI is OFF by default. Documents stay on this device.',
-                            style: TextStyle(fontSize: 12, color: GsColors.muted),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 16),
-
-              // Capture options
-              const GsSectionTitle('Capture Source'),
-              const SizedBox(height: 8),
-
-              Row(
-                children: [
-                  Expanded(
-                    child: _CaptureButton(
-                      icon: Icons.camera_alt_outlined,
-                      label: 'Take Photo',
-                      onPressed: () => _onImagePicked(ImageSource.camera),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _CaptureButton(
-                      icon: Icons.photo_library_outlined,
-                      label: 'Choose Image',
-                      onPressed: () => _onImagePicked(ImageSource.gallery),
-                    ),
-                  ),
-                ],
               ),
               const SizedBox(height: 12),
-              OutlinedButton.icon(
-                icon: const Icon(Icons.edit_note, color: GsColors.teal),
-                label: const Text(
-                  'Type or Paste Document Text',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: GsColors.teal),
+              GsWorkstationGroup(children: [
+                GsWorkstationRow(
+                  icon: Icons.description_outlined,
+                  label: 'Documents in this session',
+                  value: '${widget.store.jobs.length}',
                 ),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(54),
-                  side: const BorderSide(color: GsColors.teal, width: 1.5),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                GsWorkstationRow(
+                  icon: Icons.fact_check_outlined,
+                  label: 'Ready for export',
+                  value: '${widget.store.exportableJobs.length}',
                 ),
-                onPressed: _showDirectTextEntry,
+                const GsWorkstationRow(
+                  icon: Icons.security_outlined,
+                  label: 'Privacy controls',
+                  description: 'AI review remains off unless explicitly enabled',
+                ),
+              ]),
+              const SizedBox(height: 24),
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 6),
+                child: Text(
+                  'Quick Actions',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                ),
               ),
-
-              const SizedBox(height: 20),
+              const SizedBox(height: 12),
+              GsWorkstationShortcuts(actions: [
+                GsWorkstationAction(
+                  key: const Key('extract_quick_camera'),
+                  icon: Icons.camera_alt_outlined,
+                  label: 'Take Photo',
+                  onTap: () => _onImagePicked(ImageSource.camera),
+                ),
+                GsWorkstationAction(
+                  key: const Key('extract_quick_gallery'),
+                  icon: Icons.photo_library_outlined,
+                  label: 'Choose Image',
+                  onTap: () => _onImagePicked(ImageSource.gallery),
+                ),
+                GsWorkstationAction(
+                  key: const Key('extract_quick_text'),
+                  icon: Icons.edit_note_outlined,
+                  label: 'Enter Text',
+                  onTap: _showDirectTextEntry,
+                ),
+              ]),
+              const SizedBox(height: 24),
 
               // Template & Sensitivity Settings
               const GsSectionTitle('Capture Settings'),
@@ -332,48 +303,3 @@ class _CapturePageState extends State<CapturePage> {
   }
 }
 
-class _CaptureButton extends StatelessWidget {
-  const _CaptureButton({
-    required this.icon,
-    required this.label,
-    required this.onPressed,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: GsColors.surface,
-      borderRadius: BorderRadius.circular(12),
-      elevation: 1,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: onPressed,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 12),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: GsColors.line),
-          ),
-          child: Column(
-            children: [
-              Icon(icon, size: 36, color: GsColors.teal),
-              const SizedBox(height: 10),
-              Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: GsColors.ink,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}

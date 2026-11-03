@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:openextract/app.dart';
 import 'package:openextract/core/extract_store.dart';
-import 'package:gs_ui/gs_ui.dart';
 
 void main() {
   testWidgets(
@@ -50,11 +49,16 @@ void main() {
 
     // Confirm Settings is in the header, NOT a bottom navigation destination
     expect(find.widgetWithText(TextButton, 'Settings'), findsOneWidget);
-    final bottomNavFinder = find.byType(GsBottomNav);
+    final bottomNavFinder = find.byKey(const Key('extract_themed_navigation'));
     expect(bottomNavFinder, findsOneWidget);
-    final gsBottomNav = tester.widget<GsBottomNav>(bottomNavFinder);
-    expect(gsBottomNav.items.length, 3);
-    expect(gsBottomNav.items.map((i) => i.label).toList(), ['Capture', 'Records', 'Exports']);
+    final navigation = tester.widget<NavigationBar>(bottomNavFinder);
+    expect(navigation.destinations.length, 3);
+    expect(navigation.destinations.cast<NavigationDestination>()
+        .map((destination) => destination.label).toList(),
+        ['Capture', 'Records', 'Exports']);
+    expect(find.byKey(const Key('extract_quick_camera')), findsOneWidget);
+    expect(find.byKey(const Key('extract_quick_gallery')), findsOneWidget);
+    expect(find.byKey(const Key('extract_quick_text')), findsOneWidget);
 
     // 3. Bottom nav tab switching
     // Switch to Records tab

@@ -28,3 +28,7 @@ Use `flutter pub get` when dependency resolution is needed, `flutter analyze`,
 and `flutter test`. For affected platform code, validate the appropriate native
 or web target as well. Check restart/persistence, consent/revocation, and the
 specific import/export/binding boundary with synthetic patient data.
+
+## Patient companion grouped dashboard — 2026-11-03
+
+The home screen uses grouped factual rows and four circular action shortcuts for Records, Family/Share, Facilities and NHIS. Keep the active dependent/profile boundary prominent, and **do not expose health record details across profiles**. Existing personal and family record retrieval, sharing/consent, emergency actions, tracking and facility handoff stay unchanged. The bottom navigation retains three destinations while managing a dependent and four for self; the rounded bar uses the *current* Godsway/alternate brand theme without forcing EMR crimson. Do not replace safety, medical forms or HealthOS bridge contracts for visual uniformity. Use actual record counts, not simulated health claims, and test phone/tablet/desktop and accessible text scaling.

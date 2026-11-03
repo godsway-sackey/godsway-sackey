@@ -23,13 +23,6 @@ class _OpenQualHomeState extends State<OpenQualHome> {
   final List<ResearchProject> _projects = [];
   var _selectedIndex = 0;
 
-  static const _tabs = [
-    GsNavItem(icon: Icons.folder_copy_outlined, label: 'Projects'),
-    GsNavItem(icon: Icons.description_outlined, label: 'Data'),
-    GsNavItem(icon: Icons.sell_outlined, label: 'Coding'),
-    GsNavItem(icon: Icons.insights_outlined, label: 'Analysis'),
-  ];
-
   String get _title => switch (_selectedIndex) {
     0 => 'Projects',
     1 => 'Data',
@@ -115,10 +108,54 @@ class _OpenQualHomeState extends State<OpenQualHome> {
         ),
       ],
     ),
-    bottomNavigationBar: GsBottomNav(
-      items: _tabs,
-      selectedIndex: _selectedIndex,
-      onSelected: (index) => setState(() => _selectedIndex = index),
+    bottomNavigationBar: SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surface,
+            border: Border.all(
+              color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.28),
+            ),
+            borderRadius: BorderRadius.circular(38),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(38),
+            child: NavigationBar(
+              key: const Key('qualicode_themed_navigation'),
+              height: 72,
+              backgroundColor: Theme.of(context).colorScheme.surface,
+              indicatorColor: Theme.of(context).colorScheme.primaryContainer,
+              selectedIndex: _selectedIndex,
+              onDestinationSelected: (index) =>
+                  setState(() => _selectedIndex = index),
+              destinations: const [
+                NavigationDestination(
+                  icon: Icon(Icons.folder_copy_outlined),
+                  selectedIcon: Icon(Icons.folder_copy_rounded),
+                  label: 'Projects',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.description_outlined),
+                  selectedIcon: Icon(Icons.description_rounded),
+                  label: 'Data',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.sell_outlined),
+                  selectedIcon: Icon(Icons.sell_rounded),
+                  label: 'Coding',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.insights_outlined),
+                  selectedIcon: Icon(Icons.insights_rounded),
+                  label: 'Analysis',
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     ),
   );
 }
@@ -131,50 +168,83 @@ class _ProjectsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListView(
-    padding: const EdgeInsets.all(20),
+    key: const Key('qualicode_grouped_projects'),
+    padding: const EdgeInsets.fromLTRB(18, 18, 18, 28),
     children: [
-      const _MemoryOnlyNotice(),
-      const SizedBox(height: 16),
-      GsLargeAction(
-        label: 'Create research project',
-        icon: Icons.add,
-        onPressed: onCreateProject,
+      Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 760),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text('Research workspace',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 12),
+              const _MemoryOnlyNotice(),
+              const SizedBox(height: 18),
+              GsWorkstationGroup(children: [
+                GsWorkstationRow(
+                  icon: Icons.folder_copy_outlined,
+                  label: 'Projects this session',
+                  value: '${projects.length}',
+                ),
+                const GsWorkstationRow(
+                  icon: Icons.lock_outline,
+                  label: 'Source data and coding',
+                  description: 'Unavailable until secure storage is verified',
+                ),
+              ]),
+              const SizedBox(height: 24),
+              const Text('Quick Actions',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 12),
+              GsWorkstationShortcuts(actions: [
+                GsWorkstationAction(
+                  key: const Key('qualicode_quick_project'),
+                  icon: Icons.add_circle_outline_rounded,
+                  label: 'New Project',
+                  onTap: onCreateProject,
+                ),
+                const GsWorkstationAction(
+                  icon: Icons.description_outlined,
+                  label: 'Data Locked',
+                  onTap: null,
+                ),
+                const GsWorkstationAction(
+                  icon: Icons.sell_outlined,
+                  label: 'Coding Locked',
+                  onTap: null,
+                ),
+                const GsWorkstationAction(
+                  icon: Icons.insights_outlined,
+                  label: 'Analysis Locked',
+                  onTap: null,
+                ),
+              ]),
+              const SizedBox(height: 26),
+              const Text('Session Projects',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 12),
+              GsWorkstationGroup(children: [
+                if (projects.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.all(22),
+                    child: Text('No projects yet. Create a project to define its basic research setup.'),
+                  ),
+                for (final project in projects)
+                  GsWorkstationRow(
+                    icon: Icons.folder_outlined,
+                    label: project.title,
+                    description: '${studyTypeLabel(project.studyType)} · ${methodLabel(project.method)}',
+                    value: 'Session',
+                  ),
+              ]),
+              const SizedBox(height: 26),
+              const GsFooter(),
+            ],
+          ),
+        ),
       ),
-      const GsSectionTitle('This session’s projects'),
-      if (projects.isEmpty)
-        const GsPanel(
-          child: Text(
-            'No projects have been created in this session. Create a project to capture its basic, non-sensitive setup.',
-          ),
-        )
-      else
-        for (final project in projects)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: GsPanel(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    project.title,
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  const SizedBox(height: 8),
-                  Text('Project ID: ${project.id}'),
-                  const SizedBox(height: 4),
-                  Text(studyTypeLabel(project.studyType)),
-                  const SizedBox(height: 4),
-                  Text(methodLabel(project.method)),
-                  const SizedBox(height: 12),
-                  const Text(
-                    'Data collection and analysis configured for this project.',
-                    style: TextStyle(color: GsColors.muted),
-                  ),
-                ],
-              ),
-            ),
-          ),
-      const GsFooter(),
     ],
   );
 }

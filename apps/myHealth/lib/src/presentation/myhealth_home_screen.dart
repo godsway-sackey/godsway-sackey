@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:gs_ui/gs_ui.dart';
 
 import '../services/myhealth_service.dart';
 import '../theme/gs_brand.dart';
@@ -147,23 +146,71 @@ class _MyHealthHomeScreenState extends State<MyHealthHomeScreen> {
                 ],
         ),
       ),
-      bottomNavigationBar: GsBottomNav(
-        items: isManagingDependant
-            ? const [
-                GsNavItem(icon: Icons.home_rounded, label: 'Home'),
-                GsNavItem(icon: Icons.folder_rounded, label: 'Records'),
-                GsNavItem(icon: Icons.menu_rounded, label: 'More'),
-              ]
-            : const [
-                GsNavItem(icon: Icons.home_rounded, label: 'Home'),
-                GsNavItem(icon: Icons.folder_rounded, label: 'Records'),
-                GsNavItem(icon: Icons.people_alt_rounded, label: 'Family'),
-                GsNavItem(icon: Icons.menu_rounded, label: 'More'),
-              ],
-        selectedIndex: currentTab,
-        onSelected: (index) {
-          setState(() => _selectedTabIndex = index);
-        },
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: brand.cardSolid,
+              borderRadius: BorderRadius.circular(38),
+              border: Border.all(color: brand.border),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(38),
+              child: NavigationBar(
+                key: const Key('myhealth_themed_navigation'),
+                height: 72,
+                elevation: 0,
+                backgroundColor: brand.cardSolid,
+                indicatorColor: brand.accentGlow,
+                selectedIndex: currentTab,
+                onDestinationSelected: (index) =>
+                    setState(() => _selectedTabIndex = index),
+                destinations: isManagingDependant
+                    ? const [
+                        NavigationDestination(
+                          icon: Icon(Icons.home_outlined),
+                          selectedIcon: Icon(Icons.home_rounded),
+                          label: 'Home',
+                        ),
+                        NavigationDestination(
+                          icon: Icon(Icons.folder_outlined),
+                          selectedIcon: Icon(Icons.folder_rounded),
+                          label: 'Records',
+                        ),
+                        NavigationDestination(
+                          icon: Icon(Icons.menu_outlined),
+                          selectedIcon: Icon(Icons.menu_rounded),
+                          label: 'More',
+                        ),
+                      ]
+                    : const [
+                        NavigationDestination(
+                          icon: Icon(Icons.home_outlined),
+                          selectedIcon: Icon(Icons.home_rounded),
+                          label: 'Home',
+                        ),
+                        NavigationDestination(
+                          icon: Icon(Icons.folder_outlined),
+                          selectedIcon: Icon(Icons.folder_rounded),
+                          label: 'Records',
+                        ),
+                        NavigationDestination(
+                          icon: Icon(Icons.people_outline),
+                          selectedIcon: Icon(Icons.people_alt_rounded),
+                          label: 'Family',
+                        ),
+                        NavigationDestination(
+                          icon: Icon(Icons.menu_outlined),
+                          selectedIcon: Icon(Icons.menu_rounded),
+                          label: 'More',
+                        ),
+                      ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
