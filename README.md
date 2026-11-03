@@ -1,37 +1,24 @@
 # godsway-sackey.org
 
-Unified static source repository for **https://godsway-sackey.org** — the personal professional profile, consultancy overview, software applications catalogue, manifesto, and canonical legal notices of **Godsway Sackey**.
+One public site source: **`site/`**.
 
-## Repository Structure
+- `site/index.html` → professional profile homepage `/`
+- `site/applications/index.html` → GS applications catalogue `/applications/`
+- `site/manifesto/index.html` → manifesto
+- `site/privacy-policy/index.html`, `site/terms-of-service/index.html` → canonical legal pages
+- `site/assets/` → existing original profile photo and both design styles
+- `site/church/`, `site/store/`, `site/emr/`, `site/wealth/`, `site/qualicode/`, `site/extract/` → existing public app overview routes
+- `apps/` → Flutter applications, deliberately NOT copied into the public site
+- `scripts/build_pages.py` → build `dist/`; `scripts/verify_pages.py` → static verification
 
-```text
-├── profile/                    # Homepage (/), 404, headers, redirects, robots, sitemap, assets
-│   ├── privacy-policy/         # Single canonical Privacy Policy (/privacy-policy/)
-│   └── terms-of-service/       # Single canonical Terms of Service (/terms-of-service/)
-├── website/                    # Applications catalogue (/applications/), manifesto, and app overview pages
-└── scripts/
-    ├── build_pages.py          # Dependency-free static builder -> dist/
-    └── verify_pages.py         # Source-preservation, canonical-link, and redirect verification
-```
+Run without deploying:
 
-## Build & Verification
-
-Requires Python 3 (standard library only, zero external dependencies):
-
-```bash
+```sh
 python3 scripts/build_pages.py
 python3 scripts/verify_pages.py
+python3 -m http.server 8080 --directory dist
 ```
 
-The generated `dist/` directory is the Cloudflare Pages output directory and is excluded from version control.
+Existing Cloudflare Pages project `godsway-sackey` keeps build command `python3 scripts/build_pages.py` and output `dist`. Git-linked deployments must be reviewed before merging this change into the production branch; do not automatically publish unreviewed changes. Client Cloudflare projects and `apps.godsway-sackey.org` are not part of this source consolidation.
 
-## Cloudflare Pages Settings
-
-- **Build command:** `python3 scripts/build_pages.py`
-- **Build output directory:** `dist`
-- **Production branch:** `main`
-
-## Contact
-
-- **Website:** https://godsway-sackey.org
-- **Email:** info@godsway-sackey.org
+Contact: info@godsway-sackey.org
