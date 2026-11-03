@@ -6,7 +6,7 @@ import 'package:soos_emr/services/export_service.dart';
 
 void main() {
   group('EmrStore Unit & Integration Tests', () {
-    test('initializes with 22 official GHS registers and 9 standard reports', () {
+    test('initializes with 22 starter registers and 9 summary templates', () {
       final store = EmrStore();
       expect(store.registers.length, 22);
       expect(store.standardReports.length, 9);
@@ -14,7 +14,7 @@ void main() {
       expect(store.entries.length, greaterThanOrEqualTo(3));
     });
 
-    test('registers patient with compliant 13-character code', () {
+    test('registers patient with an internal 13-character code', () {
       final store = EmrStore();
       final initialCount = store.patients.length;
 
@@ -33,7 +33,7 @@ void main() {
 
       expect(store.patients.length, initialCount + 1);
       expect(p.patientCode.length, 13);
-      expect(p.patientCode.startsWith('ABGA'), isTrue);
+      expect(p.patientCode.startsWith('DMZZ'), isTrue);
 
       final found = store.getPatientById(p.id);
       expect(found?.fullName, 'Abena Mansa');
@@ -50,7 +50,7 @@ void main() {
       expect(store.allPatients.firstWhere((x) => x.id == p.id).isDeleted, isTrue);
     });
 
-    test('records clinical encounter and computes GHS report metrics', () {
+    test('records encounter and computes descriptive report metrics', () {
       final store = EmrStore();
       final patient = store.patients.first;
 
@@ -79,7 +79,7 @@ void main() {
       expect(metrics['Cases Treated with ACT'], greaterThanOrEqualTo(1));
     });
 
-    test('enforces read-only permissions for District Supervisor role', () {
+    test('enforces read-only permissions for Supervisor role', () {
       final store = EmrStore();
       store.switchRole(UserRole.supervisor);
 
@@ -102,11 +102,26 @@ void main() {
       );
     });
 
+    test('register schema editing is restricted to administrator role', () {
+      final store = EmrStore();
+      final definition = RegisterDef(
+        id: 'reg_demo_custom',
+        name: 'Custom Demo',
+        programTag: 'General',
+        patientLinked: false,
+        fields: [],
+      );
+      expect(() => store.addRegister(definition), throwsException);
+      store.switchRole(UserRole.admin);
+      store.addRegister(definition);
+      expect(store.getRegisterById('reg_demo_custom'), isNotNull);
+    });
+
     test('exports analytical CSV line lists', () {
       final store = EmrStore();
       final mpiCsv = ExportService.exportMpiCsv(store.patients);
       expect(mpiCsv.contains('Patient ID'), isTrue);
-      expect(mpiCsv.contains('Akosua Mensah'), isTrue);
+      expect(mpiCsv.contains('Demo Patient One'), isTrue);
 
       final opdReg = store.getRegisterById('reg_opd_encounter')!;
       final entries = store.getEntriesForRegister('reg_opd_encounter');
@@ -125,7 +140,7 @@ void main() {
         'patients': [
           {
             'id': 'pat_peer_01',
-            'patient_code': 'ABGA269999KTC',
+            'patient_code': 'DMZZ269999KTC',
             'full_name': 'Kwame Tawiah',
             'sex': 'Male',
             'community': 'Zone D',
