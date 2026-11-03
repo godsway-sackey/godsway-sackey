@@ -50,12 +50,13 @@ class ExtractShell extends StatefulWidget {
 
 class _ExtractShellState extends State<ExtractShell> {
   int selectedTab = 0;
+  bool _showSettings = false;
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
         animation: widget.store,
         builder: (context, _) => Scaffold(
-          appBar: AppBar(
+          appBar: _showSettings ? null : AppBar(
             title: Text(
               'Extract',
               style: Theme.of(context).textTheme.titleLarge,
@@ -72,14 +73,17 @@ class _ExtractShellState extends State<ExtractShell> {
                   'Settings',
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                 ),
-                onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                  builder: (_) => SettingsPage(store: widget.store),
-                )),
+                onPressed: () => setState(() => _showSettings = true),
               ),
               const SizedBox(width: 8),
             ],
           ),
-          body: IndexedStack(
+          body: _showSettings
+              ? SettingsPage(
+                  store: widget.store,
+                  onClose: () => setState(() => _showSettings = false),
+                )
+              : IndexedStack(
             index: selectedTab,
             children: [
               CapturePage(store: widget.store),
@@ -107,8 +111,10 @@ class _ExtractShellState extends State<ExtractShell> {
                     backgroundColor: Theme.of(context).colorScheme.surface,
                     indicatorColor: Theme.of(context).colorScheme.primaryContainer,
                     selectedIndex: selectedTab,
-                    onDestinationSelected: (index) =>
-                        setState(() => selectedTab = index),
+                    onDestinationSelected: (index) => setState(() {
+                      selectedTab = index;
+                      _showSettings = false;
+                    }),
                     destinations: const [
                       NavigationDestination(
                         icon: Icon(Icons.camera_alt_outlined),
