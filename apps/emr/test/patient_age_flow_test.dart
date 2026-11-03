@@ -231,7 +231,7 @@ void main() {
       expect(find.byType(Form), findsOneWidget);
       expect(find.byKey(const Key('emr_patient_dob')), findsOneWidget);
       expect(find.byKey(const Key('emr_patient_age')), findsOneWidget);
-      // Leave the layout exception unconsumed for full Flutter diagnostics.
+      expect(tester.takeException(), isNull);
     });
   }
 }
