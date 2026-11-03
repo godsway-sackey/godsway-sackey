@@ -1,6 +1,5 @@
 /about                   /                   301
 /about/                  /                   301
-/applications/           /                   301
 /contact/                /                   301
 /collaborate/            /                   301
 /experience/             /                   301
@@ -15,3 +14,7 @@
 /background/             /                   301
 /privacy-policy.html     /privacy-policy/    301
 /terms-of-service.html   /terms-of-service/  301
+/privacy                 /privacy-policy/    301
+/privacy/                /privacy-policy/    301
+/terms                   /terms-of-service/  301
+/terms/                  /terms-of-service/  301
