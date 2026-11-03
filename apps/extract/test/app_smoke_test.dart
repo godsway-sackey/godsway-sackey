@@ -140,15 +140,17 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Extract Settings'), findsOneWidget);
+    expect(find.byKey(const Key('extract_themed_navigation')), findsOneWidget);
     expect(find.text('Privacy & Security'), findsOneWidget);
     expect(find.text('AI Providers & Remote Agents'), findsOneWidget);
     expect(find.text('Extraction Templates'), findsOneWidget);
     expect(find.text('User Management'), findsOneWidget);
     expect(find.text('Role & Module Permissions'), findsOneWidget);
 
-    // Pop back to main shell
-    await tester.pageBack();
+    // Bottom navigation remains active while Settings is visible.
+    await tester.tap(find.text('Capture').last);
     await tester.pumpAndSettle();
+    expect(find.byKey(const Key('extract_themed_navigation')), findsOneWidget);
 
     // 6. Lock and Unlock Flow
     final lockBtn = find.byTooltip('Lock Extract');
