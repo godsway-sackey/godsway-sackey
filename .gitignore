@@ -85,10 +85,7 @@ firebase-debug.log
 **/.vscode/
 *.iml
 
-# Obsolete duplicate static legal pages; use profile's canonical pages
-/website/privacy/
-/website/terms/
-/website/robots.txt
+# Single site source is site/; generated dist/ is ignored above.
 
 # Local-only legacy SoOS identity prototype
 /backend/legacy_identity_api/
