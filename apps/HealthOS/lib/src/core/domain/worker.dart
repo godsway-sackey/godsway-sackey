@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:meta/meta.dart';
+import 'package:gs_storage/gs_storage.dart' show GsPinHasher;
 import 'package:health_centre_app/gs_healthos_onboarding.dart';
 
 enum WorkerPermission {
@@ -58,7 +59,32 @@ class Worker {
     return sha256.convert(bytes).toString();
   }
 
-  bool verifyPin(String pin) => pinHash == hashPin(pin);
+  /// New HealthOS accounts use per-account random salt and PBKDF2.
+  /// The old unsalted SHA-256 encoding remains read-only for legacy users
+  /// until a separately tested rehash-on-unlock migration is implemented.
+  static String hashNewPin(String pin) {
+    final salt = GsPinHasher.generateSalt();
+    final digest = GsPinHasher.hashPin(pin, salt);
+    return 'pbkdf2-sha256:${GsPinHasher.defaultIterations}:$salt:$digest';
+  }
+
+  bool verifyPin(String pin) {
+    if (pinHash.startsWith('pbkdf2-sha256:')) {
+      final parts = pinHash.split(':');
+      if (parts.length != 4) return false;
+      final iterations = int.tryParse(parts[1]);
+      if (iterations == null || iterations < 25000 || iterations > 100000) {
+        return false;
+      }
+      return GsPinHasher.verifyPin(
+        pin,
+        saltBase64: parts[2],
+        expectedHashBase64: parts[3],
+        iterations: iterations,
+      );
+    }
+    return pinHash == hashPin(pin);
+  }
 
   bool get isAdmin {
     final lowerRole = role.toLowerCase();
