@@ -7,10 +7,11 @@ import 'goals_page.dart';
 import 'save_goal_page.dart';
 
 class SettingsPage extends StatelessWidget {
-  const SettingsPage({super.key, required this.store, this.onOpenPlanner});
+  const SettingsPage({super.key, required this.store, this.onOpenPlanner, this.onClose});
 
   final WealthStore store;
   final VoidCallback? onOpenPlanner;
+  final VoidCallback? onClose;
 
   @override
   Widget build(BuildContext context) {
@@ -24,6 +25,11 @@ class SettingsPage extends StatelessWidget {
         return Scaffold(
           backgroundColor: GsColors.canvas,
           appBar: AppBar(
+            leading: onClose == null ? null : IconButton(
+              tooltip: 'Back to app',
+              icon: const Icon(Icons.arrow_back),
+              onPressed: onClose,
+            ),
             title: const Text(
               'Settings & Assumptions',
               style: TextStyle(fontWeight: FontWeight.w800),
