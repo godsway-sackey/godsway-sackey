@@ -1,0 +1,33 @@
+name: HealthOS local station entry verification
+
+on:
+  pull_request:
+    paths:
+      - 'apps/HealthOS/lib/src/app.dart'
+      - 'apps/HealthOS/lib/src/features/auth/presentation/login_screen.dart'
+      - 'apps/HealthOS/test/first_launch_screen_test.dart'
+      - '.github/workflows/healthos-auth-entry.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  entry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Resolve Flutter dependencies
+        working-directory: apps/HealthOS
+        run: flutter pub get
+      - name: Analyze HealthOS entry route
+        working-directory: apps/HealthOS
+        run: flutter analyze --no-fatal-infos
+      - name: First launch, returning PIN, and facility workflow tests
+        working-directory: apps/HealthOS
+        run: flutter test test/first_launch_screen_test.dart
