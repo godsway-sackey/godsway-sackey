@@ -13,11 +13,9 @@ import 'core/domain/worker.dart' as local;
 import 'core/security/facility_oidc_service.dart';
 import 'core/security/clinical_licence_access.dart';
 import 'features/auth/presentation/licence_recovery_screen.dart';
-import 'features/auth/presentation/login_screen.dart';
 import 'features/auth/presentation/local_facility_setup_page.dart';
 import 'features/auth/presentation/local_admin_login_page.dart';
 import 'features/auth/presentation/local_admin_home.dart';
-import 'modules/onboarding/src/presentation/first_launch_screen.dart';
 import 'shared/widgets/responsive_scaffold.dart';
 import 'shared/widgets/update_banner.dart';
 
@@ -505,11 +503,6 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
     });
   }
 
-  Future<void> _resumeVerifiedLocalWorker() async {
-    final worker = await HealthCentreLocalStore.instance.workers.getActiveWorker();
-    if (worker == null || !worker.active) return;
-    await _onAuthenticatedLocalWorker(worker);
-  }
 
   Future<void> _onLocalSetupCompleted(String username, String pin) async {
     // The newly persisted admin must authenticate with its own PBKDF2 hash
