@@ -1,5 +1,6 @@
 import 'package:csv/csv.dart';
 import '../data/models.dart';
+import 'patient_age.dart';
 
 class ExportService {
   /// Converts the Master Patient Index to CSV string.
@@ -20,6 +21,8 @@ class ExportService {
       'Pregnancy Status',
       ...customFields.map((c) => 'Custom: ${c.label}'),
       'Registered At',
+      // Append so existing CSV column positions remain backward-compatible.
+      'Age (years)',
     ];
     rows.add(headers);
 
@@ -30,7 +33,7 @@ class ExportService {
         p.fullName,
         p.sex,
         p.dob?.toIso8601String().substring(0, 10) ?? '',
-        p.estimatedAge ?? '',
+        p.dob == null ? (p.estimatedAge ?? '') : '',
         p.phone ?? '',
         p.community ?? '',
         p.nextOfKinName ?? '',
@@ -39,6 +42,7 @@ class ExportService {
         p.pregnancyStatus,
         ...customFields.map((c) => p.customFields[c.key] ?? ''),
         p.createdAt.toIso8601String().substring(0, 19),
+        PatientAge.years(p) ?? '',
       ];
       rows.add(row);
     }
