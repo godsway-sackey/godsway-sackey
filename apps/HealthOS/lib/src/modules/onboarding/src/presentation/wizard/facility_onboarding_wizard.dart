@@ -9,7 +9,6 @@ import '../../models/onboarding_facility.dart';
 import '../../models/onboarding_state.dart';
 import '../../models/service_capability_config.dart';
 import '../../models/staff_member.dart';
-import '../../services/offline_token_file_helper.dart';
 import '../../services/onboarding_service.dart';
 import '../widgets/onboarding_ui_widgets.dart';
 
@@ -45,8 +44,6 @@ class _FacilityOnboardingWizardState extends State<FacilityOnboardingWizard> {
   late final TextEditingController _community;
   final _adminName = TextEditingController();
   final _username = TextEditingController();
-  final _password = TextEditingController();
-  final _confirmPassword = TextEditingController();
   final _devicePin = TextEditingController();
   int _step = 0;
   bool _saving = false;
@@ -90,8 +87,6 @@ class _FacilityOnboardingWizardState extends State<FacilityOnboardingWizard> {
       _community,
       _adminName,
       _username,
-      _password,
-      _confirmPassword,
       _devicePin
     ]) {
       controller.dispose();
@@ -105,11 +100,6 @@ class _FacilityOnboardingWizardState extends State<FacilityOnboardingWizard> {
 
   Future<void> _createFacility() async {
     if (!_adminKey.currentState!.validate()) return;
-    if (_password.text != _confirmPassword.text) {
-      ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Passwords do not match.')));
-      return;
-    }
     setState(() => _saving = true);
     final facility = OnboardingFacility(
       id: _facilityId,
@@ -135,9 +125,6 @@ class _FacilityOnboardingWizardState extends State<FacilityOnboardingWizard> {
       permissions:
           StandardRoles.defaultPermissionsFor(StandardRoles.facilityAdmin),
       isInitialAdmin: true,
-    );
-    await OnboardingService.instance.setAdminCloudPassword(
-      _password.text.trim(),
     );
     await OnboardingService.instance.completeOnboarding(OnboardingState(
       facility: facility,
@@ -204,147 +191,80 @@ class _FacilityOnboardingWizardState extends State<FacilityOnboardingWizard> {
   Widget _details() => Form(
       key: _detailsKey,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _header('Facility details',
-            'Step 1 of 2. Configure services and regulatory information later in Facility Administration.'),
+        _header('Create a facility',
+            'Step 1 of 2. Enter only the basics. More details can be added later in Facility Administration.'),
         OnboardingTextField(
-            label: 'Facility name *',
-            controller: _name,
-            validator: (v) => v == null || v.trim().isEmpty
-                ? 'Enter the facility name.'
-                : null),
+          label: 'Facility name *',
+          controller: _name,
+          validator: (value) => value == null || value.trim().isEmpty
+              ? 'Enter the facility name.'
+              : null,
+        ),
         DropdownButtonFormField<FacilityTier>(
-            initialValue: _tier,
-            isExpanded: true,
-            decoration: const InputDecoration(
-                labelText: 'Facility type *', border: OutlineInputBorder()),
-            items: FacilityTier.values
-                .map((type) =>
-                    DropdownMenuItem(value: type, child: Text(type.label)))
-                .toList(),
-            onChanged: (value) => setState(() => _tier = value!)),
-        const SizedBox(height: 16),
-        DropdownButtonFormField<String>(
-            initialValue: _ownership,
-            isExpanded: true,
-            decoration: const InputDecoration(
-                labelText: 'Ownership *', border: OutlineInputBorder()),
-            items: const [
-              'Government',
-              'CHAG',
-              'Private',
-              'Faith-based',
-              'Other'
-            ]
-                .map((value) =>
-                    DropdownMenuItem(value: value, child: Text(value)))
-                .toList(),
-            onChanged: (value) => setState(() => _ownership = value!)),
-        const SizedBox(height: 16),
-        OnboardingTextField(
-            label: 'Region *',
-            controller: _region,
-            validator: (v) =>
-                v == null || v.trim().isEmpty ? 'Enter the region.' : null),
-        OnboardingTextField(
-            label: 'District *',
-            controller: _district,
-            validator: (v) =>
-                v == null || v.trim().isEmpty ? 'Enter the district.' : null),
-        OnboardingTextField(
-            label: 'Sub-district *',
-            controller: _subdistrict,
-            validator: (v) => v == null || v.trim().isEmpty
-                ? 'Enter the sub-district.'
-                : null),
-        OnboardingTextField(
-            label: 'Community or location *',
-            controller: _community,
-            validator: (v) => v == null || v.trim().isEmpty
-                ? 'Enter the community or location.'
-                : null),
-        OnboardingTextField(
-            label: 'Official facility identifier (optional)',
-            controller: _officialId,
-            helperText:
-                'A permanent HealthOS facility ID is generated securely.'),
+          initialValue: _tier,
+          isExpanded: true,
+          decoration: const InputDecoration(
+            labelText: 'Facility type *', border: OutlineInputBorder()),
+          items: FacilityTier.values.map((type) =>
+            DropdownMenuItem(value: type, child: Text(type.label))).toList(),
+          onChanged: (value) {
+            if (value != null) setState(() => _tier = value);
+          },
+        ),
+        const SizedBox(height: 18),
+        const Text(
+          'No internet or cloud account is required to create this local facility. '
+          'Staff, optional network sharing and backups can be configured later.',
+          style: TextStyle(fontSize: 13),
+        ),
+        const SizedBox(height: 18),
         OnboardingNavButtons(onNext: _continueDetails, nextLabel: 'Continue'),
       ]));
 
   Widget _administrator() => Form(
       key: _adminKey,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _header('Administrator account',
-            'Step 2 of 2. This administrator can invite staff and approve access.'),
+        _header('Local administrator',
+            'Step 2 of 2. Create the first authorised user for this device. Staff can be invited later.'),
         OnboardingTextField(
-            label: 'Administrator name *',
-            controller: _adminName,
-            validator: (v) => v == null || v.trim().isEmpty
-                ? 'Enter the administrator name.'
-                : null),
+          label: 'Administrator name *',
+          controller: _adminName,
+          validator: (value) => value == null || value.trim().isEmpty
+              ? 'Enter the administrator name.'
+              : null,
+        ),
         OnboardingTextField(
-            label: 'Work username or email *',
-            controller: _username,
-            keyboardType: TextInputType.emailAddress,
-            validator: (v) => v == null || v.trim().isEmpty
-                ? 'Enter a username or email.'
-                : null),
+          label: 'Username *',
+          controller: _username,
+          validator: (value) => value == null || value.trim().isEmpty
+              ? 'Enter a username.'
+              : null,
+        ),
         OnboardingTextField(
-            label: 'Account password *',
-            controller: _password,
-            obscureText: true,
-            helperText:
-                'Used for online identity sign-in; never replace this with a PIN.',
-            validator: (v) => v == null || v.length < 12
-                ? 'Use at least 12 characters.'
-                : null),
-        OnboardingTextField(
-            label: 'Confirm password *',
-            controller: _confirmPassword,
-            obscureText: true,
-            validator: (v) =>
-                v == null || v.isEmpty ? 'Confirm the password.' : null),
-        OnboardingTextField(
-            label: 'Offline device unlock PIN *',
-            controller: _devicePin,
-            obscureText: true,
-            keyboardType: TextInputType.number,
-            helperText: 'Only for this device while offline.',
-            validator: (v) =>
-                v == null || v.length < 6 ? 'Use at least 6 digits.' : null),
+          label: 'Offline device unlock PIN *',
+          controller: _devicePin,
+          obscureText: true,
+          keyboardType: TextInputType.number,
+          helperText: 'Six or more digits. This unlocks only this device, not another staff member’s account.',
+          validator: (value) => value == null ||
+                  !RegExp(r'^\d{6,}$').hasMatch(value)
+              ? 'Use at least 6 digits.'
+              : null,
+        ),
+        const SizedBox(height: 10),
+        const Text(
+          'If you later purchase paid modules, the owner-issued licence is activated separately. '
+          'Creating a local administrator does not unlock a paid feature.',
+          style: TextStyle(fontSize: 12),
+        ),
+        const SizedBox(height: 18),
         OnboardingNavButtons(
-            onBack: () => setState(() => _step = 0),
-            onNext: _createFacility,
-            nextLabel: 'Create facility',
-            isSubmitting: _saving),
+          onBack: () => setState(() => _step = 0),
+          onNext: _createFacility,
+          nextLabel: 'Create facility',
+          isSubmitting: _saving,
+        ),
       ]));
-
-  FacilitySyncResult? _sync;
-  OfflineTokenFileBundle? _tokenBundle;
-  String? _localHubUrl;
-  bool _syncing = false;
-  bool _finalising = false;
-
-  Future<void> _finalise() async {
-    if (_finalising) return;
-    _finalising = true;
-    setState(() => _syncing = true);
-    // Strict sequence: 1. Show facility code → 2. Sync details to cloud → 3. Auto-download encrypted offline token file → 4. Activate Local LAN Hub Node.
-    final result = await OnboardingService.instance.syncFacilityToCloud();
-    final bundle =
-        await OnboardingService.instance.autoDownloadOfflineTokenFile(
-      recipientDeviceSecret: _password.text.trim(),
-    );
-    final hubUrl = await OnboardingService.instance.activateLocalHubNode();
-    if (!mounted) return;
-    setState(() {
-      _sync = result;
-      _tokenBundle = bundle;
-      _localHubUrl = hubUrl;
-      _createdFacility =
-          OnboardingService.instance.facility ?? _createdFacility;
-      _syncing = false;
-    });
-  }
 
   Widget _statusRow(IconData icon, Color color, String title, String detail,
           {Widget? trailing}) =>
@@ -367,148 +287,99 @@ class _FacilityOnboardingWizardState extends State<FacilityOnboardingWizard> {
 
   Widget _complete() {
     final facility = _createdFacility!;
-    if (_sync == null && !_finalising) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _finalise());
-    }
-    final sync = _sync;
-    final bundle = _tokenBundle;
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const Icon(Icons.verified_outlined, size: 52),
-      const SizedBox(height: 16),
-      _header('Facility ready', facility.name),
-      OnboardingCard(
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('1. Facility code',
-            style: TextStyle(fontWeight: FontWeight.w700)),
-        const SizedBox(height: 6),
-        Row(children: [
-          Expanded(
-              child: SelectableText(facility.displayFacilityCode,
-                  key: const Key('facility_code_value'),
-                  style: const TextStyle(
-                      fontSize: 28,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Icon(Icons.verified_outlined, size: 52),
+        const SizedBox(height: 16),
+        _header('Facility ready on this device', facility.name),
+        OnboardingCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('Facility reference',
+                  style: TextStyle(fontWeight: FontWeight.w700)),
+              const SizedBox(height: 6),
+              Row(children: [
+                Expanded(
+                  child: SelectableText(
+                    facility.displayFacilityCode,
+                    key: const Key('facility_code_value'),
+                    style: const TextStyle(
+                      fontSize: 25,
                       fontWeight: FontWeight.w800,
-                      letterSpacing: 1))),
-          IconButton(
-              tooltip: 'Copy code',
-              onPressed: () => Clipboard.setData(
-                  ClipboardData(text: facility.displayFacilityCode)),
-              icon: const Icon(Icons.copy_outlined)),
-          IconButton(
-              tooltip: 'Show facility QR',
-              onPressed: () => showDialog<void>(
-                  context: context,
-                  builder: (ctx) => Dialog(
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12)),
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 320),
-                          child: Padding(
-                            padding: const EdgeInsets.all(24),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Text(
-                                  'Facility code QR',
-                                  style: TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w800),
-                                ),
-                                const SizedBox(height: 16),
-                                SizedBox(
-                                  width: 240,
-                                  height: 240,
-                                  child: QrImageView(
-                                      data: facility.displayFacilityCode),
-                                ),
-                                const SizedBox(height: 16),
-                                Align(
-                                  alignment: Alignment.centerRight,
-                                  child: TextButton(
-                                    onPressed: () => Navigator.pop(ctx),
-                                    child: const Text('Close'),
-                                  ),
-                                ),
-                              ],
-                            ),
+                      letterSpacing: 1,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Copy facility reference',
+                  onPressed: () => Clipboard.setData(
+                    ClipboardData(text: facility.displayFacilityCode)),
+                  icon: const Icon(Icons.copy_outlined),
+                ),
+                IconButton(
+                  tooltip: 'Show facility reference QR',
+                  onPressed: () => showDialog<void>(
+                    context: context,
+                    builder: (ctx) => Dialog(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(mainAxisSize: MainAxisSize.min, children: [
+                          const Text('Facility reference only'),
+                          const SizedBox(height: 12),
+                          SizedBox(
+                            width: 220,
+                            height: 220,
+                            child: QrImageView(data: facility.displayFacilityCode),
                           ),
-                        ),
-                      )),
-              icon: const Icon(Icons.qr_code_2_outlined)),
-        ]),
-        const Text(
-            'Staff use this code to join. It only locates the facility; every worker still signs in and is approved.',
-            style: TextStyle(fontSize: 12)),
-        const Divider(height: 28),
-        _statusRow(
-          _syncing || sync == null
-              ? Icons.cloud_sync_outlined
-              : sync.isRegistered
-                  ? Icons.cloud_done_outlined
-                  : Icons.cloud_off_outlined,
-          sync == null
-              ? Colors.grey
-              : sync.isRegistered
-                  ? Colors.green
-                  : Colors.orange,
-          '2. Sync details to cloud',
-          sync == null ? 'Registering facility…' : sync.message,
-          trailing: sync != null && !sync.isRegistered
-              ? TextButton(
-                  key: const Key('retry_cloud_sync'),
-                  onPressed: () {
-                    setState(() {
-                      _sync = null;
-                      _finalising = false;
-                    });
-                  },
-                  child: const Text('Retry'))
-              : (sync == null
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2))
-                  : null),
-        ),
-        _statusRow(
-          bundle != null
-              ? Icons.file_download_done_outlined
-              : Icons.hourglass_empty,
-          bundle != null ? Colors.green : Colors.grey,
-          '3. Encrypted offline token file',
-          bundle != null
-              ? 'Automatically downloaded (${bundle.suggestedFilename}). Keep this encrypted file safe to sign in and restore your details on a new device when offline.'
-              : 'Generating & downloading encrypted token file…',
-          trailing: bundle != null
-              ? OutlinedButton.icon(
-                  key: const Key('download_offline_token'),
-                  onPressed: () =>
-                      OfflineTokenFileHelper.downloadBundle(bundle),
-                  icon: const Icon(Icons.download_outlined, size: 18),
-                  label: const Text('Download File'),
-                )
-              : null,
-        ),
-        _statusRow(
-          Icons.router_outlined,
-          Colors.teal,
-          '4. Local Facility Hub Node (Offline Wi-Fi / LAN)',
-          'Node active at ${_localHubUrl ?? facility.displayHubAddress} • Pairing code: ${facility.displayPairingCode}. Other workstations on the same Wi-Fi connect here without internet.',
-          trailing: IconButton(
-            key: const Key('copy_local_hub_url'),
-            tooltip: 'Copy local node address',
-            onPressed: () => Clipboard.setData(
-              ClipboardData(text: _localHubUrl ?? facility.displayHubAddress),
-            ),
-            icon: const Icon(Icons.copy_outlined, size: 18),
+                          TextButton(
+                            onPressed: () => Navigator.of(ctx).pop(),
+                            child: const Text('Close'),
+                          ),
+                        ]),
+                      ),
+                    ),
+                  ),
+                  icon: const Icon(Icons.qr_code_2_outlined),
+                ),
+              ]),
+              const Text(
+                'This reference identifies the facility. It is not a pairing invitation or a licence.',
+                style: TextStyle(fontSize: 12),
+              ),
+              const Divider(height: 28),
+              _statusRow(
+                Icons.offline_bolt_outlined,
+                Colors.green,
+                'Local setup complete',
+                'The facility and administrator are configured on this device. '
+                    'You can continue without registering online.',
+              ),
+              _statusRow(
+                Icons.router_outlined,
+                Colors.orange,
+                'Local network sharing not connected',
+                'A verified node and approved staff invitations are needed before '
+                    'records can be shared with other devices. No network address '
+                    'or pairing code has been generated.',
+              ),
+              _statusRow(
+                Icons.cloud_off_outlined,
+                Colors.grey,
+                'Cloud services optional',
+                'Remote backup and paid modules can be arranged later. '
+                    'No cloud registration or upload was performed.',
+              ),
+            ],
           ),
         ),
-      ])),
-      OnboardingNavButtons(
+        const SizedBox(height: 16),
+        OnboardingNavButtons(
           onNext: widget.onCompleted,
-          isSubmitting: _syncing,
-          nextLabel: 'Open dashboard'),
-    ]);
+          nextLabel: 'Open dashboard',
+        ),
+      ],
+    );
   }
 }
