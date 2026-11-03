@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:gs_brand/gs_brand.dart';
+import 'package:gs_ui/gs_ui.dart';
 import '../data/emr_store.dart';
 import '../data/models.dart';
+import '../services/patient_age.dart';
 import 'register_entry_form_page.dart';
 
 class PatientDossierPage extends StatelessWidget {
@@ -141,8 +143,10 @@ class PatientDossierPage extends StatelessWidget {
                         runSpacing: 10,
                         children: [
                           _buildDetailItem('Sex', patient.sex),
-                          _buildDetailItem('Age',
-                              '${patient.estimatedAge ?? (patient.dob != null ? DateTime.now().year - patient.dob!.year : "N/A")} yrs'),
+                          if (patient.dob != null)
+                            _buildDetailItem('Date of birth',
+                                GsDate.format(patient.dob!)),
+                          _buildDetailItem('Age', PatientAge.display(patient)),
                           _buildDetailItem(
                               'Zone / Community', patient.community ?? 'N/A'),
                           _buildDetailItem('Phone', patient.phone ?? 'None'),
