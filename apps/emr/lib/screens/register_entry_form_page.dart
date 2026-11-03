@@ -206,7 +206,7 @@ class _RegisterEntryFormPageState extends State<RegisterEntryFormPage> {
                 width: double.infinity,
                 child: ElevatedButton.icon(
                   icon: const Icon(Icons.save_rounded, size: 20),
-                  label: const Text('Save Register Entry Offline', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  label: const Text('Add Entry (Preview)', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: GsColors.crimson,
                     foregroundColor: Colors.white,
@@ -230,7 +230,7 @@ class _RegisterEntryFormPageState extends State<RegisterEntryFormPage> {
 
                       Navigator.pop(context);
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Saved entry in ${reg.name}')),
+                        SnackBar(content: Text('Added to this session only. Data may be lost on reload.')),
                       );
                     }
                   },
