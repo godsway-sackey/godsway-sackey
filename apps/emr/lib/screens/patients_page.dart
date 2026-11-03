@@ -423,6 +423,7 @@ class _NewPatientPageState extends State<_NewPatientPage> {
 
               // Sex Dropdown
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 value: _sex,
                 decoration: const InputDecoration(
                   labelText: 'Sex *',
@@ -560,15 +561,19 @@ class _NewPatientPageState extends State<_NewPatientPage> {
               // Pregnancy Status (if Female)
               if (_sex == 'Female') ...[
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   value: _pregnancyStatus,
                   decoration: const InputDecoration(
                     labelText: 'Pregnancy Status',
                     border: OutlineInputBorder(),
                   ),
                   items: const [
-                    DropdownMenuItem(value: 'Not Pregnant', child: Text('Not Pregnant')),
-                    DropdownMenuItem(value: 'Pregnant (ANC)', child: Text('Pregnant (ANC)')),
-                    DropdownMenuItem(value: 'Postpartum (PNC)', child: Text('Postpartum (PNC)')),
+                    DropdownMenuItem(value: 'Not Pregnant',
+                      child: Text('Not Pregnant', overflow: TextOverflow.ellipsis)),
+                    DropdownMenuItem(value: 'Pregnant (ANC)',
+                      child: Text('Pregnant (ANC)', overflow: TextOverflow.ellipsis)),
+                    DropdownMenuItem(value: 'Postpartum (PNC)',
+                      child: Text('Postpartum (PNC)', overflow: TextOverflow.ellipsis)),
                   ],
                   onChanged: (val) {
                     if (val != null) setState(() => _pregnancyStatus = val);
