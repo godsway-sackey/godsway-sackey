@@ -1,34 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_centre_app/src/app.dart';
-import 'package:health_centre_app/src/features/auth/presentation/login_screen.dart';
 import 'package:health_centre_app/src/core/data/health_centre_local_store.dart';
 import 'package:health_centre_app/src/core/security/clinical_licence_access.dart';
 
 Future<void> _unlockSeededStation(WidgetTester tester) async {
-  final returningPin = find.text('Returning User — Offline PIN');
-  final fallbackPin = find.textContaining('Returning User');
-  if (returningPin.evaluate().isNotEmpty) {
-    await tester.ensureVisible(returningPin);
-    await tester.pumpAndSettle();
-    await tester.tap(returningPin);
-    await tester.pumpAndSettle();
-  } else if (fallbackPin.evaluate().isNotEmpty) {
-    await tester.ensureVisible(fallbackPin.first);
-    await tester.pumpAndSettle();
-    await tester.tap(fallbackPin.first);
-    await tester.pumpAndSettle();
-  }
-  final username = find.byKey(const Key('login_username_field'));
+  final username = find.byKey(const Key('healthos_simple_username'));
   if (username.evaluate().isEmpty) return;
   await tester.enterText(username, 'emmanuel.boateng');
   await tester.enterText(
-    find.byKey(const Key('login_password_field')),
-    '123456',
-  );
-  final submit = find.byKey(const Key('btn_sign_in_submit'));
-  final button = tester.widget<ElevatedButton>(submit);
-  button.onPressed?.call();
+    find.byKey(const Key('healthos_simple_pin')), '123456');
+  await tester.tap(find.byKey(const Key('healthos_simple_unlock')));
   await tester.pumpAndSettle();
 }
 
