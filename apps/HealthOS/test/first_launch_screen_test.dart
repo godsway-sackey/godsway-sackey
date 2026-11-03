@@ -75,6 +75,34 @@ void main() {
         findsNothing);
   });
 
+  testWidgets('enrolled user can choose online account and return to local PIN',
+      (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() => tester.view.resetPhysicalSize());
+    addTearDown(() => tester.view.resetDevicePixelRatio());
+
+    final store = HealthCentreLocalStore.instance;
+    await store.facility.saveFacility(EvaluationFixtures.sampleFacility);
+    await store.workers.saveWorker(EvaluationFixtures.sampleWorker);
+
+    await tester.pumpWidget(const HealthOsEmrApp());
+    await tester.pumpAndSettle();
+    expect(find.text('Unlock Station'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('btn_back_to_first_launch')));
+    await tester.pumpAndSettle();
+    expect(find.text('Sign in to your HealthOS account'), findsOneWidget);
+    expect(await store.workers.getActiveWorker(), isNull);
+
+    final returnButton = find.text('Returning User — Offline PIN');
+    await tester.ensureVisible(returnButton);
+    await tester.tap(returnButton);
+    await tester.pumpAndSettle();
+    expect(find.text('Unlock Station'), findsOneWidget);
+    expect(find.byKey(const Key('login_username_field')), findsOneWidget);
+    expect(await store.workers.getActiveWorker(), isNull);
+  });
+
   testWidgets('Offline token import fails closed without device authorisation',
       (tester) async {
     tester.view.physicalSize = const Size(800, 1200);
