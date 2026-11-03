@@ -388,34 +388,30 @@ void main() {
     await tester.pumpWidget(const HealthOsEmrApp());
     await tester.pumpAndSettle();
 
-    // Existing workers open the PIN screen immediately. No portal loop.
+    // Restart clears the stale active session; authenticate again locally.
     expect(find.byKey(const Key('healthos_enrolled_station_login')),
         findsOneWidget);
-    await tester.enterText(find.byKey(const Key('login_username_field')),
-        'emmanuel.boateng');
-    await tester.enterText(find.byKey(const Key('login_password_field')), '123456');
-    await tester.tap(find.byKey(const Key('btn_sign_in_submit')));
+    await tester.enterText(
+        find.byKey(const Key('healthos_simple_username')), 'emmanuel.boateng');
+    await tester.enterText(
+        find.byKey(const Key('healthos_simple_pin')), '123456');
+    await tester.tap(find.byKey(const Key('healthos_simple_unlock')));
     await tester.pumpAndSettle();
 
-    // Verify clinical workspace is rendered and shows administration button
     expect(find.byKey(const Key('rail_switch_to_administration')), findsOneWidget);
-
-    // Switch to HealthOS Administration
     await tester.tap(find.byKey(const Key('rail_switch_to_administration')));
     await tester.pumpAndSettle();
 
-    // Now in ClientPortalApp administration
-    expect(find.text('HealthOS Overview'), findsOneWidget);
-    expect(find.text('Facilities'), findsWidgets);
-    expect(find.text('Analytics'), findsWidgets);
-    expect(find.text('Settings'), findsWidgets);
+    // The local admin console replaces duplicated ClientPortal Quick Actions.
+    expect(find.byKey(const Key('healthos_local_admin_home')), findsOneWidget);
+    expect(find.text('HealthOS Administration'), findsOneWidget);
+    expect(find.text('Facilities'), findsOneWidget);
+    expect(find.text('Quick Actions'), findsNothing);
+    expect(find.byKey(const Key('healthos_open_primary_clinical')),
+        findsOneWidget);
 
-    // Return to Clinical Workspace
-    expect(find.byKey(const Key('btn_open_clinical_overview')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('btn_open_clinical_overview')));
+    await tester.tap(find.byKey(const Key('healthos_open_primary_clinical')));
     await tester.pumpAndSettle();
-
-    // Returned to Clinical Workspace dashboard
     expect(find.byKey(const Key('rail_switch_to_administration')), findsOneWidget);
   });
 }
