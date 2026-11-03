@@ -99,3 +99,11 @@ The EMR Registers destination is a **hub**, not a combined three-mode page. It m
 ## 10. Separate Wealth and SmartSusu identities (2026-11-03)
 
 Wealth (`apps/wealth`, `/wealth/`) and SmartSusu (`apps/smartsusu`, `/smartsusu/`) are now two independently launched PWAs. **Do not restore the public dual-mode selector.** Wealth is the blue pension/tax planner; SmartSusu is the emerald daily/weekly/monthly savings calculator. Both may import the same versioned finance calculator and routes, but have separate mode locks, app IDs, PIN/settings namespaces and visible product language. SmartSusu retains the legacy `gs_wealth` namespace for existing local user settings; pension uses `gs_wealth_pension`. Do not claim saved goals persist when they remain in memory. Detailed specification: `docs/FINANCE_APP_SPLIT_SPEC.md`.
+
+## 11. Date and encrypted data-management UX across GS apps (2026-11-03)
+
+Follow `docs/GS_DATE_DATA_MANAGEMENT_STANDARD.md`. All user-facing dates are **DD-MM-YYYY** with calendar picker and keyboard entry; ISO-8601 stays in persistence/API files. In any DOB + age form put DOB first, compute age from complete birthdays, show estimated age only if DOB is unavailable, and **never invent January 1 as a DOB**.
+
+Standard data management choices: Send (selected/all), Receive, encrypted JSON Backup/Restore, QR for reference/verified pairing only, de-identified external CSV, and separately contracted optional Cloudflare backup. Never put medical records or large JSON strings in QR frames or raw clipboard; do not claim generating a backup marks anything synced. Use `packages/gs_data_exchange` for authenticated file envelopes where applicable, but check recipient-specific identity, permissions and application binding; cross-app compatibility requires a tested importer. Unimplemented capabilities remain labelled unavailable. Protect existing local records and never silently overwrite conflicting clinical versions.
+
+Mobile screen headings and buttons are short and legible; use specific help text beneath. The app retains its own palette. Review narrow 320/390 logical-pixel screens and content at 200% text size. Roll out to other apps screen by screen with tests rather than global dangerous string replacements.
