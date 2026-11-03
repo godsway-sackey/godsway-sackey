@@ -1,0 +1,33 @@
+name: HealthOS signed entitlement security gate
+
+on:
+  pull_request:
+    paths:
+      - 'apps/HealthOS/lib/src/core/security/clinical_licence_access.dart'
+      - 'apps/HealthOS/lib/src/features/dashboard/presentation/module_activation_dialog.dart'
+      - 'apps/HealthOS/test/modular_licensing_test.dart'
+      - '.github/workflows/healthos-licence-security.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  licence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Analyze
+        working-directory: apps/HealthOS
+        run: |
+          flutter pub get
+          flutter analyze --no-fatal-infos
+      - name: Denial-by-default and clinical safety checks
+        working-directory: apps/HealthOS
+        run: |
+          flutter test test/modular_licensing_test.dart test/clinical_licence_access_test.dart
