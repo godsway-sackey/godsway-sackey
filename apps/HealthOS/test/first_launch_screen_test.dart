@@ -184,7 +184,7 @@ void main() {
     await tester.pumpWidget(const HealthOsEmrApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('Recent activities'), findsOneWidget);
+    expect(find.text('Recent Activity'), findsOneWidget);
 
     await tester.tap(find.text('Facilities').first);
     await tester.pumpAndSettle();
