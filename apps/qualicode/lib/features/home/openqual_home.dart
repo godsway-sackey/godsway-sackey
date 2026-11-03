@@ -10,7 +10,6 @@ class OpenQualHome extends StatefulWidget {
     super.key,
     required this.administrator,
     required this.onEndSession,
-    this.embedded = false,
   });
 
   final SessionAdministrator administrator;
@@ -458,6 +457,7 @@ class _SettingsPage extends StatelessWidget {
   const _SettingsPage({
     required this.administrator,
     required this.onEndSession,
+    this.embedded = false,
   });
 
   final SessionAdministrator administrator;
