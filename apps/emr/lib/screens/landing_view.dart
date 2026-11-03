@@ -55,7 +55,7 @@ class LandingView extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                'EMR is an offline-first, dynamic Electronic Medical Record and register system designed specifically for clinics, health centres, and community health teams.',
+                'EMR is a configurable demonstration of electronic records and registers for clinics, health centres and community teams.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 16,
