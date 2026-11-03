@@ -2,10 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:gs_brand/gs_brand.dart';
 import '../data/emr_store.dart';
 import '../data/models.dart';
-import '../services/export_service.dart';
-import '../services/sync_service.dart';
 import 'add_custom_field_page.dart';
-import 'import_sync_json_page.dart';
 
 class SettingsPage extends StatefulWidget {
   final EmrStore store;
@@ -326,104 +323,15 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
                 const SizedBox(height: 16),
 
-                // Data Management & Exports Card
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.92),
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: GsColors.crimson.withValues(alpha: 0.16), width: 1.2),
-                boxShadow: [
-                  BoxShadow(
-                    color: GsColors.crimson.withValues(alpha: 0.06),
-                    blurRadius: 18,
-                    offset: const Offset(0, 6),
-                  ),
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.02),
-                    blurRadius: 4,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Data Portability & Line Lists',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: GsColors.ink),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        'Export CSV line lists for District Health Information Officers (DHIO) or create JSON backups.',
-                        style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
-                      ),
-                      const SizedBox(height: 14),
-
-                      // Export MPI
-                      SizedBox(
-                        width: double.infinity,
-                        child: OutlinedButton.icon(
-                          icon: const Icon(Icons.people_outline_rounded, size: 18),
-                          label: const Text('Download Master Patient Index (CSV)'),
-                          onPressed: () {
-                            final csv = ExportService.exportMpiCsv(widget.store.patients, widget.store.customPatientFields);
-                            _showExportPreview(context, 'Master Patient Index CSV', csv);
-                          },
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-
-                      // Export All Entries
-                      SizedBox(
-                        width: double.infinity,
-                        child: OutlinedButton.icon(
-                          icon: const Icon(Icons.list_alt_rounded, size: 18),
-                          label: const Text('Download All Register Entries (CSV)'),
-                          onPressed: () {
-                            final regMap = {for (final r in widget.store.registers) r.id: r};
-                            final patMap = {for (final p in widget.store.allPatients) p.id: p};
-                            final csv = ExportService.exportAllEntriesCsv(widget.store.entries, regMap, patMap);
-                            _showExportPreview(context, 'All Register Entries CSV', csv);
-                          },
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-
-                      // Export JSON Sync Backup
-                      SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton.icon(
-                          icon: const Icon(Icons.backup_rounded, size: 18),
-                          label: const Text('Export Offline Sync Backup (JSON)'),
-                          style: ElevatedButton.styleFrom(backgroundColor: GsColors.crimson, foregroundColor: Colors.white),
-                          onPressed: () {
-                            final json = SyncService.exportSyncJson(
-                              deviceId: 'EMR_${widget.store.facility.facilityCode}_01',
-                              facility: widget.store.facility,
-                              patients: widget.store.allPatients,
-                              registers: widget.store.registers,
-                              entries: widget.store.allEntries,
-                            );
-                            _showExportPreview(context, 'Offline Sync Backup JSON', json);
-                          },
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-
-                      // Import JSON Backup
-                      SizedBox(
-                        width: double.infinity,
-                        child: OutlinedButton.icon(
-                          icon: const Icon(Icons.restore_page_rounded, size: 18),
-                          label: const Text('Import & Merge Sync Backup (JSON)'),
-                          onPressed: () => _showImportJsonDialog(context),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                // One audited workflow for all data-management operations.
+                const Card(child: ListTile(
+                  leading: Icon(Icons.shield_outlined),
+                  title: Text('Data management'),
+                  subtitle: Text(
+                    'Use the Sync tab for encrypted JSON backup, restore, '
+                    'selected-record sharing and de-identified external CSV. '
+                    'Unencrypted patient line lists are not offered here.'),
+                )),
                 const SizedBox(height: 24),
               ],
             ),
@@ -446,34 +354,4 @@ class _SettingsPageState extends State<SettingsPage> {
     }
   }
 
-  void _showExportPreview(BuildContext context, String title, String content) {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(title),
-        content: SizedBox(
-          width: double.maxFinite,
-          child: SingleChildScrollView(
-            child: SelectableText(content, style: const TextStyle(fontFamily: 'monospace', fontSize: 11)),
-          ),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Close')),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _showImportJsonDialog(BuildContext context) async {
-    final summary = await Navigator.of(context).push<String>(
-      MaterialPageRoute<String>(
-        builder: (_) => ImportSyncJsonPage(store: widget.store),
-      ),
-    );
-    if (summary != null && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(summary)),
-      );
-    }
-  }
 }
