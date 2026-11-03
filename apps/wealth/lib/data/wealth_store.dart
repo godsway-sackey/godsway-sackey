@@ -14,11 +14,10 @@ class WealthStore extends ChangeNotifier {
     WealthMode? fixedMode,
     String storageNamespace = 'gs_wealth',
     String keyNamespace = 'wealth',
-    String appId = 'gs-wealth',
+    this.appId = 'gs-wealth',
   })  : _enrolledCompany = enrolledCompany,
         _fixedMode = fixedMode,
         _keyNamespace = keyNamespace,
-        appId = appId,
         _storage = storageBackend ?? createDefaultStorageBackend(storageNamespace) {
     if (fixedMode != null) _activeMode = fixedMode;
     _loadAuthFromStorage();
