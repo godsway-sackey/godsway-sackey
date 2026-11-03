@@ -160,6 +160,7 @@ void main() {
     await tester.enterText(
         find.byKey(const Key('healthos_admin_facility_name')), 'Site One');
     await tester.ensureVisible(find.byKey(const Key('healthos_admin_save_facility')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('healthos_admin_save_facility')));
     await tester.pumpAndSettle();
     final primaryId = (await store.facility.getFacility())?.id;
@@ -170,6 +171,7 @@ void main() {
     await tester.enterText(
         find.byKey(const Key('healthos_admin_facility_name')), 'Site Two');
     await tester.ensureVisible(find.byKey(const Key('healthos_admin_save_facility')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('healthos_admin_save_facility')));
     await tester.pumpAndSettle();
     expect((await store.facility.getFacility())?.id, primaryId);
