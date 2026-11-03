@@ -146,11 +146,13 @@ def stage_app(stage: Path, slug: str, folder: str, name: str,
     if not (source / "pubspec.yaml").exists():
         raise RuntimeError("Missing application: " + str(source))
 
-    # Ensure app-level flutter_bootstrap.js exists to disable legacy SW loader
-    app_web = source / "web"
-    app_bs = app_web / "flutter_bootstrap.js"
-    if not app_bs.exists():
-        app_bs.write_text("{{flutter_js}}\n{{flutter_build_config}}\n\n_flutter.loader.load();\n", encoding="utf-8")
+    # Never silently create files in tracked app source during hub builds.
+    app_bs = source / "web" / "flutter_bootstrap.js"
+    if not app_bs.is_file():
+        raise RuntimeError(
+            f"Missing tracked Flutter bootstrap: {app_bs}. "
+            "Restore or review the source file before building."
+        )
 
     command("flutter", "pub", "get", cwd=source, log_file=log_file)
     build_args = [
@@ -172,6 +174,12 @@ def stage_app(stage: Path, slug: str, folder: str, name: str,
             ]
     command(*build_args, cwd=source, log_file=log_file)
     built = source / "build" / "web"
+    # Add branded icons to ignored release output, not PWA source web/.
+    command(
+        sys.executable, str(ROOT / "scripts/generate_app_icons.py"),
+        "--build-only", "--app", slug,
+        cwd=ROOT, log_file=log_file,
+    )
     missing = [part for part in REQUIRED if not (built / part).is_file()]
     if missing:
         raise RuntimeError(slug + ": incomplete build " + repr(missing))
@@ -396,12 +404,8 @@ def verify(path: Path) -> None:
 
 def build(only_apps: list[str] | None = None) -> None:
     LOGS_DIR.mkdir(parents=True, exist_ok=True)
-    # 1. Regenerate crisp branded icons for all 8 apps
-    print(">>> Generating branded PWA icons & favicons...", flush=True)
-    subprocess.run([sys.executable, str(ROOT / "scripts/generate_app_icons.py")],
-                   cwd=ROOT, check=True)
-
-    # 2. Stage build
+    # 1. Stage builds. Branded icons are generated per app into ignored
+    # build/web/ output, never the tracked apps/*/web/ source.
     stage = Path(tempfile.mkdtemp(prefix=".gs-hub-staging-", dir=ROOT))
     prior = ROOT / ".gs-hub-previous"
     rev = revision()

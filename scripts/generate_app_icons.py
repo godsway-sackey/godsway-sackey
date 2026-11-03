@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate crisp, distinctive, anti-aliased PWA icons and favicons for Godsway Sackey apps.
 
-Replaces the default blue Flutter logo favicon.png and generic Icon-*.png
+When called manually, replaces the default Flutter favicons and generic Icon-*.png
 with bespoke, branded iconography for:
   - Church (Royal Purple #7C3AED with Church & Cross silhouette)
   - Store (Vibrant Teal #0D9488 with Retail Storefront & Register Bag)
@@ -15,7 +15,7 @@ at 512x512, 192x192, and 64x64 favicon sizes.
 """
 from __future__ import annotations
 
-import os
+import argparse
 from pathlib import Path
 from PIL import Image, ImageDraw
 
@@ -352,7 +352,7 @@ APP_DIRS = {
 }
 
 
-def generate_for_app(app_id: str):
+def generate_for_app(app_id: str, *, build_only: bool = False):
     folder = APP_DIRS.get(app_id, app_id)
     print(f"\n>>> Generating branded icons for {app_id} (apps/{folder})...")
     app_web = ROOT / f"apps/{folder}/web"
@@ -360,7 +360,15 @@ def generate_for_app(app_id: str):
     app_build_web = ROOT / f"apps/{folder}/build/web"
     app_build_icons = app_build_web / "icons"
 
-    app_icons.mkdir(parents=True, exist_ok=True)
+    # Build mode is deliberately read-only with respect to apps/<app>/web/.
+    # Flutter's generated build/web/ is ignored by Git and exists only after
+    # the release build. Do not silently make it, or hide a broken build step.
+    if build_only and not app_build_web.is_dir():
+        raise FileNotFoundError(
+            f"Build output is absent for {app_id}: {app_build_web}"
+        )
+    if not build_only:
+        app_icons.mkdir(parents=True, exist_ok=True)
     if app_build_web.is_dir():
         app_build_icons.mkdir(parents=True, exist_ok=True)
 
@@ -376,13 +384,15 @@ def generate_for_app(app_id: str):
     mask_512 = hi_mask.resize((512, 512), Image.Resampling.LANCZOS)
     mask_192 = hi_mask.resize((192, 192), Image.Resampling.LANCZOS)
 
-    # Save to web/
-    favicon.save(app_web / "favicon.png", "PNG", optimize=True)
-    favicon.save(app_web / "favicon.ico", format="ICO", sizes=[(64, 64), (32, 32), (16, 16)])
-    icon_192.save(app_icons / "Icon-192.png", "PNG", optimize=True)
-    icon_512.save(app_icons / "Icon-512.png", "PNG", optimize=True)
-    mask_192.save(app_icons / "Icon-maskable-192.png", "PNG", optimize=True)
-    mask_512.save(app_icons / "Icon-maskable-512.png", "PNG", optimize=True)
+    # Explicit manual source regeneration is opt-in. Automatic hub builds
+    # use --build-only and MUST NOT modify tracked or untracked web/ files.
+    if not build_only:
+        favicon.save(app_web / "favicon.png", "PNG", optimize=True)
+        favicon.save(app_web / "favicon.ico", format="ICO", sizes=[(64, 64), (32, 32), (16, 16)])
+        icon_192.save(app_icons / "Icon-192.png", "PNG", optimize=True)
+        icon_512.save(app_icons / "Icon-512.png", "PNG", optimize=True)
+        mask_192.save(app_icons / "Icon-maskable-192.png", "PNG", optimize=True)
+        mask_512.save(app_icons / "Icon-maskable-512.png", "PNG", optimize=True)
 
     # Save to build/web/ if build exists
     if app_build_web.is_dir():
@@ -397,10 +407,23 @@ def generate_for_app(app_id: str):
 
 
 def main():
-    apps = ['church', 'store', 'wealth', 'smartsusu', 'extract', 'qualicode', 'emr', 'healthos', 'myhealth']
+    parser = argparse.ArgumentParser(
+        description="Generate GS app icons. Hub builds use --build-only, never writing into source web/."
+    )
+    parser.add_argument(
+        "--app", action="append", choices=tuple(APP_DIRS),
+        help="Select one or more app IDs; omit for all nine apps."
+    )
+    parser.add_argument(
+        "--build-only", action="store_true",
+        help="Write exclusively to existing ignored app build/web/ output; source web/ stays unchanged."
+    )
+    args = parser.parse_args()
+    apps = args.app or list(APP_DIRS)
     for app in apps:
-        generate_for_app(app)
-    print("\nAll 9 application icons successfully generated.")
+        generate_for_app(app, build_only=args.build_only)
+    print(f"\nGenerated icons for {len(apps)} app(s) to " +
+          ("build output only." if args.build_only else "source web/ and existing build output."))
 
 
 if __name__ == '__main__':

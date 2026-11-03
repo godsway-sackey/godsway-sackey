@@ -13,6 +13,7 @@ import 'core/domain/worker.dart' as local;
 import 'core/security/facility_oidc_service.dart';
 import 'core/security/clinical_licence_access.dart';
 import 'features/auth/presentation/licence_recovery_screen.dart';
+import 'features/auth/presentation/login_screen.dart';
 import 'shared/widgets/responsive_scaffold.dart';
 import 'shared/widgets/update_banner.dart';
 
@@ -68,6 +69,8 @@ class HealthCentreApp extends HealthOsEmrApp {
 class _HealthCentreAppState extends State<HealthOsEmrApp> {
   bool _loading = true;
   bool _inAdministration = false;
+  bool _preferOfflinePin = false;
+  bool _hasEnrolledLocalWorker = false;
   FirstLaunchChoice _firstLaunchChoice = FirstLaunchChoice.firstLaunchHome;
   local.Worker? _activeWorker;
   local.Facility? _facility;
@@ -188,9 +191,16 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
       facility = await _reconcileFacilityConfiguration(facility);
     }
 
+    // An offline unlock is offered only when a facility and at least one
+    // already-enrolled local worker are present. A saved facility alone must
+    // never mint a worker or imply PIN enrolment.
+    final localWorkers = await HealthCentreLocalStore.instance.workers.getWorkers();
     if (!mounted) return;
     setState(() {
       _facility = facility;
+      _hasEnrolledLocalWorker = facility != null && localWorkers.isNotEmpty;
+      _preferOfflinePin =
+          widget.forceOnboarding != true && _hasEnrolledLocalWorker;
       _activeWorker = null;
       // Facilities are provisioned in Client Portal, never in the EMR.
       // An invited user or enrolled station goes directly to the same
@@ -268,6 +278,7 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
       setState(() {
         _activeWorker = null;
         _inAdministration = false;
+        _preferOfflinePin = _hasEnrolledLocalWorker;
         _firstLaunchChoice = FirstLaunchChoice.signIn;
       });
     }
@@ -511,15 +522,46 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
     if (mounted) setState(() {});
   }
 
+  Future<void> _completeLocalStationUnlock() async {
+    // LoginScreen authenticates an existing worker and persists the active
+    // session. The callback never creates a worker or trusts a saved username
+    // without PIN verification.
+    final worker = await HealthCentreLocalStore.instance.workers.getActiveWorker();
+    final facility = await HealthCentreLocalStore.instance.facility.getFacility();
+    if (!mounted) return;
+    if (worker == null || facility == null) {
+      setState(() => _preferOfflinePin = false);
+      return; // Fail closed to online recovery; never show clinical records.
+    }
+    setState(() {
+      _activeWorker = worker;
+      _facility = facility;
+      _inAdministration = false;
+      _activeWorkspace = HealthCentreWorkspace.dashboard;
+      _firstLaunchChoice = FirstLaunchChoice.firstLaunchHome;
+    });
+  }
+
   Widget _buildFirstLaunchFlow() {
-    // One application on web, Windows, Android, macOS and Linux:
-    // Firebase account, facility management, offline file import, and clinical entry.
+    if (!_inAdministration && _preferOfflinePin) {
+      return LoginScreen(
+        key: const ValueKey('healthos_local_station_unlock'),
+        hasEnrolledFacility: _hasEnrolledLocalWorker,
+        onLoginSuccess: () { _completeLocalStationUnlock(); },
+        onBack: () => setState(() => _preferOfflinePin = false),
+      );
+    }
+    // Online enrolment, verified facility management and recovery remain in the
+    // existing portal as secondary options; no unverified local setup shortcut.
     return ClientPortalApp(
       key: ValueKey(_firstLaunchChoice),
       initiallyAuthenticated: _activeWorker != null,
       onReturningUserPin: () => setState(() {
         _inAdministration = false;
-        _firstLaunchChoice = FirstLaunchChoice.firstLaunchHome;
+        // Never reset the same portal screen in a loop. Show the actual
+        // offline unlock page (or online enrolment if no station exists).
+        _preferOfflinePin = true;
+        _firstLaunchChoice = FirstLaunchChoice.signIn;
       }),
       onOpenClinicalWorkspace: () =>
           setState(() => _inAdministration = false),
