@@ -57,7 +57,7 @@ if not errors:
         nav_file = root / f'{packages_dir}/gs_ui/lib/src/soos_bottom_nav.dart'
     nav = nav_file.read_text()
     church_app = (root / 'apps/church/lib/app.dart').read_text()
-    tokens = json.loads((root / f'{packages_dir}/gs_brand/tokens/soos.tokens.json').read_text())
+    tokens = json.loads((root / f'{packages_dir}/gs_brand/tokens/gs.tokens.json').read_text())
 
     if 'items.length > 4' not in nav:
         errors.append('Navbar does not reject 5+ items')
