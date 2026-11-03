@@ -49,7 +49,7 @@
 
 ## 5. Repository boundaries and deployment safety
 
-- Keep the HealthOS repository independent from the general GS application platform.
+- Keep HealthOS clinical records, authorization and encrypted storage isolated from other GS applications. The current source lives in `apps/HealthOS` in the private portfolio repository; a shared repository or UI component does not grant cross-app clinical data access.
 - Preserve all original clinical data models, registries, diagnostics, tests, and local backups.
 - Treat clinical workflows and medical records as high-risk; use synthetic data during development and training.
 - Never commit service-account JSON, private credentials, real patient records, or unencrypted database dumps.
