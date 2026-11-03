@@ -44,6 +44,8 @@ void main() {
       expect(find.text(label), findsWidgets);
     }
     expect(find.text('Settings'), findsOneWidget);
+    expect(find.byKey(const Key('qualicode_themed_navigation')), findsOneWidget);
+    expect(find.byKey(const Key('qualicode_quick_project')), findsOneWidget);
 
     await tester.tap(find.text('Data'));
     await tester.pumpAndSettle();
@@ -81,6 +83,7 @@ void main() {
       for (final label in ['Projects', 'Data', 'Coding', 'Analysis']) {
         expect(find.text(label), findsWidgets);
       }
+      expect(find.byKey(const Key('qualicode_themed_navigation')), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
