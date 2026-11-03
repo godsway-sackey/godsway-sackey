@@ -21,11 +21,7 @@ class SettingsPage extends StatelessWidget {
         return Scaffold(
           backgroundColor: palette.canvas,
           appBar: AppBar(
-            leading: onClose == null ? null : IconButton(
-              tooltip: 'Back to GS Console',
-              icon: const Icon(Icons.arrow_back),
-              onPressed: onClose,
-            ),
+            leading: onClose == null ? null : BackButton(onPressed: onClose),
             title: const Text('GS Console — Settings & Profile Theme'),
           ),
           body: SingleChildScrollView(
