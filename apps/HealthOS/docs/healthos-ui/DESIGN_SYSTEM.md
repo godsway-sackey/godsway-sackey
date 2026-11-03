@@ -59,3 +59,9 @@ Use text black/dark, white/light surfaces, and orange for emphasis. Do **not** i
 ## Honest adaptation rule
 
 Do not force myHealth's four-tab bottom bar, simple patient check-in language, data-leasing switches, PIN registration or QR pairing functions onto the workforce apps. Harmonise **UI language and interaction**, not data policy or application purpose.
+
+## Workstation home refinement (2026-11-03; scoped addendum)
+
+The current home/workstation layout follows `../HEALTHOS_WORKSTATION_UI_SPEC.md`. For *dashboard and administration list containers only*, the accepted EMR-derived grouped surface uses a 26 logical px radius, 68 px minimum row height, 25 px outlined row icons, thin inset dividers, and 56 px circular quick-action wells. These are purpose-specific component dimensions, not an unapproved global replacement for form fields, clinical cards or printer templates.
+
+Use `WorkstationGroup`, `WorkstationRow`, `WorkstationSectionTitle`, and `WorkstationQuickActions` rather than bespoke metric-card grids. Shared components must use the active HealthOS brand extension, **never fixed EMR crimson or a forced Orange/Teal accent**. Restrict these patterns to screens with real navigation targets and truthful source-derived values.
