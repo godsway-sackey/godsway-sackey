@@ -1,0 +1,49 @@
+name: Persistent Settings navigation checks
+
+on:
+  pull_request:
+    paths:
+      - 'apps/emr/**'
+      - 'apps/church/**'
+      - 'apps/store/**'
+      - 'apps/extract/**'
+      - 'apps/qualicode/**'
+      - 'apps/gs-console/**'
+      - '.github/workflows/persistent-settings-nav.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  settings:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: emr
+            test: test/app_smoke_test.dart
+          - app: church
+            test: test/app_smoke_test.dart
+          - app: store
+            test: test/app_smoke_test.dart
+          - app: extract
+            test: test/app_smoke_test.dart
+          - app: qualicode
+            test: test/app_smoke_test.dart
+          - app: gs-console
+            test: test/universal_licensing_crm_test.dart
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Analyze and test shell navigation
+        working-directory: apps/${{ matrix.app }}
+        run: |
+          flutter pub get
+          flutter analyze --no-fatal-infos
+          flutter test ${{ matrix.test }}
