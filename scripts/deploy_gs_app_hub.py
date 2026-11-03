@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build, verify and deploy all eight public GS Flutter apps to ONE Pages project.
+"""Build, verify and deploy all nine public GS Flutter apps to ONE Pages project.
 
     python3 scripts/deploy_gs_app_hub.py plan
     python3 scripts/deploy_gs_app_hub.py build
@@ -35,7 +35,8 @@ LOGS_DIR = ROOT / ".build-logs"
 APPS = (
     ("church", "church", "Church", "Pilot", "Membership, attendance and cashbook"),
     ("store", "store", "Store", "Pilot", "Point of sale, inventory and credit"),
-    ("wealth", "wealth", "Wealth", "Preview", "Susu goals and pension planning"),
+    ("wealth", "wealth", "Wealth", "Preview", "Pension and tax planning"),
+    ("smartsusu", "smartsusu", "SmartSusu", "Preview", "Daily, weekly and monthly savings planner"),
     ("extract", "extract", "Extract", "Preview", "Document extraction and review"),
     ("qualicode", "qualicode", "QualiCode", "Foundation preview", "Research coding; incomplete features remain restricted"),
     ("emr", "emr", "EMR", "Synthetic demo", "Electronic records demonstration; synthetic data only"),
