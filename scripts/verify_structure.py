@@ -9,12 +9,12 @@ packages_dir = 'packages'
 need = [
     'README.md',
     'MANIFEST.json',
-    'website/index.html',
-    'website/assets/css/site.css',
-    'website/manifesto/index.html',
-    'website/wealth/index.html',
-    'profile/index.html',
-    'profile/brand.md',
+    'site/applications/index.html',
+    'site/assets/css/site.css',
+    'site/manifesto/index.html',
+    'site/wealth/index.html',
+    'site/index.html',
+    'site/brand.md',
     'apps/church/pubspec.yaml',
     'apps/church/lib/main.dart',
     'apps/church/lib/app.dart',
@@ -82,7 +82,7 @@ if not errors:
             errors.append(f'Flutter token not in sync: {key}')
 
     # Validate website landing page
-    site = (root / 'website/index.html').read_text()
+    site = (root / 'site/applications/index.html').read_text()
     for app_name in ('Church', 'Store', 'QualiCode', 'Extract'):
         if app_name not in site:
             errors.append(f'Website missing application showcase: {app_name}')

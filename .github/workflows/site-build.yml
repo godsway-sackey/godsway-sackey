@@ -1,0 +1,28 @@
+name: Public website source and route verification
+
+on:
+  pull_request:
+    paths:
+      - 'site/**'
+      - 'scripts/build_pages.py'
+      - 'scripts/verify_pages.py'
+      - 'README.md'
+      - '.github/workflows/site-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  public-site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build static site without deploying
+        run: python3 scripts/build_pages.py
+      - name: Verify source and public route integrity
+        run: python3 scripts/verify_pages.py

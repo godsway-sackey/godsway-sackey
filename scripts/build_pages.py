@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Minimal dependency-free static builder for godsway-sackey.org (Cloudflare Pages).
 
-Merges `profile/` and `website/` into `dist/` without modifying original source files:
-- Preserves original `profile/` and `website/` designs, assets, and metadata.
+Builds one canonical `site/` source into `dist/` without changing the source files:
+- Preserves the original profile homepage, catalogue, legal pages, assets and metadata.
 - Publishes canonical legal pages at `/privacy-policy/` and `/terms-of-service/`.
 - Generates unified, valid `dist/sitemap.xml` for all 11 published canonical pages.
 - Excludes obsolete `website/privacy/` and `website/terms/`.
@@ -17,8 +17,9 @@ import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PROFILE_DIR = ROOT / "profile"
-WEBSITE_DIR = ROOT / "website"
+SITE_DIR = ROOT / "site"
+PROFILE_DIR = SITE_DIR
+WEBSITE_DIR = SITE_DIR
 DIST_DIR = ROOT / "dist"
 
 PROFILE_RAW_FILES = [
@@ -39,7 +40,7 @@ WEBSITE_RAW_ASSETS = [
 ]
 
 WEBSITE_HTML_ROUTES = [
-    ("index.html", "applications/index.html"),
+    ("applications/index.html", "applications/index.html"),
     ("manifesto/index.html", "manifesto/index.html"),
     ("church/index.html", "church/index.html"),
     ("store/index.html", "store/index.html"),
