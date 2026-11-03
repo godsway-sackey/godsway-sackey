@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:gs_brand/gs_brand.dart';
-import 'package:gs_ui/gs_ui.dart';
 import 'core/extract_store.dart';
 import 'screens/capture_page.dart';
 import 'screens/exports_page.dart';
