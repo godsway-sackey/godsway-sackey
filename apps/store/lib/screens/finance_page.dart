@@ -644,7 +644,7 @@ class _ExpensesListView extends StatelessWidget {
                   ],
                   const Spacer(),
                   Text(
-                    '${exp.date.day}/${exp.date.month}',
+                    GsDate.format(exp.date),
                     style: const TextStyle(fontSize: 11, color: GsColors.muted),
                   ),
                 ],
@@ -735,7 +735,7 @@ class _OtherIncomeListView extends StatelessWidget {
               ],
               const Spacer(),
               Text(
-                '${inc.date.day}/${inc.date.month}',
+                GsDate.format(inc.date),
                 style: const TextStyle(fontSize: 11, color: GsColors.muted),
               ),
             ],
