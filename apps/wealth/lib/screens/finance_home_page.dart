@@ -20,8 +20,6 @@ class FinanceHomePage extends StatelessWidget {
     final susu = store.activeMode == WealthMode.susu;
     final theme = Theme.of(context);
     final accent = theme.colorScheme.primary;
-    final result = susu ? store.susuResult.futureValuePesewas
-        : store.pensionResult.futureValuePesewas;
 
     return ListenableBuilder(
       listenable: store,
@@ -122,7 +120,7 @@ class FinanceHomePage extends StatelessWidget {
                         GsWorkstationRow(
                           icon: Icons.trending_up_outlined,
                           label: 'Possible total',
-                          value: formatPesewas(result, includeDecimals: false),
+                          value: formatPesewas(store.susuResult.futureValuePesewas, includeDecimals: false),
                           description: 'Estimate only. Growth is not guaranteed.',
                         ),
                       ] : [
@@ -141,7 +139,7 @@ class FinanceHomePage extends StatelessWidget {
                         GsWorkstationRow(
                           icon: Icons.account_balance_wallet_outlined,
                           label: 'Projected retirement value',
-                          value: formatPesewas(result, includeDecimals: false),
+                          value: formatPesewas(store.pensionResult.futureValuePesewas, includeDecimals: false),
                         ),
                         GsWorkstationRow(
                           icon: Icons.receipt_long_outlined,
