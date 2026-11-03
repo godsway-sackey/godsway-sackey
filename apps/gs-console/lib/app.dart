@@ -29,6 +29,7 @@ class OwnerConsoleApp extends StatefulWidget {
 class _OwnerConsoleAppState extends State<OwnerConsoleApp> {
   late final ConsoleStore _store;
   int _index = 0;
+  bool _showSettings = false;
 
   @override
   void initState() {
@@ -69,7 +70,7 @@ class _OwnerConsoleAppState extends State<OwnerConsoleApp> {
           theme: theme,
           home: Builder(
             builder: (innerContext) => Scaffold(
-              appBar: AppBar(
+              appBar: _showSettings && _store.authenticated ? null : AppBar(
                 title: LayoutBuilder(
                   builder: (context, constraints) {
                     final showBadge = constraints.maxWidth > 280;
@@ -119,13 +120,7 @@ class _OwnerConsoleAppState extends State<OwnerConsoleApp> {
                       tooltip: 'Refresh authority data',
                     ),
                     TextButton.icon(
-                      onPressed: () {
-                        Navigator.of(innerContext).push(
-                          MaterialPageRoute(
-                            builder: (_) => SettingsPage(store: _store),
-                          ),
-                        );
-                      },
+                      onPressed: () => setState(() => _showSettings = true),
                       icon: const Icon(Icons.settings_outlined, size: 18),
                       label: const Text('Settings'),
                     ),
@@ -154,7 +149,12 @@ class _OwnerConsoleAppState extends State<OwnerConsoleApp> {
                     child: _store.loading
                         ? const Center(child: CircularProgressIndicator())
                         : _store.authenticated
-                            ? IndexedStack(index: _index, children: pages)
+                            ? (_showSettings
+                                ? SettingsPage(
+                                    store: _store,
+                                    onClose: () => setState(() => _showSettings = false),
+                                  )
+                                : IndexedStack(index: _index, children: pages))
                             : SignInPage(store: _store),
                   ),
                 ],
@@ -164,7 +164,10 @@ class _OwnerConsoleAppState extends State<OwnerConsoleApp> {
                       top: false,
                       child: GsBottomNav(
                         selectedIndex: _index,
-                        onSelected: (v) => setState(() => _index = v),
+                        onSelected: (v) => setState(() {
+                          _index = v;
+                          _showSettings = false;
+                        }),
                         items: const [
                           GsNavItem(
                             icon: Icons.dashboard_outlined,
