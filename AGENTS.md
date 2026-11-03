@@ -90,4 +90,4 @@ The **merged EMR grouped-home design** is the portfolio's common *interaction la
 - Shared patterns belong in reusable components where safe; do not unify unrelated backend or patient models to achieve a consistent appearance.
 - For every UI PR, include screenshot references, affected paths, responsive/semantics tests, both HealthOS palettes where relevant, accessibility targets, explicit CI results and a rollback plan. Never claim visual QA without rendered viewport evidence.
 
-HealthOS workstation implementation contract: `apps/HealthOS/docs/HEALTHOS_WORKSTATION_UI_SPEC.md`. Other apps should be migrated screen by screen with their own tests and acceptance evidence.
+Portfolio-wide UI standard: `docs/GS_PORTFOLIO_WORKSTATION_UI_STANDARD.md`. HealthOS implementation contract: `apps/HealthOS/docs/HEALTHOS_WORKSTATION_UI_SPEC.md`. Other apps should be migrated screen by screen with their own tests and acceptance evidence.
