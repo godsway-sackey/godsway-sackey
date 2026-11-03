@@ -64,11 +64,7 @@ class _SettingsPageState extends State<SettingsPage> {
         return Scaffold(
           backgroundColor: GsColors.canvas,
           appBar: AppBar(
-            leading: widget.onClose == null ? null : IconButton(
-              tooltip: 'Back to EMR',
-              icon: const Icon(Icons.arrow_back),
-              onPressed: widget.onClose,
-            ),
+            leading: widget.onClose == null ? null : BackButton(onPressed: widget.onClose),
             title: const Text('Facility Settings & Roles', style: TextStyle(fontWeight: FontWeight.bold)),
           ),
           body: SingleChildScrollView(
