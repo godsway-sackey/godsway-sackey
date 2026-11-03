@@ -91,3 +91,7 @@ The **merged EMR grouped-home design** is the portfolio's common *interaction la
 - For every UI PR, include screenshot references, affected paths, responsive/semantics tests, both HealthOS palettes where relevant, accessibility targets, explicit CI results and a rollback plan. Never claim visual QA without rendered viewport evidence.
 
 Portfolio-wide UI standard: `docs/GS_PORTFOLIO_WORKSTATION_UI_STANDARD.md`. HealthOS implementation contract: `apps/HealthOS/docs/HEALTHOS_WORKSTATION_UI_SPEC.md`. Other apps should be migrated screen by screen with their own tests and acceptance evidence.
+
+## 9. EMR — three-workspace and non-affiliation contract (2026-11-03)
+
+The EMR Registers destination is a **hub**, not a combined three-mode page. It must launch three independent routes: Available Registers (data entry), Register Studio (schema management) and Summary Reports (non-certified descriptive analytics). No GHS/official-return claims, Ghana-only assumptions or country-market selectors should appear in the EMR interface. Never infer national compliance from template similarity. Keep legacy storage identifiers compatible and preserve HealthOS and all unrelated apps. The current in-memory demo store and plaintext PIN are production blockers, so synthetic-data preview only. Source: `apps/emr/TECHNICAL_SPEC.md`, `apps/emr/AGENTS.md`.
