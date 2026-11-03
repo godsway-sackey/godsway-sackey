@@ -600,7 +600,8 @@ void main() {
         // Full-screen result screen is shown
         expect(find.byType(MyHealthShareResultScreen), findsOneWidget);
         expect(find.text('Share Bundle Ready'), findsOneWidget);
-        expect(find.text('Copy Share Payload'), findsOneWidget);
+        expect(find.byKey(const Key('myhealth_share_encrypted_file')), findsOneWidget);
+        expect(find.text('Copy Share Payload'), findsNothing);
 
         store.close();
       },
