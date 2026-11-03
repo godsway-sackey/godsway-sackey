@@ -66,7 +66,7 @@ class _PatientsPageState extends State<PatientsPage> {
             child: TextField(
               controller: _searchCtrl,
               decoration: InputDecoration(
-                hintText: 'Search by 13-Char ID, Name, Phone, NHIS, or Zone...',
+                hintText: 'Search by 13-Char ID, Name, Phone, coverage number or area...',
                 prefixIcon: const Icon(Icons.search_rounded, color: GsColors.crimson),
                 suffixIcon: _searchQuery.isNotEmpty
                     ? IconButton(
@@ -210,7 +210,7 @@ class _PatientsPageState extends State<PatientsPage> {
                                 if (patient.phone != null && patient.phone!.isNotEmpty) ...[
                                   const SizedBox(height: 4),
                                   Text(
-                                    'Phone: ${patient.phone} • NHIS: ${patient.nhisNumber ?? "None"}',
+                                    'Phone: ${patient.phone} • Coverage: ${patient.nhisNumber ?? "None"}',
                                     style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
                                   ),
                                 ],
@@ -455,7 +455,7 @@ class _NewPatientModalState extends State<_NewPatientModal> {
               TextFormField(
                 controller: _communityCtrl,
                 decoration: const InputDecoration(
-                  labelText: 'Community / CHPS Zone *',
+                  labelText: 'Community / Service Area *',
                   hintText: 'e.g. Zone A - Aboabo',
                   border: OutlineInputBorder(),
                 ),
@@ -503,11 +503,11 @@ class _NewPatientModalState extends State<_NewPatientModal> {
               ),
               const SizedBox(height: 14),
 
-              // NHIS
+              // Optional coverage
               TextFormField(
                 controller: _nhisCtrl,
                 decoration: const InputDecoration(
-                  labelText: 'NHIS Number (Optional)',
+                  labelText: 'Coverage Number (Optional)',
                   hintText: 'e.g. 12345678',
                   border: OutlineInputBorder(),
                 ),
