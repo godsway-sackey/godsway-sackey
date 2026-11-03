@@ -118,7 +118,7 @@ class _MyHealthMoreScreenState extends State<MyHealthMoreScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Export Encrypted Backup'),
+        title: const Text('Encrypted backup'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -315,7 +315,7 @@ class _MyHealthMoreScreenState extends State<MyHealthMoreScreen> {
     return Scaffold(
       backgroundColor: brand.background,
       appBar: AppBar(
-        title: const Text('More & Settings'),
+        title: const Text('Settings'),
         backgroundColor: brand.background,
         elevation: 0,
       ),
@@ -406,7 +406,7 @@ class _MyHealthMoreScreenState extends State<MyHealthMoreScreen> {
               children: [
                 ListTile(
                   leading: const Icon(Icons.person_outline),
-                  title: const Text('My Profile & Demographics'),
+                  title: const Text('My profile'),
                   subtitle: const Text('Legal identity, residence and emergency contact'),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: _openProfile,
@@ -414,7 +414,7 @@ class _MyHealthMoreScreenState extends State<MyHealthMoreScreen> {
                 Divider(height: 1, indent: 56, color: brand.border.withValues(alpha: 0.5)),
                 ListTile(
                   leading: const Icon(Icons.shield_outlined),
-                  title: const Text('My NHIS Membership'),
+                  title: const Text('Insurance card'),
                   subtitle: const Text('Card number, status and renewal reminder'),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: _openNhis,
@@ -430,7 +430,7 @@ class _MyHealthMoreScreenState extends State<MyHealthMoreScreen> {
                 Divider(height: 1, indent: 56, color: brand.border.withValues(alpha: 0.5)),
                 ListTile(
                   leading: const Icon(Icons.monitor_heart_outlined),
-                  title: const Text('Health Tracking Settings'),
+                  title: const Text('Health tracking'),
                   subtitle: const Text('Configure blood pressure, glucose, weight, symptoms'),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: _openTracking,
@@ -442,7 +442,7 @@ class _MyHealthMoreScreenState extends State<MyHealthMoreScreen> {
 
           // Category 2: Data Portability & Backup
           Text(
-            'Data Portability & Security',
+            'Share and protect data',
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w800,
@@ -468,8 +468,8 @@ class _MyHealthMoreScreenState extends State<MyHealthMoreScreen> {
                   color: brand.border.withValues(alpha: 0.5)),
                 ListTile(
                   leading: const Icon(Icons.share_outlined),
-                  title: const Text('Share Records via QR Bundle'),
-                  subtitle: const Text('Generate least-data share QR for your care team'),
+                  title: const Text('Share records'),
+                  subtitle: const Text('Choose what to share and create an encrypted file'),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: _openShareBundle,
                 ),
@@ -484,7 +484,7 @@ class _MyHealthMoreScreenState extends State<MyHealthMoreScreen> {
                 Divider(height: 1, indent: 56, color: brand.border.withValues(alpha: 0.5)),
                 ListTile(
                   leading: const Icon(Icons.upload_rounded),
-                  title: const Text('Import & Restore Backup'),
+                  title: const Text('Restore backup'),
                   subtitle: const Text('Restore previous backup from file'),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: _importBackup,
