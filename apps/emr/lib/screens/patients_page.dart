@@ -96,34 +96,34 @@ class _PatientsPageState extends State<PatientsPage> {
                     controller: _searchCtrl,
                     textInputAction: TextInputAction.search,
                     decoration: InputDecoration(
-                hintText: 'Search patients',
-                prefixIcon: const Icon(Icons.search_rounded, color: GsColors.crimson),
-                suffixIcon: _searchQuery.isNotEmpty
-                    ? IconButton(
-                        tooltip: 'Clear search',
-                        icon: const Icon(Icons.clear_rounded),
-                        onPressed: () {
-                          _searchCtrl.clear();
-                          setState(() => _searchQuery = '');
-                        },
-                      )
-                    : null,
-                filled: true,
-                fillColor: Colors.white.withValues(alpha: 0.95),
-                contentPadding: const EdgeInsets.symmetric(vertical: 14, horizontal: 18),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(18),
-                  borderSide: BorderSide(color: GsColors.crimson.withValues(alpha: 0.20)),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(18),
-                  borderSide: const BorderSide(color: GsColors.line),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(18),
-                  borderSide: const BorderSide(color: GsColors.crimson, width: 2),
-                ),
-              ),
+                        hintText: 'Search patients',
+                        prefixIcon: const Icon(Icons.search_rounded, color: GsColors.crimson),
+                        suffixIcon: _searchQuery.isNotEmpty
+                            ? IconButton(
+                                tooltip: 'Clear search',
+                                icon: const Icon(Icons.clear_rounded),
+                                onPressed: () {
+                                  _searchCtrl.clear();
+                                  setState(() => _searchQuery = '');
+                                },
+                              )
+                            : null,
+                        filled: true,
+                        fillColor: Colors.white.withValues(alpha: 0.95),
+                        contentPadding: const EdgeInsets.symmetric(vertical: 14, horizontal: 18),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(18),
+                          borderSide: BorderSide(color: GsColors.crimson.withValues(alpha: 0.20)),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(18),
+                          borderSide: const BorderSide(color: GsColors.line),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(18),
+                          borderSide: const BorderSide(color: GsColors.crimson, width: 2),
+                        ),
+                      ),
                     onChanged: (val) => setState(() => _searchQuery = val),
                   ),
                 ),
