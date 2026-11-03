@@ -196,7 +196,7 @@ void main() {
     );
     expect(worker.verifyPin('246810'), isTrue);
     expect(worker.verifyPin('000000'), isFalse);
-    final old = Worker(
+    const old = Worker(
       id: 'old',
       displayName: 'Legacy',
       username: 'old',
