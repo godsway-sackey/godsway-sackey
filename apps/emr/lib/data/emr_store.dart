@@ -18,7 +18,7 @@ class EmrStore extends ChangeNotifier {
     GsStorageBackend? storageBackend,
   })  : _facility = initialFacility ??
             Facility(
-              id: 'fac_aboabo',
+              id: 'fac_demo',
               name: 'Demo Health Centre',
               type: 'Health Centre',
               ownership: 'Government',
@@ -126,13 +126,13 @@ class EmrStore extends ChangeNotifier {
     // 3 Realistic Seed Patients
     final p1 = Patient(
       id: 'pat_001',
-      patientCode: PatientIdGenerator.generate(_facility, 'Akosua Mensah', sequenceNumber: 1001),
-      fullName: 'Akosua Mensah',
+      patientCode: PatientIdGenerator.generate(_facility, 'Demo Patient One', sequenceNumber: 1001),
+      fullName: 'Demo Patient One',
       sex: 'Female',
       dob: DateTime.now().subtract(const Duration(days: 365 * 28)),
       estimatedAge: 28,
       phone: '024 412 3456',
-      community: 'Zone A - Aboabo',
+      community: 'Service Area A',
       nextOfKinName: 'Kwame Mensah',
       nextOfKinPhone: '024 499 9888',
       nhisNumber: '12345678',
@@ -142,8 +142,8 @@ class EmrStore extends ChangeNotifier {
 
     final p2 = Patient(
       id: 'pat_002',
-      patientCode: PatientIdGenerator.generate(_facility, 'Kofi Badu', sequenceNumber: 1002),
-      fullName: 'Kofi Badu',
+      patientCode: PatientIdGenerator.generate(_facility, 'Demo Patient Two', sequenceNumber: 1002),
+      fullName: 'Demo Patient Two',
       sex: 'Male',
       dob: DateTime.now().subtract(const Duration(days: 365 * 45)),
       estimatedAge: 45,
@@ -158,13 +158,13 @@ class EmrStore extends ChangeNotifier {
 
     final p3 = Patient(
       id: 'pat_003',
-      patientCode: PatientIdGenerator.generate(_facility, 'Ama Serwaa', sequenceNumber: 1003),
-      fullName: 'Ama Serwaa',
+      patientCode: PatientIdGenerator.generate(_facility, 'Demo Patient Three', sequenceNumber: 1003),
+      fullName: 'Demo Patient Three',
       sex: 'Female',
       dob: DateTime.now().subtract(const Duration(days: 365 * 3)),
       estimatedAge: 3,
       phone: '055 333 4455',
-      community: 'Zone A - Aboabo',
+      community: 'Service Area A',
       nextOfKinName: 'Abena Serwaa',
       nextOfKinPhone: '055 333 4455',
       nhisNumber: '55667788',
