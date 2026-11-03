@@ -6,6 +6,8 @@ import 'screens/landing_view.dart';
 import 'screens/home_page.dart';
 import 'screens/patients_page.dart';
 import 'screens/registers_page.dart';
+import 'screens/available_registers_page.dart';
+import 'screens/summary_reports_page.dart';
 import 'screens/settings_page.dart';
 import 'screens/sync_page.dart';
 
@@ -81,9 +83,6 @@ class EmrRootShell extends StatefulWidget {
 class _EmrRootShellState extends State<EmrRootShell> {
   int _currentIndex = 0;
   bool _showLanding = false;
-  String? _registersProgramFilter;
-  int _registersMode = 0;
-
   @override
   void initState() {
     super.initState();
@@ -91,30 +90,21 @@ class _EmrRootShellState extends State<EmrRootShell> {
   }
 
   void _openRegisters(String? programFilter) {
-    setState(() {
-      _registersProgramFilter = programFilter ?? 'all';
-      _registersMode = 0;
-      _currentIndex = 2;
-    });
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => AvailableRegistersPage(
+        store: widget.store,
+        initialProgramFilter: programFilter,
+      ),
+    ));
   }
 
   void _openReports() {
-    setState(() {
-      _registersProgramFilter = 'all';
-      _registersMode = 2;
-      _currentIndex = 2;
-    });
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => SummaryReportsPage(store: widget.store),
+    ));
   }
 
-  void _selectTab(int index) {
-    setState(() {
-      _currentIndex = index;
-      if (index == 2) {
-        _registersProgramFilter = 'all';
-        _registersMode = 0;
-      }
-    });
-  }
+  void _selectTab(int index) => setState(() => _currentIndex = index);
 
   void _openSettings(BuildContext context) {
     Navigator.of(context).push(
@@ -142,12 +132,7 @@ class _EmrRootShellState extends State<EmrRootShell> {
         onNavigateToSync: () => _selectTab(3),
       ),
       PatientsPage(store: store),
-      RegistersPage(
-        key: ValueKey('registers_${_registersMode}_${_registersProgramFilter ?? 'all'}'),
-        store: store,
-        initialProgramFilter: _registersProgramFilter,
-        initialMode: _registersMode,
-      ),
+      RegistersPage(store: store),
       SyncPage(store: store),
     ];
 
