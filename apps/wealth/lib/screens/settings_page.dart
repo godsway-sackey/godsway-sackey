@@ -177,7 +177,7 @@ class SettingsPage extends StatelessWidget {
                               fontWeight: FontWeight.w700,
                               color: GsColors.ink)),
                       const SizedBox(height: 4),
-                      const Text(
+                      Text(
                           store.isModeLocked
                               ? 'These are illustrative calculations. Saved goals currently last only for the active app session; return-rate assumptions may be stored locally.'
                               : 'Settings are locally retained; current goal records may be lost when the app reloads.',
