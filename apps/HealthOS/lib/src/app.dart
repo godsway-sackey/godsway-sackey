@@ -14,6 +14,8 @@ import 'core/security/facility_oidc_service.dart';
 import 'core/security/clinical_licence_access.dart';
 import 'features/auth/presentation/licence_recovery_screen.dart';
 import 'features/auth/presentation/login_screen.dart';
+import 'features/auth/presentation/local_facility_setup_page.dart';
+import 'modules/onboarding/src/presentation/first_launch_screen.dart';
 import 'shared/widgets/responsive_scaffold.dart';
 import 'shared/widgets/update_banner.dart';
 
@@ -72,6 +74,7 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
   FirstLaunchChoice _firstLaunchChoice = FirstLaunchChoice.firstLaunchHome;
   bool _hasLocalEnrollment = false;
   bool _showOnlinePortal = false;
+  bool _showLocalSetup = false;
   local.Worker? _activeWorker;
   local.Facility? _facility;
 
@@ -201,6 +204,7 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
       _facility = facility;
       _hasLocalEnrollment = hasLocalEnrollment;
       _showOnlinePortal = false;
+      _showLocalSetup = false;
       _activeWorker = null;
       // Facilities are provisioned in Client Portal, never in the EMR.
       // An invited user or enrolled station goes directly to the same
@@ -279,6 +283,7 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
         _activeWorker = null;
         _inAdministration = false;
         _showOnlinePortal = false;
+        _showLocalSetup = false;
         _firstLaunchChoice = FirstLaunchChoice.signIn;
       });
     }
@@ -537,7 +542,39 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
     });
   }
 
+  Future<void> _onLocalSetupCompleted() async {
+    final store = HealthCentreLocalStore.instance;
+    final facility = await store.facility.getFacility();
+    final workers = await store.workers.getWorkers();
+    if (!mounted || facility == null || workers.isEmpty) return;
+    await ClinicalLicenceAccess.instance.loadForFacility(facility.id);
+    if (!mounted) return;
+    setState(() {
+      _facility = facility;
+      _hasLocalEnrollment = true;
+      _showLocalSetup = false;
+      _showOnlinePortal = false;
+      _activeWorker = null; // Setup never grants an authenticated session.
+      _inAdministration = false;
+    });
+  }
+
   Widget _buildFirstLaunchFlow() {
+    if (_activeWorker == null && _showLocalSetup) {
+      return LocalFacilitySetupPage(
+        key: const Key('healthos_local_facility_setup'),
+        onCompleted: _onLocalSetupCompleted,
+        onBack: () => setState(() => _showLocalSetup = false),
+      );
+    }
+    if (_activeWorker == null && !_hasLocalEnrollment && !_showOnlinePortal) {
+      return FirstLaunchScreen(
+        key: const Key('healthos_first_launch'),
+        onSetupNewFacility: () => setState(() => _showLocalSetup = true),
+        onJoinFacility: () => setState(() => _showOnlinePortal = true),
+        onSignIn: () => setState(() => _showOnlinePortal = true),
+      );
+    }
     // Returning local users must not loop back to the cloud portal.
     // This is an authentication *route*, not a bypass: LoginScreen validates
     // the persisted worker's hashed local PIN before activating the session.
