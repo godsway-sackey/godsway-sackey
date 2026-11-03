@@ -9,12 +9,12 @@ packages_dir = 'packages'
 need = [
     'README.md',
     'MANIFEST.json',
-    'website/index.html',
-    'website/assets/css/site.css',
-    'website/manifesto/index.html',
-    'website/wealth/index.html',
-    'profile/index.html',
-    'profile/brand.md',
+    'site/applications/index.html',
+    'site/assets/css/site.css',
+    'site/manifesto/index.html',
+    'site/wealth/index.html',
+    'site/index.html',
+    'site/brand.md',
     'apps/church/pubspec.yaml',
     'apps/church/lib/main.dart',
     'apps/church/lib/app.dart',
@@ -82,10 +82,20 @@ if not errors:
             errors.append(f'Flutter token not in sync: {key}')
 
     # Validate website landing page
-    site = (root / 'website/index.html').read_text()
-    for app_name in ('Church', 'Store', 'QualiCode', 'Extract'):
+    site = (root / 'site/applications/index.html').read_text()
+    for app_name in ('Church', 'Store', 'QualiCode', 'Extract', 'Wealth', 'SmartSusu', 'EMR', 'HealthOS', 'myHealth'):
         if app_name not in site:
             errors.append(f'Website missing application showcase: {app_name}')
+
+    profile_home = (root / 'site/index.html').read_text()
+    if '<h1 class="name-title">Godsway Sackey</h1>' not in profile_home:
+        errors.append('Root / must serve consultant profile, not app catalogue')
+    if 'href="/applications/"' not in profile_home:
+        errors.append('Consultant profile lacks applications link')
+    if (root / 'profile').exists() or (root / 'website').exists():
+        errors.append('Legacy profile/ or website/ source shadows canonical site/')
+    if 'href="https://apps.godsway-sackey.org/smartsusu/"' not in site:
+        errors.append('Applications catalogue lacks independent SmartSusu route')
 
     if 'Godsway Sackey' not in site:
         errors.append('Website missing owner: Godsway Sackey')
