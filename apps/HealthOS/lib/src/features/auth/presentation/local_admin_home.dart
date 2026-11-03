@@ -269,17 +269,21 @@ class _HealthOsLocalAdminHomeState extends State<HealthOsLocalAdminHome> {
                   Text('How will you use HealthOS?',
                     style: Theme.of(context).textTheme.titleMedium),
                   const SizedBox(height: 10),
-                  SegmentedButton<String>(
+                  Wrap(
                     key: const Key('healthos_site_mode'),
-                    selected: {_mode},
-                    showSelectedIcon: false,
-                    onSelectionChanged: (selection) =>
-                        _setMode(selection.first),
-                    segments: const [
-                      ButtonSegment(value: 'single', label: Text('Single site'),
-                          icon: Icon(Icons.home_work_outlined)),
-                      ButtonSegment(value: 'multi', label: Text('Multiple sites'),
-                          icon: Icon(Icons.apartment_outlined)),
+                    spacing: 10,
+                    runSpacing: 8,
+                    children: [
+                      ChoiceChip(
+                        label: const Text('Single site'),
+                        selected: _mode == 'single',
+                        onSelected: (_) => _setMode('single'),
+                      ),
+                      ChoiceChip(
+                        label: const Text('Multiple sites'),
+                        selected: _mode == 'multi',
+                        onSelected: (_) => _setMode('multi'),
+                      ),
                     ],
                   ),
                   if (_mode == 'multi') ...[
