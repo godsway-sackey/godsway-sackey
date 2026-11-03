@@ -163,9 +163,10 @@ class _SimpleFinancePlannerPageState extends State<SimpleFinancePlannerPage> {
         tier3Pesewas: _readAmount(_tier3.text)!,
       );
     }
+    final messenger = ScaffoldMessenger.of(context);
     FocusScope.of(context).unfocus();
     widget.onSaved();
-    ScaffoldMessenger.of(context).showSnackBar(
+    messenger.showSnackBar(
       const SnackBar(content: Text('Plan saved for this session.')),
     );
   }
