@@ -7,8 +7,9 @@ import '../core/models.dart';
 import 'add_template_page.dart';
 
 class SettingsPage extends StatefulWidget {
-  const SettingsPage({super.key, required this.store});
+  const SettingsPage({super.key, required this.store, this.onClose});
   final ExtractStore store;
+  final VoidCallback? onClose;
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -32,6 +33,11 @@ class _SettingsPageState extends State<SettingsPage> {
 
         return Scaffold(
           appBar: AppBar(
+            leading: widget.onClose == null ? null : IconButton(
+              tooltip: 'Back to Extract',
+              icon: const Icon(Icons.arrow_back),
+              onPressed: widget.onClose,
+            ),
             title: const Text('Extract Settings'),
             actions: [
               IconButton(
@@ -39,7 +45,11 @@ class _SettingsPageState extends State<SettingsPage> {
                 icon: const Icon(Icons.lock_outline),
                 onPressed: () {
                   widget.store.lockApp();
-                  Navigator.pop(context);
+                  if (widget.onClose != null) {
+                    widget.onClose!();
+                  } else if (Navigator.of(context).canPop()) {
+                    Navigator.pop(context);
+                  }
                 },
               ),
             ],
