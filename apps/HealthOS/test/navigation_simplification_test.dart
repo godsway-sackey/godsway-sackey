@@ -65,7 +65,15 @@ void main() {
 
           // Verify destination labels
           expect(find.text('Home'), findsOneWidget);
-          expect(find.text('Patients'), findsOneWidget);
+          // Patient title and bottom-nav destination may both be visible.
+          // Assert the actual navigation destination rather than global text.
+          expect(
+            find.descendant(
+              of: navBarFinder,
+              matching: find.text('Patients'),
+            ),
+            findsOneWidget,
+          );
           expect(find.text('Services'), findsOneWidget);
           expect(find.text('Settings'), findsOneWidget);
           expect(find.text('Sign out'), findsOneWidget);
