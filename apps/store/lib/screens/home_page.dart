@@ -26,339 +26,142 @@ class HomePage extends StatelessWidget {
         final recentSales = store.sales.reversed.take(5).toList();
         final shift = store.activeShift;
 
+        void openCashbook() {
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => FinancePage(store: store),
+            ),
+          );
+        }
+
         return ListView(
-          padding: const EdgeInsets.all(16),
+          key: const Key('store_grouped_home'),
+          padding: const EdgeInsets.fromLTRB(18, 18, 18, 28),
           children: [
-            // Shop Banner / Profile Summary & Active Shift Pill
-            GsPanel(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      ShopLogoDisplay(logoValue: store.shopLogo, size: 52),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              store.shopName,
-                              style: const TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w700,
-                                color: GsColors.ink,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              '${store.shopLocation} • ${store.shopPhone}',
-                              style: const TextStyle(
-                                fontSize: 13,
-                                color: GsColors.muted,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: GsColors.softTeal,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          store.currencyCode,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: GsColors.teal,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  const Divider(height: 1, color: GsColors.line),
-                  const SizedBox(height: 10),
-                  // Active Shift & Cash Drawer Status Banner
-                  InkWell(
-                    borderRadius: BorderRadius.circular(10),
-                    onTap: () => showShiftManagementSheet(context, store),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: shift != null ? const Color(0xFFECFDF5) : const Color(0xFFFFFBEB),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: shift != null
-                              ? GsColors.emerald.withValues(alpha: 0.3)
-                              : const Color(0xFFF59E0B).withValues(alpha: 0.3),
-                        ),
-                      ),
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 740),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(8, 0, 8, 18),
                       child: Row(
                         children: [
-                          Icon(
-                            shift != null ? Icons.point_of_sale : Icons.schedule,
-                            size: 18,
-                            color: shift != null ? GsColors.emerald : const Color(0xFFD97706),
-                          ),
-                          const SizedBox(width: 8),
+                          ShopLogoDisplay(logoValue: store.shopLogo, size: 44),
+                          const SizedBox(width: 12),
                           Expanded(
-                            child: Text(
-                              shift != null
-                                  ? '${shift.shiftNo} (${shift.cashierName}) • Drawer: ${store.formatCurrency(shift.expectedCashMinor)}'
-                                  : 'No Cashier Shift Active • Tap to Start Shift',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                color: shift != null ? const Color(0xFF065F46) : const Color(0xFF92400E),
-                              ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  store.shopName,
+                                  style: Theme.of(context).textTheme.titleLarge,
+                                ),
+                                const SizedBox(height: 3),
+                                Text(
+                                  '${store.shopLocation} • ${store.shopPhone} • ${store.currencyCode}',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: GsColors.muted,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          const Icon(Icons.chevron_right, size: 18, color: GsColors.muted),
                         ],
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // Today's Key Financial Overview
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Expanded(child: GsSectionTitle("Today's Overview")),
-                TextButton.icon(
-                  style: TextButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
-                    foregroundColor: GsColors.teal,
-                  ),
-                  onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(builder: (_) => FinancePage(store: store)),
-                    );
-                  },
-                  icon: const Icon(Icons.account_balance_wallet_outlined, size: 16),
-                  label: const Text('Cashbook', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
-                ),
-              ],
-            ),
-            Row(
-              children: [
-                Expanded(
-                  child: GsPanel(
-                    padding: const EdgeInsets.all(14),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 8),
+                      child: Text(
+                        "Today's Overview",
+                        style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    GsWorkstationGroup(
                       children: [
-                        const Row(
-                          children: [
-                            Icon(Icons.payments_outlined, size: 16, color: GsColors.emerald),
-                            SizedBox(width: 4),
-                            Text(
-                              'Gross Sales',
-                              style: TextStyle(fontSize: 12, color: GsColors.muted, fontWeight: FontWeight.w600),
-                            ),
-                          ],
+                        GsWorkstationRow(
+                          key: const Key('store_shift_status'),
+                          icon: Icons.point_of_sale_outlined,
+                          label: 'Cashier Shift',
+                          description: shift == null
+                              ? 'No active shift • Tap to manage'
+                              : '${shift.shiftNo} • ${shift.cashierName} • Drawer: ${store.formatCurrency(shift.expectedCashMinor)}',
+                          value: shift == null ? 'Not opened' : 'Active',
+                          onTap: () => showShiftManagementSheet(context, store),
                         ),
-                        const SizedBox(height: 6),
-                        Text(
-                          store.formatCurrency(store.todaySalesMinor),
-                          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: GsColors.ink),
+                        GsWorkstationRow(
+                          icon: Icons.payments_outlined,
+                          label: 'Gross Sales',
+                          value: store.formatCurrency(store.todaySalesMinor),
+                          description: '${store.todaySalesCount} transactions today',
+                          onTap: openCashbook,
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '${store.todaySalesCount} transactions',
-                          style: const TextStyle(fontSize: 11, color: GsColors.emerald, fontWeight: FontWeight.w600),
+                        GsWorkstationRow(
+                          icon: Icons.inventory_2_outlined,
+                          label: 'Low Stock Alert',
+                          value: '${store.lowStockCount}',
+                          description: store.lowStockCount > 0
+                              ? 'Items require restocking'
+                              : 'No low-stock items',
+                          onTap: () => onNavigateToTab(2),
+                        ),
+                        GsWorkstationRow(
+                          icon: Icons.outbox_outlined,
+                          label: 'Today Expenses',
+                          value: store.formatCurrency(store.todayExpensesMinor),
+                          onTap: openCashbook,
+                        ),
+                        GsWorkstationRow(
+                          icon: Icons.savings_outlined,
+                          label: 'Net Cash Flow',
+                          value: store.formatCurrency(store.todayNetCashFlowMinor),
+                          onTap: openCashbook,
                         ),
                       ],
                     ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: GsPanel(
-                    padding: const EdgeInsets.all(14),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Row(
-                          children: [
-                            Icon(Icons.inventory_2_outlined, size: 16, color: Color(0xFFD97706)),
-                            SizedBox(width: 4),
-                            Text(
-                              'Low Stock Alert',
-                              style: TextStyle(fontSize: 12, color: GsColors.muted, fontWeight: FontWeight.w600),
-                            ),
-                          ],
+                    const SizedBox(height: 26),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 8),
+                      child: Text(
+                        'Quick Actions',
+                        style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    GsWorkstationShortcuts(
+                      actions: [
+                        GsWorkstationAction(
+                          key: const Key('store_quick_sale'),
+                          icon: Icons.point_of_sale_outlined,
+                          label: 'New Sale',
+                          onTap: () => onNavigateToTab(1),
                         ),
-                        const SizedBox(height: 6),
-                        Text(
-                          '${store.lowStockCount}',
-                          style: TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w800,
-                            color: store.lowStockCount > 0 ? const Color(0xFFD97706) : GsColors.ink,
-                          ),
+                        GsWorkstationAction(
+                          key: const Key('store_quick_stock'),
+                          icon: Icons.inventory_2_outlined,
+                          label: 'Stock In',
+                          onTap: () => onNavigateToTab(2),
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          store.lowStockCount > 0 ? 'Needs restock' : 'Stock healthy',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: store.lowStockCount > 0 ? const Color(0xFFD97706) : GsColors.muted,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        GsWorkstationAction(
+                          key: const Key('store_quick_cashbook'),
+                          icon: Icons.account_balance_wallet_outlined,
+                          label: 'Cashbook',
+                          onTap: openCashbook,
+                        ),
+                        GsWorkstationAction(
+                          key: const Key('store_quick_shift'),
+                          icon: Icons.receipt_long_outlined,
+                          label: 'Shift Drawer',
+                          onTap: () => showShiftManagementSheet(context, store),
                         ),
                       ],
                     ),
-                  ),
+                  ],
                 ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            GsPanel(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      const Icon(Icons.outbox_outlined, size: 18, color: GsColors.navActiveRed),
-                      const SizedBox(width: 8),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text('Today Expenses', style: TextStyle(fontSize: 11, color: GsColors.muted)),
-                          Text(
-                            store.formatCurrency(store.todayExpensesMinor),
-                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: GsColors.navActiveRed),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.savings_outlined,
-                        size: 18,
-                        color: store.todayNetCashFlowMinor >= 0 ? GsColors.emerald : GsColors.navActiveRed,
-                      ),
-                      const SizedBox(width: 8),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text('Net Cash Flow', style: TextStyle(fontSize: 11, color: GsColors.muted)),
-                          Text(
-                            store.formatCurrency(store.todayNetCashFlowMinor),
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w800,
-                              color: store.todayNetCashFlowMinor >= 0 ? GsColors.emerald : GsColors.navActiveRed,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ],
               ),
-            ),
-            const SizedBox(height: 16),
-
-            // Quick Actions (2x2 Grid)
-            const GsSectionTitle('Quick Actions'),
-            Row(
-              children: [
-                Expanded(
-                  child: SizedBox(
-                    height: 54,
-                    child: ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: GsColors.teal,
-                        foregroundColor: Colors.white,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      ),
-                      onPressed: () => onNavigateToTab(1), // Sell Tab
-                      icon: const Icon(Icons.point_of_sale, size: 20),
-                      label: const Text(
-                        'New Sale',
-                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: SizedBox(
-                    height: 54,
-                    child: OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: GsColors.ink,
-                        side: const BorderSide(color: GsColors.line, width: 1.5),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      ),
-                      onPressed: () => onNavigateToTab(2), // Stock Tab
-                      icon: const Icon(Icons.add_box_outlined, size: 20),
-                      label: const Text(
-                        'Stock In',
-                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: SizedBox(
-                    height: 54,
-                    child: OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: GsColors.ink,
-                        side: const BorderSide(color: GsColors.line, width: 1.5),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      ),
-                      onPressed: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(builder: (_) => FinancePage(store: store)),
-                        );
-                      },
-                      icon: const Icon(Icons.account_balance_wallet_outlined, size: 20, color: GsColors.navActiveRed),
-                      label: const Text(
-                        'Record Expense',
-                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: SizedBox(
-                    height: 54,
-                    child: OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: GsColors.ink,
-                        side: const BorderSide(color: GsColors.line, width: 1.5),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      ),
-                      onPressed: () => showShiftManagementSheet(context, store),
-                      icon: const Icon(Icons.meeting_room_outlined, size: 20, color: GsColors.teal),
-                      label: const Text(
-                        'Shift Drawer',
-                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
             ),
             const SizedBox(height: 20),
 
