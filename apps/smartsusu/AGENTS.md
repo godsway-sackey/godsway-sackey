@@ -16,3 +16,7 @@
 - Do not claim actual investment, guaranteed interest or stored funds.
   The local goals implementation remains prototype-only. Follow root
   `AGENTS.md` and `docs/GS_PORTFOLIO_WORKSTATION_UI_STANDARD.md`.
+
+## Low-literacy savings flow — 2026-11-03
+
+SmartSusu uses the same four navigation destinations as Wealth, but its Planner should use short, familiar labels: **When will you save? / How much? / For how many years?** Show large touch targets, daily/weekly/monthly choices, editable amount and year stepper, a single obvious **Save my plan** button, and no projection figures before saving. Avoid financial jargon in the primary flow, hidden-scroll form dependencies and duplicate bottom navigation shortcuts. Growth details should be optional/expandable. Ask for separate consent before any contact/support request. Do not pretend to collect savings or store durable financial records.
