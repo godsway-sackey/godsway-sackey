@@ -75,6 +75,7 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
   bool _hasLocalEnrollment = false;
   bool _showOnlinePortal = false;
   bool _showLocalSetup = false;
+  bool _showJoinInformation = false;
   local.Worker? _activeWorker;
   local.Facility? _facility;
 
@@ -205,6 +206,7 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
       _hasLocalEnrollment = hasLocalEnrollment;
       _showOnlinePortal = false;
       _showLocalSetup = false;
+      _showJoinInformation = false;
       _activeWorker = null;
       // Facilities are provisioned in Client Portal, never in the EMR.
       // An invited user or enrolled station goes directly to the same
@@ -284,6 +286,7 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
         _inAdministration = false;
         _showOnlinePortal = false;
         _showLocalSetup = false;
+        _showJoinInformation = false;
         _firstLaunchChoice = FirstLaunchChoice.signIn;
       });
     }
@@ -544,7 +547,61 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
     });
   }
 
+  Widget _buildJoinFacilityInformation() => Scaffold(
+    appBar: AppBar(
+      title: const Text('Join Existing Facility'),
+      leading: IconButton(
+        icon: const Icon(Icons.arrow_back),
+        tooltip: 'Back to welcome',
+        onPressed: () => setState(() => _showJoinInformation = false),
+      ),
+    ),
+    body: SafeArea(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Icon(Icons.hub_outlined, size: 48),
+                const SizedBox(height: 20),
+                Text('Join an authorised facility',
+                    style: Theme.of(context).textTheme.headlineSmall),
+                const SizedBox(height: 12),
+                const Text(
+                  'Ask your facility administrator for a verified invitation '
+                  'or enrolment instructions. Do not copy patient records or '
+                  'enter a shared PIN to join a different site.',
+                ),
+                const SizedBox(height: 18),
+                const Text(
+                  'Local network pairing with a desktop/laptop node is not '
+                  'available in this preview. An ordinary Wi-Fi connection '
+                  'or hotspot does not automatically grant access.',
+                ),
+                const SizedBox(height: 24),
+                FilledButton(
+                  key: const Key('healthos_verified_join_account'),
+                  onPressed: () => setState(() {
+                    _showJoinInformation = false;
+                    _showOnlinePortal = true;
+                  }),
+                  child: const Text('Continue with verified invitation'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
   Widget _buildFirstLaunchFlow() {
+    if (_activeWorker == null && _showJoinInformation) {
+      return _buildJoinFacilityInformation();
+    }
     if (_activeWorker == null && _showLocalSetup) {
       return LocalFacilitySetupPage(
         key: const Key('healthos_local_facility_setup'),
@@ -556,7 +613,7 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
       return FirstLaunchScreen(
         key: const Key('healthos_first_launch'),
         onSetupNewFacility: () => setState(() => _showLocalSetup = true),
-        onJoinFacility: () => setState(() => _showOnlinePortal = true),
+        onJoinFacility: () => setState(() => _showJoinInformation = true),
         onSignIn: () => setState(() => _showOnlinePortal = true),
       );
     }
