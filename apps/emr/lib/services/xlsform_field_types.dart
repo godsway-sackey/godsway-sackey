@@ -46,6 +46,14 @@ extension XlsFormFieldType on FieldType {
     FieldType.phoneNumber => 'Phone number metadata',
     FieldType.audit => 'Audit metadata',
     FieldType.percentage => 'Percentage (Kobo extension)',
+    FieldType.selectOneExternal => 'Select one (external)',
+    FieldType.selectMultipleExternal => 'Select multiple (external)',
+    FieldType.osm => 'OpenStreetMap feature',
+    FieldType.subscriberId => 'Subscriber metadata',
+    FieldType.simSerial => 'SIM serial metadata',
+    FieldType.serverAudit => 'Server audit metadata',
+    FieldType.lastSaved => 'Last-saved metadata',
+    FieldType.customXlsForm => 'Other XLSForm type (schema only)',
   };
 
   String get xlsformType => switch (this) {
@@ -65,6 +73,13 @@ extension XlsFormFieldType on FieldType {
     FieldType.deviceId => 'deviceid',
     FieldType.phoneNumber => 'phonenumber',
     FieldType.integer => 'integer',
+    FieldType.selectOneExternal => 'select_one_external',
+    FieldType.selectMultipleExternal => 'select_multiple_external',
+    FieldType.subscriberId => 'subscriberid',
+    FieldType.simSerial => 'simserial',
+    FieldType.serverAudit => 'server-audit',
+    FieldType.lastSaved => 'last-saved',
+    FieldType.customXlsForm => 'custom',
     _ => name.toLowerCase(),
   };
 
@@ -102,9 +117,15 @@ extension XlsFormFieldType on FieldType {
       'end_repeat' => FieldType.endRepeat,
       'deviceid' => FieldType.deviceId,
       'phonenumber' => FieldType.phoneNumber,
+      'select_one_external' => FieldType.selectOneExternal,
+      'select_multiple_external' => FieldType.selectMultipleExternal,
+      'subscriberid' => FieldType.subscriberId,
+      'simserial' => FieldType.simSerial,
+      'server-audit' => FieldType.serverAudit,
+      'last-saved' => FieldType.lastSaved,
       _ => FieldType.values.firstWhere(
           (value) => value.name.toLowerCase() == token,
-          orElse: () => throw FormatException('Unsupported XLSForm question type: $raw'),
+          orElse: () => FieldType.customXlsForm,
         ),
     };
   }
