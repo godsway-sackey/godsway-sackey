@@ -14,9 +14,13 @@ echo " Port: ${PORT}"
 echo "=================================================="
 
 echo ""
+echo ">>> Building and verifying public profile-first site..." 
+python3 "${REPO_ROOT}/scripts/build_pages.py"
+python3 "${REPO_ROOT}/scripts/verify_pages.py"
 echo ">>> Starting local HTTP server on port ${PORT}..."
-echo ">>> Serving directory: ${REPO_ROOT}/website"
-echo "    - Applications Showcase: http://localhost:${PORT}/"
+echo ">>> Serving directory: ${REPO_ROOT}/dist (generated; never raw site/ source)"
+echo "    - Consultant Profile:    http://localhost:${PORT}/"
+echo "    - Applications:         http://localhost:${PORT}/applications/"
 echo "    - Church Intro:          http://localhost:${PORT}/church/"
 echo "    - Store Intro:           http://localhost:${PORT}/store/"
 echo "    - QualiCode Intro:       http://localhost:${PORT}/qualicode/"
@@ -25,7 +29,7 @@ echo "    - EMR Intro:             http://localhost:${PORT}/emr/"
 echo "    - Principles:            http://localhost:${PORT}/manifesto/"
 echo ""
 
-cd "${REPO_ROOT}/website"
+cd "${REPO_ROOT}/dist"
 python3 -m http.server ${PORT} &
 SERVER_PID=$!
 
