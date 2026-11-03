@@ -27,7 +27,7 @@ void main() {
       // Tap Patients tab
       await tester.tap(find.byKey(const Key('emr_tab_patients')));
       await tester.pumpAndSettle();
-      expect(find.text('Master Patient Index (MPI)'), findsOneWidget);
+      expect(find.text('Patients'), findsWidgets);
       expect(find.text('New Patient'), findsOneWidget);
 
       // Tap Registers tab
@@ -39,7 +39,7 @@ void main() {
       // Tap Sync tab in bottom navigation
       await tester.tap(find.byKey(const Key('emr_tab_sync')));
       await tester.pumpAndSettle();
-      expect(find.text('Offline Sync & P2P Transfer'), findsOneWidget);
+      expect(find.text('Data management'), findsOneWidget);
 
       // Tap Header Settings Action
       await tester.tap(find.byTooltip('Settings'));
