@@ -218,7 +218,7 @@ class _AdvisorsPageState extends State<AdvisorsPage> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Expanded(
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -233,8 +233,8 @@ class _AdvisorsPageState extends State<AdvisorsPage> {
                   SizedBox(height: 6),
                   Text(
                     widget.store.activeMode == WealthMode.susu
-                  ? 'Need help with SmartSusu? Leave your contact details and we will get in touch.'
-                  : 'Need help with Wealth planning? Leave your contact details and we will get in touch.',
+                        ? 'Need help with SmartSusu? Leave your contact details and we will get in touch.'
+                        : 'Need help with Wealth planning? Leave your contact details and we will get in touch.',
                     style: TextStyle(
                       fontSize: 13,
                       color: GsColors.muted,
