@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:gs_brand/gs_brand.dart';
+import 'package:gs_ui/gs_ui.dart';
 import '../data/emr_store.dart';
 import '../services/patient_id.dart';
+import '../services/patient_age.dart';
 import 'patient_dossier_page.dart';
 
 class PatientsPage extends StatefulWidget {
@@ -247,7 +249,7 @@ class _PatientsPageState extends State<PatientsPage> {
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
-                                  'Sex: ${patient.sex} • Age: ${patient.estimatedAge ?? (patient.dob != null ? (DateTime.now().year - patient.dob!.year) : "Unknown")} yrs • Zone: ${patient.community ?? "N/A"}',
+                                  'Sex: ${patient.sex} • Age: ${PatientAge.display(patient)} • Zone: ${patient.community ?? "N/A"}',
                                   style: TextStyle(fontSize: 13, color: Colors.grey.shade700),
                                 ),
                                 if (patient.phone != null && patient.phone!.isNotEmpty) ...[
@@ -286,29 +288,27 @@ class _PatientsPageState extends State<PatientsPage> {
   }
 
   void _openNewPatientSheet(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) => _NewPatientModal(store: widget.store),
-    );
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => _NewPatientPage(store: widget.store),
+    ));
   }
 }
 
-class _NewPatientModal extends StatefulWidget {
+class _NewPatientPage extends StatefulWidget {
   final EmrStore store;
-  const _NewPatientModal({required this.store});
+  const _NewPatientPage({required this.store});
 
   @override
-  State<_NewPatientModal> createState() => _NewPatientModalState();
+  State<_NewPatientPage> createState() => _NewPatientPageState();
 }
 
-class _NewPatientModalState extends State<_NewPatientModal> {
+class _NewPatientPageState extends State<_NewPatientPage> {
   final _formKey = GlobalKey<FormState>();
   final _nameCtrl = TextEditingController();
   final _phoneCtrl = TextEditingController();
   final _communityCtrl = TextEditingController();
   final _ageCtrl = TextEditingController();
+  final _calculatedAgeCtrl = TextEditingController();
   final _dobCtrl = TextEditingController();
   final _nokNameCtrl = TextEditingController();
   final _nokPhoneCtrl = TextEditingController();
@@ -335,6 +335,7 @@ class _NewPatientModalState extends State<_NewPatientModal> {
     _phoneCtrl.dispose();
     _communityCtrl.dispose();
     _ageCtrl.dispose();
+    _calculatedAgeCtrl.dispose();
     _dobCtrl.dispose();
     _nokNameCtrl.dispose();
     _nokPhoneCtrl.dispose();
@@ -357,41 +358,21 @@ class _NewPatientModalState extends State<_NewPatientModal> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: MediaQuery.of(context).size.height * 0.88,
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      padding: EdgeInsets.only(
-        top: 20,
-        left: 20,
-        right: 20,
-        bottom: MediaQuery.of(context).viewInsets.bottom + 20,
-      ),
+    final now = DateTime.now();
+    final parsedDob = GsDate.parse(_dobCtrl.text);
+    final hasDobInput = _dobCtrl.text.trim().isNotEmpty;
+    return Scaffold(
+      appBar: AppBar(title: const Text('New Patient')),
+      body: SafeArea(
       child: Form(
         key: _formKey,
         child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(18, 18, 18, 28),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Header
-              Row(
-                children: [
-                  const Expanded(
-                    child: Text(
-                      'Register New Patient',
-                      softWrap: true,
-                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: GsColors.ink),
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: 'Close registration',
-                    icon: const Icon(Icons.close_rounded),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ],
-              ),
+              const Text('Patient details',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
               const SizedBox(height: 12),
 
               // Auto-Generated Patient Code Badge
@@ -428,6 +409,7 @@ class _NewPatientModalState extends State<_NewPatientModal> {
 
               // Full Name
               TextFormField(
+                key: const Key('emr_patient_name'),
                 controller: _nameCtrl,
                 decoration: const InputDecoration(
                   labelText: 'Full Name *',
@@ -441,6 +423,7 @@ class _NewPatientModalState extends State<_NewPatientModal> {
 
               // Sex Dropdown
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 value: _sex,
                 decoration: const InputDecoration(
                   labelText: 'Sex *',
@@ -465,44 +448,60 @@ class _NewPatientModalState extends State<_NewPatientModal> {
               ),
               const SizedBox(height: 14),
 
-              // Age & DOB (Dynamic Linkage)
-              Row(
-                children: [
-                  Expanded(
-                    child: TextFormField(
-                      controller: _ageCtrl,
-                      keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(
-                        labelText: 'Estimated Age (Years)',
-                        hintText: 'e.g. 28',
-                        border: OutlineInputBorder(),
-                      ),
-                      onChanged: (val) {
-                        final age = int.tryParse(val.trim());
-                        if (age != null && age >= 0 && age <= 120) {
-                          final yr = DateTime.now().year - age;
-                          _dobCtrl.text = '$yr-01-01';
-                        }
-                      },
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: TextFormField(
-                      controller: _dobCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'Date of Birth',
-                        hintText: 'YYYY-MM-DD',
-                        border: OutlineInputBorder(),
-                      ),
-                    ),
-                  ),
-                ],
+              // Exact DOB takes priority; estimated age is only for unknown DOB.
+              GsDateField(
+                key: const Key('emr_patient_dob'),
+                controller: _dobCtrl,
+                label: 'Date of birth',
+                firstDate: DateTime(now.year - 120, now.month, now.day),
+                lastDate: now,
+                onChanged: (value) {
+                  final dob = GsDate.parse(value);
+                  setState(() {
+                    _calculatedAgeCtrl.text =
+                        GsDate.ageInYears(dob)?.toString() ?? '';
+                  });
+                },
               ),
+              const SizedBox(height: 12),
+              if (!hasDobInput)
+                TextFormField(
+                  key: const Key('emr_patient_age'),
+                  controller: _ageCtrl,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(
+                    labelText: 'Estimated age (years) *',
+                    border: OutlineInputBorder(),
+                  ),
+                  validator: (value) {
+                    final age = int.tryParse((value ?? '').trim());
+                    if (age == null || age < 0 || age > 120) {
+                      return 'Enter a whole number between 0 and 120.';
+                    }
+                    return null;
+                  },
+                )
+              else if (parsedDob != null)
+                TextFormField(
+                  key: const Key('emr_patient_age'),
+                  controller: _calculatedAgeCtrl,
+                  readOnly: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Age (calculated)',
+                    helperText: 'Calculated from date of birth.',
+                    border: OutlineInputBorder(),
+                  ),
+                )
+              else
+                const Text(
+                  'Correct the date of birth, or clear it to enter an estimated age.',
+                  style: TextStyle(color: GsColors.crimson),
+                ),
               const SizedBox(height: 14),
 
               // Community & Phone
               TextFormField(
+                key: const Key('emr_patient_community'),
                 controller: _communityCtrl,
                 decoration: const InputDecoration(
                   labelText: 'Community / Service Area *',
@@ -524,32 +523,27 @@ class _NewPatientModalState extends State<_NewPatientModal> {
               ),
               const SizedBox(height: 14),
 
-              // Next of Kin
-              Row(
-                children: [
-                  Expanded(
-                    child: TextFormField(
-                      controller: _nokNameCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'Next of Kin Name *',
-                        hintText: 'e.g. Kwame Mensah',
-                        border: OutlineInputBorder(),
-                      ),
-                      validator: (v) => (v == null || v.trim().isEmpty) ? 'Next of Kin Name is required' : null,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: TextFormField(
-                      controller: _nokPhoneCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'Next of Kin Contact',
-                        hintText: 'e.g. Contact - 0000000000',
-                        border: OutlineInputBorder(),
-                      ),
-                    ),
-                  ),
-                ],
+              // One column keeps all labels usable on small screens.
+              TextFormField(
+                key: const Key('emr_patient_next_of_kin'),
+                controller: _nokNameCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'Next of Kin Name *',
+                  hintText: 'e.g. Kwame Mensah',
+                  border: OutlineInputBorder(),
+                ),
+                validator: (v) => (v == null || v.trim().isEmpty)
+                    ? 'Next of Kin Name is required'
+                    : null,
+              ),
+              const SizedBox(height: 14),
+              TextFormField(
+                controller: _nokPhoneCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'Next of Kin Contact',
+                  hintText: 'e.g. Contact - 0000000000',
+                  border: OutlineInputBorder(),
+                ),
               ),
               const SizedBox(height: 14),
 
@@ -567,15 +561,19 @@ class _NewPatientModalState extends State<_NewPatientModal> {
               // Pregnancy Status (if Female)
               if (_sex == 'Female') ...[
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   value: _pregnancyStatus,
                   decoration: const InputDecoration(
                     labelText: 'Pregnancy Status',
                     border: OutlineInputBorder(),
                   ),
                   items: const [
-                    DropdownMenuItem(value: 'Not Pregnant', child: Text('Not Pregnant')),
-                    DropdownMenuItem(value: 'Pregnant (ANC)', child: Text('Pregnant (ANC)')),
-                    DropdownMenuItem(value: 'Postpartum (PNC)', child: Text('Postpartum (PNC)')),
+                    DropdownMenuItem(value: 'Not Pregnant',
+                      child: Text('Not Pregnant', overflow: TextOverflow.ellipsis)),
+                    DropdownMenuItem(value: 'Pregnant (ANC)',
+                      child: Text('Pregnant (ANC)', overflow: TextOverflow.ellipsis)),
+                    DropdownMenuItem(value: 'Postpartum (PNC)',
+                      child: Text('Postpartum (PNC)', overflow: TextOverflow.ellipsis)),
                   ],
                   onChanged: (val) {
                     if (val != null) setState(() => _pregnancyStatus = val);
@@ -608,6 +606,7 @@ class _NewPatientModalState extends State<_NewPatientModal> {
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
+                  key: const Key('emr_save_patient'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: GsColors.crimson,
                     foregroundColor: Colors.white,
@@ -623,14 +622,14 @@ class _NewPatientModalState extends State<_NewPatientModal> {
 
                       DateTime? dob;
                       if (_dobCtrl.text.isNotEmpty) {
-                        dob = DateTime.tryParse(_dobCtrl.text.trim());
+                        dob = GsDate.parse(_dobCtrl.text.trim());
                       }
 
                       final p = widget.store.registerPatient(
                         fullName: _nameCtrl.text,
                         sex: _sex,
                         dob: dob,
-                        estimatedAge: int.tryParse(_ageCtrl.text.trim()),
+                        estimatedAge: dob == null ? int.tryParse(_ageCtrl.text.trim()) : null,
                         phone: _phoneCtrl.text,
                         community: _communityCtrl.text,
                         nextOfKinName: _nokNameCtrl.text,
@@ -640,18 +639,20 @@ class _NewPatientModalState extends State<_NewPatientModal> {
                         customFields: customValues,
                       );
 
+                      final messenger = ScaffoldMessenger.of(context);
                       Navigator.pop(context);
-                      ScaffoldMessenger.of(context).showSnackBar(
+                      messenger.showSnackBar(
                         SnackBar(content: Text('Registered patient: ${p.fullName} (${p.patientCode})')),
                       );
                     }
                   },
-                  child: const Text('Save Patient (Preview)', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  child: const Text('Save Patient', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                 ),
               ),
             ],
           ),
         ),
+      ),
       ),
     );
   }

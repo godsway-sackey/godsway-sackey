@@ -309,7 +309,9 @@ class EmrStore extends ChangeNotifier {
       fullName: fullName.trim(),
       sex: sex,
       dob: dob,
-      estimatedAge: estimatedAge,
+      // Preserve old serialised records, but new registrations must never
+      // contain both an exact birth date and a competing estimated age.
+      estimatedAge: dob == null ? estimatedAge : null,
       phone: phone?.trim(),
       community: community?.trim(),
       nextOfKinName: nextOfKinName?.trim(),
