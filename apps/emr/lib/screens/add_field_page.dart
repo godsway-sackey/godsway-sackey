@@ -26,6 +26,7 @@ class _AddRegisterFieldPageState extends State<AddRegisterFieldPage> {
   final _formKey = GlobalKey<FormState>();
   final _labelCtrl = TextEditingController();
   final _optionsCtrl = TextEditingController();
+  final _sourceCtrl = TextEditingController();
   FieldType _type = FieldType.text;
   bool _required = false;
 
@@ -33,6 +34,7 @@ class _AddRegisterFieldPageState extends State<AddRegisterFieldPage> {
   void dispose() {
     _labelCtrl.dispose();
     _optionsCtrl.dispose();
+    _sourceCtrl.dispose();
     super.dispose();
   }
 
@@ -58,6 +60,8 @@ class _AddRegisterFieldPageState extends State<AddRegisterFieldPage> {
       type: _type,
       required: _required,
       options: options,
+      typeArgument: _sourceCtrl.text.trim().isEmpty
+          ? null : _sourceCtrl.text.trim(),
       sortOrder: widget.fieldOrder,
     );
     Navigator.of(context).pop(field);
@@ -141,6 +145,33 @@ class _AddRegisterFieldPageState extends State<AddRegisterFieldPage> {
                           color: Color(0xFF9B5A16),
                         ),
                       ),
+                    ),
+                  ],
+                  if (_type == FieldType.selectOneFromFile ||
+                      _type == FieldType.selectMultipleFromFile ||
+                      _type == FieldType.xmlExternal ||
+                      _type == FieldType.customXlsForm) ...[
+                    const SizedBox(height: 20),
+                    Text(
+                      _type == FieldType.customXlsForm
+                        ? 'Exact XLSForm type declaration *'
+                        : 'External source file (including extension) *',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700, fontSize: 14),
+                    ),
+                    const SizedBox(height: 8),
+                    TextFormField(
+                      key: const Key('emr_field_source'),
+                      controller: _sourceCtrl,
+                      decoration: InputDecoration(
+                        hintText: _type == FieldType.customXlsForm
+                          ? 'e.g. provider_custom_type'
+                          : 'e.g. facilities.csv',
+                        border: const OutlineInputBorder(),
+                      ),
+                      validator: (value) => (value ?? '').trim().isEmpty
+                        ? 'An exact XLSForm type or filename is required'
+                        : null,
                     ),
                   ],
                   if (_type.needsOptions) ...[
