@@ -110,21 +110,16 @@ class FirstLaunchScreen extends StatelessWidget {
                           isDark: isDark,
                           onTap: onJoinFacility,
                         ),
-                        Divider(height: 1, thickness: 1, color: borderColor),
-                        _buildOptionTile(
-                          key: const Key('first_launch_sign_in_button'),
-                          context: context,
-                          icon: Icons.account_circle_outlined,
-                          title: 'Online account or recovery',
-                          subtitle:
-                              'Only if you already have a registered account or need help.',
-                          isDark: isDark,
-                          onTap: onSignIn,
-                        ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 12),
+                  TextButton(
+                    key: const Key('first_launch_sign_in_button'),
+                    onPressed: onSignIn,
+                    child: const Text('Online account or recovery'),
+                  ),
+                  const SizedBox(height: 12),
 
                   // Architectural Explanatory Footer
                   Text(
