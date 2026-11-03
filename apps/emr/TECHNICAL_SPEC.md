@@ -55,3 +55,11 @@ EMR-only screens, analytics, seed/template strings, tests, EMR documentation and
 - Run `flutter analyze`, all EMR tests, web build and fresh route/viewport tests. Review existing data serialization before changing any legacy field type, key or options.
 
 Reference documentation: <https://xlsform.org/en/> and <https://docs.getodk.org/form-question-types/>.
+
+## 2026-11-03 — GS register date-only UI migration (Issue #19, first slice)
+
+- Local register fields with `FieldType.date` now use `GsDateField`: a labelled **DD-MM-YYYY** text input plus a calendar picker; required and invalid dates are validated strictly, including leap years and invalid month ends.
+- The **stored register value remains the canonical `YYYY-MM-DD` ISO calendar date string**, with no UTC offset or timezone conversion. A strict adapter converts known ISO schema defaults to visible DD-MM-YYYY, and recognized DD-MM-YYYY defaults to the canonical stored value. Unrecognized or malformed defaults are left visible and must be corrected before saving.
+- Changes affect new entries in `RegisterEntryFormPage` only; existing register field keys, serialized entries, internal timestamps, report filters, schema/XLSForm field types, permissions and clinical record models are not migrated or rewritten.
+- **Not yet migrated:** `FieldType.dateTime` (current free-text date/time must retain exact timestamp and timezone semantics until a dedicated tested adapter), `FieldType.time`, other register/report date displays, and date fields in other applications. Issue #19 stays open; do not claim universal DD-MM-YYYY completion.
+- The EMR remains a synthetic-data preview only due to the unchanged storage, authentication, authorisation and safe-sync blockers above. No live data or Cloudflare deployment is permitted without the separate release gates.
