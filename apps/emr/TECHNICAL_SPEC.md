@@ -44,3 +44,14 @@ The present `EmrStore` holds patients, register definitions and entries in proce
 ## Change boundaries
 
 EMR-only screens, analytics, seed/template strings, tests, EMR documentation and narrowly scoped shared authentication display options. HealthOS, Church, Store and their domain behavior are not to be changed. Keep all Git history, backups and rollback paths.
+
+## 2026-11-03 — Register Studio field authoring and XLSForm type safety
+
+- Field Label is the only user-facing identifier. The underlying field key (XLSForm `name`) is automatically generated from the label via `FieldKeyService` and de-duplicated across the register. Existing/imported keys remain immutable to avoid breaking historical entries and report mapping. Do not show the internal key in routine field authoring or the Studio list.
+- Selection fields use **comma-separated option labels** in the editor (for example `Tablet, Phone, Paper`). Legacy serialized pipe-separated options continue to load. Blank options and duplicates are rejected; choices export to a companion `choices` sheet CSV with stable safe option tokens.
+- The type picker includes the documented XLSForm survey, metadata, structural, select-from-file, geographic and media types, additional provider variants, plus `Other XLSForm type` for future type preservation. Type strings and external filenames survive JSON and survey CSV round trips. Unknown types must never be quietly interpreted as `text`.
+- **Safe local input support** covers text, integer, decimal/legacy number, date, time, dateTime, single/multiple selections, boolean, acknowledgement, notes and integer percentage. Advanced types (for example GPS, media, repeat groups, rank, calculation, range, external dataset lookup and audit) are **schema-only** until proper capture and validation are implemented. The entry screen makes this explicit and disables saving when these types are present. Do not claim these advanced controls work in Flutter.
+- XLSForm export is two separate copyable CSV tables: `survey` (includes a convenience inline `choices` column for this app) and `choices`. **This is not a complete XLSX form or a full XLSForm engine**; imports do not yet resolve external choice files, skip logic, appearances, full XPath expressions or group/repeat execution. Never claim that the CSV preview is validated for KoboToolbox, ODK or a specific regulator.
+- Run `flutter analyze`, all EMR tests, web build and fresh route/viewport tests. Review existing data serialization before changing any legacy field type, key or options.
+
+Reference documentation: <https://xlsform.org/en/> and <https://docs.getodk.org/form-question-types/>.
