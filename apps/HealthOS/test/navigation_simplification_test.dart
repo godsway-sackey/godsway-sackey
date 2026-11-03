@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_centre_app/src/app.dart';
+import 'package:health_centre_app/src/features/auth/presentation/login_screen.dart';
 import 'package:health_centre_app/src/core/data/health_centre_local_store.dart';
 import 'package:health_centre_app/src/core/security/clinical_licence_access.dart';
 
