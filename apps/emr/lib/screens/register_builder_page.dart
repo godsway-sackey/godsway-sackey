@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:gs_brand/gs_brand.dart';
 import '../data/emr_store.dart';
 import '../data/models.dart';
-import '../services/xlsform_service.dart';
+import 'xlsform_csv_preview_page.dart';
 import 'add_field_page.dart';
 import 'import_xlsform_page.dart';
 
@@ -104,7 +104,7 @@ class _RegisterBuilderPageState extends State<RegisterBuilderPage> {
           ),
           IconButton(
             icon: const Icon(Icons.file_download_outlined),
-            tooltip: 'Export XLSForm CSV',
+            tooltip: 'Preview XLSForm survey and choices CSV',
             onPressed: _showExportDialog,
           ),
         ],
@@ -299,32 +299,20 @@ class _RegisterBuilderPageState extends State<RegisterBuilderPage> {
   }
 
   void _showExportDialog() {
-    final reg = RegisterDef(
-      id: widget.initialRegister?.id ?? 'reg_${DateTime.now().millisecondsSinceEpoch}',
-      name: _nameCtrl.text.isEmpty ? 'Untitled Register' : _nameCtrl.text,
+    final register = RegisterDef(
+      id: widget.initialRegister?.id ??
+          'reg_${DateTime.now().millisecondsSinceEpoch}',
+      name: _nameCtrl.text.trim().isEmpty
+          ? 'Untitled Register' : _nameCtrl.text.trim(),
       description: _descCtrl.text,
       programTag: _programTag,
       patientLinked: _patientLinked,
       fields: _fields,
     );
 
-    final csv = XlsFormService.exportToCsv(reg);
-
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('XLSForm CSV Representation'),
-        content: SizedBox(
-          width: double.maxFinite,
-          child: SingleChildScrollView(
-            child: SelectableText(csv, style: const TextStyle(fontFamily: 'monospace', fontSize: 11)),
-          ),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Close')),
-        ],
-      ),
-    );
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => XlsFormCsvPreviewPage(register: register),
+    ));
   }
 
   Future<void> _showImportDialog() async {
