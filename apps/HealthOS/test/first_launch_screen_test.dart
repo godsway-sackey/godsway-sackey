@@ -155,6 +155,8 @@ void main() {
     expect(find.byKey(const Key('healthos_local_admin_home')), findsOneWidget);
     await tester.tap(find.text('Multiple sites'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('healthos_admin_add_facility')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('healthos_admin_add_facility')));
     await tester.pumpAndSettle();
     await tester.enterText(
@@ -166,6 +168,8 @@ void main() {
     final primaryId = (await store.facility.getFacility())?.id;
     expect(primaryId, isNotNull);
 
+    await tester.ensureVisible(find.byKey(const Key('healthos_admin_add_facility')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('healthos_admin_add_facility')));
     await tester.pumpAndSettle();
     await tester.enterText(
