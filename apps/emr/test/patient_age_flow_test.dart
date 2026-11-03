@@ -182,6 +182,7 @@ void main() {
     await tester.enterText(dob, '');
     await tester.pumpAndSettle();
     expect(tester.state<FormState>(find.byType(Form)).validate(), isFalse);
+    await tester.pumpAndSettle(); // Form validation renders on the next frame.
     expect(find.text('Enter a whole number between 0 and 120.'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
