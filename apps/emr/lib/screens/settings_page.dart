@@ -98,6 +98,8 @@ class _SettingsPageState extends State<SettingsPage> {
                         'Active Staff Role',
                         style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: GsColors.ink),
                       ),
+                      const SizedBox(height: 6),
+                      const Text('Preview role selector only; roles are not yet linked to verified staff identities.', style: TextStyle(fontSize: 12)),
                       const SizedBox(height: 8),
                       DropdownButtonFormField<UserRole>(
                         value: activeRole,
