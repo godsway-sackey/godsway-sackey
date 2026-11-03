@@ -67,7 +67,7 @@ class _LocalFacilitySetupPageState extends State<LocalFacilitySetupPage> {
         username: username,
         pinHash: Worker.hashPin(pin),
         role: 'HealthOS Administrator',
-        permissions: const [WorkerPermission.facilityManage],
+        permissions: WorkerPermission.values,
       );
       await store.workers.saveWorker(worker);
       // No facility is invented, no cloud account is provisioned, and no
