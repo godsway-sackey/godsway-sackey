@@ -108,3 +108,16 @@ Before closing a form-related task, confirm:
 ## Deliverables
 
 `UI_AUDIT.md`, `UI_MIGRATION_PLAN.md`, `UI_PARITY_REPORT.md`, screenshots with synthetic data, changed-file list, test/build output with status, unresolved issues and a rollback plan. No unverified completion assertions.
+
+## 2026-11 workstation layout rule — EMR-derived, dual-theme-safe
+
+For **both** HealthOS administrative and clinical workstations, follow `docs/HEALTHOS_WORKSTATION_UI_SPEC.md` alongside all existing clinical safety, no-modal-form, and dual-theme rules. This section supersedes earlier *visual layout* preferences that conflict with a clear grouped home, but does not supersede `docs/healthos-ui/THEME_POLICY.md`, access controls or clinical workflows.
+
+- Use one compact title/context, grouped navigable rows on a white/current-theme surface, subtle inset dividers, and four labelled circular quick actions. Use real data, never guessed statuses or account counts.
+- Reuse `lib/src/shared/widgets/workstation_ui.dart` for HealthOS home/management groups; no second visual primitive library per workstation.
+- Administration portal keeps **Overview, Facilities, Analytics, Settings**; authorised facility administration keeps seven existing management sections, presented as a phone menu or desktop sidebar.
+- Clinical retains **Home, Patients, Services, Settings, Sign out** on phones and its existing three-destination rail on wide screens. Sign out must remain accessible and functionally distinct.
+- Keep role/licence checks and staff-session handoff at the existing app layer. UI widgets never make a forbidden module accessible, reveal protected patient data or claim a sync succeeded.
+- Preserve the persisted palette choice and existing switch, and check Orange and Teal separately. Do not transplant screenshots' purple selection or EMR crimson.
+- No app-wide form rewrite, schema change, analytics-claim embellishment or unverified dashboard value under this instruction.
+- Test phone/tablet/desktop, keyboard and 2x text scale. Clearly separate automated test results from screenshot/device sign-off.
