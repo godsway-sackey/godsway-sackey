@@ -106,7 +106,7 @@ enum UserRole {
   cho, // Community Health Officer (CHO)
   diseaseControl, // Disease Control Officer
   pharmacist, // Pharmacist / Dispenser
-  supervisor, // District Supervisor (Read-only)
+  supervisor, // Supervisor (read-only)
 }
 
 extension UserRoleExtension on UserRole {
@@ -123,7 +123,7 @@ extension UserRoleExtension on UserRole {
       case UserRole.pharmacist:
         return 'Pharmacist / Dispenser';
       case UserRole.supervisor:
-        return 'District Supervisor (Read-only)';
+        return 'Supervisor (Read-only)';
     }
   }
 
@@ -407,7 +407,7 @@ class RegisterDef {
   final String name;
   final String? description;
   final bool patientLinked;
-  final String programTag; // OPD, MCH, EPI, Nutrition, FP, HTC, ART, TB, Malaria, NTD, Lab, Pharmacy, NHIS, Referrals, CHO, Surveillance, Logistics, CUSTOM
+  final String programTag; // OPD, MCH, EPI, Nutrition, FP, HTC, ART, TB, Malaria, NTD, Lab, Pharmacy, Coverage, Referrals, CHO, Surveillance, Logistics, CUSTOM
   final int version;
   final String status; // 'Active', 'Archived'
   final List<String> allowedRoles;
