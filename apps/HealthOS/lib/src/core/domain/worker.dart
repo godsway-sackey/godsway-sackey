@@ -1,5 +1,3 @@
-import 'dart:convert';
-import 'package:crypto/crypto.dart';
 import 'package:meta/meta.dart';
 import 'package:gs_storage/gs_storage.dart' show GsPinHasher;
 import 'package:health_centre_app/gs_healthos_onboarding.dart';
@@ -54,36 +52,30 @@ class Worker {
     this.accessScope = 'both',
   });
 
+  /// All newly provisioned HealthOS accounts use the same salted PBKDF2
+  /// algorithm as GS Admin. No old real HealthOS accounts need migration.
   static String hashPin(String pin) {
-    final bytes = utf8.encode(pin.trim());
-    return sha256.convert(bytes).toString();
-  }
-
-  /// New HealthOS accounts use per-account random salt and PBKDF2.
-  /// The old unsalted SHA-256 encoding remains read-only for legacy users
-  /// until a separately tested rehash-on-unlock migration is implemented.
-  static String hashNewPin(String pin) {
     final salt = GsPinHasher.generateSalt();
     final digest = GsPinHasher.hashPin(pin, salt);
     return 'pbkdf2-sha256:${GsPinHasher.defaultIterations}:$salt:$digest';
   }
 
+  static String hashNewPin(String pin) => hashPin(pin);
+
   bool verifyPin(String pin) {
-    if (pinHash.startsWith('pbkdf2-sha256:')) {
-      final parts = pinHash.split(':');
-      if (parts.length != 4) return false;
-      final iterations = int.tryParse(parts[1]);
-      if (iterations == null || iterations < 25000 || iterations > 100000) {
-        return false;
-      }
-      return GsPinHasher.verifyPin(
-        pin,
-        saltBase64: parts[2],
-        expectedHashBase64: parts[3],
-        iterations: iterations,
-      );
+    if (!pinHash.startsWith('pbkdf2-sha256:')) return false;
+    final parts = pinHash.split(':');
+    if (parts.length != 4) return false;
+    final iterations = int.tryParse(parts[1]);
+    if (iterations == null || iterations < 25000 || iterations > 100000) {
+      return false;
     }
-    return pinHash == hashPin(pin);
+    return GsPinHasher.verifyPin(
+      pin,
+      saltBase64: parts[2],
+      expectedHashBase64: parts[3],
+      iterations: iterations,
+    );
   }
 
   bool get isAdmin {
