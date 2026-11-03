@@ -25,7 +25,8 @@ ROOT = Path(__file__).resolve().parents[1]
 PALETTE = {
     'church': {'bg': '#7C3AED', 'accent': '#A78BFA', 'fg': '#FFFFFF'},
     'store': {'bg': '#0D9488', 'accent': '#2DD4BF', 'fg': '#FFFFFF'},
-    'wealth': {'bg': '#059669', 'accent': '#34D399', 'fg': '#FFFFFF'},
+    'wealth': {'bg': '#2563EB', 'accent': '#93C5FD', 'fg': '#FFFFFF'},
+    'smartsusu': {'bg': '#059669', 'accent': '#34D399', 'fg': '#FFFFFF'},
     'extract': {'bg': '#1D4ED8', 'accent': '#60A5FA', 'fg': '#FFFFFF'},
     'qualicode': {'bg': '#4338CA', 'accent': '#818CF8', 'fg': '#FFFFFF'},
     'emr': {'bg': '#BE123C', 'accent': '#FB7185', 'fg': '#FFFFFF'},
@@ -69,7 +70,7 @@ def create_supersampled_icon(app_id: str, maskable: bool = False, is_favicon: bo
         _draw_church_icon(draw, cx, cy, scale, fg_color, accent_color)
     elif app_id == 'store':
         _draw_store_icon(draw, cx, cy, scale, fg_color, accent_color)
-    elif app_id == 'wealth':
+    elif app_id == 'wealth' or app_id == 'smartsusu':
         _draw_wealth_icon(draw, cx, cy, scale, fg_color, accent_color)
     elif app_id == 'extract':
         _draw_extract_icon(draw, cx, cy, scale, fg_color, accent_color)
@@ -342,6 +343,7 @@ APP_DIRS = {
     'church': 'church',
     'store': 'store',
     'wealth': 'wealth',
+    'smartsusu': 'smartsusu',
     'extract': 'extract',
     'qualicode': 'qualicode',
     'emr': 'emr',
@@ -395,10 +397,10 @@ def generate_for_app(app_id: str):
 
 
 def main():
-    apps = ['church', 'store', 'wealth', 'extract', 'qualicode', 'emr', 'healthos', 'myhealth']
+    apps = ['church', 'store', 'wealth', 'smartsusu', 'extract', 'qualicode', 'emr', 'healthos', 'myhealth']
     for app in apps:
         generate_for_app(app)
-    print("\nAll 8 application icons successfully generated.")
+    print("\nAll 9 application icons successfully generated.")
 
 
 if __name__ == '__main__':
