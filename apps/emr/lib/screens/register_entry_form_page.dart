@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:gs_brand/gs_brand.dart';
+import 'package:gs_ui/gs_ui.dart';
 import '../data/emr_store.dart';
 import '../data/models.dart';
 import '../services/clinical_rules.dart';
+import '../services/register_date_codec.dart';
 import '../services/xlsform_field_types.dart';
 
 class RegisterEntryFormPage extends StatefulWidget {
@@ -24,6 +26,7 @@ class RegisterEntryFormPage extends StatefulWidget {
 class _RegisterEntryFormPageState extends State<RegisterEntryFormPage> {
   final _formKey = GlobalKey<FormState>();
   final Map<String, dynamic> _values = {};
+  final Map<String, TextEditingController> _dateControllers = {};
   String? _selectedPatientId;
   List<ClinicalRuleResult> _alerts = [];
 
@@ -35,13 +38,28 @@ class _RegisterEntryFormPageState extends State<RegisterEntryFormPage> {
     // Initialize defaults
     for (final f in widget.register.fields) {
       if (f.defaultValue != null && f.defaultValue!.isNotEmpty) {
-        _values[f.fieldKey] = f.defaultValue;
+        _values[f.fieldKey] = f.type == FieldType.date
+            ? RegisterDateCodec.normalizeDefault(f.defaultValue!)
+            : f.defaultValue;
       } else if (f.type == FieldType.boolean) {
         _values[f.fieldKey] = 'false';
       } else if (f.type == FieldType.select && f.options.isNotEmpty) {
         _values[f.fieldKey] = f.options.first;
       }
+      if (f.type == FieldType.date) {
+        _dateControllers[f.fieldKey] = TextEditingController(
+          text: RegisterDateCodec.display(_values[f.fieldKey]?.toString()),
+        );
+      }
     }
+  }
+
+  @override
+  void dispose() {
+    for (final controller in _dateControllers.values) {
+      controller.dispose();
+    }
+    super.dispose();
   }
 
   void _onFieldChanged(String key, dynamic value) {
@@ -384,18 +402,17 @@ class _RegisterEntryFormPageState extends State<RegisterEntryFormPage> {
         );
 
       case FieldType.date:
-        return TextFormField(
-          keyboardType: TextInputType.datetime,
-          initialValue: _values[field.fieldKey]?.toString(),
-          decoration: decor('YYYY-MM-DD'),
-          validator: (value) {
-            final error = requiredValue(value);
-            if (error != null || (value?.trim().isEmpty ?? true)) return error;
-            final match = RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(value!.trim());
-            return match && DateTime.tryParse(value.trim()) != null
-                ? null : 'Use YYYY-MM-DD';
-          },
-          onChanged: (value) => _onFieldChanged(field.fieldKey, value),
+        // Store a calendar date as ISO, not a timezone-dependent instant.
+        // The visible form is consistently DD-MM-YYYY with a calendar button.
+        return GsDateField(
+          key: Key('emr_register_date_${field.fieldKey}'),
+          controller: _dateControllers[field.fieldKey]!,
+          label: field.label,
+          required: field.required,
+          onChanged: (text) => _onFieldChanged(
+            field.fieldKey,
+            RegisterDateCodec.toStored(text),
+          ),
         );
 
       case FieldType.time:
