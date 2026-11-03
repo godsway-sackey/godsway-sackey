@@ -357,6 +357,8 @@ class RegisterField {
   final List<String> options;
   final String? validationRule;
   final String? calculatedFormula;
+  /// XLSForm list name / external filename carried with the type.
+  final String? typeArgument;
   final int sortOrder;
 
   RegisterField({
@@ -370,6 +372,7 @@ class RegisterField {
     this.options = const [],
     this.validationRule,
     this.calculatedFormula,
+    this.typeArgument,
     this.sortOrder = 0,
   }) : id = id ?? newId();
 
@@ -384,6 +387,7 @@ class RegisterField {
         'options': options,
         'validation_rule': validationRule,
         'calculated_formula': calculatedFormula,
+        'type_argument': typeArgument,
         'sort_order': sortOrder,
       };
 
@@ -414,6 +418,7 @@ class RegisterField {
       options: parseOptions(m['options']),
       validationRule: m['validation_rule'] as String?,
       calculatedFormula: m['calculated_formula'] as String?,
+      typeArgument: m['type_argument'] as String?,
       sortOrder: m['sort_order'] as int? ?? 0,
     );
   }
