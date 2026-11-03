@@ -116,8 +116,14 @@ void main() {
       await tester.tap(find.byKey(const Key('emr_hub_available')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('emr_available_registers')), findsOneWidget);
-      expect(find.text('Enter Data'), findsWidgets);
+      expect(find.byKey(const Key('emr_available_reg_opd_encounter')), findsOneWidget);
       expect(tester.takeException(), isNull, reason: 'Available register layout');
+      await tester.tap(find.byKey(const Key('emr_available_reg_opd_encounter')));
+      await tester.pumpAndSettle();
+      expect(find.text('New Entry'), findsOneWidget);
+      expect(tester.takeException(), isNull, reason: 'Register entry list layout');
+      await tester.pageBack();
+      await tester.pumpAndSettle();
       await tester.pageBack();
       await tester.pumpAndSettle();
 
