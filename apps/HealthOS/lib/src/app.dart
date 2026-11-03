@@ -500,7 +500,10 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
       _showLocalSetup = false;
       _showOnlinePortal = false;
       _activeWorkspace = HealthCentreWorkspace.dashboard;
-      _inAdministration = worker.role == 'HealthOS Administrator' ||
+      // Existing preview administrators also belong in the unified
+      // administration console, not the old portal or clinical dashboard.
+      _inAdministration =
+          worker.role.toLowerCase().contains('administrator') ||
           facility == null;
     });
   }
