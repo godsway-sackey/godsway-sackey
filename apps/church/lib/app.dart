@@ -52,6 +52,7 @@ class ChurchShell extends StatefulWidget {
 
 class _ChurchShellState extends State<ChurchShell> {
   int selectedTab = 0;
+  bool _showSettings = false;
 
   static const destinations = [
     GsNavItem(icon: Icons.home_outlined, label: 'Home'),
@@ -64,7 +65,7 @@ class _ChurchShellState extends State<ChurchShell> {
   Widget build(BuildContext context) => AnimatedBuilder(
         animation: widget.store,
         builder: (context, _) => Scaffold(
-          appBar: AppBar(
+          appBar: _showSettings ? null : AppBar(
             title: Text(
               'Church',
               maxLines: 1, overflow: TextOverflow.ellipsis,
@@ -81,14 +82,15 @@ class _ChurchShellState extends State<ChurchShell> {
               TextButton.icon(
                 icon: const Icon(Icons.settings_outlined, size: 28),
                 label: const Text('Settings', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-                onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                  builder: (_) => SettingsPage(store: widget.store),
-                )),
+                onPressed: () => setState(() => _showSettings = true),
               ),
               const SizedBox(width: 8),
             ],
           ),
-          body: IndexedStack(index: selectedTab, children: [
+          body: _showSettings
+              ? SettingsPage(store: widget.store,
+                  onClose: () => setState(() => _showSettings = false))
+              : IndexedStack(index: selectedTab, children: [
             HomePage(store: widget.store, onTabSelected: (i) => setState(() => selectedTab = i)),
             PeoplePage(store: widget.store),
             AttendancePage(store: widget.store),
@@ -99,7 +101,10 @@ class _ChurchShellState extends State<ChurchShell> {
             child: GsBottomNav(
               items: destinations,
               selectedIndex: selectedTab,
-              onSelected: (i) => setState(() => selectedTab = i),
+              onSelected: (i) => setState(() {
+                selectedTab = i;
+                _showSettings = false;
+              }),
             ),
           ),
         ),
