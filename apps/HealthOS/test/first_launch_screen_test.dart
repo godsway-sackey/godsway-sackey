@@ -187,6 +187,37 @@ void main() {
         findsOneWidget);
   });
 
+  testWidgets('previously created facility administrator returns to administration',
+      (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() => tester.view.resetPhysicalSize());
+    addTearDown(() => tester.view.resetDevicePixelRatio());
+    final store = HealthCentreLocalStore.instance;
+    await store.facility.saveFacility(EvaluationFixtures.sampleFacility);
+    await store.workers.saveWorker(Worker(
+      id: 'previous-admin',
+      displayName: 'Existing Test Admin',
+      username: 'previous.admin',
+      pinHash: Worker.hashPin('246810'),
+      role: 'Facility Administrator',
+      permissions: WorkerPermission.values,
+    ));
+    await tester.pumpWidget(const HealthOsEmrApp());
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.byKey(const Key('healthos_simple_username')), 'previous.admin');
+    await tester.enterText(
+        find.byKey(const Key('healthos_simple_pin')), '246810');
+    await tester.tap(find.byKey(const Key('healthos_simple_unlock')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('healthos_local_admin_home')),
+        findsOneWidget);
+    expect(find.byKey(const Key('healthos_open_primary_clinical')),
+        findsOneWidget);
+    expect(find.text('Quick Actions'), findsNothing);
+  });
+
   test('PBKDF2 worker PIN uses independent random salts; old raw SHA is rejected',
       () {
     final one = Worker.hashPin('246810');
