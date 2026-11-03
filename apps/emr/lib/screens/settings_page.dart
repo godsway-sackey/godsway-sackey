@@ -9,7 +9,8 @@ import 'import_sync_json_page.dart';
 
 class SettingsPage extends StatefulWidget {
   final EmrStore store;
-  const SettingsPage({super.key, required this.store});
+  final VoidCallback? onClose;
+  const SettingsPage({super.key, required this.store, this.onClose});
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -63,6 +64,11 @@ class _SettingsPageState extends State<SettingsPage> {
         return Scaffold(
           backgroundColor: GsColors.canvas,
           appBar: AppBar(
+            leading: widget.onClose == null ? null : IconButton(
+              tooltip: 'Back to EMR',
+              icon: const Icon(Icons.arrow_back),
+              onPressed: widget.onClose,
+            ),
             title: const Text('Facility Settings & Roles', style: TextStyle(fontWeight: FontWeight.bold)),
           ),
           body: SingleChildScrollView(
