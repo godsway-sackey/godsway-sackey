@@ -1,0 +1,43 @@
+name: Dates and private records exchange validation
+
+on:
+  pull_request:
+    paths:
+      - 'apps/emr/**'
+      - 'apps/myHealth/**'
+      - 'packages/gs_ui/**'
+      - 'packages/gs_data_exchange/**'
+      - '.github/workflows/private-records-exchange.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - dir: packages/gs_ui
+            tests: test/gs_date_test.dart test/gs_workstation_test.dart
+          - dir: packages/gs_data_exchange
+            tests: test/gs_data_exchange_test.dart
+          - dir: apps/emr
+            tests: test/app_smoke_test.dart test/patient_date_exchange_test.dart test/emr_store_test.dart
+          - dir: apps/myHealth
+            tests: test/myhealth_vertical_slice_test.dart test/app_smoke_test.dart
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Analyze and test shared or application code
+        working-directory: ${{ matrix.dir }}
+        run: |
+          flutter pub get
+          flutter analyze --no-fatal-infos
+          flutter test ${{ matrix.tests }}
