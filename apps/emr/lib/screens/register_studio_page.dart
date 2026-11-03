@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:gs_ui/gs_ui.dart';
 import '../data/emr_store.dart';
 import '../data/models.dart';
-import '../data/models.dart';
 import 'register_builder_page.dart';
 
 /// Register Studio is for schema design, not entering clinical records.
