@@ -13,7 +13,7 @@ void main() {
   });
 
   testWidgets(
-      'FacilityOnboardingWizard uses two-step setup with all classifications',
+      'FacilityOnboardingWizard uses simple two-step local setup',
       (tester) async {
     bool completed = false;
 
@@ -28,10 +28,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Set up HealthOS'), findsOneWidget);
-    expect(find.text('Facility details'), findsOneWidget);
+    expect(find.text('Create a facility'), findsOneWidget);
     expect(find.text('Facility name *'), findsOneWidget);
     expect(find.text('Facility type *'), findsOneWidget);
-    expect(find.text('Ownership *'), findsOneWidget);
+    expect(find.text('Ownership *'), findsNothing);
     expect(find.text('Continue'), findsOneWidget);
 
     await tester.tap(find.text('Facility type *'));
@@ -44,17 +44,13 @@ void main() {
 
     // Required fields must be supplied before moving to administrator setup.
     await tester.enterText(find.byType(TextFormField).at(0), 'Atorkor CHPS');
-    await tester.enterText(find.byType(TextFormField).at(1), 'Volta');
-    await tester.enterText(find.byType(TextFormField).at(2), 'Anloga');
-    await tester.enterText(find.byType(TextFormField).at(3), 'Anyanui');
-    await tester.enterText(find.byType(TextFormField).at(4), 'Atorkor');
     await tester.ensureVisible(find.text('Continue'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Administrator account'), findsOneWidget);
-    expect(find.text('Account password *'), findsOneWidget);
+    expect(find.text('Local administrator'), findsOneWidget);
+    expect(find.text('Account password *'), findsNothing);
     expect(find.text('Offline device unlock PIN *'), findsOneWidget);
     expect(completed, isFalse);
   });
