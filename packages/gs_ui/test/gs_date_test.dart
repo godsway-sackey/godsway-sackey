@@ -53,7 +53,8 @@ void main() {
     await tester.tap(find.byTooltip('Choose Date of birth from calendar'));
     await tester.pumpAndSettle();
     expect(find.byType(DatePickerDialog), findsOneWidget);
-    await tester.pageBack();
+    // DatePickerDialog is a dialog route, not a page with a back button.
+    Navigator.of(tester.element(find.byType(DatePickerDialog))).pop();
     await tester.pumpAndSettle();
   });
 }
