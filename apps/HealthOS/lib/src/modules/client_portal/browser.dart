@@ -1,1 +1,1 @@
-export 'browser_stub.dart' if (dart.library.html) 'browser_web.dart';
+export 'browser_stub.dart' if (dart.library.js_interop) 'browser_web.dart';
