@@ -46,6 +46,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Facility Settings & Roles'), findsOneWidget);
       expect(find.text('Active Staff Role'), findsOneWidget);
+      expect(find.byKey(const Key('emr_bottom_nav')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('emr_tab_home')));
+      await tester.pumpAndSettle();
+      expect(find.text('Registered Patients'), findsOneWidget);
     });
 
     testWidgets('adapts smoothly at 200% text scaling on narrow mobile screens', (tester) async {

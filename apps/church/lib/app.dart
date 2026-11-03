@@ -52,6 +52,11 @@ class ChurchShell extends StatefulWidget {
 
 class _ChurchShellState extends State<ChurchShell> {
   int selectedTab = 0;
+  bool _settingsOpen = false;
+  void _selectTab(int index) => setState(() {
+    selectedTab = index;
+    _settingsOpen = false;
+  });
 
   static const destinations = [
     GsNavItem(icon: Icons.home_outlined, label: 'Home'),
@@ -64,7 +69,7 @@ class _ChurchShellState extends State<ChurchShell> {
   Widget build(BuildContext context) => AnimatedBuilder(
         animation: widget.store,
         builder: (context, _) => Scaffold(
-          appBar: AppBar(
+          appBar: _settingsOpen ? null : AppBar(
             title: Text(
               'Church',
               maxLines: 1, overflow: TextOverflow.ellipsis,
@@ -81,15 +86,15 @@ class _ChurchShellState extends State<ChurchShell> {
               TextButton.icon(
                 icon: const Icon(Icons.settings_outlined, size: 28),
                 label: const Text('Settings', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-                onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                  builder: (_) => SettingsPage(store: widget.store),
-                )),
+                onPressed: () => setState(() => _settingsOpen = true),
               ),
               const SizedBox(width: 8),
             ],
           ),
-          body: IndexedStack(index: selectedTab, children: [
-            HomePage(store: widget.store, onTabSelected: (i) => setState(() => selectedTab = i)),
+          body: _settingsOpen
+              ? SettingsPage(key: const Key('church_shell_settings'), store: widget.store)
+              : IndexedStack(index: selectedTab, children: [
+            HomePage(store: widget.store, onTabSelected: _selectTab),
             PeoplePage(store: widget.store),
             AttendancePage(store: widget.store),
             FinancePage(store: widget.store),
@@ -99,7 +104,7 @@ class _ChurchShellState extends State<ChurchShell> {
             child: GsBottomNav(
               items: destinations,
               selectedIndex: selectedTab,
-              onSelected: (i) => setState(() => selectedTab = i),
+              onSelected: _selectTab,
             ),
           ),
         ),

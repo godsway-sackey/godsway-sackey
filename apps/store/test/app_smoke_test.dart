@@ -82,6 +82,7 @@ void main() {
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
     expect(find.text('Settings & Administration'), findsOneWidget);
+    expect(find.byType(GsBottomNav), findsOneWidget);
     expect(find.text('Staff & Access Control'), findsOneWidget);
     expect(find.text('User Management'), findsOneWidget);
     expect(find.text('Role & Module Permissions'), findsOneWidget);

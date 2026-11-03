@@ -52,6 +52,11 @@ class ShopShell extends StatefulWidget {
 
 class _ShopShellState extends State<ShopShell> {
   int selectedTab = 0;
+  bool _settingsOpen = false;
+  void _selectTab(int index) => setState(() {
+    selectedTab = index;
+    _settingsOpen = false;
+  });
 
   static const destinations = [
     GsNavItem(icon: Icons.home_outlined, label: 'Home'),
@@ -64,7 +69,7 @@ class _ShopShellState extends State<ShopShell> {
   Widget build(BuildContext context) => AnimatedBuilder(
         animation: widget.store,
         builder: (context, _) => Scaffold(
-          appBar: AppBar(
+          appBar: _settingsOpen ? null : AppBar(
             title: Text(
               'Store',
               maxLines: 1,
@@ -82,19 +87,19 @@ class _ShopShellState extends State<ShopShell> {
               TextButton.icon(
                 icon: const Icon(Icons.settings_outlined, size: 28),
                 label: const Text('Settings', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-                onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                  builder: (_) => SettingsPage(store: widget.store),
-                )),
+                onPressed: () => setState(() => _settingsOpen = true),
               ),
               const SizedBox(width: 8),
             ],
           ),
-          body: IndexedStack(
+          body: _settingsOpen
+              ? SettingsPage(key: const Key('store_shell_settings'), store: widget.store)
+              : IndexedStack(
             index: selectedTab,
             children: [
               HomePage(
                 store: widget.store,
-                onNavigateToTab: (i) => setState(() => selectedTab = i),
+                onNavigateToTab: _selectTab,
               ),
               SellPage(store: widget.store),
               StockPage(store: widget.store),
@@ -106,7 +111,7 @@ class _ShopShellState extends State<ShopShell> {
             child: GsBottomNav(
               items: destinations,
               selectedIndex: selectedTab,
-              onSelected: (i) => setState(() => selectedTab = i),
+              onSelected: _selectTab,
             ),
           ),
         ),

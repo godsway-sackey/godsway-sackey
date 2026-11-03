@@ -95,6 +95,7 @@ void main() {
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
     expect(find.text('Settings & Administration'), findsOneWidget);
+    expect(find.byType(GsBottomNav), findsOneWidget);
     expect(find.text('User Management'), findsOneWidget);
     expect(find.text('Role & Module Permissions'), findsOneWidget);
     expect(find.text('Backup & Disaster Recovery'), findsOneWidget);
@@ -133,9 +134,10 @@ void main() {
     // Verify About card was removed as requested
     expect(find.text('openchurch • Society of Open Systems'), findsNothing);
 
-    // Pop back to shell
-    Navigator.of(tester.element(find.text('Settings & Administration'))).pop();
+    // Settings lives within the shell; bottom navigation restores Home.
+    await tester.tap(find.text('Home').last);
     await tester.pumpAndSettle();
+    expect(find.byType(GsBottomNav), findsOneWidget);
 
     // 7. Lock openchurch via header lock button
     await tester.tap(find.byIcon(Icons.lock_outline));

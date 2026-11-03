@@ -68,5 +68,10 @@ void main() {
       find.text('Profile Studio (Graphite & Silver)'),
       findsOneWidget,
     );
+    expect(find.text('Overview'), findsOneWidget);
+    expect(find.text('Clients'), findsOneWidget);
+    await tester.tap(find.text('Overview').last);
+    await tester.pumpAndSettle();
+    expect(find.text('GS Console — Settings & Profile Theme'), findsNothing);
   });
 }
