@@ -1,0 +1,37 @@
+name: EMR Flutter validation
+
+on:
+  pull_request:
+    paths:
+      - 'apps/emr/**'
+      - 'packages/gs_brand/**'
+      - 'packages/gs_ui/**'
+      - 'packages/gs_admin/**'
+      - 'packages/gs_mpi/**'
+      - 'packages/gs_storage/**'
+      - '.github/workflows/emr-ui.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  emr:
+    name: Analyze and test EMR
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Flutter dependencies
+        working-directory: apps/emr
+        run: flutter pub get
+      - name: Flutter analysis
+        working-directory: apps/emr
+        run: flutter analyze
+      - name: Flutter widget and unit tests
+        working-directory: apps/emr
+        run: flutter test
