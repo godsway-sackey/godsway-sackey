@@ -34,3 +34,11 @@ These items cannot be cured by visual refactoring or passing a widget test. **Do
 Use a separate branch and pull request for each change. Run Flutter analysis, unit/widget tests, release build and manual phone/tablet/desktop review. Preserve the existing Cloudflare deployment and rollback information before any replacement. Preview deployment must be access-controlled and synthetic-data-only.
 
 See `TECHNICAL_SPEC.md` and `AGENTS.md` for implementation and release gates.
+
+## Register Studio field editor refinement (2026-11-03)
+
+- Internal keys are generated automatically and not shown during field creation.
+- New choice labels are entered using commas; legacy pipe options remain readable.
+- XLSForm question/metadata/group types are enumerated and preserved; only a subset can be entered natively in the current EMR preview.
+- Survey and choices CSV previews are separate. This is **not** full XLSForm XLSX generation and does not establish Kobo/ODK interoperability.
+- Advanced types may be defined/imported for reference, but the form prevents saving entries containing types without a safe renderer. Production security and data persistence blockers remain unchanged.
