@@ -252,7 +252,7 @@ def stage_app(stage: Path, slug: str, folder: str, name: str,
 
 def root_page(stage: Path, rev: str) -> None:
     # Copy assets for consistent branding
-    assets_src = ROOT / "website" / "assets"
+    assets_src = ROOT / "site" / "assets"
     if assets_src.is_dir():
         assets_dst = stage / "assets"
         if assets_dst.exists():
@@ -268,9 +268,17 @@ def root_page(stage: Path, rev: str) -> None:
           <span class="hub-path">/{slug}/</span>
         </a>''')
 
-    template_file = ROOT / "dist" / "applications" / "index.html"
+    template_file = ROOT / "site" / "applications" / "index.html"
     if template_file.is_file():
         page = template_file.read_text(encoding="utf-8")
+        # The PWA origin is distinct. Public links must return to the profile
+        # site, not to nonexistent /applications or /manifesto routes here.
+        for route in ("/", "/applications/", "/manifesto/",
+                      "/privacy-policy/", "/terms-of-service/"):
+            page = page.replace(f'href="{route}"',
+                                f'href="https://godsway-sackey.org{route}"')
+        page = page.replace("</head>",
+                            '<meta name="robots" content="noindex,nofollow">\n</head>')
         # Replace the grid content with local paths
         grid_start = '<div class="hub-grid">'
         grid_end = '<!-- Consultancy and Customisation Section -->'
@@ -294,7 +302,7 @@ def root_page(stage: Path, rev: str) -> None:
 .hub-path{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:#116778;font-size:.85rem;display:inline-block;margin-top:8px}
 </style></head><body><main style="max-width:1120px;margin:auto;padding:40px 20px">
 <h1>Godsway Sackey Applications</h1>
-<p style="color:#526575;line-height:1.55;max-width:850px">Eight independent application workspaces in controlled testing. Do not enter real patient, financial, research-participant, or other confidential records into this test environment. Offline device storage and encrypted local state are active on all applications.</p>
+<p style="color:#526575;line-height:1.55;max-width:850px">Nine separate application workspaces in controlled testing. Do not enter real patient, financial, research-participant, or other confidential records into this test environment. Local storage and security capabilities vary by app; never enter real records in previews.</p>
 <div class="hub-grid">__CARDS__</div>
 </main></body></html>""".replace("__CARDS__", "\n".join(cards))
 
