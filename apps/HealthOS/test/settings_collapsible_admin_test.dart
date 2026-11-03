@@ -132,4 +132,38 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Add Clinical Worker'), findsNothing);
   });
+
+  testWidgets('Facility administration opens grouped phone sections and returns to menu',
+      (tester) async {
+    tester.view.physicalSize = const Size(390, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: FacilityAdminWorkspace(
+          currentWorker: OnboardingService.instance.activeWorker,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('admin_workstation_menu')), findsOneWidget);
+    expect(find.byKey(const Key('admin_section_0')), findsOneWidget);
+    expect(find.byKey(const Key('admin_section_2')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('admin_section_2')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('admin_workstation_detail')), findsOneWidget);
+    expect(find.text('Roles & Access'), findsWidgets);
+
+    await tester.tap(find.byKey(const Key('admin_back_to_sections')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('admin_workstation_menu')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
