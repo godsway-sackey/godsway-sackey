@@ -6,9 +6,10 @@ import '../services/owner_api.dart';
 import '../theme/profile_theme.dart';
 
 class SettingsPage extends StatelessWidget {
-  const SettingsPage({super.key, required this.store});
+  const SettingsPage({super.key, required this.store, this.onClose});
 
   final ConsoleStore store;
+  final VoidCallback? onClose;
 
   @override
   Widget build(BuildContext context) {
@@ -20,6 +21,11 @@ class SettingsPage extends StatelessWidget {
         return Scaffold(
           backgroundColor: palette.canvas,
           appBar: AppBar(
+            leading: onClose == null ? null : IconButton(
+              tooltip: 'Back to GS Console',
+              icon: const Icon(Icons.arrow_back),
+              onPressed: onClose,
+            ),
             title: const Text('GS Console — Settings & Profile Theme'),
           ),
           body: SingleChildScrollView(
