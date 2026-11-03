@@ -339,46 +339,17 @@ class _MyHealthHomeDashboardState extends State<MyHealthHomeDashboard> {
               label: 'Health Tracking',
               onTap: widget.onOpenTracking,
             ),
+            GsWorkstationRow(
+              key: const Key('myhealth_home_share'),
+              icon: Icons.ios_share_outlined,
+              label: 'Share records',
+              description: 'Choose records and a verified facility',
+              onTap: widget.onOpenShare,
+            ),
           ]),
           const SizedBox(height: 24),
-          Text(
-            'Quick Actions',
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: brand.text,
-            ),
-          ),
-          const SizedBox(height: 12),
-          GsWorkstationShortcuts(actions: [
-            GsWorkstationAction(
-              key: const Key('myhealth_quick_records'),
-              icon: Icons.folder_outlined,
-              label: 'Records',
-              onTap: widget.onOpenRecords,
-            ),
-            GsWorkstationAction(
-              key: const Key('myhealth_quick_family'),
-              icon: isManagingDependant
-                  ? Icons.qr_code_2_outlined
-                  : Icons.people_outline,
-              label: isManagingDependant ? 'Share' : 'Family',
-              onTap: isManagingDependant
-                  ? widget.onOpenShare
-                  : widget.onOpenFamily,
-            ),
-            GsWorkstationAction(
-              key: const Key('myhealth_quick_facilities'),
-              icon: Icons.local_hospital_outlined,
-              label: 'Facilities',
-              onTap: widget.onOpenFacilities,
-            ),
-            GsWorkstationAction(
-              key: const Key('myhealth_quick_nhis'),
-              icon: Icons.shield_outlined,
-              label: 'NHIS',
-              onTap: widget.onOpenNhis,
-            ),
-          ]),
+          // Primary Home / Records / Family are already in the bottom bar.
+          // Keep the less frequent external share action inside the group.
           const SizedBox(height: 16),
 
           // 4. Wide Card: My Health Tracking (Optional)
