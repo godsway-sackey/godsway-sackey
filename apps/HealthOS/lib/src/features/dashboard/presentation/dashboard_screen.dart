@@ -96,7 +96,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Today at ${_facility?.tierDisplayName ?? 'your facility'}',
+                                  'Facility overview · ${_facility?.tierDisplayName ?? 'your facility'}',
                                   style: Theme.of(context)
                                       .textTheme
                                       .headlineSmall
