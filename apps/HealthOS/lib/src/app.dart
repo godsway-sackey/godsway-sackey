@@ -15,6 +15,8 @@ import 'core/security/clinical_licence_access.dart';
 import 'features/auth/presentation/licence_recovery_screen.dart';
 import 'features/auth/presentation/login_screen.dart';
 import 'features/auth/presentation/local_facility_setup_page.dart';
+import 'features/auth/presentation/local_admin_login_page.dart';
+import 'features/auth/presentation/local_admin_home.dart';
 import 'modules/onboarding/src/presentation/first_launch_screen.dart';
 import 'shared/widgets/responsive_scaffold.dart';
 import 'shared/widgets/update_banner.dart';
@@ -198,7 +200,8 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
     // A pre-existing local facility and stored worker account should reopen
     // on the simple, offline PIN screen. Merely loading an account does not
     // authenticate it or grant a fresh active session.
-    final hasLocalEnrollment = facility != null &&
+    // Local administrator accounts may exist before any facility is added.
+    final hasLocalEnrollment =
         (await HealthCentreLocalStore.instance.workers.getWorkers()).isNotEmpty;
     if (!mounted) return;
     setState(() {
@@ -339,9 +342,11 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
           },
           home: _loading
               ? const Scaffold(body: Center(child: CircularProgressIndicator()))
-              : (_activeWorker == null || _inAdministration
+              : (_activeWorker == null
                   ? _buildFirstLaunchFlow()
-                  : ClinicalLicenceAccess.instance.enforcementEnabled
+                  : _inAdministration
+                      ? _buildLocalAdministration()
+                      : ClinicalLicenceAccess.instance.enforcementEnabled
                       ? (ClinicalLicenceAccess.instance.mode ==
                               ClinicalLicenceMode.readOnly
                           ? LicenceRecoveryScreen(
@@ -515,36 +520,71 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
     if (mounted) setState(() {});
   }
 
-  Future<void> _resumeVerifiedLocalWorker() async {
-    final worker = await HealthCentreLocalStore.instance.workers.getActiveWorker();
+  Future<void> _onAuthenticatedLocalWorker(local.Worker worker) async {
+    final persisted = await HealthCentreLocalStore.instance.workers.getActiveWorker();
+    if (!mounted || !worker.active ||
+        persisted == null || persisted.id != worker.id) {
+      throw StateError('Verified local worker session is missing.');
+    }
     final facility = await HealthCentreLocalStore.instance.facility.getFacility();
-    if (!mounted || worker == null || facility == null) return;
-    await ClinicalLicenceAccess.instance.loadForFacility(facility.id);
+    if (facility != null) {
+      await ClinicalLicenceAccess.instance.loadForFacility(facility.id);
+    }
     if (!mounted) return;
     setState(() {
       _facility = facility;
       _activeWorker = worker;
-      _activeWorkspace = HealthCentreWorkspace.dashboard;
-      _inAdministration = false;
-      _showOnlinePortal = false;
-    });
-  }
-
-  Future<void> _onLocalSetupCompleted() async {
-    final store = HealthCentreLocalStore.instance;
-    final facility = await store.facility.getFacility();
-    final workers = await store.workers.getWorkers();
-    if (!mounted || facility == null || workers.isEmpty) return;
-    await ClinicalLicenceAccess.instance.loadForFacility(facility.id);
-    if (!mounted) return;
-    setState(() {
-      _facility = facility;
       _hasLocalEnrollment = true;
       _showLocalSetup = false;
       _showOnlinePortal = false;
-      _activeWorker = null; // Setup never grants an authenticated session.
-      _inAdministration = false;
+      _activeWorkspace = HealthCentreWorkspace.dashboard;
+      _inAdministration = worker.role == 'HealthOS Administrator' ||
+          facility == null;
     });
+  }
+
+  Future<void> _resumeVerifiedLocalWorker() async {
+    final worker = await HealthCentreLocalStore.instance.workers.getActiveWorker();
+    if (worker == null || !worker.active) return;
+    await _onAuthenticatedLocalWorker(worker);
+  }
+
+  Future<void> _onLocalSetupCompleted(String username, String pin) async {
+    // The newly persisted admin must authenticate with its own PBKDF2 hash
+    // before entering administration. Setup never creates a facility.
+    final verified = await HealthCentreLocalStore.instance.workers.authenticate(
+      username, pin);
+    if (verified == null || verified.role != 'HealthOS Administrator') {
+      throw StateError('Administrator was not verified; sign in again.');
+    }
+    await _onAuthenticatedLocalWorker(verified);
+  }
+
+  Widget _buildLocalAdministration() {
+    final worker = _activeWorker;
+    if (worker == null || !worker.isAdmin) {
+      return const Scaffold(
+        body: Center(child: Text('Administrator access required.')),
+      );
+    }
+    return HealthOsLocalAdminHome(
+      key: const Key('healthos_local_admin_home'),
+      administrator: worker,
+      primaryFacility: _facility,
+      onPrimaryFacilityAdded: (facility) async {
+        await ClinicalLicenceAccess.instance.loadForFacility(facility.id);
+        if (mounted) setState(() => _facility = facility);
+      },
+      onOpenClinical: () {
+        if (_facility == null || !worker.isAdmin ||
+            !worker.hasPermission(local.WorkerPermission.patientRead)) return;
+        setState(() {
+          _activeWorkspace = HealthCentreWorkspace.dashboard;
+          _inAdministration = false;
+        });
+      },
+      onSignOut: _signOut,
+    );
   }
 
   Widget _buildJoinFacilityInformation() => Scaffold(
@@ -621,11 +661,10 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
     // This is an authentication *route*, not a bypass: LoginScreen validates
     // the persisted worker's hashed local PIN before activating the session.
     if (_activeWorker == null && _hasLocalEnrollment && !_showOnlinePortal) {
-      return LoginScreen(
+      return LocalAdminLoginPage(
         key: const Key('healthos_enrolled_station_login'),
-        hasEnrolledFacility: true,
-        onLoginSuccess: _resumeVerifiedLocalWorker,
-        onBack: () => setState(() => _showOnlinePortal = true),
+        onAuthenticated: _onAuthenticatedLocalWorker,
+        onOnlineAccess: () => setState(() => _showOnlinePortal = true),
       );
     }
     // Account registration and verified online recovery remain accessible.
