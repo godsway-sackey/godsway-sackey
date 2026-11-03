@@ -16,12 +16,16 @@ class XlsFormService {
   static String exportToCsv(RegisterDef reg) {
     final rows = <List<dynamic>>[_surveyColumns];
     for (final field in reg.fields) {
-      final type = field.type.xlsformType;
+      final type = field.type == FieldType.customXlsForm
+          ? (field.typeArgument ?? 'unknown')
+          : field.type.xlsformType;
       final isChoice = field.type.needsOptions;
       final source = field.typeArgument?.trim();
       final listName = isChoice ? (source?.isNotEmpty == true
           ? source! : '${field.fieldKey}_choices') : null;
-      final argument = isChoice
+      final argument = field.type == FieldType.customXlsForm
+          ? null
+          : isChoice
           ? listName
           : field.type == FieldType.selectOneFromFile ||
                   field.type == FieldType.selectMultipleFromFile ||
@@ -126,7 +130,8 @@ class XlsFormService {
             isRequired == 'true' || isRequired == 'true()' ||
             isRequired == '1',
         options: options,
-        typeArgument: arg.isEmpty ? null : arg,
+        typeArgument: type == FieldType.customXlsForm
+            ? rawType : arg.isEmpty ? null : arg,
         calculatedFormula: formula.isEmpty ? null : formula,
         validationRule: constraint.isEmpty ? null : constraint,
         sortOrder: fields.length,
