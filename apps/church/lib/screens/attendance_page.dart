@@ -254,7 +254,7 @@ class _AttendancePageState extends State<AttendancePage> {
         ),
       );
 
-  String _formatDate(DateTime d) => '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
+  String _formatDate(DateTime date) => GsDate.format(date);
 }
 
 class MeetingFormPage extends StatefulWidget {
@@ -323,7 +323,7 @@ class _MeetingFormPageState extends State<MeetingFormPage> {
                     suffixIcon: Icon(Icons.calendar_month, color: GsColors.purple),
                   ),
                   child: Text(
-                    '${selectedDate.day.toString().padLeft(2, '0')}/${selectedDate.month.toString().padLeft(2, '0')}/${selectedDate.year}',
+                    '${GsDate.format(selectedDate)}',
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   ),
                 ),
