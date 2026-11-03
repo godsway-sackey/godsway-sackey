@@ -92,6 +92,12 @@ class _AvailableRegistersPageState extends State<AvailableRegistersPage> {
     },
   );
 
+  bool _canEnter(RegisterDef register) {
+    if (widget.store.isReadOnly) return false;
+    if (register.allowedRoles.isEmpty) return true;
+    return register.allowedRoles.contains(widget.store.activeRole.name);
+  }
+
   Widget _registerCard(RegisterDef register) {
     final count = widget.store.getEntriesForRegister(register.id).length;
     return Material(
@@ -125,8 +131,8 @@ class _AvailableRegistersPageState extends State<AvailableRegistersPage> {
             ),
             FilledButton.icon(
               icon: const Icon(Icons.add_rounded, size: 18),
-              label: const Text('Enter Data'),
-              onPressed: widget.store.isReadOnly ? null : () => _enterData(register),
+              label: Text(_canEnter(register) ? 'Enter Data' : 'Restricted'),
+              onPressed: _canEnter(register) ? () => _enterData(register) : null,
             ),
           ]),
         ]),
