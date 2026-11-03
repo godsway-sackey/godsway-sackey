@@ -46,13 +46,33 @@ void main() {
 
     await tester.pumpWidget(const HealthOsEmrApp());
     await tester.pumpAndSettle();
-    expect(find.text('Sign in to your HealthOS account'), findsOneWidget);
+    // Persisted users get the simple offline unlock first, without a portal
+    // loop. A remembered active-worker ID is never treated as an active session.
+    expect(find.text('Sign in to your HealthOS account'), findsNothing);
     expect(await store.workers.getActiveWorker(), isNull);
-    await tester.tap(find.text('Returning User — Offline PIN'));
-    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('healthos_enrolled_station_login')),
+        findsOneWidget);
     expect(find.byKey(const Key('login_username_field')), findsOneWidget);
     expect(find.byKey(const Key('login_password_field')), findsOneWidget);
     expect(find.text('Local offline PIN *'), findsOneWidget);
+
+    await tester.enterText(
+        find.byKey(const Key('login_username_field')), 'emmanuel.boateng');
+    await tester.enterText(
+        find.byKey(const Key('login_password_field')), 'incorrect');
+    await tester.tap(find.byKey(const Key('btn_sign_in_submit')));
+    await tester.pumpAndSettle();
+    expect(await store.workers.getActiveWorker(), isNull);
+    expect(find.text('Unlock Station'), findsOneWidget);
+
+    await tester.enterText(
+        find.byKey(const Key('login_password_field')), '123456');
+    await tester.tap(find.byKey(const Key('btn_sign_in_submit')));
+    await tester.pumpAndSettle();
+    expect((await store.workers.getActiveWorker())?.username,
+        'emmanuel.boateng');
+    expect(find.byKey(const Key('healthos_enrolled_station_login')),
+        findsNothing);
   });
 
   testWidgets('Offline token import fails closed without device authorisation',
