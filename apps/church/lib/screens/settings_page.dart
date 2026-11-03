@@ -6,8 +6,9 @@ import '../data/church_demo_store.dart';
 import '../widgets/church_logo.dart';
 
 class SettingsPage extends StatelessWidget {
-  const SettingsPage({super.key, required this.store});
+  const SettingsPage({super.key, required this.store, this.onClose});
   final ChurchDemoStore store;
+  final VoidCallback? onClose;
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
@@ -18,7 +19,14 @@ class SettingsPage extends StatelessWidget {
           final canManageSettings = store.canAccessModule('settings');
 
           return Scaffold(
-            appBar: AppBar(title: const Text('Settings & Administration')),
+            appBar: AppBar(
+              leading: onClose == null ? null : IconButton(
+                tooltip: 'Back to Church',
+                icon: const Icon(Icons.arrow_back),
+                onPressed: onClose,
+              ),
+              title: const Text('Settings & Administration'),
+            ),
             body: ListView(
               padding: const EdgeInsets.all(16),
               children: [
