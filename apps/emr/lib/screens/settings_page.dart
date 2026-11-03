@@ -200,7 +200,7 @@ class _SettingsPageState extends State<SettingsPage> {
                             child: DropdownButtonFormField<String>(
                               value: _facType,
                               decoration: const InputDecoration(labelText: 'Facility Type', border: OutlineInputBorder()),
-                              items: ['CHPS', 'Health Centre', 'Clinic', 'Polyclinic', 'Hospital']
+                              items: ['Health Centre', 'Clinic', 'Polyclinic', 'Hospital', 'Other']
                                   .map((t) => DropdownMenuItem(value: t, child: Text(t)))
                                   .toList(),
                               onChanged: (v) => setState(() => _facType = v!),
@@ -398,7 +398,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           style: ElevatedButton.styleFrom(backgroundColor: GsColors.crimson, foregroundColor: Colors.white),
                           onPressed: () {
                             final json = SyncService.exportSyncJson(
-                              deviceId: 'CHPS_${widget.store.facility.facilityCode}_01',
+                              deviceId: 'EMR_${widget.store.facility.facilityCode}_01',
                               facility: widget.store.facility,
                               patients: widget.store.allPatients,
                               registers: widget.store.registers,
