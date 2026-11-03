@@ -118,6 +118,8 @@ class HomePage extends StatelessWidget {
             ),
           ),
         ),
+        const SizedBox(height: 22),
+        const GsFooter(),
       ],
     );
   }
