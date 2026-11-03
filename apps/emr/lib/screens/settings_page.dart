@@ -436,7 +436,9 @@ class _SettingsPageState extends State<SettingsPage> {
   Future<void> _showAddCustomFieldDialog(BuildContext context) async {
     final field = await Navigator.of(context).push<CustomFieldDef>(
       MaterialPageRoute<CustomFieldDef>(
-        builder: (_) => const AddCustomFieldPage(),
+        builder: (_) => AddCustomFieldPage(
+          existingKeys: widget.store.customPatientFields.map((field) => field.key).toList(),
+        ),
       ),
     );
     if (field != null) {
