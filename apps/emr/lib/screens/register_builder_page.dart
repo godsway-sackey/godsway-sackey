@@ -41,7 +41,7 @@ class _RegisterBuilderPageState extends State<RegisterBuilderPage> {
     'NTD',
     'Lab',
     'Pharmacy',
-    'NHIS',
+    'Coverage',
     'Referrals',
     'CHO',
     'Surveillance',
