@@ -121,3 +121,13 @@ For **both** HealthOS administrative and clinical workstations, follow `docs/HEA
 - Preserve the persisted palette choice and existing switch, and check Orange and Teal separately. Do not transplant screenshots' purple selection or EMR crimson.
 - No app-wide form rewrite, schema change, analytics-claim embellishment or unverified dashboard value under this instruction.
 - Test phone/tablet/desktop, keyboard and 2x text scale. Clearly separate automated test results from screenshot/device sign-off.
+
+## HealthOS local first, node proof and licensing gates — 2026-11-03
+
+- First setup must be **facility name/type + local administrator/device unlock**; no compulsory Cloudflare registration, token-file export or LAN-host process in the default onboarding. Place facility regulatory fields, staff, commercial modules and optional backups inside the selected facility's Administration/Settings.
+- Support multiple local facilities and independent staff/device memberships; switch facility explicitly and isolate all clinical records/permissions at the selected facility boundary. Local PIN is device unlock only, not cross-device administrator authority.
+- Do **not** label `activateLocalHubNode` or `LocalNetworkStatusScreen` as a running node without an authenticated native HTTPS listener, trusted identity and second-device sync test. Do not invent `192.168.x.x` addresses or display unverified pairing codes.
+- A Cloudflare account is an optional paid backup/sync upgrade; first-time paid feature activation requires owner-approved GS Console issuance and cryptographically verified signed entitlement. Existing arbitrary-format code redemption and local activated-group flags are audit blockers: prohibit using them for commercial release. Preserve clinician access to history/read/export if licence expires.
+- Native desktop can host a local listener after platform verification. PWA is a LAN client; do not promise web hosting of TCP services. Require encrypted durable local outbox, deduplication, conflict review and independent backup/restore to call multi-device clinical sync complete.
+- HealthOS root Settings must retain `ResponsiveScaffold` mobile bottom navigation and desktop rail. Nested detail editors use Back; never hide the primary Settings entry just because a worker opens facility tools.
+- Use `docs/GS_UNIVERSAL_OFFLINE_LICENSING_NODE_SPEC.md` and `docs/GS_PERSISTENT_NAV_AND_SETTINGS_SPEC.md` as binding technical requirements. Do not retrofit unsafe signed entitlements by trusting locally generated keys or unsigned metadata.
