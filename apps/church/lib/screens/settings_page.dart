@@ -20,11 +20,7 @@ class SettingsPage extends StatelessWidget {
 
           return Scaffold(
             appBar: AppBar(
-              leading: onClose == null ? null : IconButton(
-                tooltip: 'Back to Church',
-                icon: const Icon(Icons.arrow_back),
-                onPressed: onClose,
-              ),
+              leading: onClose == null ? null : BackButton(onPressed: onClose),
               title: const Text('Settings & Administration'),
             ),
             body: ListView(
