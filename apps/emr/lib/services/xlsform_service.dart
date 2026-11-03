@@ -72,7 +72,9 @@ class XlsFormService {
     String? registerName,
     String? programTag,
   }) {
-    final rows = const CsvToListConverter().convert(csvContent);
+    // XLSForm CSV may arrive with LF, CRLF or CR line endings.
+    final normalized = csvContent.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
+    final rows = const CsvToListConverter(eol: '\n').convert(normalized);
     if (rows.isEmpty) throw const FormatException('Empty CSV content');
     final headers = rows.first
         .map((value) => value.toString().trim().toLowerCase())
