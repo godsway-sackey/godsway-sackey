@@ -37,24 +37,47 @@ class _PatientsPageState extends State<PatientsPage> {
                 (p.nhisNumber?.toLowerCase().contains(q) ?? false);
           }).toList();
 
+    // Keep the action accessible without forcing a long AppBar button
+    // into a 320px screen or shrinking labels at 200% text scale.
+    final compactNewPatientAction =
+        MediaQuery.sizeOf(context).width < 380 ||
+        MediaQuery.textScalerOf(context).scale(14) > 20;
+
     return Scaffold(
       backgroundColor: GsColors.canvas,
       appBar: AppBar(
-        title: const Text('Master Patient Index (MPI)', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: const Text('Patients', style: TextStyle(fontWeight: FontWeight.bold)),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 12),
-            child: ElevatedButton.icon(
-              icon: const Icon(Icons.person_add_rounded, size: 18),
-              label: const Text('New Patient', style: TextStyle(fontWeight: FontWeight.bold)),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: GsColors.crimson,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              ),
-              onPressed: () => _openNewPatientSheet(context),
-            ),
+            child: compactNewPatientAction
+                ? IconButton(
+                    key: const Key('emr_new_patient_action'),
+                    tooltip: 'New Patient',
+                    icon: const Icon(Icons.person_add_rounded),
+                    style: IconButton.styleFrom(
+                      backgroundColor: GsColors.crimson,
+                      foregroundColor: Colors.white,
+                      minimumSize: const Size(48, 48),
+                    ),
+                    onPressed: () => _openNewPatientSheet(context),
+                  )
+                : ElevatedButton.icon(
+                    key: const Key('emr_new_patient_action'),
+                    icon: const Icon(Icons.person_add_rounded, size: 18),
+                    label: const Text('New Patient',
+                        style: TextStyle(fontWeight: FontWeight.bold)),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: GsColors.crimson,
+                      foregroundColor: Colors.white,
+                      minimumSize: const Size(48, 48),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20)),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 8),
+                    ),
+                    onPressed: () => _openNewPatientSheet(context),
+                  ),
           ),
         ],
       ),
@@ -63,37 +86,54 @@ class _PatientsPageState extends State<PatientsPage> {
           // Search input bar
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: TextField(
-              controller: _searchCtrl,
-              decoration: InputDecoration(
-                hintText: 'Search by 13-Char ID, Name, Phone, coverage number or area...',
-                prefixIcon: const Icon(Icons.search_rounded, color: GsColors.crimson),
-                suffixIcon: _searchQuery.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.clear_rounded),
-                        onPressed: () {
-                          _searchCtrl.clear();
-                          setState(() => _searchQuery = '');
-                        },
-                      )
-                    : null,
-                filled: true,
-                fillColor: Colors.white.withValues(alpha: 0.95),
-                contentPadding: const EdgeInsets.symmetric(vertical: 14, horizontal: 18),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(18),
-                  borderSide: BorderSide(color: GsColors.crimson.withValues(alpha: 0.20)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Semantics(
+                  label: 'Search patients by name, patient ID, phone, coverage number or area',
+                  child: TextField(
+                    key: const Key('emr_patients_search'),
+                    controller: _searchCtrl,
+                    textInputAction: TextInputAction.search,
+                    decoration: InputDecoration(
+                        hintText: 'Search patients',
+                        prefixIcon: const Icon(Icons.search_rounded, color: GsColors.crimson),
+                        suffixIcon: _searchQuery.isNotEmpty
+                            ? IconButton(
+                                tooltip: 'Clear search',
+                                icon: const Icon(Icons.clear_rounded),
+                                onPressed: () {
+                                  _searchCtrl.clear();
+                                  setState(() => _searchQuery = '');
+                                },
+                              )
+                            : null,
+                        filled: true,
+                        fillColor: Colors.white.withValues(alpha: 0.95),
+                        contentPadding: const EdgeInsets.symmetric(vertical: 14, horizontal: 18),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(18),
+                          borderSide: BorderSide(color: GsColors.crimson.withValues(alpha: 0.20)),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(18),
+                          borderSide: const BorderSide(color: GsColors.line),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(18),
+                          borderSide: const BorderSide(color: GsColors.crimson, width: 2),
+                        ),
+                      ),
+                    onChanged: (val) => setState(() => _searchQuery = val),
+                  ),
                 ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(18),
-                  borderSide: const BorderSide(color: GsColors.line),
+                const SizedBox(height: 6),
+                const Text(
+                  'Search by name, patient ID, phone, coverage number or area.',
+                  style: TextStyle(fontSize: 12, color: Colors.black54),
+                  softWrap: true,
                 ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(18),
-                  borderSide: const BorderSide(color: GsColors.crimson, width: 2),
-                ),
-              ),
-              onChanged: (val) => setState(() => _searchQuery = val),
+              ],
             ),
           ),
 
@@ -170,17 +210,19 @@ class _PatientsPageState extends State<PatientsPage> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                Wrap(
+                                  alignment: WrapAlignment.spaceBetween,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  spacing: 8,
+                                  runSpacing: 8,
                                   children: [
-                                    Expanded(
-                                      child: Text(
-                                        patient.fullName,
-                                        style: const TextStyle(
-                                          fontSize: 17,
-                                          fontWeight: FontWeight.bold,
-                                          color: GsColors.ink,
-                                        ),
+                                    Text(
+                                      patient.fullName,
+                                      softWrap: true,
+                                      style: const TextStyle(
+                                        fontSize: 17,
+                                        fontWeight: FontWeight.bold,
+                                        color: GsColors.ink,
                                       ),
                                     ),
                                     Container(
@@ -192,6 +234,7 @@ class _PatientsPageState extends State<PatientsPage> {
                                       ),
                                       child: Text(
                                         patient.patientCode,
+                                        softWrap: true,
                                         style: TextStyle(
                                           fontSize: 12,
                                           fontWeight: FontWeight.bold,
@@ -334,13 +377,16 @@ class _NewPatientModalState extends State<_NewPatientModal> {
             children: [
               // Header
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
-                    'Register New Patient',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: GsColors.ink),
+                  const Expanded(
+                    child: Text(
+                      'Register New Patient',
+                      softWrap: true,
+                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: GsColors.ink),
+                    ),
                   ),
                   IconButton(
+                    tooltip: 'Close registration',
                     icon: const Icon(Icons.close_rounded),
                     onPressed: () => Navigator.pop(context),
                   ),
@@ -357,13 +403,17 @@ class _NewPatientModalState extends State<_NewPatientModal> {
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: Colors.grey.shade300),
                 ),
-                child: Row(
+                child: Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 6,
                   children: [
                     const Icon(Icons.badge_rounded, color: GsColors.crimson, size: 20),
-                    const SizedBox(width: 8),
-                    const Text('Auto-Generated ID: ', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                    const Text('Auto-Generated ID:',
+                        style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
                     Text(
                       _idPreview,
+                      softWrap: true,
                       style: const TextStyle(
                         fontFamily: 'monospace',
                         fontWeight: FontWeight.bold,
