@@ -381,7 +381,7 @@ class _NewPatientModalState extends State<_NewPatientModal> {
                 controller: _nameCtrl,
                 decoration: const InputDecoration(
                   labelText: 'Full Name *',
-                  hintText: 'e.g. Akosua Mensah',
+                  hintText: 'e.g. Demo Patient',
                   border: OutlineInputBorder(),
                 ),
                 validator: (v) => (v == null || v.trim().isEmpty) ? 'Full Name is required' : null,
@@ -456,7 +456,7 @@ class _NewPatientModalState extends State<_NewPatientModal> {
                 controller: _communityCtrl,
                 decoration: const InputDecoration(
                   labelText: 'Community / Service Area *',
-                  hintText: 'e.g. Zone A - Aboabo',
+                  hintText: 'e.g. Service Area A',
                   border: OutlineInputBorder(),
                 ),
                 validator: (v) => (v == null || v.trim().isEmpty) ? 'Community is required' : null,
