@@ -1,0 +1,38 @@
+name: HealthOS simple local onboarding verification
+
+on:
+  pull_request:
+    paths:
+      - 'apps/HealthOS/lib/src/modules/onboarding/**'
+      - 'apps/HealthOS/test/modules/onboarding/**'
+      - '.github/workflows/healthos-local-onboarding.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  onboarding:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Analyze HealthOS
+        working-directory: apps/HealthOS
+        run: |
+          flutter pub get
+          flutter analyze --no-fatal-infos
+      - name: Test facility setup and offline flows
+        working-directory: apps/HealthOS
+        run: |
+          flutter test \
+            test/modules/onboarding/onboarding_wizard_test.dart \
+            test/modules/onboarding/facility_ready_flow_test.dart \
+            test/modules/onboarding/facility_registry_and_device_enrolment_test.dart \
+            test/modules/onboarding/facility_admin_access_test.dart \
+            test/settings_collapsible_admin_test.dart \
+            test/app_smoke_test.dart
