@@ -617,6 +617,9 @@ class AppManifestValidator {
 
 // Backward compatibility aliases
 typedef SoosPermission = GsPermission;
+// Deprecated compatibility name retained for existing downstream imports.
+// The lowercase spelling predates the GS Dart naming convention.
+// ignore: camel_case_types
 typedef gsPermission = GsPermission;
 
 

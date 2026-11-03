@@ -1,5 +1,5 @@
 name: gs_ui
-description: Reusable senior-friendly Flutter components for SoOS products.
+description: Reusable accessible Flutter UI components for GS products.
 version: 1.0.0
 publish_to: none
 environment:
