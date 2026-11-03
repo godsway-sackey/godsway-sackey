@@ -1,48 +1,47 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gs_ui/gs_ui.dart';
 import 'package:soos_emr/app.dart';
 import 'package:soos_emr/data/emr_store.dart';
 
 void main() {
   group('EMR App Smoke & UI Contract Tests', () {
     testWidgets('renders accessible 4-destination navigation and navigates cleanly', (tester) async {
-      final store = EmrStore();
+      final store = EmrStore(initiallyUnlocked: true);
       await tester.pumpWidget(EmrApp(store: store, startInFacility: true));
       await tester.pumpAndSettle();
 
-      // Verify GsBottomNav is present with exactly 4 destinations
-      expect(find.byType(GsBottomNav), findsOneWidget);
+      // Verify EMR pill navigation keeps exactly 4 destinations
+      expect(find.byKey(const Key('emr_bottom_nav')), findsOneWidget);
       expect(find.text('Home'), findsWidgets);
-      expect(find.text('Patients'), findsOneWidget);
-      expect(find.text('Registers'), findsOneWidget);
-      expect(find.text('Sync'), findsOneWidget);
-      // Uniform header settings action is present in top bar
-      expect(find.text('Settings'), findsOneWidget);
+      expect(find.text('Patients'), findsWidgets);
+      expect(find.text('Registers'), findsWidgets);
+      expect(find.text('Sync'), findsWidgets);
+      // Header settings action is present in top bar
+      expect(find.byTooltip('Settings'), findsOneWidget);
 
       // Verify Home content
       expect(find.text('Registered Patients'), findsOneWidget);
       expect(find.text('Encounters Today'), findsOneWidget);
 
       // Tap Patients tab
-      await tester.tap(find.text('Patients'));
+      await tester.tap(find.byKey(const Key('emr_tab_patients')));
       await tester.pumpAndSettle();
       expect(find.text('Master Patient Index (MPI)'), findsOneWidget);
       expect(find.text('New Patient'), findsOneWidget);
 
       // Tap Registers tab
-      await tester.tap(find.text('Registers'));
+      await tester.tap(find.byKey(const Key('emr_tab_registers')));
       await tester.pumpAndSettle();
       expect(find.text('Registers & GHS Returns'), findsOneWidget);
       expect(find.text('22 GHS Books'), findsOneWidget);
 
       // Tap Sync tab in bottom navigation
-      await tester.tap(find.text('Sync'));
+      await tester.tap(find.byKey(const Key('emr_tab_sync')));
       await tester.pumpAndSettle();
       expect(find.text('Offline Sync & P2P Transfer'), findsOneWidget);
 
-      // Tap Uniform Header Settings Action
-      await tester.tap(find.text('Settings'));
+      // Tap Header Settings Action
+      await tester.tap(find.byTooltip('Settings'));
       await tester.pumpAndSettle();
       expect(find.text('Facility Settings & Roles'), findsOneWidget);
       expect(find.text('Active Staff Role'), findsOneWidget);
@@ -57,7 +56,7 @@ void main() {
         tester.view.resetDevicePixelRatio();
       });
 
-      final store = EmrStore();
+      final store = EmrStore(initiallyUnlocked: true);
       await tester.pumpWidget(
         MediaQuery(
           data: const MediaQueryData(
@@ -69,18 +68,40 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Verify bottom nav preserves all 4 destinations without overflow
-      expect(find.byType(GsBottomNav), findsOneWidget);
+      // Verify pill nav preserves all 4 destinations without overflow
+      expect(find.byKey(const Key('emr_bottom_nav')), findsOneWidget);
       expect(find.text('Home'), findsWidgets);
-      expect(find.text('Patients'), findsOneWidget);
-      expect(find.text('Registers'), findsOneWidget);
-      expect(find.text('Sync'), findsOneWidget);
-      expect(find.text('Settings'), findsOneWidget);
+      expect(find.text('Patients'), findsWidgets);
+      expect(find.text('Registers'), findsWidgets);
+      expect(find.text('Sync'), findsWidgets);
+      expect(find.byTooltip('Settings'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('home quick actions use circular shortcuts and open reports directly', (tester) async {
+      final store = EmrStore(initiallyUnlocked: true);
+      await tester.pumpWidget(EmrApp(store: store, startInFacility: true));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('emr_home_scroll')), findsOneWidget);
+      expect(find.byKey(const Key('emr_quick_patients')), findsOneWidget);
+      expect(find.byKey(const Key('emr_quick_registers')), findsOneWidget);
+      expect(find.byKey(const Key('emr_quick_reports')), findsOneWidget);
+      expect(find.byKey(const Key('emr_quick_sync')), findsOneWidget);
+
+      await tester.ensureVisible(find.byKey(const Key('emr_quick_reports')));
+      await tester.tap(find.byKey(const Key('emr_quick_reports')));
+      await tester.pumpAndSettle();
+      expect(find.text('Registers & GHS Returns'), findsOneWidget);
+      expect(find.text('View Report & CSV'), findsWidgets);
+
+      await tester.tap(find.byKey(const Key('emr_tab_home')));
+      await tester.pumpAndSettle();
+      expect(find.text('Service Delivery by Program'), findsOneWidget);
+    });
+
     testWidgets('transitions from landing hero to facility dashboard on button tap', (tester) async {
-      final store = EmrStore();
+      final store = EmrStore(initiallyUnlocked: true);
       await tester.pumpWidget(EmrApp(store: store, startInFacility: false));
       await tester.pumpAndSettle();
 
@@ -93,7 +114,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Dashboard is now active with bottom nav
-      expect(find.byType(GsBottomNav), findsOneWidget);
+      expect(find.byKey(const Key('emr_bottom_nav')), findsOneWidget);
       expect(find.text('Registered Patients'), findsOneWidget);
     });
 
@@ -131,7 +152,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Successfully unlocked
-      expect(find.byType(GsBottomNav), findsOneWidget);
+      expect(find.byKey(const Key('emr_bottom_nav')), findsOneWidget);
       expect(find.text('Registered Patients'), findsOneWidget);
     });
   });

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gs_admin/gs_admin.dart';
 import 'package:gs_brand/gs_brand.dart';
-import 'package:gs_ui/gs_ui.dart';
 import 'data/emr_store.dart';
 import 'screens/landing_view.dart';
 import 'screens/home_page.dart';
@@ -83,11 +82,46 @@ class _EmrRootShellState extends State<EmrRootShell> {
   int _currentIndex = 0;
   bool _showLanding = false;
   String? _registersProgramFilter;
+  int _registersMode = 0;
 
   @override
   void initState() {
     super.initState();
     _showLanding = !widget.startInFacility;
+  }
+
+  void _openRegisters(String? programFilter) {
+    setState(() {
+      _registersProgramFilter = programFilter ?? 'all';
+      _registersMode = 0;
+      _currentIndex = 2;
+    });
+  }
+
+  void _openReports() {
+    setState(() {
+      _registersProgramFilter = 'all';
+      _registersMode = 2;
+      _currentIndex = 2;
+    });
+  }
+
+  void _selectTab(int index) {
+    setState(() {
+      _currentIndex = index;
+      if (index == 2) {
+        _registersProgramFilter = 'all';
+        _registersMode = 0;
+      }
+    });
+  }
+
+  void _openSettings(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SettingsPage(store: widget.store),
+      ),
+    );
   }
 
   @override
@@ -99,61 +133,181 @@ class _EmrRootShellState extends State<EmrRootShell> {
     }
 
     final store = widget.store;
-
     final pages = [
       HomePage(
         store: store,
-        onNavigateToPatients: () => setState(() => _currentIndex = 1),
-        onNavigateToRegisters: (prog) => setState(() {
-          _registersProgramFilter = prog ?? 'all';
-          _currentIndex = 2;
-        }),
-        onNavigateToReports: () => setState(() => _currentIndex = 2),
-        onNavigateToSync: () => setState(() => _currentIndex = 3),
+        onNavigateToPatients: () => _selectTab(1),
+        onNavigateToRegisters: _openRegisters,
+        onNavigateToReports: _openReports,
+        onNavigateToSync: () => _selectTab(3),
       ),
       PatientsPage(store: store),
       RegistersPage(
+        key: ValueKey('registers_${_registersMode}_${_registersProgramFilter ?? 'all'}'),
         store: store,
         initialProgramFilter: _registersProgramFilter,
+        initialMode: _registersMode,
       ),
       SyncPage(store: store),
     ];
 
     return Scaffold(
+      backgroundColor: const Color(0xFFF3F3F5),
       appBar: AppBar(
-        title: Text(
+        backgroundColor: const Color(0xFFF3F3F5),
+        centerTitle: true,
+        title: const Text(
           'EMR',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: MediaQuery.textScalerOf(context).scale(16) > 26
-              ? const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)
-              : Theme.of(context).textTheme.titleLarge,
+          style: TextStyle(
+            color: Color(0xFF1A1A1D),
+            fontWeight: FontWeight.w700,
+            fontSize: 22,
+          ),
+        ),
+        leadingWidth: 66,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 14, top: 4, bottom: 4),
+          child: IconButton(
+            tooltip: 'Search patients',
+            icon: const Icon(Icons.search_rounded, size: 29),
+            onPressed: () => _selectTab(1),
+            style: IconButton.styleFrom(
+              backgroundColor: Colors.white,
+              foregroundColor: const Color(0xFF1A1A1D),
+              side: const BorderSide(color: Color(0xFFDADADC)),
+              shape: const CircleBorder(),
+            ),
+          ),
         ),
         actions: [
-          // Uniform Accessible Settings Header Action matching Church, Store, QualiCode, and Extract
-          TextButton.icon(
-            icon: const Icon(Icons.settings_outlined, size: 28),
-            label: const Text(
-              'Settings',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+          Padding(
+            padding: const EdgeInsets.only(right: 14, top: 4, bottom: 4),
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                border: Border.all(color: const Color(0xFFDADADC)),
+                borderRadius: BorderRadius.circular(36),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    tooltip: 'Sync and QR',
+                    icon: const Icon(Icons.qr_code_2_rounded),
+                    onPressed: () => _selectTab(3),
+                  ),
+                  IconButton(
+                    tooltip: 'Settings',
+                    icon: const Icon(Icons.tune_rounded),
+                    onPressed: () => _openSettings(context),
+                  ),
+                ],
+              ),
             ),
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-              builder: (_) => SettingsPage(store: store),
-            )),
           ),
-          const SizedBox(width: 8),
         ],
       ),
       body: pages[_currentIndex],
-      bottomNavigationBar: GsBottomNav(
-        items: const [
-          GsNavItem(icon: Icons.home_rounded, label: 'Home'),
-          GsNavItem(icon: Icons.people_alt_rounded, label: 'Patients'),
-          GsNavItem(icon: Icons.menu_book_rounded, label: 'Registers'),
-          GsNavItem(icon: Icons.sync_rounded, label: 'Sync'),
-        ],
+      bottomNavigationBar: _EmrPillBottomNav(
         selectedIndex: _currentIndex,
-        onSelected: (i) => setState(() => _currentIndex = i),
+        onSelected: _selectTab,
+      ),
+    );
+  }
+}
+
+/// EMR-only pill navigation, leaving the shared navigation of other apps intact.
+class _EmrPillBottomNav extends StatelessWidget {
+  final int selectedIndex;
+  final ValueChanged<int> onSelected;
+
+  const _EmrPillBottomNav({
+    required this.selectedIndex,
+    required this.onSelected,
+  });
+
+  static const _labels = ['Home', 'Patients', 'Registers', 'Sync'];
+  static const _icons = [
+    Icons.home_outlined,
+    Icons.people_outline_rounded,
+    Icons.menu_book_outlined,
+    Icons.sync_rounded,
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      top: false,
+      child: ColoredBox(
+        color: const Color(0xFFF3F3F5),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 7, 12, 10),
+          child: Material(
+            key: const Key('emr_bottom_nav'),
+            color: Colors.white,
+            shape: RoundedRectangleBorder(
+              side: const BorderSide(color: Color(0xFFDADADC)),
+              borderRadius: BorderRadius.circular(44),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Padding(
+              padding: const EdgeInsets.all(5),
+              child: Row(
+                children: [
+                  for (var i = 0; i < _labels.length; i++)
+                    Expanded(child: _tab(context, i)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _tab(BuildContext context, int index) {
+    final active = selectedIndex == index;
+    final label = _labels[index];
+    return Semantics(
+      button: true,
+      selected: active,
+      label: label,
+      child: InkWell(
+        key: Key('emr_tab_${label.toLowerCase()}'),
+        onTap: () => onSelected(index),
+        borderRadius: BorderRadius.circular(40),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          constraints: const BoxConstraints(minHeight: 66),
+          padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 7),
+          decoration: BoxDecoration(
+            color: active ? const Color(0xFFEAE9EC) : Colors.transparent,
+            borderRadius: BorderRadius.circular(40),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                _icons[index],
+                size: 27,
+                color: active ? GsColors.crimson : const Color(0xFF1A1A1D),
+              ),
+              const SizedBox(height: 4),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: TextStyle(
+                    color: const Color(0xFF1A1A1D),
+                    fontSize: 12,
+                    fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

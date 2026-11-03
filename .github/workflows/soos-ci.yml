@@ -67,14 +67,17 @@ jobs:
         run: |
           set -euo pipefail
           for project in \
-            packages/soos_brand \
-            packages/soos_ui \
-            packages/soos_admin \
-            packages/soos_app_contracts \
+            packages/gs_brand \
+            packages/gs_ui \
+            packages/gs_admin \
+            packages/gs_app_contracts \
+            packages/gs_storage \
+            packages/gs_mpi \
             apps/church \
             apps/store \
             apps/qualicode \
-            apps/extract; do
+            apps/extract \
+            apps/emr; do
             echo "::group::${project}"
             (
               cd "$project"
