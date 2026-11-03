@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:gs_ui/gs_ui.dart';
 import '../data/console_store.dart';
 
 class ApproveRenewalScreen extends StatefulWidget {
@@ -22,16 +23,10 @@ class _ApproveRenewalScreenState extends State<ApproveRenewalScreen> {
   @override
   void initState() {
     super.initState();
-    final defaultDate = DateTime.now()
-        .toUtc()
-        .add(const Duration(days: 365))
-        .toIso8601String()
-        .substring(0, 10);
-    _expiryCtrl = TextEditingController(
-      text: widget.renewal['requested_expires_at']?.toString().isNotEmpty == true
-          ? widget.renewal['requested_expires_at'].toString().substring(0, 10)
-          : defaultDate,
-    );
+    final raw = widget.renewal['requested_expires_at']?.toString() ?? '';
+    final parsed = DateTime.tryParse(raw);
+    final date = parsed ?? DateTime.now().add(const Duration(days: 365));
+    _expiryCtrl = TextEditingController(text: GsDate.format(date));
   }
 
   @override
@@ -41,17 +36,33 @@ class _ApproveRenewalScreenState extends State<ApproveRenewalScreen> {
   }
 
   Future<void> _approve() async {
+    final expiry = GsDate.parse(_expiryCtrl.text);
+    if (expiry == null || !expiry.isAfter(DateTime.now())) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Choose a valid future expiry date (DD-MM-YYYY).'),
+      ));
+      return;
+    }
     setState(() => _saving = true);
-    await widget.store.reviewRenewal(
-      widget.renewal,
-      'approved',
-      expiryDate: _expiryCtrl.text.trim(),
-    );
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Renewal approved, signed and activated!')),
-      );
+    try {
+      final isoDate = '${expiry.year.toString().padLeft(4, '0')}-'
+          '${expiry.month.toString().padLeft(2, '0')}-'
+          '${expiry.day.toString().padLeft(2, '0')}';
+      await widget.store.reviewRenewal(widget.renewal, 'approved',
+          expiryDate: isoDate);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Renewal approved and recorded.'),
+      ));
       Navigator.of(context).pop();
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text('Renewal approval failed: $error'),
+        ));
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
     }
   }
 
@@ -131,14 +142,13 @@ class _ApproveRenewalScreenState extends State<ApproveRenewalScreen> {
               ),
               const SizedBox(height: 14),
 
-              TextField(
+              GsDateField(
                 key: const Key('owner_renewal_expiry'),
                 controller: _expiryCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'New Expiry Date (YYYY-MM-DD) *',
-                  prefixIcon: Icon(Icons.event_available_outlined),
-                  border: OutlineInputBorder(),
-                ),
+                label: 'New expiry date',
+                required: true,
+                firstDate: DateTime.now(),
+                lastDate: DateTime(2100, 12, 31),
               ),
 
               const SizedBox(height: 28),
