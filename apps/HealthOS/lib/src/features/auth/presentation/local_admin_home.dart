@@ -305,12 +305,14 @@ class _HealthOsLocalAdminHomeState extends State<HealthOsLocalAdminHome> {
                         'storage and verified provisioning.'),
                   ],
                   const SizedBox(height: 26),
-                  Row(
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      Expanded(
-                        child: Text('Facilities',
-                          style: Theme.of(context).textTheme.titleLarge),
-                      ),
+                      Text('Facilities',
+                        style: Theme.of(context).textTheme.titleLarge),
                       FilledButton.icon(
                         key: const Key('healthos_admin_add_facility'),
                         onPressed: (_mode == 'single' && _sites.isNotEmpty)
