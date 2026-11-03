@@ -117,7 +117,7 @@ class EmrStore extends ChangeNotifier {
   }
 
   void _initializeStore() {
-    _registers.addAll(SeedRegisters.officialRegisters);
+    _registers.addAll(SeedRegisters.starterRegisters);
     _standardReports.addAll(StandardReportsCatalog.defaultReports);
     _seedSampleData();
   }
