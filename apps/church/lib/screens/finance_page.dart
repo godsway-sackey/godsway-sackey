@@ -320,7 +320,7 @@ class _FinancePageState extends State<FinancePage> {
         ],
       );
 
-  String _formatDate(DateTime d) => '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
+  String _formatDate(DateTime date) => GsDate.format(date);
 }
 
 class CashEntryFormPage extends StatefulWidget {
@@ -445,7 +445,7 @@ class _CashEntryFormPageState extends State<CashEntryFormPage> {
                     suffixIcon: Icon(Icons.calendar_month, color: GsColors.purple),
                   ),
                   child: Text(
-                    '${selectedDate.day.toString().padLeft(2, '0')}/${selectedDate.month.toString().padLeft(2, '0')}/${selectedDate.year}',
+                    '${GsDate.format(selectedDate)}',
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   ),
                 ),
