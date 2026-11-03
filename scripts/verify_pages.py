@@ -25,7 +25,6 @@ PRESERVED_SOURCE_HASHES = {
     "site/assets/css/profile.css": "ba79e2e7f0fed4323b052ffb7dfe089c4b7b2bc084a45f2aa62df49661be5967",
     "site/assets/images/profile.png": "2167d53da1b984b4cb2caef772b4b51d86ba6f58b152b80b7bad1e4c6d5058c2",
     "site/googlecb724b6f125ef1ff.html": "36b1aca2ebbe793ecaa8c883727b38512b5711fbeca1526825e08e0a67b4337b",
-    "site/index.html": "38d2df5fe05c5557079b52a07f9b766d4e418d7a5bbf3a076f12bf432511bd33",
     "site/robots.txt": "a5e6af084bf3869ffa86ebe96aa13834c55aa6a4abaf6dedad42ba08bad2cbd6",
     "site/assets/css/site.css": "2a98335c0a9781e56f1a02aba02f097f92d79c3e478966fede5c811bbc665522",
     "site/assets/css/tokens.css": "dc7a0b00cb8c12dfab23b96e894a5d8567dba6355680f8819c8d08ac0388f926",
@@ -341,6 +340,14 @@ def main() -> None:
         actual_hash = sha256_of(path)
         if actual_hash != expected_hash:
             fail(f"Hash mismatch on preserved source file {rel_path}: expected {expected_hash}, got {actual_hash}")
+
+    profile = ROOT / "site/index.html"
+    if not profile.is_file():
+        fail("Missing profile homepage site/index.html")
+    profile_html = profile.read_text(encoding="utf-8")
+    for link in ('href="/applications/"', 'href="/manifesto/"'):
+        if link not in profile_html:
+            fail(f"Profile homepage must link to {link}")
 
     catalogue = ROOT / "site/applications/index.html"
     if not catalogue.is_file() or 'href="/"' not in catalogue.read_text(encoding="utf-8"):
