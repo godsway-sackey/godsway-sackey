@@ -409,6 +409,7 @@ class _NewPatientPageState extends State<_NewPatientPage> {
 
               // Full Name
               TextFormField(
+                key: const Key('emr_patient_name'),
                 controller: _nameCtrl,
                 decoration: const InputDecoration(
                   labelText: 'Full Name *',
@@ -500,6 +501,7 @@ class _NewPatientPageState extends State<_NewPatientPage> {
 
               // Community & Phone
               TextFormField(
+                key: const Key('emr_patient_community'),
                 controller: _communityCtrl,
                 decoration: const InputDecoration(
                   labelText: 'Community / Service Area *',
@@ -523,6 +525,7 @@ class _NewPatientPageState extends State<_NewPatientPage> {
 
               // One column keeps all labels usable on small screens.
               TextFormField(
+                key: const Key('emr_patient_next_of_kin'),
                 controller: _nokNameCtrl,
                 decoration: const InputDecoration(
                   labelText: 'Next of Kin Name *',
@@ -599,6 +602,7 @@ class _NewPatientPageState extends State<_NewPatientPage> {
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
+                  key: const Key('emr_save_patient'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: GsColors.crimson,
                     foregroundColor: Colors.white,
