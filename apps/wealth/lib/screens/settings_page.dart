@@ -91,7 +91,8 @@ class SettingsPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 24),
 
-                // 2. Regulatory Standards (Affiliation disclaimer included)
+                // Pension tax reference belongs only to the blue Wealth app.
+                if (!isSusu) ...[
                 const GsSectionTitle('Regulatory Standards'),
                 Container(
                   padding: const EdgeInsets.all(16),
@@ -143,7 +144,7 @@ class SettingsPage extends StatelessWidget {
                           border: Border.all(color: GsColors.line),
                         ),
                         child: const Text(
-                          'Regulatory information is provided for educational and planning context only. SmartSusu is an independent tool and is not affiliated with or endorsed by any pension scheme provider or trustee.',
+                          'Regulatory information is for educational planning only. Wealth is an independent tool and is not affiliated with or endorsed by a pension scheme provider or tax authority.',
                           style: TextStyle(
                               fontSize: 11,
                               color: GsColors.muted,
@@ -154,6 +155,8 @@ class SettingsPage extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 24),
+
+                ],
 
                 // 3. Local Data & Privacy
                 const GsSectionTitle('Data & Privacy'),
@@ -175,7 +178,9 @@ class SettingsPage extends StatelessWidget {
                               color: GsColors.ink)),
                       const SizedBox(height: 4),
                       const Text(
-                          'All inputs, calculations, and saved targets remain private on this device.',
+                          store.isModeLocked
+                              ? 'These are illustrative calculations. Saved goals currently last only for the active app session; return-rate assumptions may be stored locally.'
+                              : 'Settings are locally retained; current goal records may be lost when the app reloads.',
                           style: TextStyle(
                               fontSize: 12, color: GsColors.muted)),
                       const SizedBox(height: 14),
@@ -201,7 +206,7 @@ class SettingsPage extends StatelessWidget {
 
                 const Center(
                   child: Text(
-                    'Wealth Planner • Published by Godsway Sackey\nCalculations are illustrative educational estimates based on official regulations.',
+                    'Wealth Planner • Published by Godsway Sackey\nCalculations are illustrative estimates, not guaranteed returns or personalised advice.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                         fontSize: 12, color: GsColors.muted, height: 1.5),
