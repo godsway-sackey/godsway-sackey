@@ -6,7 +6,7 @@ import 'package:soos_emr/data/emr_store.dart';
 void main() {
   group('EMR App Smoke & UI Contract Tests', () {
     testWidgets('renders accessible 4-destination navigation and navigates cleanly', (tester) async {
-      final store = EmrStore();
+      final store = EmrStore(initiallyUnlocked: true);
       await tester.pumpWidget(EmrApp(store: store, startInFacility: true));
       await tester.pumpAndSettle();
 
@@ -56,7 +56,7 @@ void main() {
         tester.view.resetDevicePixelRatio();
       });
 
-      final store = EmrStore();
+      final store = EmrStore(initiallyUnlocked: true);
       await tester.pumpWidget(
         MediaQuery(
           data: const MediaQueryData(
@@ -79,7 +79,7 @@ void main() {
     });
 
     testWidgets('home quick actions use circular shortcuts and open reports directly', (tester) async {
-      final store = EmrStore();
+      final store = EmrStore(initiallyUnlocked: true);
       await tester.pumpWidget(EmrApp(store: store, startInFacility: true));
       await tester.pumpAndSettle();
 
@@ -101,7 +101,7 @@ void main() {
     });
 
     testWidgets('transitions from landing hero to facility dashboard on button tap', (tester) async {
-      final store = EmrStore();
+      final store = EmrStore(initiallyUnlocked: true);
       await tester.pumpWidget(EmrApp(store: store, startInFacility: false));
       await tester.pumpAndSettle();
 
