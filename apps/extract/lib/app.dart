@@ -52,12 +52,6 @@ class ExtractShell extends StatefulWidget {
 class _ExtractShellState extends State<ExtractShell> {
   int selectedTab = 0;
 
-  static const destinations = [
-    GsNavItem(icon: Icons.camera_alt_outlined, label: 'Capture'),
-    GsNavItem(icon: Icons.folder_outlined, label: 'Records'),
-    GsNavItem(icon: Icons.share_outlined, label: 'Exports'),
-  ];
-
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
         animation: widget.store,
@@ -96,10 +90,46 @@ class _ExtractShellState extends State<ExtractShell> {
           ),
           bottomNavigationBar: SafeArea(
             top: false,
-            child: GsBottomNav(
-              items: destinations,
-              selectedIndex: selectedTab,
-              onSelected: (i) => setState(() => selectedTab = i),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surface,
+                  borderRadius: BorderRadius.circular(38),
+                  border: Border.all(
+                    color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.28),
+                  ),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(38),
+                  child: NavigationBar(
+                    key: const Key('extract_themed_navigation'),
+                    height: 72,
+                    backgroundColor: Theme.of(context).colorScheme.surface,
+                    indicatorColor: Theme.of(context).colorScheme.primaryContainer,
+                    selectedIndex: selectedTab,
+                    onDestinationSelected: (index) =>
+                        setState(() => selectedTab = index),
+                    destinations: const [
+                      NavigationDestination(
+                        icon: Icon(Icons.camera_alt_outlined),
+                        selectedIcon: Icon(Icons.camera_alt_rounded),
+                        label: 'Capture',
+                      ),
+                      NavigationDestination(
+                        icon: Icon(Icons.folder_outlined),
+                        selectedIcon: Icon(Icons.folder_rounded),
+                        label: 'Records',
+                      ),
+                      NavigationDestination(
+                        icon: Icon(Icons.share_outlined),
+                        selectedIcon: Icon(Icons.share_rounded),
+                        label: 'Exports',
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
         ),
