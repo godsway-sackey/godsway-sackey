@@ -12,11 +12,13 @@ class AddRegisterFieldPage extends StatefulWidget {
     required this.registerId,
     required this.fieldOrder,
     this.existingKeys = const [],
+    this.initialType = FieldType.text,
   });
 
   final String registerId;
   final int fieldOrder;
   final List<String> existingKeys;
+  final FieldType initialType;
 
   @override
   State<AddRegisterFieldPage> createState() => _AddRegisterFieldPageState();
@@ -27,8 +29,14 @@ class _AddRegisterFieldPageState extends State<AddRegisterFieldPage> {
   final _labelCtrl = TextEditingController();
   final _optionsCtrl = TextEditingController();
   final _sourceCtrl = TextEditingController();
-  FieldType _type = FieldType.text;
+  late FieldType _type;
   bool _required = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _type = widget.initialType;
+  }
 
   @override
   void dispose() {
