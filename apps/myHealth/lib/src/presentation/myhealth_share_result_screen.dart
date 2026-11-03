@@ -55,8 +55,8 @@ class _MyHealthShareResultScreenState extends State<MyHealthShareResultScreen> {
       );
       final filename = 'myhealth_share_'
           '${DateTime.now().toUtc().toIso8601String().substring(0, 10)}.enc.json';
-      await Share.shareXFiles(
-        [XFile.fromData(
+      await SharePlus.instance.share(ShareParams(
+        files: [XFile.fromData(
           Uint8List.fromList(utf8.encode(encrypted)),
           mimeType: 'application/json',
           name: filename,
@@ -64,7 +64,7 @@ class _MyHealthShareResultScreenState extends State<MyHealthShareResultScreen> {
         text: 'Encrypted myHealth share. Communicate the recovery passphrase '
             'through a separate trusted channel.',
         fileNameOverrides: [filename],
-      );
+      ));
       if (mounted) setState(() => _message =
           'Encrypted file prepared. Confirm it was saved or sent. The '
           'receiving clinic must support the GS encrypted-exchange format.');
