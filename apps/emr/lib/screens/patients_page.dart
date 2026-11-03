@@ -468,7 +468,7 @@ class _NewPatientModalState extends State<_NewPatientModal> {
                 keyboardType: TextInputType.phone,
                 decoration: const InputDecoration(
                   labelText: 'Phone Number',
-                  hintText: 'e.g. 024 412 3456',
+                  hintText: 'e.g. 000 000 0000',
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -494,7 +494,7 @@ class _NewPatientModalState extends State<_NewPatientModal> {
                       controller: _nokPhoneCtrl,
                       decoration: const InputDecoration(
                         labelText: 'Next of Kin Contact',
-                        hintText: 'e.g. Spouse - 0244999888',
+                        hintText: 'e.g. Contact - 0000000000',
                         border: OutlineInputBorder(),
                       ),
                     ),
@@ -596,7 +596,7 @@ class _NewPatientModalState extends State<_NewPatientModal> {
                       );
                     }
                   },
-                  child: const Text('Save Patient Record Offline', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  child: const Text('Save Patient (Preview)', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                 ),
               ),
             ],
