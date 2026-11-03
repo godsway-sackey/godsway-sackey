@@ -499,11 +499,7 @@ class _SettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      leading: IconButton(
-        tooltip: 'Back to QualiCode',
-        icon: const Icon(Icons.arrow_back),
-        onPressed: onClose,
-      ),
+      leading: BackButton(onPressed: onClose),
       title: const Text('Settings'),
     ),
     body: ListView(
