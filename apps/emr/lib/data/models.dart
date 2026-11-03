@@ -344,6 +344,9 @@ enum FieldType {
   beginGroup, endGroup, beginRepeat, endRepeat,
   start, end, today, deviceId, username, email, phoneNumber, audit,
   percentage,
+  selectOneExternal, selectMultipleExternal, osm,
+  subscriberId, simSerial, serverAudit, lastSaved,
+  customXlsForm,
 }
 
 class RegisterField {
