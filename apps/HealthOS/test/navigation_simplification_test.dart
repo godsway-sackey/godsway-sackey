@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_centre_app/src/app.dart';
-import 'package:health_centre_app/src/features/auth/presentation/login_screen.dart';
 import 'package:health_centre_app/src/core/data/health_centre_local_store.dart';
 import 'package:health_centre_app/src/core/security/clinical_licence_access.dart';
 
@@ -225,7 +224,8 @@ void main() {
         await tester.pumpAndSettle();
 
         // Session terminated, LoginScreen displayed
-        expect(find.byType(LoginScreen), findsOneWidget);
+        expect(find.byKey(const Key('healthos_enrolled_station_login')), findsOneWidget);
+        expect(find.byKey(const Key('healthos_simple_pin')), findsOneWidget);
       },
     );
   });
