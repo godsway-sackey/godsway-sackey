@@ -92,7 +92,7 @@ class _WealthShellState extends State<WealthShell> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          isSusu ? 'SmartSusu' : 'Wealth',
+          isSusu ? 'SmartSusu' : (widget.store.isModeLocked ? 'Wealth' : 'Pension Tax Planner'),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(fontWeight: FontWeight.w800),
