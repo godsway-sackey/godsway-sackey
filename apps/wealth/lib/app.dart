@@ -69,6 +69,12 @@ class WealthShell extends StatefulWidget {
 
 class _WealthShellState extends State<WealthShell> {
   int _currentIndex = 0;
+  bool _settingsOpen = false;
+
+  void _navigateTo(int index) => setState(() {
+    _settingsOpen = false;
+    _currentIndex = index;
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -82,11 +88,11 @@ class _WealthShellState extends State<WealthShell> {
         ? <Widget>[
             FinanceHomePage(
               store: widget.store,
-              onOpenPlanner: () => setState(() => _currentIndex = 1),
+              onOpenPlanner: () => _navigateTo(1),
             ),
             SimpleFinancePlannerPage(
               store: widget.store,
-              onSaved: () => setState(() => _currentIndex = 0),
+              onSaved: () => _navigateTo(0),
             ),
             GrowthPage(
               store: widget.store,
@@ -110,7 +116,7 @@ class _WealthShellState extends State<WealthShell> {
           ];
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: _settingsOpen && widget.store.isModeLocked ? null : AppBar(
         title: Text(
           isSusu ? 'SmartSusu' : (widget.store.isModeLocked ? 'Wealth' : 'Pension Tax Planner'),
           maxLines: 1,
@@ -121,17 +127,13 @@ class _WealthShellState extends State<WealthShell> {
           TextButton.icon(
             key: const Key('header_settings_button'),
             onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (context) => SettingsPage(
-                    store: widget.store,
-                    onOpenPlanner: () {
-                      Navigator.of(context).popUntil((route) => route.isFirst);
-                      setState(() => _currentIndex = widget.store.isModeLocked ? 1 : 0);
-                    },
-                  ),
-                ),
-              );
+              if (widget.store.isModeLocked) {
+                setState(() => _settingsOpen = true);
+              } else {
+                Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (context) => SettingsPage(store: widget.store),
+                ));
+              }
             },
             icon: Icon(Icons.settings_outlined, color: primaryAccent, size: 20),
             label: Text(
@@ -146,7 +148,16 @@ class _WealthShellState extends State<WealthShell> {
           const SizedBox(width: 8),
         ],
       ),
-      body: pages[_currentIndex],
+      body: _settingsOpen && widget.store.isModeLocked
+          ? SettingsPage(
+              store: widget.store,
+              onClose: () => setState(() => _settingsOpen = false),
+              onOpenPlanner: () {
+                Navigator.of(context).popUntil((route) => route.isFirst);
+                _navigateTo(1);
+              },
+            )
+          : pages[_currentIndex],
       bottomNavigationBar: widget.store.isModeLocked
           ? SafeArea(
               top: false,
@@ -168,8 +179,7 @@ class _WealthShellState extends State<WealthShell> {
                       backgroundColor: Theme.of(context).colorScheme.surface,
                       indicatorColor: Theme.of(context).colorScheme.primaryContainer,
                       selectedIndex: _currentIndex,
-                      onDestinationSelected: (index) =>
-                          setState(() => _currentIndex = index),
+                      onDestinationSelected: _navigateTo,
                       destinations: const [
                         NavigationDestination(
                           icon: Icon(Icons.home_outlined),
