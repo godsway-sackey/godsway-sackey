@@ -83,7 +83,7 @@ class HomePage extends StatelessWidget {
                   ),
                   _menuRow(
                     icon: Icons.menu_book_outlined,
-                    title: 'Standard Registers',
+                    title: 'Available Registers',
                     detail: store.totalRegistersCount.toString(),
                     onTap: () => onNavigateToRegisters(null),
                   ),
