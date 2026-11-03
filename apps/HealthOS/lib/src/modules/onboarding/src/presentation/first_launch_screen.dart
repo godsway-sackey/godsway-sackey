@@ -93,9 +93,9 @@ class FirstLaunchScreen extends StatelessWidget {
                           key: const Key('first_launch_setup_facility_button'),
                           context: context,
                           icon: Icons.add_home_work_outlined,
-                          title: 'Set Up a Facility',
+                          title: 'Set Up HealthOS',
                           subtitle:
-                              'Create this facility and a local administrator. No email or internet required.',
+                              'Create an administrator with a PIN. Add facilities after signing in.',
                           isDark: isDark,
                           onTap: onSetupNewFacility,
                         ),

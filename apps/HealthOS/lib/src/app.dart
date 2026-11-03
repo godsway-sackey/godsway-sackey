@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:health_centre_app/gs_healthos_core.dart';
 import 'package:health_centre_app/gs_healthos_onboarding.dart';
 import 'package:health_centre_app/gs_healthos_hts.dart';
+import 'package:health_centre_app/src/modules/client_portal/browser.dart'
+    show browserLocalGet, browserLocalSet;
 import 'package:health_centre_app/src/modules/client_portal/main.dart'
-    show ClientPortalApp, browserLocalGet, browserLocalSet;
+    deferred as online_portal;
 
 import 'theme/theme_controller.dart';
 import 'core/data/health_centre_local_store.dart';
@@ -13,9 +15,9 @@ import 'core/domain/worker.dart' as local;
 import 'core/security/facility_oidc_service.dart';
 import 'core/security/clinical_licence_access.dart';
 import 'features/auth/presentation/licence_recovery_screen.dart';
-import 'features/auth/presentation/login_screen.dart';
 import 'features/auth/presentation/local_facility_setup_page.dart';
-import 'modules/onboarding/src/presentation/first_launch_screen.dart';
+import 'features/auth/presentation/local_admin_login_page.dart';
+import 'features/auth/presentation/local_admin_home.dart';
 import 'shared/widgets/responsive_scaffold.dart';
 import 'shared/widgets/update_banner.dart';
 
@@ -135,47 +137,9 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
       existing.removeWhere((f) => f['id'] == currentFacility.id || f['facility_identifier'] == currentFacility.id);
       existing.insert(0, facilityJson);
       browserLocalSet('healthos_facilities', jsonEncode(existing));
-    } else {
-      final raw = browserLocalGet('healthos_facilities');
-      if (raw != null && raw.isNotEmpty) {
-        try {
-          final list = (jsonDecode(raw) as List);
-          if (list.isNotEmpty && list.first is Map) {
-            final fMap = Map<String, dynamic>.from(list.first as Map);
-            final fId = fMap['id']?.toString();
-            if (fId != null && fId.isNotEmpty) {
-              facility = local.Facility(
-                id: fId,
-                name: fMap['display_name']?.toString() ?? fMap['name']?.toString() ?? 'HealthOS Facility',
-                region: fMap['region']?.toString() ?? '',
-                district: fMap['district']?.toString() ?? '',
-                subdistrict: fMap['subdistrict']?.toString() ?? '',
-                community: (fMap['location'] is Map ? (fMap['location'] as Map)['community']?.toString() : fMap['community']?.toString()) ?? '',
-                country: (fMap['location'] is Map ? (fMap['location'] as Map)['country']?.toString() : fMap['country']?.toString()) ?? 'Ghana',
-                ownership: 'Public (GHS)',
-                facilityType: fMap['facility_type']?.toString() ?? 'CHPS_COMPOUND',
-                hefraLicenceNumber: '',
-                nhiaProviderCode: fId,
-                capabilities: const local.FacilityCapabilities(
-                  opd: true,
-                  diagnostics: false,
-                  anc: true,
-                  pnc: true,
-                  cwc: true,
-                  immunisation: true,
-                  familyPlanning: true,
-                  authorisedDelivery: false,
-                  observationBeds: false,
-                  nhisClaims: true,
-                ),
-                createdAt: DateTime.now(),
-              );
-              await HealthCentreLocalStore.instance.facility.saveFacility(facility);
-            }
-          }
-        } catch (_) {}
-      }
     }
+    // A cached web portal facility listing is not authority to provision a
+    // clinical store. Only an authenticated local administrator can do that.
     await ClinicalLicenceAccess.instance.loadForFacility(facility?.id);
     // The persisted worker list is durable account data, but the active
     // worker is a process session. Never reopen a clinical station with a
@@ -198,7 +162,8 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
     // A pre-existing local facility and stored worker account should reopen
     // on the simple, offline PIN screen. Merely loading an account does not
     // authenticate it or grant a fresh active session.
-    final hasLocalEnrollment = facility != null &&
+    // Local administrator accounts may exist before any facility is added.
+    final hasLocalEnrollment =
         (await HealthCentreLocalStore.instance.workers.getWorkers()).isNotEmpty;
     if (!mounted) return;
     setState(() {
@@ -339,9 +304,11 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
           },
           home: _loading
               ? const Scaffold(body: Center(child: CircularProgressIndicator()))
-              : (_activeWorker == null || _inAdministration
+              : (_activeWorker == null
                   ? _buildFirstLaunchFlow()
-                  : ClinicalLicenceAccess.instance.enforcementEnabled
+                  : _inAdministration
+                      ? _buildLocalAdministration()
+                      : ClinicalLicenceAccess.instance.enforcementEnabled
                       ? (ClinicalLicenceAccess.instance.mode ==
                               ClinicalLicenceMode.readOnly
                           ? LicenceRecoveryScreen(
@@ -515,36 +482,69 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
     if (mounted) setState(() {});
   }
 
-  Future<void> _resumeVerifiedLocalWorker() async {
-    final worker = await HealthCentreLocalStore.instance.workers.getActiveWorker();
+  Future<void> _onAuthenticatedLocalWorker(local.Worker worker) async {
+    final persisted = await HealthCentreLocalStore.instance.workers.getActiveWorker();
+    if (!mounted || !worker.active ||
+        persisted == null || persisted.id != worker.id) {
+      throw StateError('Verified local worker session is missing.');
+    }
     final facility = await HealthCentreLocalStore.instance.facility.getFacility();
-    if (!mounted || worker == null || facility == null) return;
-    await ClinicalLicenceAccess.instance.loadForFacility(facility.id);
+    if (facility != null) {
+      await ClinicalLicenceAccess.instance.loadForFacility(facility.id);
+    }
     if (!mounted) return;
     setState(() {
       _facility = facility;
       _activeWorker = worker;
-      _activeWorkspace = HealthCentreWorkspace.dashboard;
-      _inAdministration = false;
-      _showOnlinePortal = false;
-    });
-  }
-
-  Future<void> _onLocalSetupCompleted() async {
-    final store = HealthCentreLocalStore.instance;
-    final facility = await store.facility.getFacility();
-    final workers = await store.workers.getWorkers();
-    if (!mounted || facility == null || workers.isEmpty) return;
-    await ClinicalLicenceAccess.instance.loadForFacility(facility.id);
-    if (!mounted) return;
-    setState(() {
-      _facility = facility;
       _hasLocalEnrollment = true;
       _showLocalSetup = false;
       _showOnlinePortal = false;
-      _activeWorker = null; // Setup never grants an authenticated session.
-      _inAdministration = false;
+      _activeWorkspace = HealthCentreWorkspace.dashboard;
+      // Existing preview administrators also belong in the unified
+      // administration console, not the old portal or clinical dashboard.
+      _inAdministration =
+          worker.role.toLowerCase().contains('administrator') ||
+          facility == null;
     });
+  }
+
+
+  Future<void> _onLocalSetupCompleted(String username, String pin) async {
+    // The newly persisted admin must authenticate with its own PBKDF2 hash
+    // before entering administration. Setup never creates a facility.
+    final verified = await HealthCentreLocalStore.instance.workers.authenticate(
+      username, pin);
+    if (verified == null || verified.role != 'HealthOS Administrator') {
+      throw StateError('Administrator was not verified; sign in again.');
+    }
+    await _onAuthenticatedLocalWorker(verified);
+  }
+
+  Widget _buildLocalAdministration() {
+    final worker = _activeWorker;
+    if (worker == null || !worker.isAdmin) {
+      return const Scaffold(
+        body: Center(child: Text('Administrator access required.')),
+      );
+    }
+    return HealthOsLocalAdminHome(
+      key: const Key('healthos_local_admin_home'),
+      administrator: worker,
+      primaryFacility: _facility,
+      onPrimaryFacilityAdded: (facility) async {
+        await ClinicalLicenceAccess.instance.loadForFacility(facility.id);
+        if (mounted) setState(() => _facility = facility);
+      },
+      onOpenClinical: () {
+        if (_facility == null || !worker.isAdmin ||
+            !worker.hasPermission(local.WorkerPermission.patientRead)) return;
+        setState(() {
+          _activeWorkspace = HealthCentreWorkspace.dashboard;
+          _inAdministration = false;
+        });
+      },
+      onSignOut: _signOut,
+    );
   }
 
   Widget _buildJoinFacilityInformation() => Scaffold(
@@ -584,10 +584,7 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
                 const SizedBox(height: 24),
                 FilledButton(
                   key: const Key('healthos_verified_join_account'),
-                  onPressed: () => setState(() {
-                    _showJoinInformation = false;
-                    _showOnlinePortal = true;
-                  }),
+                  onPressed: _openOnlinePortal,
                   child: const Text('Continue with verified invitation'),
                 ),
               ],
@@ -597,6 +594,28 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
       ),
     ),
   );
+
+  Future<void> _openOnlinePortal() async {
+    // Load the large, optional online account UI only when explicitly chosen.
+    // Ordinary offline setup, facility administration and PIN login must not
+    // wait for online authentication widgets or their dependencies.
+    try {
+      await online_portal.loadLibrary();
+      if (mounted) {
+        setState(() {
+          _showOnlinePortal = true;
+          _showJoinInformation = false;
+        });
+      }
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Online account access is unavailable on this device.'),
+        ),
+      );
+    }
+  }
 
   Widget _buildFirstLaunchFlow() {
     if (_activeWorker == null && _showJoinInformation) {
@@ -614,22 +633,21 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
         key: const Key('healthos_first_launch'),
         onSetupNewFacility: () => setState(() => _showLocalSetup = true),
         onJoinFacility: () => setState(() => _showJoinInformation = true),
-        onSignIn: () => setState(() => _showOnlinePortal = true),
+        onSignIn: _openOnlinePortal,
       );
     }
     // Returning local users must not loop back to the cloud portal.
     // This is an authentication *route*, not a bypass: LoginScreen validates
     // the persisted worker's hashed local PIN before activating the session.
     if (_activeWorker == null && _hasLocalEnrollment && !_showOnlinePortal) {
-      return LoginScreen(
+      return LocalAdminLoginPage(
         key: const Key('healthos_enrolled_station_login'),
-        hasEnrolledFacility: true,
-        onLoginSuccess: _resumeVerifiedLocalWorker,
-        onBack: () => setState(() => _showOnlinePortal = true),
+        onAuthenticated: _onAuthenticatedLocalWorker,
+        onOnlineAccess: _openOnlinePortal,
       );
     }
     // Account registration and verified online recovery remain accessible.
-    return ClientPortalApp(
+    return online_portal.ClientPortalApp(
       key: ValueKey(_firstLaunchChoice),
       initiallyAuthenticated: _activeWorker != null,
       onReturningUserPin: () => setState(() {

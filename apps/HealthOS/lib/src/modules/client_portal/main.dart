@@ -1314,7 +1314,6 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
           child: Padding(padding: const EdgeInsets.all(24), child: child)));
   Widget _overview() {
     final activities = api.getRecentActivities();
-    final hasFacilities = facilities.isNotEmpty;
 
     return ListView(
       key: const Key('healthos_admin_overview'),
@@ -1378,41 +1377,6 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
               icon: Icons.settings_outlined,
               title: 'Administration Settings',
               onTap: () => _setState(() => section = 3),
-            ),
-          ],
-        ),
-        const SizedBox(height: 26),
-        const WorkstationSectionTitle('Quick Actions'),
-        const SizedBox(height: 12),
-        WorkstationQuickActions(
-          actions: [
-            WorkstationShortcut(
-              key: const Key('admin_quick_facilities'),
-              icon: Icons.apartment_outlined,
-              label: 'Facilities',
-              onTap: () => _setState(() => section = 1),
-            ),
-            WorkstationShortcut(
-              key: const Key('admin_quick_add'),
-              icon: Icons.add_circle_outline_rounded,
-              label: 'Add facility',
-              onTap: _showFacilityForm,
-            ),
-            WorkstationShortcut(
-              key: const Key('admin_quick_analytics'),
-              icon: Icons.bar_chart_outlined,
-              label: 'Analytics',
-              onTap: () => _setState(() => section = 2),
-            ),
-            WorkstationShortcut(
-              key: const Key('admin_quick_clinical'),
-              icon: hasFacilities
-                  ? Icons.medical_services_outlined
-                  : Icons.settings_outlined,
-              label: hasFacilities ? 'Clinical' : 'Settings',
-              onTap: hasFacilities
-                  ? () => _openClinical()
-                  : () => _setState(() => section = 3),
             ),
           ],
         ),

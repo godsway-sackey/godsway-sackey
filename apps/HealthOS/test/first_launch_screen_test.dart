@@ -6,6 +6,7 @@ import 'package:health_centre_app/src/core/data/health_centre_local_store.dart';
 import 'package:health_centre_app/src/core/data/evaluation_fixtures.dart';
 import 'package:health_centre_app/src/features/auth/presentation/login_screen.dart';
 import 'package:health_centre_app/src/core/domain/worker.dart';
+import 'package:health_centre_app/src/features/auth/presentation/local_admin_home.dart';
 import 'package:health_centre_app/gs_healthos_onboarding.dart';
 import 'package:health_centre_app/src/modules/client_portal/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -63,7 +64,7 @@ void main() {
     expect(find.text('Sign in to your HealthOS account'), findsOneWidget);
   });
 
-  testWidgets('Local facility setup saves only PBKDF2 credentials, then requires PIN',
+  testWidgets('admin-first setup verifies PIN and opens administration without a site',
       (tester) async {
     tester.view.physicalSize = const Size(390, 900);
     tester.view.devicePixelRatio = 1;
@@ -72,14 +73,11 @@ void main() {
     final store = HealthCentreLocalStore.instance;
     await tester.pumpWidget(const HealthOsEmrApp());
     await tester.pumpAndSettle();
-
     await tester.tap(find.byKey(const Key('first_launch_setup_facility_button')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('healthos_local_facility_setup')), findsOneWidget);
-    await tester.enterText(
-        find.byKey(const Key('local_facility_name')), 'Synthetic CHPS');
-    await tester.tap(find.byKey(const Key('local_facility_continue')));
-    await tester.pumpAndSettle();
+    expect(find.text('Create administrator'), findsWidgets);
+    expect(find.byKey(const Key('local_facility_name')), findsNothing);
     await tester.enterText(
         find.byKey(const Key('local_admin_name')), 'Test Administrator');
     await tester.enterText(
@@ -91,35 +89,174 @@ void main() {
     await tester.ensureVisible(find.byKey(const Key('local_setup_create')));
     await tester.tap(find.byKey(const Key('local_setup_create')));
     await tester.pumpAndSettle();
-    expect(await store.facility.getFacility(), isNull);
+    expect(await store.workers.getWorkers(), isEmpty);
     expect(find.text('PINs do not match.'), findsOneWidget);
-
     await tester.enterText(
         find.byKey(const Key('local_admin_confirm_pin')), '246810');
     await tester.ensureVisible(find.byKey(const Key('local_setup_create')));
     await tester.tap(find.byKey(const Key('local_setup_create')));
     await tester.pumpAndSettle();
-    final facility = await store.facility.getFacility();
     final workers = await store.workers.getWorkers();
-    expect(facility?.name, 'Synthetic CHPS');
+    expect(await store.facility.getFacility(), isNull);
     expect(workers, hasLength(1));
     expect(workers.single.username, 'site.admin');
+    expect(workers.single.role, 'HealthOS Administrator');
     expect(workers.single.pinHash, startsWith('pbkdf2-sha256:'));
     expect(workers.single.pinHash, isNot(contains('246810')));
     expect(workers.single.verifyPin('246810'), isTrue);
     expect(workers.single.verifyPin('123456'), isFalse);
-    expect(await store.workers.getActiveWorker(), isNull);
+    expect((await store.workers.getActiveWorker())?.username, 'site.admin');
+    expect(find.byKey(const Key('healthos_local_admin_home')), findsOneWidget);
+    expect(find.text('No facility added yet. Create your first facility to prepare this device for a clinical station.'),
+        findsOneWidget);
+    expect(find.byKey(const Key('healthos_enrolled_station_login')),
+        findsNothing);
+
+    await tester.tap(find.byKey(const Key('healthos_admin_add_facility')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.byKey(const Key('healthos_admin_facility_name')), 'Synthetic CHPS');
+    await tester.ensureVisible(find.byKey(const Key('healthos_admin_save_facility')));
+    await tester.tap(find.byKey(const Key('healthos_admin_save_facility')));
+    await tester.pumpAndSettle();
+    expect((await store.facility.getFacility())?.name, 'Synthetic CHPS');
+    expect(find.byKey(const Key('healthos_open_primary_clinical')),
+        findsOneWidget);
+    expect(find.byKey(const Key('healthos_admin_add_facility')), findsOneWidget);
+    final button = tester.widget<FilledButton>(
+        find.byKey(const Key('healthos_admin_add_facility')));
+    expect(button.onPressed, isNull); // Single site: no duplicate facility.
+  });
+
+  testWidgets('multi-site directory does not share primary clinical storage',
+      (tester) async {
+    tester.view.physicalSize = const Size(390, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() => tester.view.resetPhysicalSize());
+    addTearDown(() => tester.view.resetDevicePixelRatio());
+    final store = HealthCentreLocalStore.instance;
+    await store.workers.saveWorker(Worker(
+      id: 'local-owner',
+      displayName: 'Admin',
+      username: 'owner',
+      pinHash: Worker.hashPin('246810'),
+      role: 'HealthOS Administrator',
+      permissions: WorkerPermission.values,
+    ));
+    await tester.pumpWidget(const HealthOsEmrApp());
+    await tester.pumpAndSettle();
     expect(find.byKey(const Key('healthos_enrolled_station_login')),
         findsOneWidget);
     await tester.enterText(
-        find.byKey(const Key('login_username_field')), 'site.admin');
+        find.byKey(const Key('healthos_simple_username')), 'owner');
     await tester.enterText(
-        find.byKey(const Key('login_password_field')), '246810');
-    await tester.tap(find.byKey(const Key('btn_sign_in_submit')));
+        find.byKey(const Key('healthos_simple_pin')), '246810');
+    await tester.tap(find.byKey(const Key('healthos_simple_unlock')));
     await tester.pumpAndSettle();
-    expect((await store.workers.getActiveWorker())?.username, 'site.admin');
-    expect(find.byKey(const Key('healthos_enrolled_station_login')), findsNothing);
+    expect(find.byKey(const Key('healthos_local_admin_home')), findsOneWidget);
+    await tester.tap(find.text('Multiple sites'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('healthos_admin_add_facility')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('healthos_admin_add_facility')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.byKey(const Key('healthos_admin_facility_name')), 'Site One');
+    await tester.ensureVisible(find.byKey(const Key('healthos_admin_save_facility')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('healthos_admin_save_facility')));
+    await tester.pumpAndSettle();
+    final primaryId = (await store.facility.getFacility())?.id;
+    expect(primaryId, isNotNull);
+
+    await tester.ensureVisible(find.byKey(const Key('healthos_admin_add_facility')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('healthos_admin_add_facility')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.byKey(const Key('healthos_admin_facility_name')), 'Site Two');
+    await tester.ensureVisible(find.byKey(const Key('healthos_admin_save_facility')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('healthos_admin_save_facility')));
+    await tester.pumpAndSettle();
+    expect((await store.facility.getFacility())?.id, primaryId);
+    expect(find.text('Site One'), findsOneWidget);
+    expect(find.text('Site Two'), findsOneWidget);
+    expect(find.byKey(const Key('healthos_open_primary_clinical')),
+        findsOneWidget); // Only site one can open the clinical workspace.
+    expect(find.textContaining('separate clinical provisioning required'),
+        findsOneWidget);
   });
+
+  testWidgets('previously created facility administrator returns to administration',
+      (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() => tester.view.resetPhysicalSize());
+    addTearDown(() => tester.view.resetDevicePixelRatio());
+    final store = HealthCentreLocalStore.instance;
+    await store.facility.saveFacility(EvaluationFixtures.sampleFacility);
+    await store.workers.saveWorker(Worker(
+      id: 'previous-admin',
+      displayName: 'Existing Test Admin',
+      username: 'previous.admin',
+      pinHash: Worker.hashPin('246810'),
+      role: 'Facility Administrator',
+      permissions: WorkerPermission.values,
+    ));
+    await tester.pumpWidget(const HealthOsEmrApp());
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.byKey(const Key('healthos_simple_username')), 'previous.admin');
+    await tester.enterText(
+        find.byKey(const Key('healthos_simple_pin')), '246810');
+    await tester.tap(find.byKey(const Key('healthos_simple_unlock')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('healthos_local_admin_home')),
+        findsOneWidget);
+    expect(find.byKey(const Key('healthos_open_primary_clinical')),
+        findsOneWidget);
+    expect(find.text('Quick Actions'), findsNothing);
+  });
+
+  for (final width in [320.0, 390.0]) {
+    testWidgets('admin mode choices fit ${width.toInt()}px at 2x text size',
+        (tester) async {
+      tester.view.physicalSize = Size(width, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(() => tester.view.resetPhysicalSize());
+      addTearDown(() => tester.view.resetDevicePixelRatio());
+      final admin = Worker(
+        id: 'synthetic-admin',
+        displayName: 'Demo Admin',
+        username: 'demo',
+        pinHash: Worker.hashPin('246810'),
+        role: 'HealthOS Administrator',
+        permissions: WorkerPermission.values,
+      );
+      await tester.pumpWidget(MaterialApp(
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: const TextScaler.linear(2)),
+          child: child!,
+        ),
+        home: HealthOsLocalAdminHome(
+          administrator: admin,
+          primaryFacility: null,
+          onPrimaryFacilityAdded: (_) async {},
+          onOpenClinical: () {},
+          onSignOut: () async {},
+        ),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.text('Single site'), findsOneWidget);
+      expect(find.text('Multiple sites'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.text('Multiple sites'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   test('PBKDF2 worker PIN uses independent random salts; old raw SHA is rejected',
       () {
@@ -136,7 +273,7 @@ void main() {
     );
     expect(worker.verifyPin('246810'), isTrue);
     expect(worker.verifyPin('000000'), isFalse);
-    final old = Worker(
+    const old = Worker(
       id: 'old',
       displayName: 'Legacy',
       username: 'old',
@@ -165,22 +302,22 @@ void main() {
     expect(await store.workers.getActiveWorker(), isNull);
     expect(find.byKey(const Key('healthos_enrolled_station_login')),
         findsOneWidget);
-    expect(find.byKey(const Key('login_username_field')), findsOneWidget);
-    expect(find.byKey(const Key('login_password_field')), findsOneWidget);
-    expect(find.text('Local offline PIN *'), findsOneWidget);
+    expect(find.byKey(const Key('healthos_simple_username')), findsOneWidget);
+    expect(find.byKey(const Key('healthos_simple_pin')), findsOneWidget);
+    expect(find.text('Unlock with your local account'), findsOneWidget);
 
     await tester.enterText(
-        find.byKey(const Key('login_username_field')), 'emmanuel.boateng');
+        find.byKey(const Key('healthos_simple_username')), 'emmanuel.boateng');
     await tester.enterText(
-        find.byKey(const Key('login_password_field')), 'incorrect');
-    await tester.tap(find.byKey(const Key('btn_sign_in_submit')));
+        find.byKey(const Key('healthos_simple_pin')), 'incorrect');
+    await tester.tap(find.byKey(const Key('healthos_simple_unlock')));
     await tester.pumpAndSettle();
     expect(await store.workers.getActiveWorker(), isNull);
-    expect(find.text('Unlock Station'), findsOneWidget);
+    expect(find.text('Unlock'), findsOneWidget);
 
     await tester.enterText(
-        find.byKey(const Key('login_password_field')), '123456');
-    await tester.tap(find.byKey(const Key('btn_sign_in_submit')));
+        find.byKey(const Key('healthos_simple_pin')), '123456');
+    await tester.tap(find.byKey(const Key('healthos_simple_unlock')));
     await tester.pumpAndSettle();
     expect((await store.workers.getActiveWorker())?.username,
         'emmanuel.boateng');
@@ -201,8 +338,8 @@ void main() {
 
     await tester.pumpWidget(const HealthOsEmrApp());
     await tester.pumpAndSettle();
-    expect(find.text('Unlock Station'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('btn_back_to_first_launch')));
+    expect(find.text('Unlock'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('healthos_simple_online_access')));
     await tester.pumpAndSettle();
     expect(find.text('Sign in to your HealthOS account'), findsOneWidget);
     expect(await store.workers.getActiveWorker(), isNull);
@@ -211,8 +348,8 @@ void main() {
     await tester.ensureVisible(returnButton);
     await tester.tap(returnButton);
     await tester.pumpAndSettle();
-    expect(find.text('Unlock Station'), findsOneWidget);
-    expect(find.byKey(const Key('login_username_field')), findsOneWidget);
+    expect(find.text('Unlock'), findsOneWidget);
+    expect(find.byKey(const Key('healthos_simple_username')), findsOneWidget);
     expect(await store.workers.getActiveWorker(), isNull);
   });
 
@@ -328,34 +465,30 @@ void main() {
     await tester.pumpWidget(const HealthOsEmrApp());
     await tester.pumpAndSettle();
 
-    // Existing workers open the PIN screen immediately. No portal loop.
+    // Restart clears the stale active session; authenticate again locally.
     expect(find.byKey(const Key('healthos_enrolled_station_login')),
         findsOneWidget);
-    await tester.enterText(find.byKey(const Key('login_username_field')),
-        'emmanuel.boateng');
-    await tester.enterText(find.byKey(const Key('login_password_field')), '123456');
-    await tester.tap(find.byKey(const Key('btn_sign_in_submit')));
+    await tester.enterText(
+        find.byKey(const Key('healthos_simple_username')), 'emmanuel.boateng');
+    await tester.enterText(
+        find.byKey(const Key('healthos_simple_pin')), '123456');
+    await tester.tap(find.byKey(const Key('healthos_simple_unlock')));
     await tester.pumpAndSettle();
 
-    // Verify clinical workspace is rendered and shows administration button
     expect(find.byKey(const Key('rail_switch_to_administration')), findsOneWidget);
-
-    // Switch to HealthOS Administration
     await tester.tap(find.byKey(const Key('rail_switch_to_administration')));
     await tester.pumpAndSettle();
 
-    // Now in ClientPortalApp administration
-    expect(find.text('HealthOS Overview'), findsOneWidget);
-    expect(find.text('Facilities'), findsWidgets);
-    expect(find.text('Analytics'), findsWidgets);
-    expect(find.text('Settings'), findsWidgets);
+    // The local admin console replaces duplicated ClientPortal Quick Actions.
+    expect(find.byKey(const Key('healthos_local_admin_home')), findsOneWidget);
+    expect(find.text('HealthOS Administration'), findsOneWidget);
+    expect(find.text('Facilities'), findsOneWidget);
+    expect(find.text('Quick Actions'), findsNothing);
+    expect(find.byKey(const Key('healthos_open_primary_clinical')),
+        findsOneWidget);
 
-    // Return to Clinical Workspace
-    expect(find.byKey(const Key('btn_open_clinical_overview')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('btn_open_clinical_overview')));
+    await tester.tap(find.byKey(const Key('healthos_open_primary_clinical')));
     await tester.pumpAndSettle();
-
-    // Returned to Clinical Workspace dashboard
     expect(find.byKey(const Key('rail_switch_to_administration')), findsOneWidget);
   });
 }
