@@ -240,7 +240,7 @@ class _RegisterBuilderPageState extends State<RegisterBuilderPage> {
                         leading: const Icon(Icons.drag_indicator_rounded, color: Colors.grey),
                         title: Text(f.label, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                         subtitle: Text(
-                          'Key: ${f.fieldKey} • Type: ${f.type.name} • ${f.required ? "Required" : "Optional"}${f.options.isNotEmpty ? " • (${f.options.length} options)" : ""}',
+                          'Type: ${f.type.name} • ${f.required ? "Required" : "Optional"}${f.options.isNotEmpty ? " • (${f.options.length} options)" : ""}',
                           style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
                         ),
                         trailing: IconButton(
@@ -287,6 +287,7 @@ class _RegisterBuilderPageState extends State<RegisterBuilderPage> {
         builder: (_) => AddRegisterFieldPage(
           registerId: widget.initialRegister?.id ?? 'custom',
           fieldOrder: _fields.length,
+          existingKeys: _fields.map((field) => field.fieldKey).toList(),
         ),
       ),
     );
