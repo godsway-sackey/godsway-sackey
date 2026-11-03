@@ -33,11 +33,7 @@ class _SettingsPageState extends State<SettingsPage> {
 
         return Scaffold(
           appBar: AppBar(
-            leading: widget.onClose == null ? null : IconButton(
-              tooltip: 'Back to Extract',
-              icon: const Icon(Icons.arrow_back),
-              onPressed: widget.onClose,
-            ),
+            leading: widget.onClose == null ? null : BackButton(onPressed: widget.onClose),
             title: const Text('Extract Settings'),
             actions: [
               IconButton(
