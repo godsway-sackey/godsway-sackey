@@ -49,8 +49,8 @@ Make every GS application feel related without turning separate jobs into a gene
 |---|---|---|
 | EMR | Grouped home in `main` | Device review and iterative refinements |
 | HealthOS | Clinical and administration workstation PR | Pass checks; screenshot review; approval |
-| Church | Existing basic overview not yet migrated here | Audit and replace overview with grouped rows, retaining permission checks |
-| Store | Existing finance/shift-heavy dashboard not yet migrated here | Separate overview refactor with shift, POS and stock tests |
+| Church | Grouped overview and permission-safe shortcuts merged to `main` in PR #4 | Review rendered views and continue refining non-home screens |
+| Store | Grouped operational rows and shortcuts merged to `main` in PR #4 | Review cashier/stock/finance navigation visually and continue non-home screens |
 | Wealth | Not yet migrated here | Review planner, goal and calculation navigation |
 | Extract / QualiCode | Not yet migrated here | Review workload queues and setup flow |
 
