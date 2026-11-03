@@ -98,6 +98,11 @@ class _ImportSyncJsonPageState extends State<ImportSyncJsonPage> {
           throw const FormatException('Invalid patient entry.');
         }
         final incoming = Patient.fromMap(value);
+        if (incoming.facilityId != null &&
+            incoming.facilityId != widget.store.facility.id) {
+          throw const FormatException(
+            'A patient belongs to another facility. Import is blocked.');
+        }
         final existing = widget.store.allPatients.where(
           (p) => p.id == incoming.id || p.patientCode == incoming.patientCode);
         if (existing.isNotEmpty) {
@@ -118,12 +123,28 @@ class _ImportSyncJsonPageState extends State<ImportSyncJsonPage> {
           throw const FormatException('Invalid register entry.');
         }
         final incoming = RegisterEntry.fromMap(value);
+        if (incoming.facilityId != null &&
+            incoming.facilityId != widget.store.facility.id) {
+          throw const FormatException(
+            'A clinical entry belongs to another facility. Import is blocked.');
+        }
         final existing = widget.store.allEntries.where(
           (entry) => entry.id == incoming.id);
         if (existing.isNotEmpty &&
             jsonEncode(existing.first.values) != jsonEncode(incoming.values)) {
           throw const FormatException(
             'Conflicting clinical entry found. No records were imported.');
+        }
+      }
+      // Parse and validate all register definitions before allowing a merge.
+      // This keeps malformed records from triggering a partial import.
+      for (final value in map['registers'] as List) {
+        if (value is! Map<String, dynamic>) {
+          throw const FormatException('Invalid register definition.');
+        }
+        final register = RegisterDef.fromMap(value);
+        if (register.id.isEmpty || register.name.isEmpty) {
+          throw const FormatException('Missing register identifier or name.');
         }
       }
       if (!mounted) return;
