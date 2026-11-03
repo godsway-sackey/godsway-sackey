@@ -128,53 +128,36 @@ void main() {
     expect(await HealthCentreLocalStore.instance.workers.getActiveWorker(), isNull);
   });
 
-  testWidgets('ClientPortal with registered facility opens clinical dashboard directly without Screen 2',
+  testWidgets('unverified browser token and facility metadata never unlock local worker',
       (tester) async {
     tester.view.physicalSize = const Size(1200, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(() => tester.view.resetPhysicalSize());
 
+    // A forged session stub and untrusted browser metadata are NOT a local
+    // worker's PIN, a verified backend identity, or facility authorisation.
     resetBrowserStubStorage();
     browserSessionSet(
       'healthos_client_token',
       'eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJ1c2VyMTIzIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsImV4cCI6OTk5OTk5OTk5OX0.mock',
     );
-    browserLocalSet(
-      'healthos_facilities',
-      jsonEncode([
-        {
-          'id': 'fac_godsway_chps',
-          'display_name': 'Godsway CHPS',
-          'facility_identifier': 'Godsway CHPS',
-          'facility_type': 'CHPS_COMPOUND',
-          'region': 'Eastern',
-          'district': 'Birim South',
-          'subdistrict': 'Swedru',
-          'location': {'country': 'Ghana', 'community': 'Coppon'},
-          'onboarding_state': 'configured',
-        }
-      ]),
-    );
+    browserLocalSet('healthos_facilities', jsonEncode([
+      {
+        'id': 'fac_godsway_chps',
+        'display_name': 'Synthetic CHPS',
+        'facility_type': 'CHPS_COMPOUND',
+      }
+    ]));
 
+    final store = HealthCentreLocalStore.instance;
     await tester.pumpWidget(const HealthOsEmrApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('Recent activities'), findsOneWidget);
-
-    await tester.tap(find.text('Facilities').first);
-    await tester.pumpAndSettle();
-
-    expect(find.textContaining('Godsway CHPS'), findsWidgets);
-    expect(find.text('Add facility'), findsOneWidget);
-
-    // Tap Open Clinical Workspace
-    await tester.tap(find.text('Open Clinical Workspace').first);
-    await tester.pumpAndSettle();
-
-    // Verify it transitioned directly to the dashboard, NOT Screen 2
-    expect(find.text('No facility access yet'), findsNothing);
-    expect(find.text('One-time invitation token *'), findsNothing);
-    expect(HealthCentreLocalStore.instance.currentFacility?.name, 'Godsway CHPS');
+    expect(await store.workers.getActiveWorker(), isNull);
+    expect(find.byKey(const Key('healthos_enrolled_station_login')),
+        findsNothing);
+    expect(find.byKey(const Key('rail_switch_to_administration')),
+        findsNothing);
   });
 
   testWidgets('Registering facility in HealthOS persists to local store and storage',
@@ -230,9 +213,11 @@ void main() {
     await tester.pumpWidget(const HealthOsEmrApp());
     await tester.pumpAndSettle();
 
-    // Unlock the enrolled station with offline PIN
-    await tester.tap(find.text('Returning User — Offline PIN'));
-    await tester.pumpAndSettle();
+    // Existing workers open the PIN screen immediately. No portal loop.
+    expect(find.byKey(const Key('healthos_enrolled_station_login')),
+        findsOneWidget);
+    await tester.enterText(find.byKey(const Key('login_username_field')),
+        'emmanuel.boateng');
     await tester.enterText(find.byKey(const Key('login_password_field')), '123456');
     await tester.tap(find.byKey(const Key('btn_sign_in_submit')));
     await tester.pumpAndSettle();
