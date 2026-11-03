@@ -46,13 +46,86 @@ void main() {
 
     await tester.pumpWidget(const HealthOsEmrApp());
     await tester.pumpAndSettle();
-    expect(find.text('Sign in to your HealthOS account'), findsOneWidget);
+    expect(find.text('Sign in to your HealthOS account'), findsNothing);
     expect(await store.workers.getActiveWorker(), isNull);
-    await tester.tap(find.text('Returning User — Offline PIN'));
-    await tester.pumpAndSettle();
+    // Returning enrolled stations use their existing username + PIN page
+    // directly; they do not need to re-enter the email portal.
     expect(find.byKey(const Key('login_username_field')), findsOneWidget);
     expect(find.byKey(const Key('login_password_field')), findsOneWidget);
     expect(find.text('Local offline PIN *'), findsOneWidget);
+  });
+
+
+  testWidgets('wrong local PIN never opens clinical data or fabricates a worker',
+      (tester) async {
+    tester.view.physicalSize = const Size(390, 820);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    final store = HealthCentreLocalStore.instance;
+    await store.facility.saveFacility(EvaluationFixtures.sampleFacility);
+    await store.workers.saveWorker(EvaluationFixtures.sampleWorker);
+
+    await tester.pumpWidget(const HealthOsEmrApp());
+    await tester.pumpAndSettle();
+    final before = await store.workers.getWorkers();
+    expect(find.byKey(const Key('login_username_field')), findsOneWidget);
+    await tester.enterText(
+        find.byKey(const Key('login_password_field')), 'wrong-pin');
+    await tester.tap(find.byKey(const Key('btn_sign_in_submit')));
+    await tester.pumpAndSettle();
+    expect(await store.workers.getActiveWorker(), isNull);
+    expect((await store.workers.getWorkers()).length, before.length);
+    expect(find.textContaining('not enrolled'), findsOneWidget);
+    expect(find.byKey(const Key('rail_switch_to_administration')), findsNothing);
+  });
+
+  testWidgets('returning station can switch to online recovery and back',
+      (tester) async {
+    tester.view.physicalSize = const Size(390, 820);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    final store = HealthCentreLocalStore.instance;
+    await store.facility.saveFacility(EvaluationFixtures.sampleFacility);
+    await store.workers.saveWorker(EvaluationFixtures.sampleWorker);
+    await tester.pumpWidget(const HealthOsEmrApp());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Unlock Station'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('btn_back_to_first_launch')));
+    await tester.pumpAndSettle();
+    expect(find.text('Sign in to your HealthOS account'), findsOneWidget);
+    await tester.tap(find.text('Returning User — Offline PIN'));
+    await tester.pumpAndSettle();
+    expect(find.text('Unlock Station'), findsOneWidget);
+    expect(await store.workers.getActiveWorker(), isNull);
+  });
+
+  testWidgets('new device returning-user action opens a real recovery route',
+      (tester) async {
+    tester.view.physicalSize = const Size(390, 820);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    await tester.pumpWidget(const HealthOsEmrApp());
+    await tester.pumpAndSettle();
+    expect(find.text('Sign in to your HealthOS account'), findsOneWidget);
+    await tester.ensureVisible(find.text('Returning User — Offline PIN'));
+    await tester.tap(find.text('Returning User — Offline PIN'));
+    await tester.pumpAndSettle();
+    // An unregistered device must not pretend to have a trusted local PIN.
+    expect(find.text('Sign in to your facility'), findsOneWidget);
+    expect(find.byKey(const Key('login_username_field')), findsNothing);
+    expect(await HealthCentreLocalStore.instance.workers.getActiveWorker(),
+        isNull);
   });
 
   testWidgets('Offline token import fails closed without device authorisation',
@@ -111,7 +184,7 @@ void main() {
     await tester.pumpWidget(const HealthOsEmrApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('Recent activities'), findsOneWidget);
+    expect(find.text('Recent Activity'), findsOneWidget);
 
     await tester.tap(find.text('Facilities').first);
     await tester.pumpAndSettle();
@@ -182,9 +255,8 @@ void main() {
     await tester.pumpWidget(const HealthOsEmrApp());
     await tester.pumpAndSettle();
 
-    // Unlock the enrolled station with offline PIN
-    await tester.tap(find.text('Returning User — Offline PIN'));
-    await tester.pumpAndSettle();
+    // Enrolled station opens offline PIN immediately.
+    expect(find.byKey(const Key('login_username_field')), findsOneWidget);
     await tester.enterText(find.byKey(const Key('login_password_field')), '123456');
     await tester.tap(find.byKey(const Key('btn_sign_in_submit')));
     await tester.pumpAndSettle();
