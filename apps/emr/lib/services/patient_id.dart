@@ -5,7 +5,7 @@ import '../data/models.dart';
 ///
 /// Delegates to canonical [mpi.PatientIdGenerator] in `package:mpi`.
 class PatientIdGenerator {
-  /// Generates a compliant 13-character ID from a Facility object and patient name.
+  /// Generates an internal 13-character ID from a Facility object and patient name.
   static String generate(
     Facility facility,
     String fullName, {
@@ -21,7 +21,7 @@ class PatientIdGenerator {
     );
   }
 
-  /// Generates a compliant 13-character ID directly from code parameters.
+  /// Generates an internal 13-character ID directly from code parameters.
   static String generateWithCodes({
     required String facilityCode,
     required String regionCode,

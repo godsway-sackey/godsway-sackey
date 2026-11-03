@@ -4,7 +4,7 @@ class StandardReportsCatalog {
   static List<StandardReport> get defaultReports => [
         const StandardReport(
           id: 'rep_opd_malaria',
-          title: 'Ghana NMCP Monthly Malaria & OPD Data Returns',
+          title: 'Outpatient Activity Summary',
           registerId: 'reg_opd_encounter',
           frequency: 'Monthly',
           metrics: [
@@ -17,7 +17,7 @@ class StandardReportsCatalog {
         ),
         const StandardReport(
           id: 'rep_midwives_form_a',
-          title: 'Monthly Midwives Returns (Form A - ANC, Delivery, PNC)',
+          title: 'Antenatal Visits Summary',
           registerId: 'reg_mch_anc',
           frequency: 'Monthly',
           metrics: [
@@ -29,20 +29,20 @@ class StandardReportsCatalog {
         ),
         const StandardReport(
           id: 'rep_epi_monthly',
-          title: 'Monthly Vaccination Report (EPI Returns)',
+          title: 'Immunisation Activity Summary',
           registerId: 'reg_epi_vaccination',
           frequency: 'Monthly',
           metrics: [
             ReportMetric(label: 'Total Vaccine Doses Administered', filterKey: '', filterVal: ''),
             ReportMetric(label: 'BCG Doses Given', filterKey: 'vaccine_antigen', filterVal: 'BCG'),
-            ReportMetric(label: 'Penta 3 Doses (Fully Immunised Infant Proxy)', filterKey: 'vaccine_antigen', filterVal: 'Penta 3'),
+            ReportMetric(label: 'Penta 3 Doses Recorded', filterKey: 'vaccine_antigen', filterVal: 'Penta 3'),
             ReportMetric(label: 'Measles-Rubella 1 Doses (9 Months)', filterKey: 'vaccine_antigen', filterVal: 'Measles-Rubella 1 (9m)'),
             ReportMetric(label: 'Yellow Fever Doses Administered', filterKey: 'vaccine_antigen', filterVal: 'Yellow Fever'),
           ],
         ),
         const StandardReport(
           id: 'rep_fp_form_b2',
-          title: 'Form B2: Monthly Family Planning Services Statistics',
+          title: 'Family Planning Activity Summary',
           registerId: 'reg_fp_visit',
           frequency: 'Monthly',
           metrics: [
@@ -54,7 +54,7 @@ class StandardReportsCatalog {
         ),
         const StandardReport(
           id: 'rep_nutrition_child',
-          title: 'Monthly Nutrition & Child Growth Monitoring Report',
+          title: 'Nutrition Screening Summary',
           registerId: 'reg_nutrition_growth',
           frequency: 'Monthly',
           metrics: [
@@ -66,7 +66,7 @@ class StandardReportsCatalog {
         ),
         const StandardReport(
           id: 'rep_htc_monthly',
-          title: 'Monthly HIV Testing & Counselling (HTC / PMTCT) Report',
+          title: 'Screening & Counselling Summary',
           registerId: 'reg_htc_event',
           frequency: 'Monthly',
           metrics: [
@@ -78,7 +78,7 @@ class StandardReportsCatalog {
         ),
         const StandardReport(
           id: 'rep_ntd_monthly',
-          title: 'NTD Monthly Reporting Form',
+          title: 'Infectious Conditions Summary',
           registerId: 'reg_ntd_case',
           frequency: 'Monthly',
           metrics: [
@@ -89,7 +89,7 @@ class StandardReportsCatalog {
         ),
         const StandardReport(
           id: 'rep_cho_activity',
-          title: 'CHO Daily Activity & Health Promotion Report',
+          title: 'Community Outreach Summary',
           registerId: 'reg_cho_daily_activity',
           frequency: 'Monthly',
           metrics: [
@@ -99,7 +99,7 @@ class StandardReportsCatalog {
         ),
         const StandardReport(
           id: 'rep_idsr_summary',
-          title: 'IDSR Weekly / Monthly Epidemic Surveillance Summary',
+          title: 'Surveillance Activity Summary',
           registerId: 'reg_idsr_surveillance',
           frequency: 'Weekly/Monthly',
           metrics: [

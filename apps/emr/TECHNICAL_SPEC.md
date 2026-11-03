@@ -1,0 +1,46 @@
+# EMR — register workspaces and summary analytics specification
+
+**Updated:** 2026-11-03  
+**Scope:** Generic configurable EMR preview, not an official register system, national platform, or certified clinical product.  
+**Branch:** `ui/emr-register-workspaces-summary-reports-20261103`
+
+## Navigation
+
+Keep the four compact bottom destinations **Home, Patients, Registers, Sync**, and Settings in the top bar. The Registers tab opens a neutral three-row hub, not a three-tab mode switcher. Each row opens a separate full-screen route, retaining the EMR grouped-row and circular-shortcut design:
+
+1. **Available Registers** (`available_registers_page.dart`): browse configured registers; filter by program and patient linkage; open a register's entries; enter data in the existing routed entry form. The save path calls `EmrStore.addEntry` and must enforce existing read-only and `allowedRoles` constraints.
+2. **Register Studio** (`register_studio_page.dart`): create or edit register metadata and fields through `RegisterBuilderPage`. Restricted to `UserRole.admin` for mutations, including direct `EmrStore.addRegister`/`updateRegister`. Editing a schema is distinct from adding entries to it. This role check is a **prototype safeguard**, not proof of secure authentication.
+3. **Summary Reports** (`summary_reports_page.dart`): compute generic counts directly from **currently available** nondeleted local entries. Filters: This month, Previous month, All available data. Show entry count, count of distinct linked patient identifiers, configured registers and program activity; view optional register-specific summary templates and CSV output. Reports are descriptive, **not statutory or clinically validated**.
+
+The home dashboard may navigate directly to Available Registers (with program filter) and Summary Reports. The bottom Registers tab continues to open the three-row hub. Each child screen has its own title and a normal Back navigation affordance. Avoid modal export or data-entry forms.
+
+## Summary computation
+
+`services/summary_analytics.dart` holds pure report calculations: month boundaries `[start, end)`, excluding soft-deleted records; counts by program and register; distinct linked patient identifiers. Periods apply to register entries, not the number of registered patients and not the register definitions themselves. CSV output contains **aggregate counts only**, not raw patient identifiers.
+
+The optional 9 preconfigured summary templates retain previous internal IDs/field keys for compatibility but are presented under neutral descriptive names. Their source is local register entry fields. No completeness, official field mapping, clinical validity or jurisdictional conformance claim may be made. Any future certified export is a **separate verified feature** requiring independent specification and sign-off.
+
+## Country-neutral product policy
+
+- Never describe EMR as operated, endorsed, certified or commissioned by Ghana Health Service, a government agency or another national regulator.
+- Do not expose Ghana-only market selectors, Ghana-specific form names, NHIS-branded fields, CHPS facility defaults or GH₵-only currency assumptions in the EMR UI. Preserve old stored field IDs and serializers where migration/backward compatibility requires them.
+- A country-specific clinical or interoperability alignment may be documented **only as an optional, independently verified mapping**; no claim of compliance or official status.
+- The shared `GsPinAuthScreen` retains its regional mode for unrelated GS apps; EMR opts into neutral onboarding and disables optional telemetry. Do not change other apps' behavior when updating EMR.
+
+## Important known gaps — release blockers
+
+The present `EmrStore` holds patients, register definitions and entries in process memory; browser reloads can lose new data. Demo patients/entries are automatically seeded. Administrator PIN is stored as plaintext in web local storage. Settings allows changing the active role without authenticated role provenance. Remote sync is a prototype JSON exchange, not a secure clinical backend. Current demo reporting templates are not authoritative clinical indicators.
+
+**Therefore do not use real patient data or deploy EMR as a production clinical service.** UI tests and a successful Flutter build do not clear these blockers. Before production: implement encrypted persistent records and migration; durable save/retry and backup/restore tests; credential hashing and authenticated role assignment; facility/tenant authorization; safe sync; privacy and security review; clinical validation of reports.
+
+## Test and deployment gates
+
+- `flutter pub get`, `flutter analyze`, `flutter test`, `flutter build web --release`.
+- Widget tests must cover all three separate destinations, Back behavior, Studio disabled for non-admin, the core navigation, text scaling, and period changes. Unit tests must verify month boundaries, soft deletes and no patient IDs in CSV.
+- Manually inspect 320, 390, 768 and 1280 logical pixel viewports. Review screen-reader labels and keyboard traversal, and test fresh and returning sessions.
+- Do not deploy to Cloudflare production or replace a known-good deployment without preservation/rollback information, verification and explicit release authorization. A synthetic-data **preview** may be built separately if it is conspicuously labelled and appropriately access-restricted. Do not use the public preview project to collect live patient records.
+- The registered Cloudflare project is `gs-emr`, target domain `emr.godsway-sackey.org`, release classified `preview` in `backend/cloudflare/apps.json`. No production deployment is implied by this source change.
+
+## Change boundaries
+
+EMR-only screens, analytics, seed/template strings, tests, EMR documentation and narrowly scoped shared authentication display options. HealthOS, Church, Store and their domain behavior are not to be changed. Keep all Git history, backups and rollback paths.

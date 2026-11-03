@@ -1,57 +1,42 @@
-# EMR App — Roadmap to Full Completion
+# EMR development roadmap — platform-neutral
 
-**Application:** EMR (Primary Healthcare Electronic Medical Records & GHS Registers)  
-**Target Domain:** `emr.godsway-sackey.org`  
-**Location:** `apps/emr`  
-**Target Maturity:** Production-Grade Offline-First Health Centre & Hospital EMR  
+**Updated:** 2026-11-03
 
----
+## Product direction
 
-## 1. Vision & Strategic Direction
+Build a simple configurable clinical register app that can support different organisational workflows without claiming affiliation, approval or compliance with any national health authority. Any standards mapping must be separately verified, explicitly optional, and tied to an identified published specification.
 
-Elevate EMR into Ghana's most reliable, intuitive, and zero-cost offline clinical workstation for primary healthcare workers. It will seamlessly bridge the gap between bedside patient care and national epidemiological surveillance by eliminating manual paper tallying, enforcing clinical decision safety, and synchronizing clinical records between community clinics and district hospitals.
+## Phase 1 — Separate workspaces and generic reporting
 
----
+- Keep the existing grouped EMR home and four-destination mobile shell.
+- Route **Available Registers**, **Register Studio**, and **Summary Reports** to independent full pages.
+- Generate simple period-filtered record counts, program/register aggregates and CSV previews without patient-level identifiers.
+- Use neutral demo data and clear prototype warnings; remove country-branded text, old statutory-form labels and unsupported compliance/accuracy claims.
+- Protect Studio edits and record entry with the current prototype role checks. Validate with tests and manual visual review.
 
-## 2. Phased Development Plan
+## Phase 2 — Secure local records and identity (required before clinical release)
 
-```mermaid
-flowchart LR
-    P1["Phase 1: Persistent Encrypted Clinical DB"] --> P2["Phase 2: Dispensary Inventory & Lab Orders"]
-    P2 --> P3["Phase 3: Clinical Decision Support & Triage"]
-    P3 --> P4["Phase 4: DHIMS2 / e-Tracker Interoperability"]
-```
+- Replace transient clinical arrays with encrypted, versioned transactional local storage.
+- Implement hashed/strengthened PIN or stronger sign-in, authenticated role assignment and tenant/facility boundaries; remove unverified role switching.
+- Ensure reliable offline drafts, backup/restore, import validation, irreversible-action protection, audit integrity and recovery after browser/cache eviction.
+- Prove data preservation across restarts and migrations using synthetic records.
 
-### Phase 1: Persistent Encrypted Database Engine (High Priority)
-- **Persistent Storage**:
-  - Replace in-memory `EmrStore` with SQLite/Drift encrypted via SQLCipher / AES-256 GCM.
-  - ACID transactions for clinical encounter entry, register tally updates, and patient dossier changes.
-  - Multi-facility database partitioning allowing district health directorates to review clinic branches cleanly.
-- **Biometric & National ID Card Integration**:
-  - Direct lookup and validation of Ghana Card PIN (`GHA-XXXXXXXXX-X`) and NHIS card numbers.
-  - Scannable patient QR wristbands / health cards generated directly from the 13-character MPI code.
+## Phase 3 — Clinical and reporting verification
 
-### Phase 2: Dispensary Inventory & Laboratory Specimen Management
-- **Integrated Dispensary Module**:
-  - Formulary based on the official Ghana National Essential Medicines List (EML).
-  - Prescriptions written in consultation automatically route to the dispensary queue.
-  - Dispensing medications automatically deducts from pharmacy inventory with batch and expiry tracking.
-- **Laboratory & Diagnostics Tracking**:
-  - Request investigation orders (Malaria RDT, Hemoglobin, Blood Glucose, Urinalysis, Sputum AFB).
-  - Enter test results with automated abnormal range flags (critical lows and highs).
+- Review every starter register and required field with appropriate clinical/domain experts.
+- Define transparent analytic measures and appropriate denominators; prevent duplicate counting or false clinical interpretation.
+- Support configurable report definitions and optional external specification mappings only after provenance and validation.
+- Never claim a jurisdictional certification or official reporting compatibility without independent evidence.
 
-### Phase 3: Clinical Decision Support (CDS) & Emergency Triage
-- **Integrated Management of Childhood Illness (IMCI)**:
-  - Automated pediatric dosage calculator based on patient weight and age.
-  - Red-flag danger sign prompts (lethargy, chest indrawing, stridor, severe acute malnutrition).
-- **Maternal Health Early Warning System**:
-  - Automatic alerts during ANC/Labour for pre-eclampsia (elevated systolic/diastolic BP + proteinuria), hemorrhage risk, or obstructed labour.
-- **Automated Immunization Scheduler**:
-  - Calculates exact vaccine due dates based on the GHS Expanded Programme on Immunization (EPI) schedule (BCG, OPV, Penta, Rota, Measles-Rubella).
+## Phase 4 — Privacy-preserving sync and integrations
 
-### Phase 4: National DHIMS2 & Inter-Facility Sync
-- **DHIMS2 Aggregate Export**:
-  - 1-click export of the 9 monthly reports directly into Ghana DHIMS2 XML/ADX format for zero-manual-entry data submission to the District Health Administration.
-- **Peer-to-Peer Facility Sync (Community to Hospital Referral)**:
-  - Encrypted Wi-Fi or USB sync bundle exchange between rural CHPS compounds and District General Hospitals, enabling longitudinal patient continuity of care.
+- Develop authenticated, encrypted, conflict-aware synchronization with clear logs and user consent.
+- Test duplicate resolution, offline recovery and deletion semantics.
+- Make optional exports versioned and schema-validated. Limit disclosure of identifying data.
 
+## Phase 5 — Deployment and expansion
+
+- Run complete Flutter CI, responsive/browser checks, privacy/security and clinical reviews.
+- Use isolated synthetic-data previews for iterative design; preserve existing Cloudflare rollback.
+- Deploy production only after all blockers are explicitly cleared and approved.
+- Extend the portfolio UI pattern to remaining apps in separate reviewable slices. HealthOS remains unchanged unless independently requested.

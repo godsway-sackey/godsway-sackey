@@ -55,3 +55,7 @@ Make every GS application feel related without turning separate jobs into a gene
 | Extract / QualiCode | Not yet migrated here | Review workload queues and setup flow |
 
 **Non-goal:** automatically merging all applications into one UI package or modifying all production screens in a single unverified patch.
+
+## EMR navigation refinement — 2026-11-03
+
+The bottom **Registers** tab opens three distinct tasks, each on its own full screen: **Available Registers** (entry), **Register Studio** (schema design) and **Summary Reports** (generic, time-filtered analytics and aggregate CSV). This supersedes older source text or specifications describing a single mode-switching `RegistersPage` or official national reports. Any regulatory alignment must be separately verified and never be advertised as compliance. EMR remains synthetic-preview-only until record persistence, real authorization and privacy gates pass.

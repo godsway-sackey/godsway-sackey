@@ -66,7 +66,7 @@ class _PatientsPageState extends State<PatientsPage> {
             child: TextField(
               controller: _searchCtrl,
               decoration: InputDecoration(
-                hintText: 'Search by 13-Char ID, Name, Phone, NHIS, or Zone...',
+                hintText: 'Search by 13-Char ID, Name, Phone, coverage number or area...',
                 prefixIcon: const Icon(Icons.search_rounded, color: GsColors.crimson),
                 suffixIcon: _searchQuery.isNotEmpty
                     ? IconButton(
@@ -210,7 +210,7 @@ class _PatientsPageState extends State<PatientsPage> {
                                 if (patient.phone != null && patient.phone!.isNotEmpty) ...[
                                   const SizedBox(height: 4),
                                   Text(
-                                    'Phone: ${patient.phone} • NHIS: ${patient.nhisNumber ?? "None"}',
+                                    'Phone: ${patient.phone} • Coverage: ${patient.nhisNumber ?? "None"}',
                                     style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
                                   ),
                                 ],
@@ -381,7 +381,7 @@ class _NewPatientModalState extends State<_NewPatientModal> {
                 controller: _nameCtrl,
                 decoration: const InputDecoration(
                   labelText: 'Full Name *',
-                  hintText: 'e.g. Akosua Mensah',
+                  hintText: 'e.g. Demo Patient',
                   border: OutlineInputBorder(),
                 ),
                 validator: (v) => (v == null || v.trim().isEmpty) ? 'Full Name is required' : null,
@@ -455,8 +455,8 @@ class _NewPatientModalState extends State<_NewPatientModal> {
               TextFormField(
                 controller: _communityCtrl,
                 decoration: const InputDecoration(
-                  labelText: 'Community / CHPS Zone *',
-                  hintText: 'e.g. Zone A - Aboabo',
+                  labelText: 'Community / Service Area *',
+                  hintText: 'e.g. Service Area A',
                   border: OutlineInputBorder(),
                 ),
                 validator: (v) => (v == null || v.trim().isEmpty) ? 'Community is required' : null,
@@ -468,7 +468,7 @@ class _NewPatientModalState extends State<_NewPatientModal> {
                 keyboardType: TextInputType.phone,
                 decoration: const InputDecoration(
                   labelText: 'Phone Number',
-                  hintText: 'e.g. 024 412 3456',
+                  hintText: 'e.g. 000 000 0000',
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -494,7 +494,7 @@ class _NewPatientModalState extends State<_NewPatientModal> {
                       controller: _nokPhoneCtrl,
                       decoration: const InputDecoration(
                         labelText: 'Next of Kin Contact',
-                        hintText: 'e.g. Spouse - 0244999888',
+                        hintText: 'e.g. Contact - 0000000000',
                         border: OutlineInputBorder(),
                       ),
                     ),
@@ -503,11 +503,11 @@ class _NewPatientModalState extends State<_NewPatientModal> {
               ),
               const SizedBox(height: 14),
 
-              // NHIS
+              // Optional coverage
               TextFormField(
                 controller: _nhisCtrl,
                 decoration: const InputDecoration(
-                  labelText: 'NHIS Number (Optional)',
+                  labelText: 'Coverage Number (Optional)',
                   hintText: 'e.g. 12345678',
                   border: OutlineInputBorder(),
                 ),
@@ -596,7 +596,7 @@ class _NewPatientModalState extends State<_NewPatientModal> {
                       );
                     }
                   },
-                  child: const Text('Save Patient Record Offline', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  child: const Text('Save Patient (Preview)', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                 ),
               ),
             ],

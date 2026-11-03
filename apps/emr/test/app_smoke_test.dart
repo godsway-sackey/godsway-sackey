@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:soos_emr/app.dart';
 import 'package:soos_emr/data/emr_store.dart';
+import 'package:soos_emr/data/models.dart';
 
 void main() {
   group('EMR App Smoke & UI Contract Tests', () {
@@ -32,8 +33,8 @@ void main() {
       // Tap Registers tab
       await tester.tap(find.byKey(const Key('emr_tab_registers')));
       await tester.pumpAndSettle();
-      expect(find.text('Registers & GHS Returns'), findsOneWidget);
-      expect(find.text('22 GHS Books'), findsOneWidget);
+      expect(find.byKey(const Key('emr_register_hub')), findsOneWidget);
+      expect(find.text('Available Registers'), findsOneWidget);
 
       // Tap Sync tab in bottom navigation
       await tester.tap(find.byKey(const Key('emr_tab_sync')));
@@ -92,12 +93,68 @@ void main() {
       await tester.ensureVisible(find.byKey(const Key('emr_quick_reports')));
       await tester.tap(find.byKey(const Key('emr_quick_reports')));
       await tester.pumpAndSettle();
-      expect(find.text('Registers & GHS Returns'), findsOneWidget);
-      expect(find.text('View Report & CSV'), findsWidgets);
+      expect(find.byKey(const Key('emr_summary_reports')), findsOneWidget);
 
-      await tester.tap(find.byKey(const Key('emr_tab_home')));
+      await tester.pageBack();
       await tester.pumpAndSettle();
       expect(find.text('Service Delivery by Program'), findsOneWidget);
+    });
+
+    testWidgets('register hub routes to three independent screens', (tester) async {
+      final store = EmrStore(initialRole: UserRole.admin, initiallyUnlocked: true);
+      await tester.pumpWidget(EmrApp(store: store, startInFacility: true));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('emr_tab_registers')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('emr_register_hub')), findsOneWidget);
+      expect(find.byKey(const Key('emr_hub_available')), findsOneWidget);
+      expect(find.byKey(const Key('emr_hub_studio')), findsOneWidget);
+      expect(find.byKey(const Key('emr_hub_summary')), findsOneWidget);
+      expect(tester.takeException(), isNull, reason: 'Hub layout');
+
+      await tester.tap(find.byKey(const Key('emr_hub_available')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('emr_available_registers')), findsOneWidget);
+      expect(find.byKey(const Key('emr_available_reg_opd_encounter')), findsOneWidget);
+      expect(tester.takeException(), isNull, reason: 'Available register layout');
+      await tester.tap(find.byKey(const Key('emr_available_reg_opd_encounter')));
+      await tester.pumpAndSettle();
+      expect(find.text('New Entry'), findsOneWidget);
+      expect(tester.takeException(), isNull, reason: 'Register entry list layout');
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('emr_hub_studio')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('emr_register_studio')), findsOneWidget);
+      expect(find.byKey(const Key('emr_studio_create_register')), findsOneWidget);
+      expect(tester.takeException(), isNull, reason: 'Studio layout');
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('emr_hub_summary')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('emr_summary_reports')), findsOneWidget);
+      expect(find.byKey(const Key('emr_summary_period')), findsOneWidget);
+      expect(find.byKey(const Key('emr_summary_csv')), findsOneWidget);
+      expect(tester.takeException(), isNull, reason: 'Summary layout');
+    });
+
+    testWidgets('Studio editing requires administrator role', (tester) async {
+      final store = EmrStore(initiallyUnlocked: true);
+      await tester.pumpWidget(EmrApp(store: store, startInFacility: true));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('emr_tab_registers')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('emr_hub_studio')));
+      await tester.pumpAndSettle();
+      final create = tester.widget<FilledButton>(
+        find.byKey(const Key('emr_studio_create_register')),
+      );
+      expect(create.onPressed, isNull);
     });
 
     testWidgets('transitions from landing hero to facility dashboard on button tap', (tester) async {
@@ -118,7 +175,7 @@ void main() {
       expect(find.text('Registered Patients'), findsOneWidget);
     });
 
-    testWidgets('Screen 2 initial PIN setup with Ghana terms consent gate and lock/unlock cycle', (tester) async {
+    testWidgets('PIN setup requires consent without regional onboarding', (tester) async {
       tester.view.physicalSize = const Size(800, 1200);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(() => tester.view.resetPhysicalSize());

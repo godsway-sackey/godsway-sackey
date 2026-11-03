@@ -7,7 +7,7 @@ String newId() => _uuid.v4();
 class Facility {
   final String id;
   final String name;
-  final String type; // CHPS / Health Centre / Clinic / Polyclinic / Hospital
+  final String type; // Facility type configured by the user
   final String? ownership; // Government, CHAG, Private, NGO
   final String region; // Region / Province / State
   final String district; // District / County / Municipality
@@ -16,8 +16,8 @@ class Facility {
   final String? inCharge;
   final String facilityCode; // 2 characters (e.g. AB)
   final String regionCode; // 2 characters (e.g. GA)
-  final String currency; // default: GH₵
-  final String insuranceScheme; // default: NHIS
+  final String currency; // selected local currency
+  final String insuranceScheme; // optional coverage scheme
 
   Facility({
     String? id,
@@ -31,8 +31,8 @@ class Facility {
     this.inCharge,
     required this.facilityCode,
     required this.regionCode,
-    this.currency = 'GH₵',
-    this.insuranceScheme = 'NHIS',
+    this.currency = 'Local',
+    this.insuranceScheme = 'General',
   })  : id = id ?? newId(),
         reportingYear = reportingYear ?? DateTime.now().year;
 
@@ -54,18 +54,18 @@ class Facility {
 
   factory Facility.fromMap(Map<String, dynamic> m) => Facility(
         id: m['id'] as String? ?? 'fac_default',
-        name: m['name'] as String? ?? 'Aboabo CHPS Compound',
-        type: m['type'] as String? ?? 'CHPS',
+        name: m['name'] as String? ?? 'Demo Health Centre',
+        type: m['type'] as String? ?? 'Health Centre',
         ownership: m['ownership'] as String? ?? 'Government',
-        region: m['region'] as String? ?? 'Greater Accra',
-        district: m['district'] as String? ?? 'Ga South',
-        subDistrict: m['sub_district'] as String? ?? 'Obom',
+        region: m['region'] as String? ?? 'Demo Region',
+        district: m['district'] as String? ?? 'Demo District',
+        subDistrict: m['sub_district'] as String? ?? 'Demo Area',
         reportingYear: m['reporting_year'] as int? ?? DateTime.now().year,
         inCharge: m['in_charge'] as String? ?? 'Principal CHO',
-        facilityCode: m['facility_code'] as String? ?? 'AB',
-        regionCode: m['region_code'] as String? ?? 'GA',
-        currency: m['currency'] as String? ?? 'GH₵',
-        insuranceScheme: m['insurance_scheme'] as String? ?? 'NHIS',
+        facilityCode: m['facility_code'] as String? ?? 'DM',
+        regionCode: m['region_code'] as String? ?? 'ZZ',
+        currency: m['currency'] as String? ?? 'Local',
+        insuranceScheme: m['insurance_scheme'] as String? ?? 'General',
       );
 
   Facility copyWith({
@@ -99,14 +99,14 @@ class Facility {
       );
 }
 
-/// User roles for staff in CHPS & Health Centres.
+/// Facility staff roles for clinic and health-centre use.
 enum UserRole {
   admin, // Administrator (In-Charge / HIO)
   nurseMidwife, // Nurse / Midwife
   cho, // Community Health Officer (CHO)
   diseaseControl, // Disease Control Officer
   pharmacist, // Pharmacist / Dispenser
-  supervisor, // District Supervisor (Read-only)
+  supervisor, // Supervisor (read-only)
 }
 
 extension UserRoleExtension on UserRole {
@@ -123,7 +123,7 @@ extension UserRoleExtension on UserRole {
       case UserRole.pharmacist:
         return 'Pharmacist / Dispenser';
       case UserRole.supervisor:
-        return 'District Supervisor (Read-only)';
+        return 'Supervisor (Read-only)';
     }
   }
 
@@ -198,7 +198,7 @@ class CustomFieldDef {
       );
 }
 
-/// Patient with 13-character immutable human-readable code: FFRRYYNNXXC.
+/// Patient with an internal 13-character human-readable identifier.
 class Patient {
   final String id;
   final String patientCode;
@@ -407,7 +407,7 @@ class RegisterDef {
   final String name;
   final String? description;
   final bool patientLinked;
-  final String programTag; // OPD, MCH, EPI, Nutrition, FP, HTC, ART, TB, Malaria, NTD, Lab, Pharmacy, NHIS, Referrals, CHO, Surveillance, Logistics, CUSTOM
+  final String programTag; // OPD, MCH, EPI, Nutrition, FP, HTC, ART, TB, Malaria, NTD, Lab, Pharmacy, Coverage, Referrals, CHO, Surveillance, Logistics, CUSTOM
   final int version;
   final String status; // 'Active', 'Archived'
   final List<String> allowedRoles;

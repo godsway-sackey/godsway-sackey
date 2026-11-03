@@ -147,7 +147,7 @@ class PatientDossierPage extends StatelessWidget {
                               'Zone / Community', patient.community ?? 'N/A'),
                           _buildDetailItem('Phone', patient.phone ?? 'None'),
                           _buildDetailItem(
-                              'NHIS', patient.nhisNumber ?? 'None'),
+                              'Coverage', patient.nhisNumber ?? 'None'),
                           _buildDetailItem('Next of Kin',
                               '${patient.nextOfKinName ?? "N/A"} (${patient.nextOfKinPhone ?? ""})'),
                           if (patient.sex == 'Female')

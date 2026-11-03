@@ -1,5 +1,5 @@
 name: soos_emr
-description: Offline-first Electronic Medical Records and GHS Register Engine for primary health care facilities.
+description: Configurable clinical register workspace with generic local activity summaries.
 publish_to: none
 version: 0.1.0+1
 

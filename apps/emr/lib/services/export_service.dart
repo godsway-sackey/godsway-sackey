@@ -16,7 +16,7 @@ class ExportService {
       'Community / Zone',
       'Next of Kin',
       'Next of Kin Phone',
-      'NHIS Number',
+      'Coverage Number',
       'Pregnancy Status',
       ...customFields.map((c) => 'Custom: ${c.label}'),
       'Registered At',

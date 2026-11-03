@@ -18,16 +18,16 @@ class EmrStore extends ChangeNotifier {
     GsStorageBackend? storageBackend,
   })  : _facility = initialFacility ??
             Facility(
-              id: 'fac_aboabo',
-              name: 'Aboabo CHPS Compound',
-              type: 'CHPS',
+              id: 'fac_demo',
+              name: 'Demo Health Centre',
+              type: 'Health Centre',
               ownership: 'Government',
-              region: 'Greater Accra',
-              district: 'Ga South',
-              subDistrict: 'Obom',
-              facilityCode: 'AB',
-              regionCode: 'GA',
-              inCharge: 'Principal CHO',
+              region: 'Demo Region',
+              district: 'Demo District',
+              subDistrict: 'Demo Area',
+              facilityCode: 'DM',
+              regionCode: 'ZZ',
+              inCharge: 'Demo Administrator',
             ),
         _activeRole = initialRole,
         _adminPin = initialPin ?? '',
@@ -117,24 +117,24 @@ class EmrStore extends ChangeNotifier {
   }
 
   void _initializeStore() {
-    _registers.addAll(SeedRegisters.officialRegisters);
+    _registers.addAll(SeedRegisters.starterRegisters);
     _standardReports.addAll(StandardReportsCatalog.defaultReports);
     _seedSampleData();
   }
 
   void _seedSampleData() {
-    // 3 Realistic Seed Patients
+    // Three synthetic preview patients; no real contact details
     final p1 = Patient(
       id: 'pat_001',
-      patientCode: PatientIdGenerator.generate(_facility, 'Akosua Mensah', sequenceNumber: 1001),
-      fullName: 'Akosua Mensah',
+      patientCode: PatientIdGenerator.generate(_facility, 'Demo Patient One', sequenceNumber: 1001),
+      fullName: 'Demo Patient One',
       sex: 'Female',
       dob: DateTime.now().subtract(const Duration(days: 365 * 28)),
       estimatedAge: 28,
-      phone: '024 412 3456',
-      community: 'Zone A - Aboabo',
-      nextOfKinName: 'Kwame Mensah',
-      nextOfKinPhone: '024 499 9888',
+      phone: '000 000 0000',
+      community: 'Service Area A',
+      nextOfKinName: 'Demo Contact One',
+      nextOfKinPhone: '000 000 0000',
       nhisNumber: '12345678',
       pregnancyStatus: 'Pregnant (ANC)',
       synced: 1,
@@ -142,15 +142,15 @@ class EmrStore extends ChangeNotifier {
 
     final p2 = Patient(
       id: 'pat_002',
-      patientCode: PatientIdGenerator.generate(_facility, 'Kofi Badu', sequenceNumber: 1002),
-      fullName: 'Kofi Badu',
+      patientCode: PatientIdGenerator.generate(_facility, 'Demo Patient Two', sequenceNumber: 1002),
+      fullName: 'Demo Patient Two',
       sex: 'Male',
       dob: DateTime.now().subtract(const Duration(days: 365 * 45)),
       estimatedAge: 45,
-      phone: '020 876 5432',
-      community: 'Zone B - Domeabra',
-      nextOfKinName: 'Yaa Badu',
-      nextOfKinPhone: '020 811 2233',
+      phone: '000 000 0000',
+      community: 'Service Area B',
+      nextOfKinName: 'Demo Contact Two',
+      nextOfKinPhone: '000 000 0000',
       nhisNumber: '87654321',
       pregnancyStatus: 'Not Applicable',
       synced: 1,
@@ -158,15 +158,15 @@ class EmrStore extends ChangeNotifier {
 
     final p3 = Patient(
       id: 'pat_003',
-      patientCode: PatientIdGenerator.generate(_facility, 'Ama Serwaa', sequenceNumber: 1003),
-      fullName: 'Ama Serwaa',
+      patientCode: PatientIdGenerator.generate(_facility, 'Demo Patient Three', sequenceNumber: 1003),
+      fullName: 'Demo Patient Three',
       sex: 'Female',
       dob: DateTime.now().subtract(const Duration(days: 365 * 3)),
       estimatedAge: 3,
-      phone: '055 333 4455',
-      community: 'Zone A - Aboabo',
-      nextOfKinName: 'Abena Serwaa',
-      nextOfKinPhone: '055 333 4455',
+      phone: '000 000 0000',
+      community: 'Service Area A',
+      nextOfKinName: 'Demo Contact Three',
+      nextOfKinPhone: '000 000 0000',
       nhisNumber: '55667788',
       pregnancyStatus: 'Not Pregnant',
       synced: 1,
@@ -374,14 +374,14 @@ class EmrStore extends ChangeNotifier {
   }
 
   void addRegister(RegisterDef register) {
-    if (isReadOnly) throw Exception('Read-only supervisor cannot create registers');
+    if (_activeRole != UserRole.admin) throw Exception('Only administrators can create registers');
     _registers.add(register);
     _logAudit('CREATE', 'REGISTER', 'Created register: ${register.name} (${register.programTag})');
     notifyListeners();
   }
 
   void updateRegister(RegisterDef register) {
-    if (isReadOnly) throw Exception('Read-only supervisor cannot edit registers');
+    if (_activeRole != UserRole.admin) throw Exception('Only administrators can edit register structures');
     final index = _registers.indexWhere((r) => r.id == register.id);
     if (index != -1) {
       _registers[index] = register.copyWith(version: register.version + 1);
@@ -415,6 +415,9 @@ class EmrStore extends ChangeNotifier {
 
     final reg = getRegisterById(registerId);
     if (reg == null) throw Exception('Register not found: $registerId');
+    if (reg.allowedRoles.isNotEmpty && !reg.allowedRoles.contains(_activeRole.name)) {
+      throw Exception('Current role is not allowed to enter data in this register');
+    }
 
     final entry = RegisterEntry(
       registerId: reg.id,

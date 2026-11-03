@@ -98,6 +98,8 @@ class _SettingsPageState extends State<SettingsPage> {
                         'Active Staff Role',
                         style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: GsColors.ink),
                       ),
+                      const SizedBox(height: 6),
+                      const Text('Preview role selector only; roles are not yet linked to verified staff identities.', style: TextStyle(fontSize: 12)),
                       const SizedBox(height: 8),
                       DropdownButtonFormField<UserRole>(
                         value: activeRole,
@@ -123,7 +125,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       if (activeRole.isReadOnly) ...[
                         const SizedBox(height: 8),
                         Text(
-                          'Note: District Supervisor role is read-only. Data modifications are disabled.',
+                          'Note: Supervisor role is read-only. Data modifications are disabled.',
                           style: TextStyle(fontSize: 12, color: Colors.orange.shade800),
                         ),
                       ],
@@ -200,7 +202,7 @@ class _SettingsPageState extends State<SettingsPage> {
                             child: DropdownButtonFormField<String>(
                               value: _facType,
                               decoration: const InputDecoration(labelText: 'Facility Type', border: OutlineInputBorder()),
-                              items: ['CHPS', 'Health Centre', 'Clinic', 'Polyclinic', 'Hospital']
+                              items: ['Health Centre', 'Clinic', 'Polyclinic', 'Hospital', 'Other']
                                   .map((t) => DropdownMenuItem(value: t, child: Text(t)))
                                   .toList(),
                               onChanged: (v) => setState(() => _facType = v!),
@@ -398,7 +400,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           style: ElevatedButton.styleFrom(backgroundColor: GsColors.crimson, foregroundColor: Colors.white),
                           onPressed: () {
                             final json = SyncService.exportSyncJson(
-                              deviceId: 'CHPS_${widget.store.facility.facilityCode}_01',
+                              deviceId: 'EMR_${widget.store.facility.facilityCode}_01',
                               facility: widget.store.facility,
                               patients: widget.store.allPatients,
                               registers: widget.store.registers,

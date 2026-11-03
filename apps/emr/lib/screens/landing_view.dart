@@ -55,7 +55,7 @@ class LandingView extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                'EMR is an offline-first, dynamic Electronic Medical Record and register system designed specifically for rural CHPS Zones, health centres, and frontline community health teams.',
+                'EMR is a configurable demonstration of electronic records and registers for clinics, health centres and community teams.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 16,
@@ -91,23 +91,23 @@ class LandingView extends StatelessWidget {
               // Features Grid
               _buildFeatureCard(
                 icon: Icons.wifi_off_rounded,
-                title: '100% Offline-Capable',
+                title: 'Offline Workflow Preview',
                 description:
-                    'Operates entirely on local device storage. Continue delivering care, registering patients, and saving clinical records when networks drop.',
+                    'The current preview lets you explore registers without a network connection. Changes to patient records are not yet safely persisted across restarts; use demonstration data only.',
               ),
               const SizedBox(height: 16),
               _buildFeatureCard(
                 icon: Icons.list_alt_rounded,
-                title: '22 GHS Registers & Studio',
+                title: 'Available Registers & Studio',
                 description:
-                    'All official Ghana Health Service registers (OPD, MCH, EPI, Nutrition, FP, Malaria, TB, HIV, Pharmacy, CHO, Surveillance) plus dynamic custom register builder.',
+                    'Browse configurable healthcare register templates for data entry, or build custom registers in the separate Studio.',
               ),
               const SizedBox(height: 16),
               _buildFeatureCard(
                 icon: Icons.auto_graph_rounded,
-                title: 'Auto-Compiled GHS Reports',
+                title: 'Summary Reports & Analytics',
                 description:
-                    'Stop manually tallying ledger books. Automatically compile Midwives Form A, NMCP Malaria, EPI, FP Form B2, and IDSR returns with one click.',
+                    'Explore descriptive statistics from the available register entries. Generate generic CSV summaries for review; these are not official or certified regulatory returns.',
               ),
               const SizedBox(height: 24),
             ],
