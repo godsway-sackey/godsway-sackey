@@ -5,9 +5,10 @@ import '../data/models.dart';
 import '../data/wealth_store.dart';
 
 class GrowthPage extends StatelessWidget {
-  const GrowthPage({super.key, required this.store});
+  const GrowthPage({super.key, required this.store, this.onOpenPlanner});
 
   final WealthStore store;
+  final VoidCallback? onOpenPlanner;
 
   @override
   Widget build(BuildContext context) {
@@ -15,6 +16,41 @@ class GrowthPage extends StatelessWidget {
       listenable: store,
       builder: (context, _) {
         final isSusu = store.activeMode == WealthMode.susu;
+        if (store.isModeLocked && !store.hasSavedPlan) {
+          return Scaffold(
+            body: ListView(
+              key: const Key('finance_growth_empty'),
+              padding: const EdgeInsets.all(22),
+              children: [
+                const Text('Growth',
+                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 14),
+                GsWorkstationGroup(children: [
+                  Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Text(
+                      isSusu
+                          ? 'Make your savings plan first to see how your money could grow.'
+                          : 'Enter your pension plan first to see the growth estimate.',
+                      style: const TextStyle(fontSize: 16),
+                    ),
+                  ),
+                ]),
+                const SizedBox(height: 18),
+                if (onOpenPlanner != null)
+                  FilledButton.icon(
+                    key: const Key('finance_growth_open_planner'),
+                    onPressed: onOpenPlanner,
+                    icon: const Icon(Icons.edit_note_outlined),
+                    label: const Text('Open Planner'),
+                  ),
+              ],
+            ),
+          );
+        }
+        final sessionGoals = store.savedGoals
+            .where((goal) => goal.mode == store.activeMode)
+            .toList();
         final totalFuture = isSusu
             ? store.susuResult.futureValuePesewas
             : store.pensionResult.futureValuePesewas;
@@ -151,6 +187,26 @@ class GrowthPage extends StatelessWidget {
                 else
                   _buildPensionTimeline(store.pensionResult.ageBreakdown),
 
+                if (store.isModeLocked && sessionGoals.isNotEmpty) ...[
+                  const SizedBox(height: 24),
+                  const Text('My saved goals',
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 12),
+                  GsWorkstationGroup(children: [
+                    for (final goal in sessionGoals)
+                      GsWorkstationRow(
+                        icon: Icons.track_changes_outlined,
+                        label: goal.title,
+                        value: formatPesewas(
+                          goal.targetAmountPesewas, includeDecimals: false),
+                      ),
+                  ]),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'To create or remove goals, open Settings.',
+                    style: TextStyle(fontSize: 12),
+                  ),
+                ],
                 const SizedBox(height: 32),
               ],
             ),
