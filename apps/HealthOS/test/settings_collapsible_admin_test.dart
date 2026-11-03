@@ -73,8 +73,7 @@ void main() {
     );
   });
 
-  testWidgets(
-      'SettingsScreen opens Facility Administration as a focused home screen',
+  testWidgets('Clinical Settings retains profile and data tools, with governance in administration',
       (tester) async {
     tester.view.physicalSize = const Size(800, 2400);
     tester.view.devicePixelRatio = 1;
@@ -93,43 +92,62 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Settings'), findsOneWidget);
+    expect(find.text('Settings & Profile'), findsOneWidget);
     expect(
-        find.text('Facility configuration and system tools'), findsOneWidget);
-    expect(find.text('FACILITY GOVERNANCE'), findsOneWidget);
-    expect(find.text('Facility Profile'), findsOneWidget);
-    expect(find.text('Services & Capabilities'), findsOneWidget);
+      find.text('Facility Governance & Tariffs Provisioning'),
+      findsOneWidget,
+    );
+    expect(find.text('SYSTEM & DATA TOOLS'), findsOneWidget);
     expect(
-        find.byKey(const Key('facility_admin_collapsible_card')), findsNothing);
+      find.text('User Profile & Workstation Security'),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('settings_user_profile')), findsOneWidget);
+    expect(find.byKey(const Key('settings_data_management')), findsOneWidget);
+    expect(find.byKey(const Key('settings_training_data')), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('settings_governance_0')));
+    // Facility governance is administered from the dedicated portal rather
+    // than repeated as a set of direct clinical Settings tabs.
+    expect(find.byKey(const Key('settings_governance_0')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('settings_training_data')));
     await tester.pumpAndSettle();
-
-    expect(find.text('Facility Administration & Governance'), findsOneWidget);
-    expect(find.text('Facility Master Profile'), findsOneWidget);
-    expect(find.text('Roles & Access'), findsNothing);
-    expect(find.text('Services & Capabilities'), findsNothing);
-
-    await tester.tap(find.byIcon(Icons.arrow_back));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(const Key('settings_governance_1')));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Staff & User Accounts (1)'), findsWidgets);
-    expect(find.byKey(const Key('btn_add_worker')), findsOneWidget);
-    expect(find.text('Emmanuel Boateng'), findsWidgets);
-    expect(find.text('Facility Administrator • @eboateng'), findsOneWidget);
-
-    // Verify tapping Add Worker opens dialog right from settings
-    await tester.tap(find.byKey(const Key('btn_add_worker')));
-    await tester.pumpAndSettle();
-    expect(find.text('Add Clinical Worker'), findsOneWidget);
-    expect(find.text('6-digit Access PIN *'), findsOneWidget);
-
-    // Dismiss dialog
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
-    expect(find.text('Add Clinical Worker'), findsNothing);
+    expect(find.text('TRAINING & EVALUATION SANDBOX'), findsOneWidget);
+    expect(find.byKey(const Key('btn_seed_training_data')), findsOneWidget);
+    expect(find.byKey(const Key('btn_clear_training_data')), findsOneWidget);
   });
+
+  testWidgets('Facility administration opens grouped phone sections and returns to menu',
+      (tester) async {
+    tester.view.physicalSize = const Size(390, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: FacilityAdminWorkspace(
+          currentWorker: OnboardingService.instance.activeWorker,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('admin_workstation_menu')), findsOneWidget);
+    expect(find.byKey(const Key('admin_section_0')), findsOneWidget);
+    expect(find.byKey(const Key('admin_section_2')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('admin_section_2')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('admin_workstation_detail')), findsOneWidget);
+    expect(find.text('Roles & Access'), findsWidgets);
+
+    await tester.tap(find.byKey(const Key('admin_back_to_sections')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('admin_workstation_menu')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }

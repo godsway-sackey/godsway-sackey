@@ -385,52 +385,79 @@ class ResponsiveScaffold extends StatelessWidget {
     required VoidCallback? logoutAction,
   }) {
     if (onWorkspaceSelected == null) return null;
+    final brand = context.gsBrand;
     final selected = _getMobileNavIndex(activeWorkspace);
+
+    // Preserve the existing five clinical actions (including Sign out) but
+    // bring them into the same quiet, rounded navigation family as EMR.
     return SafeArea(
       top: false,
-      child: NavigationBar(
-        selectedIndex: selected,
-        onDestinationSelected: (index) {
-          if (index == 4) {
-            logoutAction?.call();
-            return;
-          }
-          onWorkspaceSelected!(switch (index) {
-            0 => HealthCentreWorkspace.dashboard,
-            1 => HealthCentreWorkspace.patients,
-            2 => HealthCentreWorkspace.services,
-            _ => HealthCentreWorkspace.settings,
-          });
-        },
-        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-        destinations: [
-          const NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'Home',
-          ),
-          const NavigationDestination(
-            icon: Icon(Icons.people_outline),
-            selectedIcon: Icon(Icons.people),
-            label: 'Patients',
-          ),
-          const NavigationDestination(
-            icon: Icon(Icons.grid_view_outlined),
-            selectedIcon: Icon(Icons.grid_view),
-            label: 'Services',
-          ),
-          const NavigationDestination(
-            icon: Icon(Icons.settings_outlined),
-            selectedIcon: Icon(Icons.settings),
-            label: 'Settings',
-          ),
-          if (logoutAction != null)
-            const NavigationDestination(
-              icon: Icon(Icons.logout_outlined),
-              selectedIcon: Icon(Icons.logout),
-              label: 'Sign out',
+      child: ColoredBox(
+        color: brand.canvas,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(10, 7, 10, 10),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: brand.cardSolid,
+              borderRadius: BorderRadius.circular(40),
+              border: Border.all(
+                color: brand.divider.withValues(alpha: 0.7),
+              ),
             ),
-        ],
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(40),
+              child: NavigationBar(
+                key: const Key('healthos_clinical_navigation'),
+                height: 74,
+                backgroundColor: brand.cardSolid,
+                elevation: 0,
+                indicatorColor: brand.accentGlow,
+                selectedIndex: selected,
+                onDestinationSelected: (index) {
+                  if (index == 4) {
+                    logoutAction?.call();
+                    return;
+                  }
+                  onWorkspaceSelected!(switch (index) {
+                    0 => HealthCentreWorkspace.dashboard,
+                    1 => HealthCentreWorkspace.patients,
+                    2 => HealthCentreWorkspace.services,
+                    _ => HealthCentreWorkspace.settings,
+                  });
+                },
+                labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+                destinations: [
+                  const NavigationDestination(
+                    icon: Icon(Icons.home_outlined),
+                    selectedIcon: Icon(Icons.home),
+                    label: 'Home',
+                  ),
+                  const NavigationDestination(
+                    icon: Icon(Icons.people_outline),
+                    selectedIcon: Icon(Icons.people),
+                    label: 'Patients',
+                  ),
+                  const NavigationDestination(
+                    icon: Icon(Icons.grid_view_outlined),
+                    selectedIcon: Icon(Icons.grid_view),
+                    label: 'Services',
+                  ),
+                  const NavigationDestination(
+                    icon: Icon(Icons.settings_outlined),
+                    selectedIcon: Icon(Icons.settings),
+                    label: 'Settings',
+                  ),
+                  if (logoutAction != null)
+                    const NavigationDestination(
+                      icon: Icon(Icons.logout_outlined),
+                      selectedIcon: Icon(Icons.logout),
+                      label: 'Sign out',
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

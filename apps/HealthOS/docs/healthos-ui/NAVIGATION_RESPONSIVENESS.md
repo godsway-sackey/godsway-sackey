@@ -23,3 +23,11 @@
 - For dense registers use a list/detail or compact table view with drill-down form, not shrunken 18px text and tiny controls.
 - Controls must never overflow, become clipped, or be hidden behind the bottom bar/keyboard. Long dropdown selected text must wrap, ellipsize with a full-label accessibility alternative, or use a different selection pattern.
 - Every status and colour state needs readable text, not colour alone. Retain usable error/empty/offline/loading states.
+
+## Implemented workstation destination contract (2026-11-03)
+
+- **HealthOS admin portal:** four destinations `Overview / Facilities / Analytics / Settings`; rounded mobile navigation and labelled wide rail. The Clinical shortcut may appear only when a facility exists, and must pass through current authorisation.
+- **Facility administration:** seven management sections are visible in a grouped phone menu; tapping opens a focused page with Back to sections. Wide layout uses the same grouped section list in a bounded sidebar. Embedded focused modules retain their previous behavior.
+- **Clinical workstation:** mobile retains `Home / Patients / Services / Settings / Sign out`, including the working sign-out callback. It may be rendered in a rounded, padded navigation bar. Wide rail remains `Home / Patients / Services` with settings/sign-out trailing controls. Do not arbitrarily reduce this to the EMR app's four-tab list.
+- **Quick actions:** cap at four per primary home. Use labelled circular icons; wrap to two columns if less than 280 logical px of available width. Keep the actual route and security checks unchanged.
+- Verify reachability, session semantics, long labels and no overflow at 320, 390, 768 and 1280 logical px. The selected accent and focus visuals derive from the live theme.

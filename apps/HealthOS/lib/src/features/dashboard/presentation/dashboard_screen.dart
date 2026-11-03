@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../../../theme/gs_brand.dart';
-import '../../../theme/gs_spacing.dart';
 import '../../../core/data/health_centre_local_store.dart';
 import '../../../core/domain/facility.dart';
 import '../../../shared/widgets/responsive_scaffold.dart';
+import '../../../shared/widgets/workstation_ui.dart';
+import '../../../theme/gs_brand.dart';
 
+/// One quiet, task-first clinical home shared by CHPS and health centres.
+/// Metrics remain repository-derived; navigating never edits clinical state.
 class DashboardScreen extends StatefulWidget {
   final ValueChanged<HealthCentreWorkspace> onNavigate;
   final VoidCallback? onLogout;
@@ -35,31 +37,29 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Future<void> _loadDashboardData() async {
     final store = HealthCentreLocalStore.instance;
     final fac = await store.facility.getFacility();
-    final p = await store.patients.getPatients();
-    final e = await store.encounters.getEncounters();
+    final patients = await store.patients.getPatients();
+    final encounters = await store.encounters.getEncounters();
     final orders = await store.diagnostics.getOrders();
-    final dels = await store.maternal.getDeliveries();
-    final items = await store.inventory.getStockItems();
+    final deliveries = await store.maternal.getDeliveries();
+    final stock = await store.inventory.getStockItems();
     final claims = await store.nhisClaims.getClaimDrafts();
 
-    if (mounted) {
-      setState(() {
-        _facility = fac;
-        _patientCount = p.length;
-        _encounterCount = e.length;
-        _labOrderCount = orders.length;
-        _deliveryCount = dels.length;
-        _stockItemCount = items.length;
-        _claimDraftCount = claims.length;
-        _loading = false;
-      });
-    }
+    if (!mounted) return;
+    setState(() {
+      _facility = fac;
+      _patientCount = patients.length;
+      _encounterCount = encounters.length;
+      _labOrderCount = orders.length;
+      _deliveryCount = deliveries.length;
+      _stockItemCount = stock.length;
+      _claimDraftCount = claims.length;
+      _loading = false;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    final brand = Theme.of(context).extension<GSBrandExtension>() ??
-        GSBrandExtension.godsway;
+    final brand = context.gsBrand;
 
     return ResponsiveScaffold(
       title: _facility?.tierAndLevelDisplayName ?? 'HealthOS EMR',
@@ -68,8 +68,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
       onLogout: widget.onLogout,
       actions: [
         IconButton(
-          icon: const Icon(Icons.refresh),
           tooltip: 'Refresh data',
+          icon: const Icon(Icons.refresh_rounded),
           onPressed: () {
             setState(() => _loading = true);
             _loadDashboardData();
@@ -81,230 +81,141 @@ class _DashboardScreenState extends State<DashboardScreen> {
           : RefreshIndicator(
               onRefresh: _loadDashboardData,
               child: ListView(
-                padding: const EdgeInsets.all(GSSpacing.md),
+                key: const Key('healthos_clinical_home'),
+                padding: const EdgeInsets.fromLTRB(18, 20, 18, 32),
                 children: [
-                  // Title matching standard tests
-                  Text(
-                    'Today at ${_facility?.tierDisplayName ?? 'your facility'}',
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          color: brand.text,
-                        ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Direct or team-based care, using one connected patient record.',
-                    style: TextStyle(color: brand.muted, fontSize: 13),
-                  ),
-                  const SizedBox(height: 14),
-
-                  // Facility Card
-                  Container(
-                    padding: const EdgeInsets.all(GSSpacing.md),
-                    decoration: BoxDecoration(
-                      color: brand.cardSolid,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: brand.divider),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: brand.primary,
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(
-                                Icons.local_hospital,
-                                color: Colors.white,
-                                size: 20,
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    _facility?.name ?? 'Your facility',
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 16,
-                                    ),
-                                  ),
-                                  Text(
-                                    _facility?.isChps == true
-                                        ? 'Facility tier: CHPS Compound'
-                                        : 'Facility tier: Health Centre / Clinic (Level B1)',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: brand.muted,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            Chip(
-                              label: Text(
-                                _facility?.tierDisplayName ?? 'Facility',
-                              ),
-                              visualDensity: VisualDensity.compact,
-                            ),
-                            if (_facility?.isChps != true)
-                              Chip(
-                                label: const Text('HeFRA Level B1 Licensed'),
-                                backgroundColor: Colors.teal.shade50,
-                                labelStyle: TextStyle(
-                                  color: Colors.teal.shade900,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 11,
+                  Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 760),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Facility overview · ${_facility?.tierDisplayName ?? 'your facility'}',
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headlineSmall
+                                      ?.copyWith(
+                                        color: brand.text,
+                                        fontWeight: FontWeight.w700,
+                                      ),
                                 ),
-                                visualDensity: VisualDensity.compact,
-                              ),
-                            if (_facility?.capabilities.nhisClaims == true)
-                              Chip(
-                                label: const Text('NHIS Accredited'),
-                                backgroundColor: Colors.blue.shade50,
-                                labelStyle: TextStyle(
-                                  color: Colors.blue.shade900,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 11,
+                                const SizedBox(height: 5),
+                                Text(
+                                  _facility?.name ?? 'HealthOS EMR',
+                                  style: TextStyle(
+                                    color: brand.muted,
+                                    fontSize: 13,
+                                  ),
                                 ),
-                                visualDensity: VisualDensity.compact,
+                              ],
+                            ),
+                          ),
+                          WorkstationGroup(
+                            children: [
+                              WorkstationRow(
+                                key: const Key('clinical_home_patients'),
+                                icon: Icons.people_outline_rounded,
+                                title: 'Enrolled Clients',
+                                value: '$_patientCount',
+                                onTap: () => widget.onNavigate(
+                                  HealthCentreWorkspace.patients,
+                                ),
                               ),
-                          ],
-                        ),
-                      ],
+                              WorkstationRow(
+                                icon: Icons.medical_services_outlined,
+                                title: 'OPD Encounters',
+                                value: '$_encounterCount',
+                                onTap: () => widget.onNavigate(
+                                  HealthCentreWorkspace.opd,
+                                ),
+                              ),
+                              WorkstationRow(
+                                icon: Icons.biotech_outlined,
+                                title: 'Diagnostics',
+                                value: '$_labOrderCount',
+                                onTap: () => widget.onNavigate(
+                                  HealthCentreWorkspace.diagnostics,
+                                ),
+                              ),
+                              WorkstationRow(
+                                icon: Icons.pregnant_woman_outlined,
+                                title: 'Maternity Deliveries',
+                                value: '$_deliveryCount',
+                                onTap: () => widget.onNavigate(
+                                  HealthCentreWorkspace.maternal,
+                                ),
+                              ),
+                              WorkstationRow(
+                                icon: Icons.inventory_2_outlined,
+                                title: 'Stock Items',
+                                value: '$_stockItemCount',
+                                onTap: () => widget.onNavigate(
+                                  HealthCentreWorkspace.stores,
+                                ),
+                              ),
+                              WorkstationRow(
+                                icon: Icons.description_outlined,
+                                title: 'NHIS Claim Drafts',
+                                value: '$_claimDraftCount',
+                                onTap: () => widget.onNavigate(
+                                  HealthCentreWorkspace.nhis,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 26),
+                          const WorkstationSectionTitle('Quick Actions'),
+                          const SizedBox(height: 12),
+                          WorkstationQuickActions(
+                            actions: [
+                              WorkstationShortcut(
+                                key: const Key('clinical_quick_patients'),
+                                icon: Icons.person_search_outlined,
+                                label: 'Patients',
+                                onTap: () => widget.onNavigate(
+                                  HealthCentreWorkspace.patients,
+                                ),
+                              ),
+                              WorkstationShortcut(
+                                key: const Key('clinical_quick_opd'),
+                                icon: Icons.edit_note_outlined,
+                                label: 'OPD',
+                                onTap: () => widget.onNavigate(
+                                  HealthCentreWorkspace.opd,
+                                ),
+                              ),
+                              WorkstationShortcut(
+                                key: const Key('clinical_quick_services'),
+                                icon: Icons.medical_services_outlined,
+                                label: 'Services',
+                                onTap: () => widget.onNavigate(
+                                  HealthCentreWorkspace.services,
+                                ),
+                              ),
+                              WorkstationShortcut(
+                                key: const Key('clinical_quick_reports'),
+                                icon: Icons.bar_chart_outlined,
+                                label: 'Reports',
+                                onTap: () => widget.onNavigate(
+                                  HealthCentreWorkspace.monthlyReports,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                        ],
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 16),
-
-                  // Clean, full-width metrics matching CHPS layout
-                  _buildMetricTile(
-                    context,
-                    label: 'Enrolled Clients',
-                    value: '$_patientCount',
-                    icon: Icons.people_outline,
-                    color: const Color(0xFF2563EB),
-                    onTap: () =>
-                        widget.onNavigate(HealthCentreWorkspace.patients),
-                  ),
-                  const SizedBox(height: 12),
-                  _buildMetricTile(
-                    context,
-                    label: 'OPD Encounters',
-                    value: '$_encounterCount',
-                    icon: Icons.medical_services_outlined,
-                    color: brand.accent,
-                    onTap: () => widget.onNavigate(HealthCentreWorkspace.opd),
-                  ),
-                  const SizedBox(height: 12),
-                  _buildMetricTile(
-                    context,
-                    label: 'Diagnostics',
-                    value: '$_labOrderCount',
-                    icon: Icons.biotech_outlined,
-                    color: const Color(0xFF7C3AED),
-                    onTap: () =>
-                        widget.onNavigate(HealthCentreWorkspace.diagnostics),
-                  ),
-                  const SizedBox(height: 12),
-                  _buildMetricTile(
-                    context,
-                    label: 'Maternity Deliveries',
-                    value: '$_deliveryCount',
-                    icon: Icons.pregnant_woman,
-                    color: const Color(0xFF059669),
-                    onTap: () =>
-                        widget.onNavigate(HealthCentreWorkspace.maternal),
-                  ),
-                  const SizedBox(height: 12),
-                  _buildMetricTile(
-                    context,
-                    label: 'Stock Items',
-                    value: '$_stockItemCount',
-                    icon: Icons.inventory_2_outlined,
-                    color: const Color(0xFFD97706),
-                    onTap: () =>
-                        widget.onNavigate(HealthCentreWorkspace.stores),
-                  ),
-                  const SizedBox(height: 12),
-                  _buildMetricTile(
-                    context,
-                    label: 'NHIS Claim Drafts',
-                    value: '$_claimDraftCount',
-                    icon: Icons.description_outlined,
-                    color: const Color(0xFF0D9488),
-                    onTap: () => widget.onNavigate(HealthCentreWorkspace.nhis),
-                  ),
-                  const SizedBox(height: 24),
                 ],
               ),
             ),
-    );
-  }
-
-  Widget _buildMetricTile(
-    BuildContext context, {
-    required String label,
-    required String value,
-    required IconData icon,
-    required Color color,
-    required VoidCallback onTap,
-  }) {
-    final brand = Theme.of(context).extension<GSBrandExtension>() ??
-        GSBrandExtension.godsway;
-
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(brand.cardRadius),
-      child: Container(
-        padding: const EdgeInsets.all(GSSpacing.md),
-        decoration: BoxDecoration(
-          color: brand.cardSolid,
-          borderRadius: BorderRadius.circular(brand.cardRadius),
-          border: Border.all(color: brand.border),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(icon, size: 20, color: color),
-                const Spacer(),
-                Icon(Icons.arrow_forward_ios, size: 12, color: brand.muted),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              value,
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: brand.text,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 12,
-                color: brand.muted,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

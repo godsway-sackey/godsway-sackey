@@ -76,3 +76,18 @@ Before closing a form-related task, confirm:
 - [ ] Existing records and permissions remain intact.
 - [ ] Tests pass and no other application's workflow is regressed.
 - [ ] No secrets or real confidential data are committed or exposed.
+
+## 8. Cross-app workstation UI/UX contract (November 2026)
+
+The **merged EMR grouped-home design** is the portfolio's common *interaction language*, not a mandate to copy EMR colours, menus or clinical terminology. For new dashboards and shell revisions:
+
+- Use calm page backgrounds, rounded white/current-theme grouped sections, thin inset separators, simple consistent outline icons, and a short row label with an optional truthful count/status and right chevron.
+- Quick actions are 3–4 circular icon shortcuts with labels underneath, not large coloured metric tiles or unlabelled decorative icons. Actions must be real and permission-checked.
+- Make the primary workflow visible without scrolling past marketing hero art, duplicated cards or fabricated metrics.
+- Provide a compact, labelled, rounded navigation surface on mobile and suitable rail/sidebar on wide screens. **Preserve app-specific destinations, Sign out semantics, login boundaries and existing feature access**; EMR's four-tab set is not universal.
+- Follow the active app's existing colour/theme controller. Do not hard-code EMR crimson into other applications or remove HealthOS's Orange/CHPS Teal palette selection.
+- Forms remain dedicated routed pages; do not alter field requiredness, clinical definitions, stored values, printing, offline persistence or RBAC for a cosmetic change.
+- Shared patterns belong in reusable components where safe; do not unify unrelated backend or patient models to achieve a consistent appearance.
+- For every UI PR, include screenshot references, affected paths, responsive/semantics tests, both HealthOS palettes where relevant, accessibility targets, explicit CI results and a rollback plan. Never claim visual QA without rendered viewport evidence.
+
+Portfolio-wide UI standard: `docs/GS_PORTFOLIO_WORKSTATION_UI_STANDARD.md`. HealthOS implementation contract: `apps/HealthOS/docs/HEALTHOS_WORKSTATION_UI_SPEC.md`. Other apps should be migrated screen by screen with their own tests and acceptance evidence.

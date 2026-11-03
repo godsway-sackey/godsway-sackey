@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'browser.dart';
+import 'package:health_centre_app/src/shared/widgets/workstation_ui.dart';
 import '../../core/data/health_centre_local_store.dart';
 import '../../core/domain/facility.dart';
 import '../../core/domain/worker.dart';
@@ -1220,7 +1221,7 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
                 ? _analytics()
                 : _settings();
     return Scaffold(
-        appBar: AppBar(title: const Text('HealthOS'), actions: [
+        appBar: AppBar(centerTitle: true, title: const Text('HealthOS'), actions: [
           if (facilities.isNotEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
@@ -1274,16 +1275,37 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
         ]),
         bottomNavigationBar: wide
             ? null
-            : NavigationBar(
-                selectedIndex: section,
-                onDestinationSelected: (value) =>
-                    _setState(() => section = value),
-                destinations: destinations
-                    .map((d) => NavigationDestination(
-                        icon: d.icon,
-                        selectedIcon: d.selectedIcon,
-                        label: (d.label as Text).data!))
-                    .toList()));
+            : SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 7, 12, 10),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      border: Border.all(color: const Color(0xFFE3E4E7)),
+                      borderRadius: BorderRadius.circular(40),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(40),
+                      child: NavigationBar(
+                        height: 72,
+                        backgroundColor: Colors.white,
+                        elevation: 0,
+                        indicatorColor: const Color(0xFFEDEDEF),
+                        selectedIndex: section,
+                        onDestinationSelected: (value) =>
+                            _setState(() => section = value),
+                        destinations: destinations
+                            .map((d) => NavigationDestination(
+                                icon: d.icon,
+                                selectedIcon: d.selectedIcon,
+                                label: (d.label as Text).data!))
+                            .toList(),
+                      ),
+                    ),
+                  ),
+                ),
+              ));
   }
 
   Widget _content(Widget child) => Center(
@@ -1292,163 +1314,124 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
           child: Padding(padding: const EdgeInsets.all(24), child: child)));
   Widget _overview() {
     final activities = api.getRecentActivities();
+    final hasFacilities = facilities.isNotEmpty;
 
-    return ListView(children: [
-      Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'HealthOS Overview',
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                ),
-                const SizedBox(height: 4),
-                const Text(
-                  'One secure workspace for your health facility and community clinical services.',
-                  style: TextStyle(color: Color(0xFF6B7280)),
-                ),
-              ],
-            ),
-          ),
-          FilledButton.icon(
-            key: const Key('btn_add_facility_overview'),
-            onPressed: _showFacilityForm,
-            icon: const Icon(Icons.add),
-            label: const Text('Add facility'),
-          ),
-        ],
-      ),
-      const SizedBox(height: 18),
-      LayoutBuilder(
-        builder: (context, constraints) {
-          final isNarrow = constraints.maxWidth < 640;
-          final width =
-              isNarrow ? constraints.maxWidth : (constraints.maxWidth - 36) / 4;
-          return Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: [
-              _metricTile(
-                title: 'Facilities',
-                value: '${facilities.length}',
-                subtitle: facilities.isEmpty
-                    ? 'None registered'
-                    : 'Active healthcare sites',
-                icon: Icons.apartment,
-                color: const Color(0xFF0D9488),
-                width: width,
-              ),
-              _metricTile(
-                title: 'Staff & Roles',
-                value: facilities.isEmpty ? '0' : '1+',
-                subtitle: 'Verified credentials',
-                icon: Icons.people_outline,
-                color: const Color(0xFF2563EB),
-                width: width,
-              ),
-              _metricTile(
-                title: 'Workstations',
-                value: facilities.isEmpty ? '0' : 'Offline ready',
-                subtitle: 'Enrolled devices',
-                icon: Icons.devices,
-                color: const Color(0xFF7C3AED),
-                width: width,
-              ),
-              _metricTile(
-                title: 'Community Modules',
-                value: '7 Included',
-                subtitle: 'Free Community access',
-                icon: Icons.check_circle_outline,
-                color: const Color(0xFF059669),
-                width: width,
-              ),
-            ],
-          );
-        },
-      ),
-      const SizedBox(height: 20),
-      _card(
-        'Administration Readiness & Sovereign Data Protection',
-        const Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    return ListView(
+      key: const Key('healthos_admin_overview'),
+      children: [
+        Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          alignment: WrapAlignment.spaceBetween,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: CircleAvatar(
-                      backgroundColor: Color(0xFFCCFBF1),
-                      child: Icon(Icons.check_circle, color: _orange),
-                    ),
-                    title: Text('Access Control & Authority',
-                        style: TextStyle(fontWeight: FontWeight.w700)),
-                    subtitle:
-                        Text('Enforced by Cloudflare & Sovereign Control Plane'),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 580),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'HealthOS Overview',
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
                   ),
-                ),
-                Expanded(
-                  child: ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: CircleAvatar(
-                      backgroundColor: Color(0xFFEFF6FF),
-                      child:
-                          Icon(Icons.shield_outlined, color: Color(0xFF2563EB)),
-                    ),
-                    title: Text('Encrypted Clinical Boundary',
-                        style: TextStyle(fontWeight: FontWeight.w700)),
-                    subtitle: Text(
-                        'Clinical patient data isolated from admin control plane'),
+                  const SizedBox(height: 5),
+                  const Text(
+                    'Facility administration and operational management',
+                    style: TextStyle(color: Color(0xFF6B7280)),
                   ),
-                ),
-              ],
+                ],
+              ),
+            ),
+            FilledButton.icon(
+              key: const Key('btn_add_facility_overview'),
+              onPressed: _showFacilityForm,
+              icon: const Icon(Icons.add_rounded),
+              label: const Text('Add facility'),
             ),
           ],
         ),
-      ),
-      const SizedBox(height: 24),
-      _card(
-        'Recent activities',
-        activities.isEmpty
-            ? Padding(
-                padding: const EdgeInsets.symmetric(vertical: 24),
-                child: Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.history,
-                          size: 40, color: Colors.grey.shade400),
-                      const SizedBox(height: 10),
-                      Text(
-                        'No recent activities yet',
-                        style: TextStyle(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 16,
-                            color: Colors.grey.shade700),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Use the "+ Add facility" button above to register your CHPS compound, clinic, or health centre.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                            color: Colors.grey.shade500, fontSize: 13),
-                      ),
-                    ],
+        const SizedBox(height: 20),
+        WorkstationGroup(
+          children: [
+            WorkstationRow(
+              key: const Key('admin_overview_facilities'),
+              icon: Icons.apartment_outlined,
+              title: 'Registered Facilities',
+              value: '${facilities.length}',
+              onTap: () => _setState(() => section = 1),
+            ),
+            WorkstationRow(
+              icon: Icons.people_outline_rounded,
+              title: 'Staff & Access',
+              subtitle: 'Open a facility to manage staff accounts',
+              onTap: () => _setState(() => section = 1),
+            ),
+            WorkstationRow(
+              icon: Icons.devices_outlined,
+              title: 'Workstations',
+              subtitle: 'Manage enrolled devices by facility',
+              onTap: () => _setState(() => section = 1),
+            ),
+            WorkstationRow(
+              icon: Icons.settings_outlined,
+              title: 'Administration Settings',
+              onTap: () => _setState(() => section = 3),
+            ),
+          ],
+        ),
+        const SizedBox(height: 26),
+        const WorkstationSectionTitle('Quick Actions'),
+        const SizedBox(height: 12),
+        WorkstationQuickActions(
+          actions: [
+            WorkstationShortcut(
+              key: const Key('admin_quick_facilities'),
+              icon: Icons.apartment_outlined,
+              label: 'Facilities',
+              onTap: () => _setState(() => section = 1),
+            ),
+            WorkstationShortcut(
+              key: const Key('admin_quick_add'),
+              icon: Icons.add_circle_outline_rounded,
+              label: 'Add facility',
+              onTap: _showFacilityForm,
+            ),
+            WorkstationShortcut(
+              key: const Key('admin_quick_analytics'),
+              icon: Icons.bar_chart_outlined,
+              label: 'Analytics',
+              onTap: () => _setState(() => section = 2),
+            ),
+            WorkstationShortcut(
+              key: const Key('admin_quick_clinical'),
+              icon: hasFacilities
+                  ? Icons.medical_services_outlined
+                  : Icons.settings_outlined,
+              label: hasFacilities ? 'Clinical' : 'Settings',
+              onTap: hasFacilities
+                  ? () => _openClinical()
+                  : () => _setState(() => section = 3),
+            ),
+          ],
+        ),
+        const SizedBox(height: 26),
+        const WorkstationSectionTitle('Recent Activity'),
+        const SizedBox(height: 12),
+        WorkstationGroup(
+          children: activities.isEmpty
+              ? const [
+                  Padding(
+                    padding: EdgeInsets.all(22),
+                    child: Text('No recent administrative activity.'),
                   ),
-                ),
-              )
-            : Column(
-                children: activities.take(15).map(_activityTile).toList(),
-              ),
-      ),
-      const SizedBox(height: 18),
-    ]);
+                ]
+              : activities.take(10).map(_activityTile).toList(),
+        ),
+        const SizedBox(height: 18),
+      ],
+    );
   }
 
   Widget _activityTile(Map<String, dynamic> item) {
@@ -1523,78 +1506,6 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
               timeStr,
               style: TextStyle(fontSize: 12, color: Colors.grey.shade500),
             ),
-        ],
-      ),
-    );
-  }
-
-  Widget _metricTile({
-    required String title,
-    required String value,
-    required String subtitle,
-    required IconData icon,
-    required Color color,
-    required double width,
-  }) {
-    return Container(
-      width: width,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFFE5E7EB)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF6B7280),
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              CircleAvatar(
-                radius: 16,
-                backgroundColor: color.withValues(alpha: 0.1),
-                child: Icon(icon, size: 18, color: color),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            value,
-            style: const TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w800,
-              color: Color(0xFF111827),
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            subtitle,
-            style: TextStyle(
-              fontSize: 12,
-              color: Colors.grey.shade600,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
         ],
       ),
     );

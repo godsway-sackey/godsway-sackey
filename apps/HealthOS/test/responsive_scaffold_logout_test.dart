@@ -41,6 +41,8 @@ void main() {
     final navigationBar =
         tester.widget<NavigationBar>(find.byType(NavigationBar));
     expect(navigationBar.destinations.length, 5);
+    expect(find.byKey(const Key('healthos_clinical_navigation')),
+        findsOneWidget);
     expect(find.text('Sign out'), findsOneWidget);
     await tester.tap(find.byIcon(Icons.logout_outlined));
     expect(didLogout, isTrue);
