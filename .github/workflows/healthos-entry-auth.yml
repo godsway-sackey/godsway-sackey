@@ -1,0 +1,37 @@
+name: HealthOS entry and offline PIN routing
+
+on:
+  pull_request:
+    paths:
+      - 'apps/HealthOS/lib/src/app.dart'
+      - 'apps/HealthOS/lib/src/features/auth/**'
+      - 'apps/HealthOS/lib/src/modules/client_portal/**'
+      - 'apps/HealthOS/test/first_launch_screen_test.dart'
+      - 'apps/HealthOS/test/navigation_simplification_test.dart'
+      - '.github/workflows/healthos-entry-auth.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verified-entry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Resolve HealthOS dependencies
+        working-directory: apps/HealthOS
+        run: flutter pub get
+      - name: Analyze entry/auth code (do not hide warnings)
+        working-directory: apps/HealthOS
+        run: flutter analyze --no-fatal-infos
+      - name: Validate first launch, local PIN, and navigation
+        working-directory: apps/HealthOS
+        run: |
+          flutter test test/first_launch_screen_test.dart
+          flutter test test/navigation_simplification_test.dart
