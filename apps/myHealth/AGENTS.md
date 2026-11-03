@@ -32,3 +32,9 @@ specific import/export/binding boundary with synthetic patient data.
 ## Patient companion grouped dashboard — 2026-11-03
 
 The home screen uses grouped factual rows and four circular action shortcuts for Records, Family/Share, Facilities and NHIS. Keep the active dependent/profile boundary prominent, and **do not expose health record details across profiles**. Existing personal and family record retrieval, sharing/consent, emergency actions, tracking and facility handoff stay unchanged. The bottom navigation retains three destinations while managing a dependent and four for self; the rounded bar uses the *current* Godsway/alternate brand theme without forcing EMR crimson. Do not replace safety, medical forms or HealthOS bridge contracts for visual uniformity. Use actual record counts, not simulated health claims, and test phone/tablet/desktop and accessible text scaling.
+
+## Updated simple UI and encrypted sharing — 2026-11-03
+
+Do not reinstate the duplicated Records/Family bottom-navigation quick-action row on myHealth home. Primary Home/Records/Family/More navigation stays persistent and the current GS theme remains. Keep a distinct Share records action because it is not a bottom tab. Settings uses short, comprehensible labels.
+
+`MyHealthShareBundle` continues to select and retain exactly consented fields and records, but the result screen must not expose full raw JSON in a technical preview or offer an unencrypted clipboard share. Prepare an authenticated encrypted .enc.json file through `gs_data_exchange`; the recipient must have a matching facility ID and a tested importer. Preserve legacy `gs-myhealth-vault-encrypted-v2` backup compatibility. Current HealthOS does not yet import `gs-myhealth` encrypted envelopes; do not claim cross-app transfer complete. Follow `docs/GS_DATE_DATA_MANAGEMENT_STANDARD.md` for all future dates, DOB/estimated age and external CSV.
