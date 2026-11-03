@@ -111,11 +111,13 @@ void main() {
       expect(find.byKey(const Key('emr_hub_available')), findsOneWidget);
       expect(find.byKey(const Key('emr_hub_studio')), findsOneWidget);
       expect(find.byKey(const Key('emr_hub_summary')), findsOneWidget);
+      expect(tester.takeException(), isNull, reason: 'Hub layout');
 
       await tester.tap(find.byKey(const Key('emr_hub_available')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('emr_available_registers')), findsOneWidget);
       expect(find.text('Enter Data'), findsWidgets);
+      expect(tester.takeException(), isNull, reason: 'Available register layout');
       await tester.pageBack();
       await tester.pumpAndSettle();
 
@@ -123,6 +125,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('emr_register_studio')), findsOneWidget);
       expect(find.byKey(const Key('emr_studio_create_register')), findsOneWidget);
+      expect(tester.takeException(), isNull, reason: 'Studio layout');
       await tester.pageBack();
       await tester.pumpAndSettle();
 
@@ -131,7 +134,7 @@ void main() {
       expect(find.byKey(const Key('emr_summary_reports')), findsOneWidget);
       expect(find.byKey(const Key('emr_summary_period')), findsOneWidget);
       expect(find.byKey(const Key('emr_summary_csv')), findsOneWidget);
-      expect(tester.takeException(), isNull);
+      expect(tester.takeException(), isNull, reason: 'Summary layout');
     });
 
     testWidgets('Studio editing requires administrator role', (tester) async {
