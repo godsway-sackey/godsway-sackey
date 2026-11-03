@@ -137,47 +137,9 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
       existing.removeWhere((f) => f['id'] == currentFacility.id || f['facility_identifier'] == currentFacility.id);
       existing.insert(0, facilityJson);
       browserLocalSet('healthos_facilities', jsonEncode(existing));
-    } else {
-      final raw = browserLocalGet('healthos_facilities');
-      if (raw != null && raw.isNotEmpty) {
-        try {
-          final list = (jsonDecode(raw) as List);
-          if (list.isNotEmpty && list.first is Map) {
-            final fMap = Map<String, dynamic>.from(list.first as Map);
-            final fId = fMap['id']?.toString();
-            if (fId != null && fId.isNotEmpty) {
-              facility = local.Facility(
-                id: fId,
-                name: fMap['display_name']?.toString() ?? fMap['name']?.toString() ?? 'HealthOS Facility',
-                region: fMap['region']?.toString() ?? '',
-                district: fMap['district']?.toString() ?? '',
-                subdistrict: fMap['subdistrict']?.toString() ?? '',
-                community: (fMap['location'] is Map ? (fMap['location'] as Map)['community']?.toString() : fMap['community']?.toString()) ?? '',
-                country: (fMap['location'] is Map ? (fMap['location'] as Map)['country']?.toString() : fMap['country']?.toString()) ?? 'Ghana',
-                ownership: 'Public (GHS)',
-                facilityType: fMap['facility_type']?.toString() ?? 'CHPS_COMPOUND',
-                hefraLicenceNumber: '',
-                nhiaProviderCode: fId,
-                capabilities: const local.FacilityCapabilities(
-                  opd: true,
-                  diagnostics: false,
-                  anc: true,
-                  pnc: true,
-                  cwc: true,
-                  immunisation: true,
-                  familyPlanning: true,
-                  authorisedDelivery: false,
-                  observationBeds: false,
-                  nhisClaims: true,
-                ),
-                createdAt: DateTime.now(),
-              );
-              await HealthCentreLocalStore.instance.facility.saveFacility(facility);
-            }
-          }
-        } catch (_) {}
-      }
     }
+    // A cached web portal facility listing is not authority to provision a
+    // clinical store. Only an authenticated local administrator can do that.
     await ClinicalLicenceAccess.instance.loadForFacility(facility?.id);
     // The persisted worker list is durable account data, but the active
     // worker is a process session. Never reopen a clinical station with a
