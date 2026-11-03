@@ -24,7 +24,9 @@ class WealthStore extends ChangeNotifier {
     _loadSettingsFromStorage();
     _isUnlocked = initiallyUnlocked;
     _recalculate();
-    _seedDefaultGoals();
+    // Live apps start with no fabricated goals or saved scenarios.
+    // The legacy dual-mode preview keeps its original test fixtures.
+    if (_fixedMode == null) _seedDefaultGoals();
   }
 
   final GsStorageBackend _storage;
@@ -70,6 +72,59 @@ class WealthStore extends ChangeNotifier {
 
   SusuCalculationResult get susuResult => _susuResult;
   PensionCalculationResult get pensionResult => _pensionResult;
+
+  // Saved scenarios are kept in session memory. Do not store salary or
+  // financial plan inputs in the backend's non-sensitive localStorage API.
+  bool _hasSavedPensionPlan = false;
+  bool _hasSavedSusuPlan = false;
+  bool get hasSavedPlan => _activeMode == WealthMode.pension
+      ? _hasSavedPensionPlan : _hasSavedSusuPlan;
+
+  /// Commit a complete, validated pension scenario in one calculation.
+  /// No partial typing updates the published dashboard metrics.
+  void savePensionPlan({
+    required int age,
+    required int basicSalaryPesewas,
+    required int tier3Pesewas,
+  }) {
+    if (age < 18 || age >= WealthCalculatorService.standardRetirementAge) {
+      throw ArgumentError.value(age, 'age', 'Must be 18–59');
+    }
+    if (basicSalaryPesewas <= 0 || basicSalaryPesewas > 50000000) {
+      throw ArgumentError.value(basicSalaryPesewas, 'basicSalaryPesewas');
+    }
+    if (tier3Pesewas < 0 || tier3Pesewas > 50000000) {
+      throw ArgumentError.value(tier3Pesewas, 'tier3Pesewas');
+    }
+    _pensionAge = age;
+    _pensionBasicSalaryPesewas = basicSalaryPesewas;
+    // Never silently cap the investment itself to the tax-relief allowance.
+    // The calculator separately limits only the tax-deductible portion.
+    _pensionTier3Pesewas = tier3Pesewas;
+    _hasSavedPensionPlan = true;
+    _recalculate();
+    notifyListeners();
+  }
+
+  /// Commit a single SmartSusu scenario after the whole simple form validates.
+  void saveSusuPlan({
+    required SusuFrequency frequency,
+    required int dropPesewas,
+    required int years,
+  }) {
+    if (years < 1 || years > 50) {
+      throw ArgumentError.value(years, 'years');
+    }
+    if (dropPesewas < 100 || dropPesewas > 10000000) {
+      throw ArgumentError.value(dropPesewas, 'dropPesewas');
+    }
+    _susuFrequency = frequency;
+    _susuDropPesewas = dropPesewas;
+    _susuYears = years;
+    _hasSavedSusuPlan = true;
+    _recalculate();
+    notifyListeners();
+  }
 
   // Saved Goals
   final List<SavedWealthGoal> _savedGoals = [];
@@ -295,6 +350,9 @@ class WealthStore extends ChangeNotifier {
   }
 
   void saveCurrentGoal(String customTitle) {
+    if (_fixedMode != null && !hasSavedPlan) {
+      throw StateError('Save a complete plan before creating a goal');
+    }
     final title = customTitle.trim().isNotEmpty
         ? customTitle.trim()
         : (_activeMode == WealthMode.susu ? _susuGoal.label : 'Tier 3 Retirement Plan');
@@ -442,7 +500,9 @@ class WealthStore extends ChangeNotifier {
     _pensionBasicSalaryPesewas = 300000;
     _pensionTier3Pesewas = 49500;
     _savedGoals.clear();
-    _seedDefaultGoals();
+    if (_fixedMode == null) _seedDefaultGoals();
+    _hasSavedPensionPlan = false;
+    _hasSavedSusuPlan = false;
     _inquiries.clear();
     _recalculate();
     notifyListeners();
