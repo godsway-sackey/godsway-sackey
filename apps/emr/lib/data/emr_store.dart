@@ -374,14 +374,14 @@ class EmrStore extends ChangeNotifier {
   }
 
   void addRegister(RegisterDef register) {
-    if (isReadOnly) throw Exception('Read-only supervisor cannot create registers');
+    if (_activeRole != UserRole.admin) throw Exception('Only administrators can create registers');
     _registers.add(register);
     _logAudit('CREATE', 'REGISTER', 'Created register: ${register.name} (${register.programTag})');
     notifyListeners();
   }
 
   void updateRegister(RegisterDef register) {
-    if (isReadOnly) throw Exception('Read-only supervisor cannot edit registers');
+    if (_activeRole != UserRole.admin) throw Exception('Only administrators can edit register structures');
     final index = _registers.indexWhere((r) => r.id == register.id);
     if (index != -1) {
       _registers[index] = register.copyWith(version: register.version + 1);
@@ -415,6 +415,9 @@ class EmrStore extends ChangeNotifier {
 
     final reg = getRegisterById(registerId);
     if (reg == null) throw Exception('Register not found: $registerId');
+    if (reg.allowedRoles.isNotEmpty && !reg.allowedRoles.contains(_activeRole.name)) {
+      throw Exception('Current role is not allowed to enter data in this register');
+    }
 
     final entry = RegisterEntry(
       registerId: reg.id,
