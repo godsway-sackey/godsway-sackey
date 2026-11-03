@@ -34,3 +34,7 @@ Read and honor `soos/AGENTS.md` first. Local rules ADD TO and DO NOT OVERRIDE sh
 - Do not introduce an AI dependency until OCR-only can produce verified TXT/CSV/JSON end-to-end.
 - Do not state `encrypted`, `secure`, `offline`, `implemented`, `tested`, `free` or `compliant` without corresponding proof. Run analyzer/tests; if Flutter SDK is absent, report missing verification rather than inventing success.
 - At each milestone summarize changed files, tests run, accessibility/privacy impact, and remaining risks.
+
+## Grouped, blue capture workspace — 2026-11-03
+
+Keep the existing blue Extract theme, the three Capture/Records/Exports destinations, Settings and Lock behavior. The initial Capture page uses a grouped fact-based job summary and labelled circular Camera, Gallery and Text-entry actions. Always open the established routed forms and image-picker functions, not modal data-entry forms. Do not report OCR/AI execution as ready simply because its placeholder UI exists. Keep sensitivity protections, disabled remote AI defaults, the review/accept/reject process and export filtering intact. Rounded mobile navigation must derive its selection colour from the current Extract theme. Test camera/gallery availability gracefully and verify 320/390/768/1280 widths. No persistent vault is introduced by this UI change.
