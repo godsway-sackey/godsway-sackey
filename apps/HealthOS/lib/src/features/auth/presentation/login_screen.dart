@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:health_centre_app/gs_healthos_core.dart';
 import 'package:health_centre_app/gs_healthos_onboarding.dart';
-import 'package:health_centre_app/src/modules/client_portal/main.dart'
+import 'package:health_centre_app/src/modules/client_portal/browser.dart'
     show browserLocalGet, browserLocalSet;
 
 import '../../../theme/gs_brand.dart';
