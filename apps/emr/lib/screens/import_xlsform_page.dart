@@ -54,7 +54,7 @@ class _ImportXlsFormPageState extends State<ImportXlsFormPage> {
                 padding: const EdgeInsets.all(24),
                 children: [
                   const Text(
-                    'Paste an XLSForm CSV table below to import questions, options, and validation rules into this register schema.',
+                    'Paste a survey-sheet CSV with type, name and label columns. Inline comma-separated choices are supported here; a separate XLSForm choices sheet, external files and skip logic are not imported by this preview.',
                     style: TextStyle(fontSize: 14, color: GsColors.muted),
                   ),
                   const SizedBox(height: 20),
@@ -64,7 +64,7 @@ class _ImportXlsFormPageState extends State<ImportXlsFormPage> {
                     autofocus: true,
                     style: const TextStyle(fontFamily: 'monospace', fontSize: 13),
                     decoration: const InputDecoration(
-                      hintText: 'type,name,label,required,options\ntext,patient_id,Patient ID,yes,\nselect,gender,Gender,yes,Male|Female',
+                      hintText: 'type,name,label,required,choices\ntext,patient_id,Patient ID,yes,\nselect_one gender_choices,gender,Gender,yes,"Male, Female"',
                       border: OutlineInputBorder(),
                     ),
                     validator: (v) => (v ?? '').trim().isEmpty ? 'Please paste CSV content' : null,
