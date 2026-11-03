@@ -118,6 +118,68 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
+  List<WorkerPermission> _permissionsForRole(String role) {
+    final lower = role.toLowerCase();
+    if (lower.contains('admin') || lower.contains('in-charge')) {
+      return WorkerPermission.values;
+    }
+    switch (role) {
+      case 'Facility In-Charge / Administrator':
+      case 'Facility Administrator':
+        return WorkerPermission.values;
+      case 'Physician Assistant (PA)':
+      case 'Medical Officer':
+        return const [
+          WorkerPermission.patientRead,
+          WorkerPermission.patientWrite,
+          WorkerPermission.encounterWrite,
+          WorkerPermission.maternalWrite,
+          WorkerPermission.childHealthWrite,
+          WorkerPermission.screeningWrite,
+          WorkerPermission.stockDispense,
+          WorkerPermission.nhisPrepare,
+          WorkerPermission.reportsRead,
+        ];
+      case 'Midwife':
+        return const [
+          WorkerPermission.patientRead,
+          WorkerPermission.patientWrite,
+          WorkerPermission.encounterWrite,
+          WorkerPermission.maternalWrite,
+          WorkerPermission.childHealthWrite,
+          WorkerPermission.screeningWrite,
+          WorkerPermission.stockDispense,
+          WorkerPermission.reportsRead,
+        ];
+      case 'Pharmacy / Dispensing Technician':
+        return const [
+          WorkerPermission.patientRead,
+          WorkerPermission.stockManage,
+          WorkerPermission.stockDispense,
+          WorkerPermission.reportsRead,
+        ];
+      case 'Records / Health Information Officer':
+        return const [
+          WorkerPermission.patientRead,
+          WorkerPermission.patientWrite,
+          WorkerPermission.nhisPrepare,
+          WorkerPermission.reportsRead,
+        ];
+      case 'Staff Nurse':
+      default:
+        return const [
+          WorkerPermission.patientRead,
+          WorkerPermission.patientWrite,
+          WorkerPermission.encounterWrite,
+          WorkerPermission.maternalWrite,
+          WorkerPermission.childHealthWrite,
+          WorkerPermission.screeningWrite,
+          WorkerPermission.stockDispense,
+          WorkerPermission.reportsRead,
+        ];
+    }
+  }
+
   Future<void> _syncWorkerToOnboarding(Worker worker) async {
     await OnboardingService.instance.syncActiveWorker(
       id: worker.id,
@@ -492,7 +554,7 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
       );
-      await _syncWorkerToOnboarding(worker, rawPin: pin);
+      await _syncWorkerToOnboarding(worker);
       if (mounted) {
         setState(() => _submitting = false);
         widget.onLoginSuccess();
