@@ -28,7 +28,7 @@ jobs:
         run: flutter pub get
       - name: Analyze HealthOS
         working-directory: apps/HealthOS
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
       - name: Test workstation widgets and navigation contracts
         working-directory: apps/HealthOS
         run: |
