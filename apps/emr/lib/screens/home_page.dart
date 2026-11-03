@@ -90,7 +90,7 @@ class HomePage extends StatelessWidget {
                   _menuRow(
                     key: const Key('emr_home_reports'),
                     icon: Icons.assessment_outlined,
-                    title: 'GHS Monthly Reports',
+                    title: 'Summary Reports',
                     onTap: onNavigateToReports,
                   ),
                   _menuRow(
