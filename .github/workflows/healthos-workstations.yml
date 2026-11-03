@@ -1,0 +1,38 @@
+name: HealthOS workstation UI validation
+
+on:
+  pull_request:
+    paths:
+      - 'apps/HealthOS/**'
+      - 'packages/gs_brand/**'
+      - 'packages/gs_ui/**'
+      - '.github/workflows/healthos-workstations.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  workstation:
+    name: Analyze and test HealthOS workstation UI
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Resolve dependencies
+        working-directory: apps/HealthOS
+        run: flutter pub get
+      - name: Analyze HealthOS
+        working-directory: apps/HealthOS
+        run: flutter analyze
+      - name: Test workstation widgets and navigation contracts
+        working-directory: apps/HealthOS
+        run: |
+          flutter test \
+            test/workstation_ui_test.dart \
+            test/responsive_scaffold_logout_test.dart \
+            test/settings_collapsible_admin_test.dart
