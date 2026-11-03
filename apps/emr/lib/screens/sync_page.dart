@@ -1,359 +1,200 @@
 import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:gs_ui/gs_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
-import 'package:gs_brand/gs_brand.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
+
 import '../data/emr_store.dart';
-import '../services/sync_service.dart';
+import '../services/export_service.dart';
+import 'encrypted_export_page.dart';
+import 'import_sync_json_page.dart';
 
-class SyncPage extends StatefulWidget {
-  final EmrStore store;
+/// A deliberate choice of safe data operations. Never render hundreds of
+/// QR frames of clinical records or simulate a successful cloud upload.
+class SyncPage extends StatelessWidget {
   const SyncPage({super.key, required this.store});
+  final EmrStore store;
 
-  @override
-  State<SyncPage> createState() => _SyncPageState();
-}
-
-class _SyncPageState extends State<SyncPage> {
-  int _qrFrameIndex = 0;
-  List<String> _qrFrames = [];
-
-  final _pasteCtrl = TextEditingController();
-  final _cloudPasscodeCtrl = TextEditingController();
-
-  @override
-  void initState() {
-    super.initState();
-    _generateQrFrames();
-  }
-
-  @override
-  void dispose() {
-    _pasteCtrl.dispose();
-    _cloudPasscodeCtrl.dispose();
-    super.dispose();
-  }
-
-  void _generateQrFrames() {
-    final payloadStr = SyncService.exportSyncJson(
-      deviceId: 'EMR_${widget.store.facility.facilityCode}_01',
-      facility: widget.store.facility,
-      patients: widget.store.allPatients,
-      registers: widget.store.registers,
-      entries: widget.store.allEntries,
+  void _open(BuildContext context, Widget child) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => child),
     );
+  }
 
-    setState(() {
-      _qrFrames = SyncService.chunkForQr(payloadStr, chunkSize: 350);
-      _qrFrameIndex = 0;
+  Future<void> _shareExternalCsv(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final csv = ExportService.exportDeidentifiedLineList(store.patients);
+      const filename = 'emr_deidentified_external_line_list.csv';
+      await Share.shareXFiles([
+        XFile.fromData(
+          Uint8List.fromList(utf8.encode(csv)),
+          mimeType: 'text/csv',
+          name: filename,
+        ),
+      ], fileNameOverrides: const [filename]);
+      messenger.showSnackBar(const SnackBar(
+        content: Text('Review the recipient and confirm that sharing was completed.'),
+      ));
+    } catch (error) {
+      messenger.showSnackBar(SnackBar(content: Text(
+        'External CSV not created: $error',
+      )));
+    }
+  }
+
+  Future<void> _requestCloudBackup(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final uri = Uri.https('wa.me', '/233269609634', {
+      'text': 'Hello, I would like to discuss optional private cloud backup for the EMR application.',
     });
+    try {
+      final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!opened) {
+        messenger.showSnackBar(const SnackBar(
+          content: Text('Unable to open WhatsApp on this device.'),
+        ));
+      }
+    } catch (_) {
+      messenger.showSnackBar(const SnackBar(
+        content: Text('Unable to open WhatsApp on this device.'),
+      ));
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final unsynced = widget.store.unsyncedRecordsCount;
-
+    final pending = store.unsyncedRecordsCount;
     return Scaffold(
-      backgroundColor: GsColors.canvas,
-      appBar: AppBar(
-        title: const Text('Offline Sync & P2P Transfer', style: TextStyle(fontWeight: FontWeight.bold)),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Sync status header card
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.92),
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: GsColors.crimson.withValues(alpha: 0.16), width: 1.2),
-                boxShadow: [
-                  BoxShadow(
-                    color: GsColors.crimson.withValues(alpha: 0.06),
-                    blurRadius: 18,
-                    offset: const Offset(0, 6),
+      appBar: AppBar(title: const Text('Data management')),
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 760),
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 32),
+              children: [
+                Text('Keep your records safe',
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  )),
+                const SizedBox(height: 8),
+                Text('$pending local records are not yet confirmed on another device. '
+                    'Saving a file does not mean records have synchronised.'),
+                const SizedBox(height: 18),
+                GsWorkstationGroup(children: [
+                  GsWorkstationRow(
+                    key: const Key('emr_data_send'),
+                    icon: Icons.send_to_mobile_outlined,
+                    label: 'Send records',
+                    description: 'Share everything or selected patients in an encrypted JSON file',
+                    onTap: () => _open(context,
+                      EncryptedExportPage(store: store, purpose: 'share')),
                   ),
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.02),
-                    blurRadius: 4,
-                    offset: const Offset(0, 2),
+                  GsWorkstationRow(
+                    key: const Key('emr_data_receive'),
+                    icon: Icons.file_open_outlined,
+                    label: 'Receive records',
+                    description: 'Choose encrypted file, enter passphrase, review and merge',
+                    onTap: () => _open(context,
+                      ImportSyncJsonPage(store: store, purpose: 'share')),
                   ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  CircleAvatar(
-                    radius: 24,
-                    backgroundColor: unsynced > 0 ? Colors.orange.shade100 : Colors.green.shade100,
-                    child: Icon(
-                      unsynced > 0 ? Icons.sync_problem_rounded : Icons.check_circle_rounded,
-                      color: unsynced > 0 ? Colors.orange.shade800 : Colors.green.shade800,
-                      size: 28,
-                    ),
+                ]),
+                const SizedBox(height: 22),
+                Text('Backup and restore',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700)),
+                const SizedBox(height: 10),
+                GsWorkstationGroup(children: [
+                  GsWorkstationRow(
+                    key: const Key('emr_data_backup'),
+                    icon: Icons.lock_outline,
+                    label: 'Backup this device',
+                    description: 'Save a full encrypted .enc.json file',
+                    onTap: () => _open(context,
+                      EncryptedExportPage(store: store, purpose: 'backup')),
                   ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          unsynced > 0 ? '$unsynced Unsynced Local Records' : 'All Local Records Synced',
-                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: GsColors.ink),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'Device ID: EMR_${widget.store.facility.facilityCode}_01 • Offline PWA Ready',
-                          style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
-                        ),
-                      ],
-                    ),
+                  GsWorkstationRow(
+                    key: const Key('emr_data_restore'),
+                    icon: Icons.settings_backup_restore_outlined,
+                    label: 'Restore from file',
+                    description: 'Review and merge a matching encrypted backup',
+                    onTap: () => _open(context,
+                      ImportSyncJsonPage(store: store, purpose: 'backup')),
                   ),
-                  if (unsynced > 0)
-                    TextButton(
-                      onPressed: () {
-                        widget.store.markAllSynced();
-                        _generateQrFrames();
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Marked all records as synced.')),
-                        );
-                      },
-                      child: const Text('Mark Synced'),
-                    ),
-                ],
-              ),
+                ]),
+                const SizedBox(height: 22),
+                Text('Other ways to share',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700)),
+                const SizedBox(height: 10),
+                GsWorkstationGroup(children: [
+                  GsWorkstationRow(
+                    key: const Key('emr_data_qr'),
+                    icon: Icons.qr_code_2_outlined,
+                    label: 'Facility reference QR',
+                    description: 'Reference only — not a pairing code or patient record',
+                    onTap: () => _open(context,
+                      _FacilityReferenceScreen(reference: store.facility.id)),
+                  ),
+                  GsWorkstationRow(
+                    key: const Key('emr_data_external_csv'),
+                    icon: Icons.table_chart_outlined,
+                    label: 'External CSV line list',
+                    description: 'De-identified sex and broad age bands only',
+                    onTap: () => _shareExternalCsv(context),
+                  ),
+                ]),
+                const SizedBox(height: 22),
+                GsWorkstationGroup(children: [
+                  GsWorkstationRow(
+                    key: const Key('emr_data_cloud_contact'),
+                    icon: Icons.cloud_outlined,
+                    label: 'Request private cloud backup',
+                    description: 'Optional paid service; no cloud sync is enabled in this app',
+                    onTap: () => _requestCloudBackup(context),
+                  ),
+                ]),
+                const SizedBox(height: 12),
+                const Text(
+                  'A facility reference QR never grants access to records. '
+                  'Secure LAN pairing requires verified device identities and '
+                  'authorised membership. Cloud backup is not automatically configured.',
+                  style: TextStyle(fontSize: 12),
+                ),
+              ],
             ),
-            const SizedBox(height: 20),
-
-            // P2P QR Code Transfer Section
-            const Text(
-              '1. Offline Peer-to-Peer (QR Code Sync)',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: GsColors.ink),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'Scan this QR code from another health worker’s tablet to transfer clinical records without internet or cables.',
-              style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
-            ),
-            const SizedBox(height: 12),
-
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(22),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.92),
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: GsColors.crimson.withValues(alpha: 0.16), width: 1.2),
-                boxShadow: [
-                  BoxShadow(
-                    color: GsColors.crimson.withValues(alpha: 0.06),
-                    blurRadius: 18,
-                    offset: const Offset(0, 6),
-                  ),
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.02),
-                    blurRadius: 4,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: Column(
-                children: [
-                  if (_qrFrames.isNotEmpty) ...[
-                    SizedBox(
-                      width: 220,
-                      height: 220,
-                      child: QrImageView(
-                        data: _qrFrames[_qrFrameIndex],
-                        version: QrVersions.auto,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      'Frame ${_qrFrameIndex + 1} of ${_qrFrames.length}',
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-                    ),
-                    if (_qrFrames.length > 1) ...[
-                      const SizedBox(height: 8),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          IconButton(
-                            icon: const Icon(Icons.arrow_back_ios_rounded),
-                            onPressed: _qrFrameIndex > 0 ? () => setState(() => _qrFrameIndex--) : null,
-                          ),
-                          const SizedBox(width: 16),
-                          IconButton(
-                            icon: const Icon(Icons.arrow_forward_ios_rounded),
-                            onPressed: _qrFrameIndex < _qrFrames.length - 1 ? () => setState(() => _qrFrameIndex++) : null,
-                          ),
-                        ],
-                      ),
-                    ],
-                  ] else ...[
-                    const Text('No records to display.'),
-                  ],
-                ],
-              ),
-            ),
-            const SizedBox(height: 24),
-
-            // P2P Paste / Import
-            const Text(
-              '2. Receive Peer Sync Payload',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: GsColors.ink),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'Paste scanned JSON string or exported sync backup to merge records with UUID deduplication.',
-              style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
-            ),
-            const SizedBox(height: 12),
-
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.92),
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: GsColors.crimson.withValues(alpha: 0.16), width: 1.2),
-                boxShadow: [
-                  BoxShadow(
-                    color: GsColors.crimson.withValues(alpha: 0.06),
-                    blurRadius: 18,
-                    offset: const Offset(0, 6),
-                  ),
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.02),
-                    blurRadius: 4,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: Column(
-                children: [
-                  TextField(
-                    controller: _pasteCtrl,
-                    maxLines: 4,
-                    decoration: const InputDecoration(
-                      hintText: 'Paste sync JSON payload here...',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton.icon(
-                      icon: const Icon(Icons.merge_type_rounded, size: 18),
-                      label: const Text('Merge Sync Payload'),
-                      style: ElevatedButton.styleFrom(backgroundColor: GsColors.crimson, foregroundColor: Colors.white),
-                      onPressed: () {
-                        if (_pasteCtrl.text.trim().isEmpty) return;
-                        try {
-                          final payload = jsonDecode(_pasteCtrl.text.trim()) as Map<String, dynamic>;
-                          final res = widget.store.mergeSyncPayload(payload);
-                          _pasteCtrl.clear();
-                          _generateQrFrames();
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(res.summary)),
-                          );
-                        } catch (e) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Merge failed: $e')),
-                          );
-                        }
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 24),
-
-            // Cloud Sync API Integration
-            const Text(
-              '3. Cloudflare Pages Cloud Backup & Restore',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: GsColors.ink),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'Sync facility records securely with Cloudflare KV (/api/sync) when network is available.',
-              style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
-            ),
-            const SizedBox(height: 12),
-
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.92),
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: GsColors.crimson.withValues(alpha: 0.16), width: 1.2),
-                boxShadow: [
-                  BoxShadow(
-                    color: GsColors.crimson.withValues(alpha: 0.06),
-                    blurRadius: 18,
-                    offset: const Offset(0, 6),
-                  ),
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.02),
-                    blurRadius: 4,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  TextField(
-                    controller: _cloudPasscodeCtrl,
-                    obscureText: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Facility Cloud Passcode / Secret Key',
-                      hintText: 'Enter facility sync key',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          icon: const Icon(Icons.cloud_upload_outlined, size: 18),
-                          label: const Text('Push to Cloud'),
-                          onPressed: () {
-                            // Offline-first simulated success with contract verification
-                            widget.store.markAllSynced();
-                            _generateQrFrames();
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Facility backup payload verified and queued for cloud push.')),
-                            );
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          icon: const Icon(Icons.cloud_download_outlined, size: 18),
-                          label: const Text('Pull from Cloud'),
-                          onPressed: () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Cloud KV pull requires valid active Cloudflare Pages connection.')),
-                            );
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 24),
-          ],
+          ),
         ),
       ),
     );
   }
+}
+
+class _FacilityReferenceScreen extends StatelessWidget {
+  const _FacilityReferenceScreen({required this.reference});
+  final String reference;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Facility reference')),
+    body: SafeArea(child: Center(child: Padding(
+      padding: const EdgeInsets.all(20),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        SizedBox(width: 210, height: 210,
+          child: QrImageView(data: 'gs-facility-ref/v1:$reference')),
+        const SizedBox(height: 18),
+        SelectableText(reference),
+        const SizedBox(height: 12),
+        const Text(
+          'This QR contains only a facility reference. It is not a secure '
+          'pairing token or an authorisation to access patient data.',
+          textAlign: TextAlign.center,
+        ),
+      ]),
+    ))),
+  );
 }
