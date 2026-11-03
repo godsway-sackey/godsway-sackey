@@ -133,7 +133,7 @@ class _ModuleActivationDialogState extends State<ModuleActivationDialog> {
                           ),
                         ),
                         Text(
-                          'Enter 16-digit activation code issued from GS Console',
+                          'Activation requires verified online redemption and a signed facility licence',
                           style: TextStyle(color: theme.hintColor, fontSize: 12),
                         ),
                       ],
@@ -154,7 +154,7 @@ class _ModuleActivationDialogState extends State<ModuleActivationDialog> {
                   border: Border.all(color: const Color(0xFFC7D2FE)),
                 ),
                 child: const Text(
-                  'Activating a clinical group automatically unlocks its corresponding Standard Register '
+                  'The code must be redeemed online through the authorised facility portal. Installing a verified signed grant then allows the corresponding Standard Register '
                   'and DHIMS2/Statutory reports for free. The Core Facility Suite remains free forever.',
                   style: TextStyle(color: Color(0xFF312E81), fontSize: 12),
                 ),
@@ -195,7 +195,7 @@ class _ModuleActivationDialogState extends State<ModuleActivationDialog> {
                 ),
                 decoration: InputDecoration(
                   labelText: '16-Digit Activation Code',
-                  hintText: 'HO8K-92M4-PL7Q-33WX',
+                  hintText: 'XXXX-XXXX-XXXX-XXXX',
                   border: const OutlineInputBorder(),
                   prefixIcon: const Icon(Icons.pin_rounded),
                   suffixIcon: IconButton(
@@ -264,7 +264,7 @@ class _ModuleActivationDialogState extends State<ModuleActivationDialog> {
                         child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                       )
                     : const Icon(Icons.verified_rounded),
-                label: Text(_activating ? 'Verifying Code...' : 'Activate & Unlock Module'),
+                label: Text(_activating ? 'Verifying Code...' : 'Check Code Requirements'),
               ),
             ],
           ),
