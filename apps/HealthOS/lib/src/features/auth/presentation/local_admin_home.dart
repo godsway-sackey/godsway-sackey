@@ -255,9 +255,11 @@ class _HealthOsLocalAdminHomeState extends State<HealthOsLocalAdminHome> {
         : Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 780),
-              child: ListView(
+              child: SingleChildScrollView(
                 padding: const EdgeInsets.all(20),
-                children: [
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
                   Text('Welcome, ${widget.administrator.displayName}',
                     style: Theme.of(context).textTheme.headlineSmall),
                   const SizedBox(height: 8),
@@ -387,7 +389,8 @@ class _HealthOsLocalAdminHomeState extends State<HealthOsLocalAdminHome> {
                   const Text('Clinical use is still a controlled preview. '
                       'No LAN server, remote sync or multi-site record '
                       'replication has been enabled.'),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
