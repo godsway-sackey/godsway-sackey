@@ -18,6 +18,7 @@ class GsPinAuthScreen extends StatefulWidget {
     this.initialAdminName = 'Administrator',
     this.appId,
     this.telemetryEnabled = true,
+    this.marketSpecificSetup = true,
     this.authService,
   });
 
@@ -30,6 +31,8 @@ class GsPinAuthScreen extends StatefulWidget {
   final String initialAdminName;
   final String? appId;
   final bool telemetryEnabled;
+  /// When false, show neutral EMR preview terms without country selection.
+  final bool marketSpecificSetup;
   final GsAuthService? authService;
 
   @override
@@ -48,6 +51,7 @@ class _GsPinAuthScreenState extends State<GsPinAuthScreen> {
   void initState() {
     super.initState();
     _adminNameController = TextEditingController(text: widget.initialAdminName);
+    _isGhanaUser = widget.marketSpecificSetup;
   }
 
   @override
@@ -291,14 +295,16 @@ class _GsPinAuthScreenState extends State<GsPinAuthScreen> {
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 8),
                             child: Text(
-                              widget.telemetryEnabled
-                                  ? 'Local records remain stored on this device. Setup records basic onboarding details; for users in Ghana, ticking this box authorizes optional advisory follow-up and referral support. International users evaluate under "as-is" terms.'
-                                  : 'Zero-network offline mode: all research data and credentials stay strictly encrypted on this device with no external telemetry transmission.',
+                              !widget.marketSpecificSetup
+                                  ? 'EMR preview only. Records are not yet reliably preserved across restarts. Do not enter real patient information; use demonstration data until security and persistence are verified.'
+                                  : widget.telemetryEnabled
+                                      ? 'Local records remain stored on this device. Setup records basic onboarding details; for users in Ghana, ticking this box authorizes optional advisory follow-up and referral support. International users evaluate under "as-is" terms.'
+                                      : 'Offline setup: data stays on the device unless an available export or sync action is used.',
                               style: const TextStyle(fontSize: 11, color: GsColors.muted, height: 1.35),
                             ),
                           ),
                           const SizedBox(height: 8),
-                          Padding(
+                          if (widget.marketSpecificSetup) Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 8),
                             child: Row(
                               children: [
@@ -340,7 +346,7 @@ class _GsPinAuthScreenState extends State<GsPinAuthScreen> {
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(
-                        'Admin: ${_adminNameController.text.trim().isEmpty ? "Administrator" : _adminNameController.text.trim()} • ${_isGhanaUser ? "Ghana" : "Global"}',
+                        'Admin: ${_adminNameController.text.trim().isEmpty ? "Administrator" : _adminNameController.text.trim()}${widget.marketSpecificSetup ? (_isGhanaUser ? ' • Ghana' : ' • Global') : ''}',
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
