@@ -42,9 +42,10 @@ class _SaveGoalPageState extends State<SaveGoalPage> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _isSaving = true);
     final title = _titleController.text.trim();
+    final messenger = ScaffoldMessenger.of(context);
     widget.store.saveCurrentGoal(title);
     Navigator.of(context).pop();
-    ScaffoldMessenger.of(context).showSnackBar(
+    messenger.showSnackBar(
       SnackBar(content: Text(widget.store.isModeLocked
           ? 'Goal saved for this session' : 'Goal saved to offline targets!')),
     );
