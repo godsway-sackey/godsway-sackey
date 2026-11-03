@@ -6,7 +6,7 @@ import 'package:health_centre_app/src/core/data/health_centre_local_store.dart';
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
-  testWidgets('fresh EMR opens the production OIDC setup path on mobile',
+  testWidgets('fresh HealthOS opens local-first facility choices on mobile',
       (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1.0;
@@ -18,15 +18,18 @@ void main() {
     await tester.pumpWidget(const HealthCentreApp());
     await tester.pumpAndSettle();
     expect(find.text('HealthOS'), findsWidgets);
-    expect(find.text('Sign in to your HealthOS account'), findsOneWidget);
-    expect(find.text('Returning User — Offline PIN'), findsOneWidget);
+    expect(find.byKey(const Key('first_launch_setup_facility_button')),
+        findsOneWidget);
+    expect(find.byKey(const Key('first_launch_join_facility_button')),
+        findsOneWidget);
+    expect(find.text('Sign in to your HealthOS account'), findsNothing);
     expect(
         await HealthCentreLocalStore.instance.patients.getPatients(), isEmpty);
     expect(find.byType(NavigationBar), findsNothing);
     expect(find.byType(NavigationRail), findsNothing);
   });
 
-  testWidgets('fresh EMR opens the production OIDC setup path on wide screen',
+  testWidgets('fresh HealthOS opens local-first facility choices on wide screen',
       (tester) async {
     tester.view.physicalSize = const Size(1024, 768);
     tester.view.devicePixelRatio = 1.0;
@@ -38,8 +41,11 @@ void main() {
     await tester.pumpWidget(const HealthCentreApp());
     await tester.pumpAndSettle();
     expect(find.text('HealthOS'), findsWidgets);
-    expect(find.text('Sign in to your HealthOS account'), findsOneWidget);
-    expect(find.text('Returning User — Offline PIN'), findsOneWidget);
+    expect(find.byKey(const Key('first_launch_setup_facility_button')),
+        findsOneWidget);
+    expect(find.byKey(const Key('first_launch_join_facility_button')),
+        findsOneWidget);
+    expect(find.text('Sign in to your HealthOS account'), findsNothing);
     expect(
         await HealthCentreLocalStore.instance.patients.getPatients(), isEmpty);
     expect(find.byType(NavigationRail), findsNothing);
