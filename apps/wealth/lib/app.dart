@@ -5,6 +5,8 @@ import 'package:gs_ui/gs_ui.dart';
 import 'data/models.dart';
 import 'data/wealth_store.dart';
 import 'screens/planner_page.dart';
+import 'screens/finance_home_page.dart';
+import 'screens/simple_finance_planner_page.dart';
 import 'screens/growth_page.dart';
 import 'screens/goals_page.dart';
 import 'screens/advisors_page.dart';
@@ -74,20 +76,38 @@ class _WealthShellState extends State<WealthShell> {
     final primaryAccent =
         isSusu ? const Color(0xFF059669) : GsColors.blue;
 
-    final pages = [
-      PlannerPage(
-        store: widget.store,
-        onNavigateToGrowth: () => setState(() => _currentIndex = 1),
-        onNavigateToGoals: () => setState(() => _currentIndex = 2),
-        onNavigateToAdvisors: () => setState(() => _currentIndex = 3),
-      ),
-      GrowthPage(store: widget.store),
-      GoalsPage(
-        store: widget.store,
-        onNavigateToPlanner: () => setState(() => _currentIndex = 0),
-      ),
-      AdvisorsPage(store: widget.store),
-    ];
+    // Actual Wealth and SmartSusu entrypoints have four distinct destinations.
+    // Keep the old mixed-mode shell only for backwards-compatible test fixtures.
+    final pages = widget.store.isModeLocked
+        ? <Widget>[
+            FinanceHomePage(
+              store: widget.store,
+              onOpenPlanner: () => setState(() => _currentIndex = 1),
+            ),
+            SimpleFinancePlannerPage(
+              store: widget.store,
+              onSaved: () => setState(() => _currentIndex = 0),
+            ),
+            GrowthPage(
+              store: widget.store,
+              onOpenPlanner: () => setState(() => _currentIndex = 1),
+            ),
+            AdvisorsPage(store: widget.store),
+          ]
+        : <Widget>[
+            PlannerPage(
+              store: widget.store,
+              onNavigateToGrowth: () => setState(() => _currentIndex = 1),
+              onNavigateToGoals: () => setState(() => _currentIndex = 2),
+              onNavigateToAdvisors: () => setState(() => _currentIndex = 3),
+            ),
+            GrowthPage(store: widget.store),
+            GoalsPage(
+              store: widget.store,
+              onNavigateToPlanner: () => setState(() => _currentIndex = 0),
+            ),
+            AdvisorsPage(store: widget.store),
+          ];
 
     return Scaffold(
       appBar: AppBar(
@@ -103,7 +123,13 @@ class _WealthShellState extends State<WealthShell> {
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                  builder: (context) => SettingsPage(store: widget.store),
+                  builder: (context) => SettingsPage(
+                    store: widget.store,
+                    onOpenPlanner: () {
+                      Navigator.of(context).popUntil((route) => route.isFirst);
+                      setState(() => _currentIndex = widget.store.isModeLocked ? 1 : 0);
+                    },
+                  ),
                 ),
               );
             },
@@ -146,19 +172,19 @@ class _WealthShellState extends State<WealthShell> {
                           setState(() => _currentIndex = index),
                       destinations: const [
                         NavigationDestination(
-                          icon: Icon(Icons.calculate_outlined),
-                          selectedIcon: Icon(Icons.calculate_rounded),
+                          icon: Icon(Icons.home_outlined),
+                          selectedIcon: Icon(Icons.home_rounded),
+                          label: 'Home',
+                        ),
+                        NavigationDestination(
+                          icon: Icon(Icons.edit_note_outlined),
+                          selectedIcon: Icon(Icons.edit_note_rounded),
                           label: 'Planner',
                         ),
                         NavigationDestination(
                           icon: Icon(Icons.trending_up_outlined),
                           selectedIcon: Icon(Icons.trending_up_rounded),
                           label: 'Growth',
-                        ),
-                        NavigationDestination(
-                          icon: Icon(Icons.track_changes_outlined),
-                          selectedIcon: Icon(Icons.track_changes_rounded),
-                          label: 'Goals',
                         ),
                         NavigationDestination(
                           icon: Icon(Icons.support_agent_outlined),
