@@ -470,7 +470,6 @@ class _NewPatientPageState extends State<_NewPatientPage> {
                   keyboardType: TextInputType.number,
                   decoration: const InputDecoration(
                     labelText: 'Estimated age (years) *',
-                    helperText: 'Enter only when birth date is unknown.',
                     border: OutlineInputBorder(),
                   ),
                   validator: (value) {
