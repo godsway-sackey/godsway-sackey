@@ -2,12 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:gs_ui/gs_ui.dart';
 import '../data/emr_store.dart';
 import '../data/models.dart';
+import '../data/models.dart';
 import 'register_builder_page.dart';
 
 /// Register Studio is for schema design, not entering clinical records.
 class RegisterStudioPage extends StatelessWidget {
   const RegisterStudioPage({super.key, required this.store});
   final EmrStore store;
+
+  bool get _canDesign => store.activeRole == UserRole.admin;
 
   void _edit(BuildContext context, [RegisterDef? register]) {
     Navigator.of(context).push(MaterialPageRoute<void>(
@@ -28,13 +31,13 @@ class RegisterStudioPage extends StatelessWidget {
           Center(child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 760),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              const Text('Create and manage register structures and fields. Data entry happens in Available Registers.'),
+              const Text('Create and manage register structures and fields. Data entry happens in Available Registers. Schema changes require the Administrator role.'),
               const SizedBox(height: 18),
               Align(
                 alignment: Alignment.centerLeft,
                 child: FilledButton.icon(
                   key: const Key('emr_studio_create_register'),
-                  onPressed: store.isReadOnly ? null : () => _edit(context),
+                  onPressed: _canDesign ? () => _edit(context) : null,
                   icon: const Icon(Icons.add_rounded),
                   label: const Text('Create Register'),
                 ),
@@ -52,8 +55,8 @@ class RegisterStudioPage extends StatelessWidget {
                     icon: Icons.tune_rounded,
                     label: register.name,
                     description: '${register.programTag} · ${register.fields.length} fields · Version ${register.version}',
-                    value: store.isReadOnly ? 'View only' : 'Edit',
-                    onTap: store.isReadOnly ? null : () => _edit(context, register),
+                    value: _canDesign ? 'Edit' : 'View only',
+                    onTap: _canDesign ? () => _edit(context, register) : null,
                   ),
               ]),
             ]),
