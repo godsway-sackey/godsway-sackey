@@ -56,3 +56,7 @@ test locally, verify each app's nav and PWA manifest/path/service-worker
 scope, inspect desktop/mobile/2× text scaling, then publish only after user
 acceptance. A PR merge is source-only; publishing all nine hub routes from
 a single Pages deployment can update other apps, so check their integrity.
+
+## Plan-first usability refinement (2026-11-03)
+
+Both independent apps share four bottom destinations: **Home, Planner, Growth, Support**. The default Home shows an explicit start action, not sample balances. Planner owns a distinct input-first screen with stable text controllers; typing is not a completed calculation. On Save, a complete, validated plan updates the in-memory store once and Home shows the saved projection, including clear non-guarantee notices. Growth displays a simple contributions/interest/total summary and expandable yearly detail, with goals shown below if present. Goal creation and removal are under Settings, not a bottom tab; there must be no redundant shortcut icons for bottom tabs. Settings must keep the parent bottom navigation visible so users can return home without losing context. Wealth remains a blue pension/tax planner, SmartSusu a green three-step savings plan designed for users with varying literacy. Save does not mean funds are held or projections persist after closing the app.

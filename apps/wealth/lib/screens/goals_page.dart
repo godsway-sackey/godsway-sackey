@@ -21,6 +21,7 @@ class GoalsPage extends StatelessWidget {
         final totalTarget = goals.fold<int>(0, (sum, g) => sum + g.targetAmountPesewas);
 
         return Scaffold(
+          appBar: store.isModeLocked ? AppBar(title: const Text('My Goals')) : null,
           backgroundColor: GsColors.canvas,
           body: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
@@ -111,7 +112,11 @@ class GoalsPage extends StatelessWidget {
                         const SizedBox(height: 12),
                         const Text('No Saved Goals Yet', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: GsColors.ink)),
                         const SizedBox(height: 4),
-                        const Text('Design a plan in the Planner tab and tap "Save As My Goal".', textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: GsColors.muted)),
+                        Text(store.isModeLocked
+                            ? 'Save a plan in Planner, then create goals in Settings.'
+                            : 'Design a plan in the Planner tab and tap "Save As My Goal".',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(fontSize: 13, color: GsColors.muted)),
                         const SizedBox(height: 16),
                         FilledButton(
                           style: FilledButton.styleFrom(backgroundColor: const Color(0xFF059669)),

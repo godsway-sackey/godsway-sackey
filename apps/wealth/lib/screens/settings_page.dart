@@ -3,11 +3,15 @@ import 'package:gs_brand/gs_brand.dart';
 import 'package:gs_ui/gs_ui.dart';
 import '../data/models.dart';
 import '../data/wealth_store.dart';
+import 'goals_page.dart';
+import 'save_goal_page.dart';
 
 class SettingsPage extends StatelessWidget {
-  const SettingsPage({super.key, required this.store});
+  const SettingsPage({super.key, required this.store, this.onOpenPlanner, this.onClose});
 
   final WealthStore store;
+  final VoidCallback? onOpenPlanner;
+  final VoidCallback? onClose;
 
   @override
   Widget build(BuildContext context) {
@@ -21,6 +25,11 @@ class SettingsPage extends StatelessWidget {
         return Scaffold(
           backgroundColor: GsColors.canvas,
           appBar: AppBar(
+            leading: onClose == null ? null : IconButton(
+              tooltip: 'Back to app',
+              icon: const Icon(Icons.arrow_back),
+              onPressed: onClose,
+            ),
             title: const Text(
               'Settings & Assumptions',
               style: TextStyle(fontWeight: FontWeight.w800),
@@ -90,6 +99,52 @@ class SettingsPage extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 24),
+
+                if (store.isModeLocked) ...[
+                  const GsSectionTitle('My Goals'),
+                  GsWorkstationGroup(children: [
+                    GsWorkstationRow(
+                      key: const Key('finance_settings_save_goal'),
+                      icon: Icons.bookmark_add_outlined,
+                      label: 'Set a goal',
+                      description: store.hasSavedPlan
+                          ? 'Give your current plan a name'
+                          : 'Save a plan in Planner first',
+                      onTap: store.hasSavedPlan
+                          ? () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => SaveGoalPage(
+                                  store: store,
+                                  onSaved: () {},
+                                ),
+                              ),
+                            )
+                          : null,
+                    ),
+                    GsWorkstationRow(
+                      key: const Key('finance_settings_manage_goals'),
+                      icon: Icons.track_changes_outlined,
+                      label: 'My goals',
+                      value: '${store.savedGoals.where((goal) => goal.mode == store.activeMode).length}',
+                      description: 'View or remove goals saved this session',
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => GoalsPage(
+                            store: store,
+                            onNavigateToPlanner: () {
+                              if (onOpenPlanner != null) {
+                                onOpenPlanner!();
+                              } else {
+                                Navigator.of(context).pop();
+                              }
+                            },
+                          ),
+                        ),
+                      ),
+                    ),
+                  ]),
+                  const SizedBox(height: 24),
+                ],
 
                 // Pension tax reference belongs only to the blue Wealth app.
                 if (!isSusu) ...[
@@ -179,7 +234,7 @@ class SettingsPage extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                           store.isModeLocked
-                              ? 'These are illustrative calculations. Saved goals currently last only for the active app session; return-rate assumptions may be stored locally.'
+                              ? 'This app keeps completed plans and goals in memory for this session only. Annual return assumptions can remain on this device. Do not rely on this app as your only record.'
                               : 'Settings are locally retained; current goal records may be lost when the app reloads.',
                           style: TextStyle(
                               fontSize: 12, color: GsColors.muted)),
@@ -190,13 +245,13 @@ class SettingsPage extends StatelessWidget {
                           side: const BorderSide(color: GsColors.navActiveRed),
                         ),
                         icon: const Icon(Icons.restart_alt_rounded, size: 18),
-                        label: const Text('Reset All Goals & Defaults'),
+                        label: const Text('Reset Session Plans & Goals'),
                         onPressed: () {
                           store.resetAll();
                           ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
                                   content: Text(
-                                      'All targets and parameters reset to defaults.')));
+                                      'Saved plans and goals reset for this session.')));
                         },
                       ),
                     ],

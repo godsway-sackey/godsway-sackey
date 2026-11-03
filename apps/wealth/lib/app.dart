@@ -5,6 +5,8 @@ import 'package:gs_ui/gs_ui.dart';
 import 'data/models.dart';
 import 'data/wealth_store.dart';
 import 'screens/planner_page.dart';
+import 'screens/finance_home_page.dart';
+import 'screens/simple_finance_planner_page.dart';
 import 'screens/growth_page.dart';
 import 'screens/goals_page.dart';
 import 'screens/advisors_page.dart';
@@ -67,6 +69,12 @@ class WealthShell extends StatefulWidget {
 
 class _WealthShellState extends State<WealthShell> {
   int _currentIndex = 0;
+  bool _settingsOpen = false;
+
+  void _navigateTo(int index) => setState(() {
+    _settingsOpen = false;
+    _currentIndex = index;
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -74,23 +82,41 @@ class _WealthShellState extends State<WealthShell> {
     final primaryAccent =
         isSusu ? const Color(0xFF059669) : GsColors.blue;
 
-    final pages = [
-      PlannerPage(
-        store: widget.store,
-        onNavigateToGrowth: () => setState(() => _currentIndex = 1),
-        onNavigateToGoals: () => setState(() => _currentIndex = 2),
-        onNavigateToAdvisors: () => setState(() => _currentIndex = 3),
-      ),
-      GrowthPage(store: widget.store),
-      GoalsPage(
-        store: widget.store,
-        onNavigateToPlanner: () => setState(() => _currentIndex = 0),
-      ),
-      AdvisorsPage(store: widget.store),
-    ];
+    // Actual Wealth and SmartSusu entrypoints have four distinct destinations.
+    // Keep the old mixed-mode shell only for backwards-compatible test fixtures.
+    final pages = widget.store.isModeLocked
+        ? <Widget>[
+            FinanceHomePage(
+              store: widget.store,
+              onOpenPlanner: () => _navigateTo(1),
+            ),
+            SimpleFinancePlannerPage(
+              store: widget.store,
+              onSaved: () => _navigateTo(0),
+            ),
+            GrowthPage(
+              store: widget.store,
+              onOpenPlanner: () => setState(() => _currentIndex = 1),
+            ),
+            AdvisorsPage(store: widget.store),
+          ]
+        : <Widget>[
+            PlannerPage(
+              store: widget.store,
+              onNavigateToGrowth: () => setState(() => _currentIndex = 1),
+              onNavigateToGoals: () => setState(() => _currentIndex = 2),
+              onNavigateToAdvisors: () => setState(() => _currentIndex = 3),
+            ),
+            GrowthPage(store: widget.store),
+            GoalsPage(
+              store: widget.store,
+              onNavigateToPlanner: () => setState(() => _currentIndex = 0),
+            ),
+            AdvisorsPage(store: widget.store),
+          ];
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: _settingsOpen && widget.store.isModeLocked ? null : AppBar(
         title: Text(
           isSusu ? 'SmartSusu' : (widget.store.isModeLocked ? 'Wealth' : 'Pension Tax Planner'),
           maxLines: 1,
@@ -101,11 +127,13 @@ class _WealthShellState extends State<WealthShell> {
           TextButton.icon(
             key: const Key('header_settings_button'),
             onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(
+              if (widget.store.isModeLocked) {
+                setState(() => _settingsOpen = true);
+              } else {
+                Navigator.of(context).push(MaterialPageRoute<void>(
                   builder: (context) => SettingsPage(store: widget.store),
-                ),
-              );
+                ));
+              }
             },
             icon: Icon(Icons.settings_outlined, color: primaryAccent, size: 20),
             label: Text(
@@ -120,7 +148,16 @@ class _WealthShellState extends State<WealthShell> {
           const SizedBox(width: 8),
         ],
       ),
-      body: pages[_currentIndex],
+      body: _settingsOpen && widget.store.isModeLocked
+          ? SettingsPage(
+              store: widget.store,
+              onClose: () => setState(() => _settingsOpen = false),
+              onOpenPlanner: () {
+                Navigator.of(context).popUntil((route) => route.isFirst);
+                _navigateTo(1);
+              },
+            )
+          : pages[_currentIndex],
       bottomNavigationBar: widget.store.isModeLocked
           ? SafeArea(
               top: false,
@@ -142,23 +179,22 @@ class _WealthShellState extends State<WealthShell> {
                       backgroundColor: Theme.of(context).colorScheme.surface,
                       indicatorColor: Theme.of(context).colorScheme.primaryContainer,
                       selectedIndex: _currentIndex,
-                      onDestinationSelected: (index) =>
-                          setState(() => _currentIndex = index),
+                      onDestinationSelected: _navigateTo,
                       destinations: const [
                         NavigationDestination(
-                          icon: Icon(Icons.calculate_outlined),
-                          selectedIcon: Icon(Icons.calculate_rounded),
+                          icon: Icon(Icons.home_outlined),
+                          selectedIcon: Icon(Icons.home_rounded),
+                          label: 'Home',
+                        ),
+                        NavigationDestination(
+                          icon: Icon(Icons.edit_note_outlined),
+                          selectedIcon: Icon(Icons.edit_note_rounded),
                           label: 'Planner',
                         ),
                         NavigationDestination(
                           icon: Icon(Icons.trending_up_outlined),
                           selectedIcon: Icon(Icons.trending_up_rounded),
                           label: 'Growth',
-                        ),
-                        NavigationDestination(
-                          icon: Icon(Icons.track_changes_outlined),
-                          selectedIcon: Icon(Icons.track_changes_rounded),
-                          label: 'Goals',
                         ),
                         NavigationDestination(
                           icon: Icon(Icons.support_agent_outlined),
