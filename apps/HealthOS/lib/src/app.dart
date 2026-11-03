@@ -13,6 +13,7 @@ import 'core/domain/worker.dart' as local;
 import 'core/security/facility_oidc_service.dart';
 import 'core/security/clinical_licence_access.dart';
 import 'features/auth/presentation/licence_recovery_screen.dart';
+import 'features/auth/presentation/login_screen.dart';
 import 'shared/widgets/responsive_scaffold.dart';
 import 'shared/widgets/update_banner.dart';
 
@@ -69,6 +70,8 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
   bool _loading = true;
   bool _inAdministration = false;
   FirstLaunchChoice _firstLaunchChoice = FirstLaunchChoice.firstLaunchHome;
+  bool _hasLocalEnrollment = false;
+  bool _showOnlinePortal = false;
   local.Worker? _activeWorker;
   local.Facility? _facility;
 
@@ -188,9 +191,16 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
       facility = await _reconcileFacilityConfiguration(facility);
     }
 
+    // A pre-existing local facility and stored worker account should reopen
+    // on the simple, offline PIN screen. Merely loading an account does not
+    // authenticate it or grant a fresh active session.
+    final hasLocalEnrollment = facility != null &&
+        (await HealthCentreLocalStore.instance.workers.getWorkers()).isNotEmpty;
     if (!mounted) return;
     setState(() {
       _facility = facility;
+      _hasLocalEnrollment = hasLocalEnrollment;
+      _showOnlinePortal = false;
       _activeWorker = null;
       // Facilities are provisioned in Client Portal, never in the EMR.
       // An invited user or enrolled station goes directly to the same
@@ -268,6 +278,7 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
       setState(() {
         _activeWorker = null;
         _inAdministration = false;
+        _showOnlinePortal = false;
         _firstLaunchChoice = FirstLaunchChoice.signIn;
       });
     }
@@ -511,15 +522,42 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
     if (mounted) setState(() {});
   }
 
+  Future<void> _resumeVerifiedLocalWorker() async {
+    final worker = await HealthCentreLocalStore.instance.workers.getActiveWorker();
+    final facility = await HealthCentreLocalStore.instance.facility.getFacility();
+    if (!mounted || worker == null || facility == null) return;
+    await ClinicalLicenceAccess.instance.loadForFacility(facility.id);
+    if (!mounted) return;
+    setState(() {
+      _facility = facility;
+      _activeWorker = worker;
+      _activeWorkspace = HealthCentreWorkspace.dashboard;
+      _inAdministration = false;
+      _showOnlinePortal = false;
+    });
+  }
+
   Widget _buildFirstLaunchFlow() {
-    // One application on web, Windows, Android, macOS and Linux:
-    // Firebase account, facility management, offline file import, and clinical entry.
+    // Returning local users must not loop back to the cloud portal.
+    // This is an authentication *route*, not a bypass: LoginScreen validates
+    // the persisted worker's hashed local PIN before activating the session.
+    if (_activeWorker == null && _hasLocalEnrollment && !_showOnlinePortal) {
+      return LoginScreen(
+        key: const Key('healthos_enrolled_station_login'),
+        hasEnrolledFacility: true,
+        onLoginSuccess: _resumeVerifiedLocalWorker,
+        onBack: () => setState(() => _showOnlinePortal = true),
+      );
+    }
+    // Account registration and verified online recovery remain accessible.
     return ClientPortalApp(
       key: ValueKey(_firstLaunchChoice),
       initiallyAuthenticated: _activeWorker != null,
       onReturningUserPin: () => setState(() {
         _inAdministration = false;
-        _firstLaunchChoice = FirstLaunchChoice.firstLaunchHome;
+        // On an unregistered device there is no local PIN to unlock.
+        // Keep the remote enrollment view rather than loop or fake access.
+        if (_hasLocalEnrollment) _showOnlinePortal = false;
       }),
       onOpenClinicalWorkspace: () =>
           setState(() => _inAdministration = false),
