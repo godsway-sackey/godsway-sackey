@@ -46,6 +46,13 @@ void main() {
     expect(find.text('Settings'), findsOneWidget);
     expect(find.byKey(const Key('qualicode_themed_navigation')), findsOneWidget);
     expect(find.byKey(const Key('qualicode_quick_project')), findsOneWidget);
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('qualicode_themed_navigation')), findsOneWidget);
+    expect(find.text('Session administrator'), findsOneWidget);
+    await tester.tap(find.text('Projects').last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('qualicode_quick_project')), findsOneWidget);
 
     await tester.tap(find.text('Data'));
     await tester.pumpAndSettle();
