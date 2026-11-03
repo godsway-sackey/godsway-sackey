@@ -93,10 +93,9 @@ void main() {
       await tester.ensureVisible(find.byKey(const Key('emr_quick_reports')));
       await tester.tap(find.byKey(const Key('emr_quick_reports')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('emr_register_hub')), findsOneWidget);
       expect(find.byKey(const Key('emr_summary_reports')), findsOneWidget);
 
-      await tester.tap(find.byKey(const Key('emr_tab_home')));
+      await tester.pageBack();
       await tester.pumpAndSettle();
       expect(find.text('Service Delivery by Program'), findsOneWidget);
     });
