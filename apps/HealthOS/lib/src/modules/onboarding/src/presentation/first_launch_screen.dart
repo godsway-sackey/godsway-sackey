@@ -80,7 +80,7 @@ class FirstLaunchScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 32),
 
-                  // Three First-Launch Options Container
+                  // Two primary local-first actions; online account is secondary.
                   Container(
                     decoration: BoxDecoration(
                       color: cardColor,
@@ -90,44 +90,40 @@ class FirstLaunchScreen extends StatelessWidget {
                     child: Column(
                       children: [
                         _buildOptionTile(
-                          key: const Key('first_launch_sign_in_button'),
+                          key: const Key('first_launch_setup_facility_button'),
                           context: context,
-                          icon: Icons.login_outlined,
-                          title: 'Sign in',
-                          subtitle: 'For staff already registered at a facility',
+                          icon: Icons.add_home_work_outlined,
+                          title: 'Set Up a Facility',
+                          subtitle:
+                              'Create this facility and a local administrator. No email or internet required.',
                           isDark: isDark,
-                          onTap: onSignIn,
+                          onTap: onSetupNewFacility,
                         ),
                         Divider(height: 1, thickness: 1, color: borderColor),
                         _buildOptionTile(
                           key: const Key('first_launch_join_facility_button'),
                           context: context,
-                          icon: Icons.qr_code_scanner_outlined,
-                          title: 'Join a Facility',
+                          icon: Icons.hub_outlined,
+                          title: 'Join Existing Facility',
                           subtitle:
-                              'Open an invitation link or enter a one-time token',
+                              'Use an authorised facility invitation or verified account.',
                           isDark: isDark,
                           onTap: onJoinFacility,
-                        ),
-                        Divider(height: 1, thickness: 1, color: borderColor),
-                        _buildOptionTile(
-                          key: const Key('first_launch_setup_facility_button'),
-                          context: context,
-                          icon: Icons.domain_outlined,
-                          title: 'Set Up a New Facility',
-                          subtitle:
-                              'For first-time authorised facility administrators',
-                          isDark: isDark,
-                          onTap: onSetupNewFacility,
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 12),
+                  TextButton(
+                    key: const Key('first_launch_sign_in_button'),
+                    onPressed: onSignIn,
+                    child: const Text('Online account or recovery'),
+                  ),
+                  const SizedBox(height: 12),
 
                   // Architectural Explanatory Footer
                   Text(
-                    'Access requires a verified identity or authorised facility invitation. Enrolled devices can use local offline sign-in.',
+                    'Single-site use works on one device. Joining a multi-site organisation or sharing over a local network requires approved pairing. No local server is started automatically.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 12,

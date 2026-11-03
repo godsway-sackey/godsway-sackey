@@ -13,6 +13,9 @@ import 'core/domain/worker.dart' as local;
 import 'core/security/facility_oidc_service.dart';
 import 'core/security/clinical_licence_access.dart';
 import 'features/auth/presentation/licence_recovery_screen.dart';
+import 'features/auth/presentation/login_screen.dart';
+import 'features/auth/presentation/local_facility_setup_page.dart';
+import 'modules/onboarding/src/presentation/first_launch_screen.dart';
 import 'shared/widgets/responsive_scaffold.dart';
 import 'shared/widgets/update_banner.dart';
 
@@ -69,6 +72,10 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
   bool _loading = true;
   bool _inAdministration = false;
   FirstLaunchChoice _firstLaunchChoice = FirstLaunchChoice.firstLaunchHome;
+  bool _hasLocalEnrollment = false;
+  bool _showOnlinePortal = false;
+  bool _showLocalSetup = false;
+  bool _showJoinInformation = false;
   local.Worker? _activeWorker;
   local.Facility? _facility;
 
@@ -188,9 +195,18 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
       facility = await _reconcileFacilityConfiguration(facility);
     }
 
+    // A pre-existing local facility and stored worker account should reopen
+    // on the simple, offline PIN screen. Merely loading an account does not
+    // authenticate it or grant a fresh active session.
+    final hasLocalEnrollment = facility != null &&
+        (await HealthCentreLocalStore.instance.workers.getWorkers()).isNotEmpty;
     if (!mounted) return;
     setState(() {
       _facility = facility;
+      _hasLocalEnrollment = hasLocalEnrollment;
+      _showOnlinePortal = false;
+      _showLocalSetup = false;
+      _showJoinInformation = false;
       _activeWorker = null;
       // Facilities are provisioned in Client Portal, never in the EMR.
       // An invited user or enrolled station goes directly to the same
@@ -268,6 +284,9 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
       setState(() {
         _activeWorker = null;
         _inAdministration = false;
+        _showOnlinePortal = false;
+        _showLocalSetup = false;
+        _showJoinInformation = false;
         _firstLaunchChoice = FirstLaunchChoice.signIn;
       });
     }
@@ -412,28 +431,13 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
       return;
     }
 
-    var workers =
-        await HealthCentreLocalStore.instance.workers.getWorkers();
-    local.Worker worker;
-    if (workers.isNotEmpty) {
-      worker = workers.first;
-    } else {
-      final email =
-          browserLocalGet('healthos_user_email') ?? 'admin@facility.local';
-      final username = email.split('@').first;
-      final savedPinHash = browserLocalGet('healthos_workstation_pinhash');
-      worker = local.Worker(
-        id: 'worker_${DateTime.now().millisecondsSinceEpoch}',
-        displayName: 'Facility Administrator',
-        username: username,
-        pinHash: savedPinHash ?? local.Worker.hashPin('000000'),
-        role: 'Facility In-Charge / Administrator',
-        permissions: local.WorkerPermission.values,
-      );
-      await HealthCentreLocalStore.instance.workers.saveWorker(worker);
+    // Portal metadata alone is never proof of clinical worker identity.
+    // Require a verified local PIN session before opening a patient workspace.
+    final worker = await HealthCentreLocalStore.instance.workers.getActiveWorker();
+    if (worker == null || _activeWorker?.id != worker.id) {
+      return;
     }
 
-    await HealthCentreLocalStore.instance.workers.setActiveWorker(worker);
     await ClinicalLicenceAccess.instance.loadForFacility(fac.id);
 
     if (mounted) {
@@ -511,15 +515,128 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
     if (mounted) setState(() {});
   }
 
+  Future<void> _resumeVerifiedLocalWorker() async {
+    final worker = await HealthCentreLocalStore.instance.workers.getActiveWorker();
+    final facility = await HealthCentreLocalStore.instance.facility.getFacility();
+    if (!mounted || worker == null || facility == null) return;
+    await ClinicalLicenceAccess.instance.loadForFacility(facility.id);
+    if (!mounted) return;
+    setState(() {
+      _facility = facility;
+      _activeWorker = worker;
+      _activeWorkspace = HealthCentreWorkspace.dashboard;
+      _inAdministration = false;
+      _showOnlinePortal = false;
+    });
+  }
+
+  Future<void> _onLocalSetupCompleted() async {
+    final store = HealthCentreLocalStore.instance;
+    final facility = await store.facility.getFacility();
+    final workers = await store.workers.getWorkers();
+    if (!mounted || facility == null || workers.isEmpty) return;
+    await ClinicalLicenceAccess.instance.loadForFacility(facility.id);
+    if (!mounted) return;
+    setState(() {
+      _facility = facility;
+      _hasLocalEnrollment = true;
+      _showLocalSetup = false;
+      _showOnlinePortal = false;
+      _activeWorker = null; // Setup never grants an authenticated session.
+      _inAdministration = false;
+    });
+  }
+
+  Widget _buildJoinFacilityInformation() => Scaffold(
+    appBar: AppBar(
+      title: const Text('Join Existing Facility'),
+      leading: IconButton(
+        icon: const Icon(Icons.arrow_back),
+        tooltip: 'Back to welcome',
+        onPressed: () => setState(() => _showJoinInformation = false),
+      ),
+    ),
+    body: SafeArea(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Icon(Icons.hub_outlined, size: 48),
+                const SizedBox(height: 20),
+                Text('Join an authorised facility',
+                    style: Theme.of(context).textTheme.headlineSmall),
+                const SizedBox(height: 12),
+                const Text(
+                  'Ask your facility administrator for a verified invitation '
+                  'or enrolment instructions. Do not copy patient records or '
+                  'enter a shared PIN to join a different site.',
+                ),
+                const SizedBox(height: 18),
+                const Text(
+                  'Local network pairing with a desktop/laptop node is not '
+                  'available in this preview. An ordinary Wi-Fi connection '
+                  'or hotspot does not automatically grant access.',
+                ),
+                const SizedBox(height: 24),
+                FilledButton(
+                  key: const Key('healthos_verified_join_account'),
+                  onPressed: () => setState(() {
+                    _showJoinInformation = false;
+                    _showOnlinePortal = true;
+                  }),
+                  child: const Text('Continue with verified invitation'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
   Widget _buildFirstLaunchFlow() {
-    // One application on web, Windows, Android, macOS and Linux:
-    // Firebase account, facility management, offline file import, and clinical entry.
+    if (_activeWorker == null && _showJoinInformation) {
+      return _buildJoinFacilityInformation();
+    }
+    if (_activeWorker == null && _showLocalSetup) {
+      return LocalFacilitySetupPage(
+        key: const Key('healthos_local_facility_setup'),
+        onCompleted: _onLocalSetupCompleted,
+        onBack: () => setState(() => _showLocalSetup = false),
+      );
+    }
+    if (_activeWorker == null && !_hasLocalEnrollment && !_showOnlinePortal) {
+      return FirstLaunchScreen(
+        key: const Key('healthos_first_launch'),
+        onSetupNewFacility: () => setState(() => _showLocalSetup = true),
+        onJoinFacility: () => setState(() => _showJoinInformation = true),
+        onSignIn: () => setState(() => _showOnlinePortal = true),
+      );
+    }
+    // Returning local users must not loop back to the cloud portal.
+    // This is an authentication *route*, not a bypass: LoginScreen validates
+    // the persisted worker's hashed local PIN before activating the session.
+    if (_activeWorker == null && _hasLocalEnrollment && !_showOnlinePortal) {
+      return LoginScreen(
+        key: const Key('healthos_enrolled_station_login'),
+        hasEnrolledFacility: true,
+        onLoginSuccess: _resumeVerifiedLocalWorker,
+        onBack: () => setState(() => _showOnlinePortal = true),
+      );
+    }
+    // Account registration and verified online recovery remain accessible.
     return ClientPortalApp(
       key: ValueKey(_firstLaunchChoice),
       initiallyAuthenticated: _activeWorker != null,
       onReturningUserPin: () => setState(() {
         _inAdministration = false;
-        _firstLaunchChoice = FirstLaunchChoice.firstLaunchHome;
+        // On an unregistered device there is no local PIN to unlock.
+        // Keep the remote enrollment view rather than loop or fake access.
+        if (_hasLocalEnrollment) _showOnlinePortal = false;
       }),
       onOpenClinicalWorkspace: () =>
           setState(() => _inAdministration = false),

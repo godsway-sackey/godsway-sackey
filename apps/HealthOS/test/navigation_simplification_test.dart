@@ -63,12 +63,18 @@ void main() {
           final navBar = tester.widget<NavigationBar>(navBarFinder);
           expect(navBar.destinations.length, 5);
 
-          // Verify destination labels
-          expect(find.text('Home'), findsOneWidget);
-          expect(find.text('Patients'), findsOneWidget);
-          expect(find.text('Services'), findsOneWidget);
-          expect(find.text('Settings'), findsOneWidget);
-          expect(find.text('Sign out'), findsOneWidget);
+          // Page headings may duplicate navigation labels. Check the
+          // actual bottom navigation destinations, not the entire screen.
+          for (final label in ['Home', 'Patients', 'Services', 'Settings', 'Sign out']) {
+            expect(
+              find.descendant(
+                of: navBarFinder,
+                matching: find.text(label),
+              ),
+              findsOneWidget,
+              reason: 'Bottom navigation must expose $label',
+            );
+          }
           expect(find.text('More'), findsNothing);
           expect(find.text('Referrals'), findsNothing);
         }

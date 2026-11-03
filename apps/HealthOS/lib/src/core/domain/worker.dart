@@ -1,6 +1,5 @@
-import 'dart:convert';
-import 'package:crypto/crypto.dart';
 import 'package:meta/meta.dart';
+import 'package:gs_storage/gs_storage.dart' show GsPinHasher;
 import 'package:health_centre_app/gs_healthos_onboarding.dart';
 
 enum WorkerPermission {
@@ -53,12 +52,31 @@ class Worker {
     this.accessScope = 'both',
   });
 
+  /// All newly provisioned HealthOS accounts use the same salted PBKDF2
+  /// algorithm as GS Admin. No old real HealthOS accounts need migration.
   static String hashPin(String pin) {
-    final bytes = utf8.encode(pin.trim());
-    return sha256.convert(bytes).toString();
+    final salt = GsPinHasher.generateSalt();
+    final digest = GsPinHasher.hashPin(pin, salt);
+    return 'pbkdf2-sha256:${GsPinHasher.defaultIterations}:$salt:$digest';
   }
 
-  bool verifyPin(String pin) => pinHash == hashPin(pin);
+  static String hashNewPin(String pin) => hashPin(pin);
+
+  bool verifyPin(String pin) {
+    if (!pinHash.startsWith('pbkdf2-sha256:')) return false;
+    final parts = pinHash.split(':');
+    if (parts.length != 4) return false;
+    final iterations = int.tryParse(parts[1]);
+    if (iterations == null || iterations < 25000 || iterations > 100000) {
+      return false;
+    }
+    return GsPinHasher.verifyPin(
+      pin,
+      saltBase64: parts[2],
+      expectedHashBase64: parts[3],
+      iterations: iterations,
+    );
+  }
 
   bool get isAdmin {
     final lowerRole = role.toLowerCase();

@@ -77,23 +77,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         );
       }
     }
-    var worker =
+    // This screen must never manufacture a staff identity or a default PIN
+    // from browser metadata. Only an authenticated local worker is valid.
+    final worker =
         await HealthCentreLocalStore.instance.workers.getActiveWorker();
-    if (worker == null) {
-      final email =
-          browserLocalGet('healthos_user_email') ?? 'staff@facility.local';
-      final role = browserLocalGet('healthos_user_role') ?? 'Clinical Staff';
-      final pinhash = browserLocalGet('healthos_workstation_pinhash') ??
-          Worker.hashPin('000000');
-      worker = Worker(
-        id: 'worker_${email.hashCode.abs()}',
-        displayName: email,
-        username: email.contains('@') ? email.split('@').first : email,
-        pinHash: pinhash,
-        role: role,
-        permissions: WorkerPermission.values,
-      );
-    }
     if (mounted) {
       setState(() {
         _facility = fac;

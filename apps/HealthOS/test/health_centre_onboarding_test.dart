@@ -23,15 +23,14 @@ void main() {
     await tester.pumpWidget(const HealthCentreApp(forceOnboarding: true));
     await tester.pumpAndSettle();
 
-    expect(find.text('Choose your facility type'), findsNothing);
-    expect(find.text('Set Up a New Facility'), findsOneWidget);
-    expect(find.textContaining('Register a New Facility'), findsOneWidget);
-    expect(find.byKey(const Key('initial_join_invitation_field')), findsNothing);
-    expect(
-        find.byWidgetPredicate((w) =>
-            w.key == const Key('btn_firebase_sign_in') ||
-            w.key == const Key('btn_oidc_sign_in')),
+    expect(find.byKey(const Key('healthos_first_launch')), findsOneWidget);
+    expect(find.byKey(const Key('first_launch_setup_facility_button')),
         findsOneWidget);
+    expect(find.byKey(const Key('first_launch_join_facility_button')),
+        findsOneWidget);
+    // Local setup no longer requires a Firebase or OIDC account.
+    expect(find.byKey(const Key('btn_firebase_sign_in')), findsNothing);
+    expect(find.byKey(const Key('btn_oidc_sign_in')), findsNothing);
   });
 
   testWidgets(

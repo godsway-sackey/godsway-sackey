@@ -53,6 +53,8 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _obscureOfflinePin = true;
   bool _submitting = false;
   String? _error;
+  int _failedLocalAttempts = 0;
+  DateTime? _localLockUntil;
   OfflineTokenFileBundle? _verifiedBundle;
   FacilityOidcSession? _oidcSession;
   List<FacilityMembership> _oidcMemberships = const [];
@@ -178,7 +180,7 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  Future<void> _syncWorkerToOnboarding(Worker worker, {String? rawPin}) async {
+  Future<void> _syncWorkerToOnboarding(Worker worker) async {
     await OnboardingService.instance.syncActiveWorker(
       id: worker.id,
       name: worker.displayName,
@@ -195,46 +197,14 @@ class _LoginScreenState extends State<LoginScreen> {
       },
       isInitialAdmin: worker.isAdmin,
     );
-    if (rawPin != null && rawPin.isNotEmpty) {
-      await OnboardingService.instance.setAdminCloudPassword(rawPin);
-    }
   }
 
   Future<Worker?> _tryLocalAuthenticate(
-      String username, String password) async {
-    final cleanUser = username.trim().toLowerCase();
-    final cleanPass = password.trim();
-
-    // 1. Check HealthCentreLocalStore workers
-    final direct = await HealthCentreLocalStore.instance.workers.authenticate(
-      cleanUser,
-      cleanPass,
-    );
-    if (direct != null) return direct;
-
-    // 2. Check OnboardingService staff or admin cloud password
-    final adminPass = OnboardingService.instance.adminCloudPassword;
-    for (final staff in OnboardingService.instance.staff) {
-      if (staff.username.trim().toLowerCase() == cleanUser) {
-        final matchesPin = staff.pin.trim() == cleanPass;
-        final matchesAdminPass =
-            staff.isAdmin && adminPass != null && adminPass.trim() == cleanPass;
-        if (matchesPin || matchesAdminPass) {
-          final worker = Worker(
-            id: staff.id,
-            displayName: staff.name,
-            username: staff.username,
-            pinHash: Worker.hashPin(cleanPass),
-            role: staff.professionalRole,
-            permissions: _permissionsForRole(staff.professionalRole),
-          );
-          await HealthCentreLocalStore.instance.workers.saveWorker(worker);
-          await HealthCentreLocalStore.instance.workers.setActiveWorker(worker);
-          return worker;
-        }
-      }
-    }
-    return null;
+      String username, String pin) async {
+    // Only an existing persisted worker with its verified PBKDF2 hash
+    // may unlock a local station. No plaintext onboarding PIN fallback.
+    return HealthCentreLocalStore.instance.workers.authenticate(
+      username.trim().toLowerCase(), pin.trim());
   }
 
   Future<void> _unlockEnrolledStation() async {
@@ -243,8 +213,14 @@ class _LoginScreenState extends State<LoginScreen> {
 
     if (username.isEmpty || password.isEmpty) {
       setState(() {
-        _error = 'Please enter your username and password.';
+        _error = 'Enter your username and local PIN.';
       });
+      return;
+    }
+    final lockUntil = _localLockUntil;
+    if (lockUntil != null && DateTime.now().isBefore(lockUntil)) {
+      setState(() => _error =
+          'Too many incorrect attempts. Try again after a short lockout.');
       return;
     }
 
@@ -258,7 +234,9 @@ class _LoginScreenState extends State<LoginScreen> {
       // It never contacts the legacy cloud-PIN endpoint or creates privileges.
       final localWorker = await _tryLocalAuthenticate(username, password);
       if (localWorker != null) {
-        await _syncWorkerToOnboarding(localWorker, rawPin: password);
+        _failedLocalAttempts = 0;
+        _localLockUntil = null;
+        await _syncWorkerToOnboarding(localWorker);
         if (mounted) {
           setState(() => _submitting = false);
           widget.onLoginSuccess();
@@ -268,8 +246,15 @@ class _LoginScreenState extends State<LoginScreen> {
       if (mounted) {
         setState(() {
           _submitting = false;
-          _error =
-              'This station is not enrolled for that local username and PIN. Sign in with your approved identity to enrol it, or restore its encrypted .healthos file.';
+          _failedLocalAttempts++;
+          if (_failedLocalAttempts >= 5) {
+            _localLockUntil = DateTime.now().add(const Duration(minutes: 1));
+            _failedLocalAttempts = 0;
+          }
+          _error = _localLockUntil != null &&
+                  DateTime.now().isBefore(_localLockUntil!)
+              ? 'Too many incorrect attempts. Try again in one minute.'
+              : 'Incorrect username or PIN.';
         });
       }
     } catch (error) {
@@ -569,7 +554,7 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
       );
-      await _syncWorkerToOnboarding(worker, rawPin: pin);
+      await _syncWorkerToOnboarding(worker);
       if (mounted) {
         setState(() => _submitting = false);
         widget.onLoginSuccess();
@@ -896,7 +881,7 @@ class _LoginScreenState extends State<LoginScreen> {
           style: const TextStyle(fontSize: 16),
           decoration: const InputDecoration(
             labelText: 'Username *',
-            hintText: 'Enter your username or email',
+            hintText: 'Local username',
             prefixIcon: Icon(Icons.person_outline, size: 22),
             contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             border: OutlineInputBorder(),
