@@ -234,62 +234,56 @@ class ClinicalLicenceAccess {
     return 'The licence is active.';
   }
 
-  /// Checks whether a specific clinical module group is unlocked and active.
-  /// Free Community modules are ALWAYS free and active.
-  /// HIV, Health Promotion, TB, and NHIS are paid/optional modules and require explicit activation.
+  /// Every commercial feature defaults to locked. Only an unexpired,
+  /// facility-bound signed entitlement can grant it. A local flag or a
+  /// formatted code does not prove an owner-approved purchase.
   bool isGroupActive(String groupId) {
-    // 1. Explicitly activated groups or all-unlocked
-    if (_activatedGroupIds.contains(groupId) || _activatedGroupIds.contains('healthos_all')) {
-      return true;
+    if (groupId == 'healthos_core_free') return true;
+    if (!healthOsModuleGroups.any((group) => group.id == groupId)) {
+      return false; // Future paid modules remain locked until catalogued.
     }
-
-    // 2. Verified licence entitlements check
     final licence = _licence;
-    if (licence != null && licence.canWriteAt(clock())) {
-      final premium = licence.entitlements['premium_modules'];
-      if (premium is List) {
-        if (premium.contains(groupId) || premium.contains('all') || premium.contains('comprehensive')) {
-          return true;
-        }
-        // Map legacy module keys to new group IDs
-        final legacyMap = {
-          'healthos_opd': ['opd', 'diagnostics'],
-          'healthos_maternal': ['maternal', 'rch', 'anc', 'pnc', 'fp'],
-          'healthos_child': ['child_health', 'cwc', 'epi'],
-          'healthos_community': ['community', 'home_visits'],
-          'healthos_health_promotion': ['health_promotion'],
-          'healthos_hiv': ['hts', 'hiv', 'art'],
-          'healthos_tb': ['tb', 'tb_screening', 'screening'],
-          'healthos_nhis': ['nhis', 'nhis_billing', 'claims'],
-          'healthos_analytics': ['advanced_analytics', 'surveillance'],
-        };
-        final legacyKeys = legacyMap[groupId];
-        if (legacyKeys != null && legacyKeys.any((k) => premium.contains(k))) {
-          return true;
-        }
-      }
-    }
-
-    // 3. Paid/Specialized modules (HIV, Health Promotion, TB, NHIS) are NOT active until activated
-    if (groupId == 'healthos_hiv' ||
-        groupId == 'healthos_health_promotion' ||
-        groupId == 'healthos_tb' ||
-        groupId == 'healthos_nhis') {
+    if (licence == null ||
+        _facilityId == null ||
+        licence.facilityId != _facilityId ||
+        !licence.applications.contains('emr') ||
+        !licence.canWriteAt(clock())) {
       return false;
     }
-
-    // 4. All Core Free modules (Registration, Referrals, Appointments, OPD, Maternal, Child Health, Community Health, Medicines & Stores, FP, Finance) remain active:
-    return true;
+    final granted = licence.entitlements['premium_modules'];
+    if (granted is List &&
+        (granted.contains(groupId) ||
+            granted.contains('all') ||
+            granted.contains('comprehensive'))) {
+      return true;
+    }
+    const signedAliases = <String, List<String>>{
+      'healthos_opd': ['opd', 'diagnostics'],
+      'healthos_maternal': ['maternal', 'rch', 'anc', 'pnc', 'fp'],
+      'healthos_child': ['child_health', 'cwc', 'epi'],
+      'healthos_community': ['community', 'home_visits'],
+      'healthos_hiv': ['hts', 'hiv', 'art'],
+      'healthos_tb': ['tb', 'tb_screening', 'screening'],
+      'healthos_nhis': ['nhis', 'nhis_billing', 'claims'],
+      'healthos_analytics': ['advanced_analytics', 'surveillance'],
+    };
+    final aliases = signedAliases[groupId];
+    return granted is List &&
+        aliases != null &&
+        aliases.any((alias) => granted.contains(alias));
   }
 
-  /// Sets the active state of a module group and persists the state.
+  /// Legacy local toggles must not mint rights. Removal is retained for
+  /// cleaning up old pilot flags, but has no effect on signed grants.
   Future<void> setGroupActive(String groupId, bool active) async {
     if (active) {
-      _activatedGroupIds.add(groupId);
-    } else {
-      _activatedGroupIds.remove(groupId);
-      _activatedGroupIds.remove('healthos_all');
+      throw StateError(
+        'A module can only be activated by a verified GS-signed licence. '
+        'Redeem the code online and install its signed entitlement.',
+      );
     }
+    _activatedGroupIds.remove(groupId);
+    _activatedGroupIds.remove('healthos_all');
     await _persistActivatedGroups();
   }
 
@@ -325,41 +319,22 @@ class ClinicalLicenceAccess {
     return true;
   }
 
-  /// Validates and redeems a 16-digit one-time activation code from GS Console.
-  /// Format: XXXX-XXXX-XXXX-XXXX (e.g. HO8K-92M4-PL7Q-33WX).
+  /// This legacy on-device method MUST NOT redeem an unverified code. The
+  /// owner-controlled online service already validates issuance, facility,
+  /// module, use-count and expiry; the signed entitlement installation must
+  /// be completed before local rights change. A formatting check is not proof.
   Future<bool> redeemActivationCode(String code, {String? targetGroupId}) async {
-    final cleanCode = code.replaceAll(RegExp(r'[^A-Za-z0-9]'), '').toUpperCase();
-    if (cleanCode.length != 16) {
-      throw const FormatException('Activation code must be exactly 16 characters (XXXX-XXXX-XXXX-XXXX).');
+    final normalized = code.replaceAll(RegExp(r'[^A-Za-z0-9]'), '').toUpperCase();
+    if (normalized.length != 16) {
+      throw const FormatException(
+        'Activation code must be exactly 16 characters (XXXX-XXXX-XXXX-XXXX).');
     }
-
-    // Determine target group from explicit argument or code prefix / seed table
-    String groupToUnlock = targetGroupId ?? 'healthos_all';
-
-    // Seeded codes matching GS Console fixtures
-    if (cleanCode == 'HO8K92M4PL7Q33WX') {
-      groupToUnlock = 'healthos_nhis';
-    } else if (cleanCode == 'HO4N77B2KC9T51ZR') {
-      groupToUnlock = 'healthos_all';
-    }
-
-    if (groupToUnlock == 'healthos_all') {
-      for (final g in healthOsModuleGroups) {
-        _activatedGroupIds.add(g.id);
-      }
-      _activatedGroupIds.add('healthos_all');
-    } else {
-      _activatedGroupIds.add(groupToUnlock);
-    }
-
-    _activationHistory.insert(0, {
-      'code': code,
-      'group_id': groupToUnlock,
-      'redeemed_at': DateTime.now().toUtc().toIso8601String(),
-    });
-
-    await _persistActivatedGroups();
-    return true;
+    throw StateError(
+      'Direct offline code activation is disabled for security. '
+      'Redeem this code using your authenticated facility portal while online, '
+      'then install a GS-signed entitlement for this facility. '
+      'A code alone cannot unlock a commercial module.',
+    );
   }
 
   Future<void> _persistActivatedGroups() async {
