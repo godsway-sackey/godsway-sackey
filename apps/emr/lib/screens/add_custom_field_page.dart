@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:gs_brand/gs_brand.dart';
 import '../data/models.dart';
+import '../services/field_key_service.dart';
 
 /// Dedicated routed full-page form to configure a new custom demographic field.
 /// Complies with AGENTS.md NO MODAL FORMS rule.
 class AddCustomFieldPage extends StatefulWidget {
-  const AddCustomFieldPage({super.key});
+  const AddCustomFieldPage({super.key, this.existingKeys = const []});
+
+  final List<String> existingKeys;
 
   @override
   State<AddCustomFieldPage> createState() => _AddCustomFieldPageState();
@@ -14,12 +17,10 @@ class AddCustomFieldPage extends StatefulWidget {
 class _AddCustomFieldPageState extends State<AddCustomFieldPage> {
   final _formKey = GlobalKey<FormState>();
   final _labelCtrl = TextEditingController();
-  final _keyCtrl = TextEditingController();
 
   @override
   void dispose() {
     _labelCtrl.dispose();
-    _keyCtrl.dispose();
     super.dispose();
   }
 
@@ -27,7 +28,7 @@ class _AddCustomFieldPageState extends State<AddCustomFieldPage> {
     if (!_formKey.currentState!.validate()) return;
     Navigator.of(context).pop(
       CustomFieldDef(
-        key: _keyCtrl.text.trim(),
+        key: FieldKeyService.create(_labelCtrl.text, existingKeys: widget.existingKeys),
         label: _labelCtrl.text.trim(),
       ),
     );
@@ -50,7 +51,7 @@ class _AddCustomFieldPageState extends State<AddCustomFieldPage> {
                 padding: const EdgeInsets.all(24),
                 children: [
                   const Text(
-                    'Define a facility-level custom demographic or identity field to capture during patient registration.',
+                    'Define a custom demographic field. Its internal key will be generated automatically.',
                     style: TextStyle(fontSize: 14, color: GsColors.muted),
                   ),
                   const SizedBox(height: 24),
@@ -62,24 +63,7 @@ class _AddCustomFieldPageState extends State<AddCustomFieldPage> {
                       hintText: 'e.g. Health Insurance Plan Type',
                       border: OutlineInputBorder(),
                     ),
-                    onChanged: (v) {
-                      if (_keyCtrl.text.isEmpty) {
-                        _keyCtrl.text = v.trim().toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '_');
-                        setState(() {});
-                      }
-                    },
                     validator: (v) => (v ?? '').trim().isEmpty ? 'Please enter a field label' : null,
-                  ),
-                  const SizedBox(height: 20),
-                  const Text('Internal Key *', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
-                  const SizedBox(height: 8),
-                  TextFormField(
-                    controller: _keyCtrl,
-                    decoration: const InputDecoration(
-                      hintText: 'e.g. plan_type',
-                      border: OutlineInputBorder(),
-                    ),
-                    validator: (v) => (v ?? '').trim().isEmpty ? 'Please enter an internal key' : null,
                   ),
                   const SizedBox(height: 32),
                   Row(

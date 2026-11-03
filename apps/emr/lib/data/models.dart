@@ -331,7 +331,23 @@ class Patient {
       );
 }
 
-enum FieldType { text, number, date, boolean, select }
+/// Legacy types are retained for serialized register compatibility.
+/// Other types reflect XLSForm survey, metadata and structural declarations.
+/// Support for a type in this enum does not imply a local capture widget.
+enum FieldType {
+  text, number, date, boolean, select,
+  integer, decimal, range, selectMultiple, rank, note,
+  geopoint, geotrace, geoshape, time, dateTime,
+  image, audio, backgroundAudio, video, file, barcode,
+  calculate, acknowledge, hidden, xmlExternal,
+  selectOneFromFile, selectMultipleFromFile, trigger,
+  beginGroup, endGroup, beginRepeat, endRepeat,
+  start, end, today, deviceId, username, email, phoneNumber, audit,
+  percentage,
+  selectOneExternal, selectMultipleExternal, osm,
+  subscriberId, simSerial, serverAudit, lastSaved,
+  customXlsForm,
+}
 
 class RegisterField {
   final String id;
@@ -344,6 +360,8 @@ class RegisterField {
   final List<String> options;
   final String? validationRule;
   final String? calculatedFormula;
+  /// XLSForm list name / external filename carried with the type.
+  final String? typeArgument;
   final int sortOrder;
 
   RegisterField({
@@ -357,6 +375,7 @@ class RegisterField {
     this.options = const [],
     this.validationRule,
     this.calculatedFormula,
+    this.typeArgument,
     this.sortOrder = 0,
   }) : id = id ?? newId();
 
@@ -371,14 +390,19 @@ class RegisterField {
         'options': options,
         'validation_rule': validationRule,
         'calculated_formula': calculatedFormula,
+        'type_argument': typeArgument,
         'sort_order': sortOrder,
       };
 
   factory RegisterField.fromMap(Map<String, dynamic> m, [String defaultRegId = '']) {
     List<String> parseOptions(dynamic opts) {
       if (opts is List) return opts.map((e) => e.toString()).toList();
-      if (opts is String && opts.contains('|')) {
-        return opts.split('|').map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
+      if (opts is String && opts.isNotEmpty) {
+        // Legacy pipe-delimited imports remain readable. New authoring uses commas.
+        return opts.split(opts.contains('|') ? '|' : ',')
+            .map((value) => value.trim())
+            .where((value) => value.isNotEmpty)
+            .toList();
       }
       return [];
     }
@@ -389,14 +413,15 @@ class RegisterField {
       fieldKey: m['field_key'] as String? ?? m['key'] as String? ?? 'field',
       label: m['label'] as String? ?? 'Field',
       type: FieldType.values.firstWhere(
-        (e) => e.name == (m['type']?.toString().toLowerCase()),
-        orElse: () => FieldType.text,
+        (e) => e.name.toLowerCase() == (m['type']?.toString().toLowerCase()),
+        orElse: () => throw FormatException('Unknown register field type: ${m['type']}'),
       ),
       required: m['required'] == true || m['required'] == 1,
       defaultValue: m['default_value'] as String?,
       options: parseOptions(m['options']),
       validationRule: m['validation_rule'] as String?,
       calculatedFormula: m['calculated_formula'] as String?,
+      typeArgument: m['type_argument'] as String?,
       sortOrder: m['sort_order'] as int? ?? 0,
     );
   }
