@@ -35,7 +35,7 @@ class _SyncPageState extends State<SyncPage> {
 
   void _generateQrFrames() {
     final payloadStr = SyncService.exportSyncJson(
-      deviceId: 'CHPS_${widget.store.facility.facilityCode}_01',
+      deviceId: 'EMR_${widget.store.facility.facilityCode}_01',
       facility: widget.store.facility,
       patients: widget.store.allPatients,
       registers: widget.store.registers,
@@ -105,7 +105,7 @@ class _SyncPageState extends State<SyncPage> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Device ID: CHPS_${widget.store.facility.facilityCode}_01 • Offline PWA Ready',
+                          'Device ID: EMR_${widget.store.facility.facilityCode}_01 • Offline PWA Ready',
                           style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
                         ),
                       ],
