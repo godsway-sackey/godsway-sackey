@@ -6,6 +6,7 @@ import 'package:health_centre_app/src/core/data/health_centre_local_store.dart';
 import 'package:health_centre_app/src/core/data/evaluation_fixtures.dart';
 import 'package:health_centre_app/src/features/auth/presentation/login_screen.dart';
 import 'package:health_centre_app/src/core/domain/worker.dart';
+import 'package:health_centre_app/src/features/auth/presentation/local_admin_home.dart';
 import 'package:health_centre_app/gs_healthos_onboarding.dart';
 import 'package:health_centre_app/src/modules/client_portal/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -217,6 +218,45 @@ void main() {
         findsOneWidget);
     expect(find.text('Quick Actions'), findsNothing);
   });
+
+  for (final width in [320.0, 390.0]) {
+    testWidgets('admin mode choices fit ${width.toInt()}px at 2x text size',
+        (tester) async {
+      tester.view.physicalSize = Size(width, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(() => tester.view.resetPhysicalSize());
+      addTearDown(() => tester.view.resetDevicePixelRatio());
+      final admin = Worker(
+        id: 'synthetic-admin',
+        displayName: 'Demo Admin',
+        username: 'demo',
+        pinHash: Worker.hashPin('246810'),
+        role: 'HealthOS Administrator',
+        permissions: WorkerPermission.values,
+      );
+      await tester.pumpWidget(MaterialApp(
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: const TextScaler.linear(2)),
+          child: child!,
+        ),
+        home: HealthOsLocalAdminHome(
+          administrator: admin,
+          primaryFacility: null,
+          onPrimaryFacilityAdded: (_) async {},
+          onOpenClinical: () {},
+          onSignOut: () async {},
+        ),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.text('Single site'), findsOneWidget);
+      expect(find.text('Multiple sites'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.text('Multiple sites'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   test('PBKDF2 worker PIN uses independent random salts; old raw SHA is rejected',
       () {
