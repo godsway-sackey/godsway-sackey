@@ -210,17 +210,19 @@ class _PatientsPageState extends State<PatientsPage> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                Wrap(
+                                  alignment: WrapAlignment.spaceBetween,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  spacing: 8,
+                                  runSpacing: 8,
                                   children: [
-                                    Expanded(
-                                      child: Text(
-                                        patient.fullName,
-                                        style: const TextStyle(
-                                          fontSize: 17,
-                                          fontWeight: FontWeight.bold,
-                                          color: GsColors.ink,
-                                        ),
+                                    Text(
+                                      patient.fullName,
+                                      softWrap: true,
+                                      style: const TextStyle(
+                                        fontSize: 17,
+                                        fontWeight: FontWeight.bold,
+                                        color: GsColors.ink,
                                       ),
                                     ),
                                     Container(
@@ -232,6 +234,7 @@ class _PatientsPageState extends State<PatientsPage> {
                                       ),
                                       child: Text(
                                         patient.patientCode,
+                                        softWrap: true,
                                         style: TextStyle(
                                           fontSize: 12,
                                           fontWeight: FontWeight.bold,
@@ -374,13 +377,16 @@ class _NewPatientModalState extends State<_NewPatientModal> {
             children: [
               // Header
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
-                    'Register New Patient',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: GsColors.ink),
+                  const Expanded(
+                    child: Text(
+                      'Register New Patient',
+                      softWrap: true,
+                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: GsColors.ink),
+                    ),
                   ),
                   IconButton(
+                    tooltip: 'Close registration',
                     icon: const Icon(Icons.close_rounded),
                     onPressed: () => Navigator.pop(context),
                   ),
@@ -397,13 +403,17 @@ class _NewPatientModalState extends State<_NewPatientModal> {
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: Colors.grey.shade300),
                 ),
-                child: Row(
+                child: Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 6,
                   children: [
                     const Icon(Icons.badge_rounded, color: GsColors.crimson, size: 20),
-                    const SizedBox(width: 8),
-                    const Text('Auto-Generated ID: ', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                    const Text('Auto-Generated ID:',
+                        style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
                     Text(
                       _idPreview,
+                      softWrap: true,
                       style: const TextStyle(
                         fontFamily: 'monospace',
                         fontWeight: FontWeight.bold,
