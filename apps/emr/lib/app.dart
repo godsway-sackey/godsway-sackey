@@ -46,6 +46,8 @@ class _EmrAppState extends State<EmrApp> {
           home: !_store.isUnlocked
               ? GsPinAuthScreen(
                   appId: 'gs-emr',
+                  telemetryEnabled: false,
+                  marketSpecificSetup: false,
                   appName: 'EMR',
                   appIcon: Icons.local_hospital_rounded,
                   primaryColor: GsColors.crimson,
