@@ -35,6 +35,9 @@ class _RegisterEntriesPageState extends State<RegisterEntriesPage> {
       animation: widget.store,
       builder: (context, _) {
         final entries = widget.store.getEntriesForRegister(widget.register.id);
+        final canEdit = !widget.store.isReadOnly &&
+            (widget.register.allowedRoles.isEmpty ||
+                widget.register.allowedRoles.contains(widget.store.activeRole.name));
         final patientMap = {for (final p in widget.store.allPatients) p.id: p};
 
         final q = _searchQuery.trim().toLowerCase();
@@ -192,7 +195,7 @@ class _RegisterEntriesPageState extends State<RegisterEntriesPage> {
                                         child: TextButton.icon(
                                           icon: const Icon(Icons.delete_outline, size: 16, color: Colors.red),
                                           label: const Text('Delete Entry', style: TextStyle(color: Colors.red, fontSize: 12)),
-                                          onPressed: () {
+                                          onPressed: !canEdit ? null : () {
                                             widget.store.deleteEntry(en.id);
                                             ScaffoldMessenger.of(context).showSnackBar(
                                               const SnackBar(content: Text('Entry removed.')),
@@ -216,7 +219,7 @@ class _RegisterEntriesPageState extends State<RegisterEntriesPage> {
             foregroundColor: Colors.white,
             icon: const Icon(Icons.add_rounded),
             label: const Text('New Entry', style: TextStyle(fontWeight: FontWeight.bold)),
-            onPressed: () {
+            onPressed: !canEdit ? null : () {
               Navigator.push(
                 context,
                 MaterialPageRoute(
