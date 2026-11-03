@@ -1459,7 +1459,7 @@ class _WorkerRepo implements WorkerRepository {
   Future<Worker?> authenticate(String username, String pin) async {
     final normUser = username.trim().toLowerCase();
     for (final w in _store._workers) {
-      if (w.username.toLowerCase() == normUser && w.verifyPin(pin)) {
+      if (w.active && w.username.toLowerCase() == normUser && w.verifyPin(pin)) {
         await setActiveWorker(w);
         return w;
       }
