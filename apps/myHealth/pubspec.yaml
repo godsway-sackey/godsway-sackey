@@ -17,6 +17,8 @@ dependencies:
     path: ../../packages/gs_admin
   gs_mpi:
     path: ../../packages/gs_mpi
+  gs_data_exchange:
+    path: ../../packages/gs_data_exchange
   crypto: ^3.0.6
   sqlite3: ^3.5.2
   web: ^1.1.1
@@ -29,6 +31,7 @@ dependencies:
   file_picker: ^13.1.0
   uuid: ^4.5.1
   intl: ^0.19.0
+  share_plus: ^10.0.0
 
 dev_dependencies:
   flutter_test:
