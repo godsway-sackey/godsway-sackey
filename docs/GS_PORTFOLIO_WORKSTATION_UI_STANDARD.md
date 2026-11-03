@@ -59,3 +59,7 @@ Make every GS application feel related without turning separate jobs into a gene
 ## EMR navigation refinement — 2026-11-03
 
 The bottom **Registers** tab opens three distinct tasks, each on its own full screen: **Available Registers** (entry), **Register Studio** (schema design) and **Summary Reports** (generic, time-filtered analytics and aggregate CSV). This supersedes older source text or specifications describing a single mode-switching `RegistersPage` or official national reports. Any regulatory alignment must be separately verified and never be advertised as compliance. EMR remains synthetic-preview-only until record persistence, real authorization and privacy gates pass.
+
+## Wealth/SmartSusu independent products — November 2026
+
+The original dual-mode Wealth is separated into **Wealth** (blue pension/tax planning, `/wealth/`) and **SmartSusu** (emerald daily/weekly/monthly savings, `/smartsusu/`). Their deployed home screens use grouped projection summaries and circular actions; the finance calculations are shared, but the mode switch is gone and authentication/settings are isolated. Never imply projected interest is a guaranteed return or goal records are durable; both remain planner previews. The shared Cloudflare app hub must stage nine independent paths and preserve HealthOS/MyHealth app identities and themes. See `docs/FINANCE_APP_SPLIT_SPEC.md`.

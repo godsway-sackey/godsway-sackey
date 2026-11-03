@@ -95,3 +95,7 @@ Portfolio-wide UI standard: `docs/GS_PORTFOLIO_WORKSTATION_UI_STANDARD.md`. Heal
 ## 9. EMR — three-workspace and non-affiliation contract (2026-11-03)
 
 The EMR Registers destination is a **hub**, not a combined three-mode page. It must launch three independent routes: Available Registers (data entry), Register Studio (schema management) and Summary Reports (non-certified descriptive analytics). No GHS/official-return claims, Ghana-only assumptions or country-market selectors should appear in the EMR interface. Never infer national compliance from template similarity. Keep legacy storage identifiers compatible and preserve HealthOS and all unrelated apps. The current in-memory demo store and plaintext PIN are production blockers, so synthetic-data preview only. Source: `apps/emr/TECHNICAL_SPEC.md`, `apps/emr/AGENTS.md`.
+
+## 10. Separate Wealth and SmartSusu identities (2026-11-03)
+
+Wealth (`apps/wealth`, `/wealth/`) and SmartSusu (`apps/smartsusu`, `/smartsusu/`) are now two independently launched PWAs. **Do not restore the public dual-mode selector.** Wealth is the blue pension/tax planner; SmartSusu is the emerald daily/weekly/monthly savings calculator. Both may import the same versioned finance calculator and routes, but have separate mode locks, app IDs, PIN/settings namespaces and visible product language. SmartSusu retains the legacy `gs_wealth` namespace for existing local user settings; pension uses `gs_wealth_pension`. Do not claim saved goals persist when they remain in memory. Detailed specification: `docs/FINANCE_APP_SPLIT_SPEC.md`.

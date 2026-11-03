@@ -15,7 +15,9 @@ class GoalsPage extends StatelessWidget {
     return ListenableBuilder(
       listenable: store,
       builder: (context, _) {
-        final goals = store.savedGoals;
+        final goals = store.isModeLocked
+            ? store.savedGoals.where((goal) => goal.mode == store.activeMode).toList()
+            : store.savedGoals;
         final totalTarget = goals.fold<int>(0, (sum, g) => sum + g.targetAmountPesewas);
 
         return Scaffold(
@@ -25,8 +27,22 @@ class GoalsPage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Summary Card
-                GsGlassCard(
+                // The standalone applications use the same compact grouped
+                // language as EMR; legacy mixed-mode previews stay unchanged.
+                if (store.isModeLocked)
+                  GsWorkstationGroup(children: [
+                    GsWorkstationRow(
+                      icon: Icons.track_changes_outlined,
+                      label: 'Saved goals',
+                      value: '${goals.length}',
+                    ),
+                    GsWorkstationRow(
+                      icon: Icons.savings_outlined,
+                      label: 'Illustrative target total',
+                      value: formatCompactPesewas(totalTarget),
+                    ),
+                  ])
+                else GsGlassCard(
                   accentColor: const Color(0xFF10B981),
                   child: Row(
                     children: [
@@ -68,7 +84,8 @@ class GoalsPage extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text('My Offline Goals', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: GsColors.ink)),
+                    Text(store.isModeLocked ? 'My Goals (This Session)' : 'My Offline Goals',
+                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: GsColors.ink)),
                     TextButton.icon(
                       style: TextButton.styleFrom(foregroundColor: const Color(0xFF047857)),
                       icon: const Icon(Icons.add_rounded, size: 20),

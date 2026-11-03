@@ -37,7 +37,7 @@ class WealthApp extends StatelessWidget {
           theme: activeTheme,
           home: !store.isUnlocked
               ? GsPinAuthScreen(
-                  appId: 'gs-wealth',
+                  appId: store.appId,
                   appName: isSusu ? 'SmartSusu' : 'Wealth',
                   appIcon: Icons.account_balance_wallet_rounded,
                   primaryColor:
@@ -92,7 +92,7 @@ class _WealthShellState extends State<WealthShell> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          isSusu ? 'SmartSusu' : 'Pension Tax Planner',
+          isSusu ? 'SmartSusu' : (widget.store.isModeLocked ? 'Wealth' : 'Pension Tax Planner'),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(fontWeight: FontWeight.w800),
@@ -121,19 +121,69 @@ class _WealthShellState extends State<WealthShell> {
         ],
       ),
       body: pages[_currentIndex],
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: GsBottomNav(
-          items: const [
-            GsNavItem(icon: Icons.calculate_rounded, label: 'Planner'),
-            GsNavItem(icon: Icons.trending_up_rounded, label: 'Growth'),
-            GsNavItem(icon: Icons.track_changes_rounded, label: 'Goals'),
-            GsNavItem(icon: Icons.support_agent_rounded, label: 'Advisors'),
-          ],
-          selectedIndex: _currentIndex,
-          onSelected: (index) => setState(() => _currentIndex = index),
-        ),
-      ),
+      bottomNavigationBar: widget.store.isModeLocked
+          ? SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.surface,
+                    border: Border.all(
+                      color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.28),
+                    ),
+                    borderRadius: BorderRadius.circular(38),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(38),
+                    child: NavigationBar(
+                      key: const Key('wealth_separated_navigation'),
+                      height: 72,
+                      backgroundColor: Theme.of(context).colorScheme.surface,
+                      indicatorColor: Theme.of(context).colorScheme.primaryContainer,
+                      selectedIndex: _currentIndex,
+                      onDestinationSelected: (index) =>
+                          setState(() => _currentIndex = index),
+                      destinations: const [
+                        NavigationDestination(
+                          icon: Icon(Icons.calculate_outlined),
+                          selectedIcon: Icon(Icons.calculate_rounded),
+                          label: 'Planner',
+                        ),
+                        NavigationDestination(
+                          icon: Icon(Icons.trending_up_outlined),
+                          selectedIcon: Icon(Icons.trending_up_rounded),
+                          label: 'Growth',
+                        ),
+                        NavigationDestination(
+                          icon: Icon(Icons.track_changes_outlined),
+                          selectedIcon: Icon(Icons.track_changes_rounded),
+                          label: 'Goals',
+                        ),
+                        NavigationDestination(
+                          icon: Icon(Icons.support_agent_outlined),
+                          selectedIcon: Icon(Icons.support_agent_rounded),
+                          label: 'Support',
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            )
+          : SafeArea(
+              top: false,
+              child: GsBottomNav(
+                items: const [
+                  GsNavItem(icon: Icons.calculate_rounded, label: 'Planner'),
+                  GsNavItem(icon: Icons.trending_up_rounded, label: 'Growth'),
+                  GsNavItem(icon: Icons.track_changes_rounded, label: 'Goals'),
+                  GsNavItem(icon: Icons.support_agent_rounded, label: 'Advisors'),
+                ],
+                selectedIndex: _currentIndex,
+                onSelected: (index) => setState(() => _currentIndex = index),
+              ),
+            ),
     );
   }
 }

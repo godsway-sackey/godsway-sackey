@@ -1,5 +1,7 @@
 # Godsway Sackey Application Platform — Consolidated Status & Gap Analysis Report
 
+> **Current scope correction — 2026-11-03:** This report contains historical, now-obsolete statements about dual-mode Wealth, MoMo quick-dial/trustee features, and test counts. The current source splits Wealth (pension/tax, blue, `apps/wealth`) and SmartSusu (savings, emerald, `apps/smartsusu`) into independent PWAs at `/wealth/` and `/smartsusu/` in the nine-app hub. Neither currently provides guaranteed returns or durable goal-record storage. For current facts use `docs/FINANCE_APP_SPLIT_SPEC.md`, the app-level `CURRENT_STATUS.md`, and CI results rather than the historical completion percentages below.
+
 **Document:** Portfolio Applications Status & Gap Audit  
 **Author:** Godsway Sackey Software Portfolio Engineering  
 **Date:** November 2026  

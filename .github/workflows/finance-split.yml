@@ -1,0 +1,44 @@
+name: Wealth and SmartSusu split validation
+
+on:
+  pull_request:
+    paths:
+      - 'apps/wealth/**'
+      - 'apps/smartsusu/**'
+      - 'scripts/deploy_gs_app_hub.py'
+      - 'scripts/generate_app_icons.py'
+      - 'scripts/verify_structure.py'
+      - '.github/workflows/finance-split.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  finance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Verify shared hub scripts and portfolio structure
+        run: |
+          python3 -m py_compile scripts/deploy_gs_app_hub.py scripts/generate_app_icons.py
+          python3 scripts/verify_structure.py
+      - name: Analyze and test Wealth
+        working-directory: apps/wealth
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+          flutter build web --release --base-href /wealth/ --no-web-resources-cdn --no-wasm-dry-run
+      - name: Analyze and test SmartSusu
+        working-directory: apps/smartsusu
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+          flutter build web --release --base-href /smartsusu/ --no-web-resources-cdn --no-wasm-dry-run

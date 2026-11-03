@@ -6,8 +6,8 @@
   "scope": "/wealth/",
   "display": "standalone",
   "background_color": "#F4F7F5",
-  "theme_color": "#4F46E5",
-  "description": "Dual-mode Personal Wealth, Daily Susu & Tier 3 Pension Planner.",
+  "theme_color": "#2563EB",
+  "description": "Blue Wealth pension and tax planning app with illustrative financial projections.",
   "orientation": "portrait-primary",
   "prefer_related_applications": false,
   "icons": [
@@ -37,4 +37,3 @@
     }
   ]
 }
-

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Publish the previously built and verified eight-app Pages bundle.
+# Publish the previously built and verified nine-app Pages bundle.
 # Does not create the Pages project or change DNS/Access configuration.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

@@ -45,7 +45,8 @@ class _SaveGoalPageState extends State<SaveGoalPage> {
     widget.store.saveCurrentGoal(title);
     Navigator.of(context).pop();
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Goal saved to offline targets!')),
+      SnackBar(content: Text(widget.store.isModeLocked
+          ? 'Goal saved for this session' : 'Goal saved to offline targets!')),
     );
     widget.onSaved();
   }
@@ -67,7 +68,10 @@ class _SaveGoalPageState extends State<SaveGoalPage> {
     return Scaffold(
       backgroundColor: GsColors.canvas,
       appBar: AppBar(
-        title: const Text('Save Wealth Goal', style: TextStyle(fontWeight: FontWeight.w800)),
+        title: Text(widget.store.isModeLocked
+          ? (widget.store.activeMode == WealthMode.susu ? 'Save Susu Goal' : 'Save Pension Goal')
+          : 'Save Wealth Goal',
+          style: const TextStyle(fontWeight: FontWeight.w800)),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.of(context).pop(),

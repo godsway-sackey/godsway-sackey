@@ -11,8 +11,15 @@ class WealthStore extends ChangeNotifier {
     bool initiallyUnlocked = false,
     String? enrolledCompany,
     GsStorageBackend? storageBackend,
+    WealthMode? fixedMode,
+    String storageNamespace = 'gs_wealth',
+    String keyNamespace = 'wealth',
+    this.appId = 'gs-wealth',
   })  : _enrolledCompany = enrolledCompany,
-        _storage = storageBackend ?? createDefaultStorageBackend('gs_wealth') {
+        _fixedMode = fixedMode,
+        _keyNamespace = keyNamespace,
+        _storage = storageBackend ?? createDefaultStorageBackend(storageNamespace) {
+    if (fixedMode != null) _activeMode = fixedMode;
     _loadAuthFromStorage();
     _loadSettingsFromStorage();
     _isUnlocked = initiallyUnlocked;
@@ -21,6 +28,11 @@ class WealthStore extends ChangeNotifier {
   }
 
   final GsStorageBackend _storage;
+  final WealthMode? _fixedMode;
+  final String _keyNamespace;
+  final String appId;
+  bool get isModeLocked => _fixedMode != null;
+  String _key(String suffix) => '${_keyNamespace}_$suffix';
 
   static const _uuid = Uuid();
 
@@ -85,6 +97,7 @@ class WealthStore extends ChangeNotifier {
   }
 
   void _seedDefaultGoals() {
+    if (_fixedMode == null || _fixedMode == WealthMode.susu) {
     _savedGoals.add(SavedWealthGoal(
       id: _uuid.v4(),
       title: 'Kaneshie Shop Extension',
@@ -94,6 +107,8 @@ class WealthStore extends ChangeNotifier {
       years: 10,
       createdAt: DateTime.now().subtract(const Duration(days: 14)),
     ));
+    }
+    if (_fixedMode == null || _fixedMode == WealthMode.pension) {
     _savedGoals.add(SavedWealthGoal(
       id: _uuid.v4(),
       title: 'Retirement Nest Egg (Age 60)',
@@ -103,6 +118,7 @@ class WealthStore extends ChangeNotifier {
       years: 25,
       createdAt: DateTime.now().subtract(const Duration(days: 30)),
     ));
+    }
   }
 
   // Enrollment / Scheme Provider
@@ -134,7 +150,7 @@ class WealthStore extends ChangeNotifier {
   String get adminName => _adminName;
 
   void _loadAuthFromStorage() {
-    final raw = _storage.readLocalStorage('wealth_admin_auth');
+    final raw = _storage.readLocalStorage(_key('admin_auth'));
     if (raw != null && raw.isNotEmpty) {
       try {
         final data = jsonDecode(raw) as Map<String, dynamic>;
@@ -156,7 +172,7 @@ class WealthStore extends ChangeNotifier {
     _adminName = name.trim().isEmpty ? 'Administrator' : name.trim();
     _hasAdminPin = true;
     _isUnlocked = true;
-    _storage.writeLocalStorage('wealth_admin_auth', jsonEncode({
+    _storage.writeLocalStorage(_key('admin_auth'), jsonEncode({
       'name': _adminName,
       'pinHash': _adminPinHash,
       'pinSalt': _adminPinSalt,
@@ -184,20 +200,21 @@ class WealthStore extends ChangeNotifier {
   }
 
   void setActiveMode(WealthMode mode) {
+    if (_fixedMode != null && mode != _fixedMode) return;
     if (_activeMode == mode) return;
     _activeMode = mode;
     notifyListeners();
   }
 
   void _loadSettingsFromStorage() {
-    final rawRate = _storage.readLocalStorage('wealth_annual_return_rate');
+    final rawRate = _storage.readLocalStorage(_key('annual_return_rate'));
     if (rawRate != null && rawRate.isNotEmpty) {
       final parsed = double.tryParse(rawRate);
       if (parsed != null && parsed >= 0.01 && parsed <= 0.50) {
         _annualReturnRate = parsed;
       }
     }
-    final rawYears = _storage.readLocalStorage('wealth_susu_years');
+    final rawYears = _storage.readLocalStorage(_key('susu_years'));
     if (rawYears != null && rawYears.isNotEmpty) {
       final parsed = int.tryParse(rawYears);
       if (parsed != null && parsed >= 1 && parsed <= 50) {
@@ -209,7 +226,7 @@ class WealthStore extends ChangeNotifier {
   void setAnnualReturnRate(double rate) {
     _annualReturnRate = rate.clamp(0.01, 0.50);
     _storage.writeLocalStorage(
-        'wealth_annual_return_rate', _annualReturnRate.toString());
+        _key('annual_return_rate'), _annualReturnRate.toString());
     _recalculate();
     notifyListeners();
   }
@@ -222,7 +239,7 @@ class WealthStore extends ChangeNotifier {
 
   void setSusuYears(int years) {
     _susuYears = years.clamp(1, 50);
-    _storage.writeLocalStorage('wealth_susu_years', _susuYears.toString());
+    _storage.writeLocalStorage(_key('susu_years'), _susuYears.toString());
     _recalculate();
     notifyListeners();
   }
@@ -413,10 +430,10 @@ class WealthStore extends ChangeNotifier {
   }
 
   void resetAll() {
-    _activeMode = WealthMode.susu;
+    _activeMode = _fixedMode ?? WealthMode.susu;
     _annualReturnRate = 0.13;
-    _storage.writeLocalStorage('wealth_annual_return_rate', '0.13');
-    _storage.writeLocalStorage('wealth_susu_years', '10');
+    _storage.writeLocalStorage(_key('annual_return_rate'), '0.13');
+    _storage.writeLocalStorage(_key('susu_years'), '10');
     _susuGoal = SusuGoal.expandBusiness;
     _susuYears = 10;
     _susuFrequency = SusuFrequency.daily;
