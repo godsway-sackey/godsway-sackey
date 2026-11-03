@@ -39,7 +39,7 @@ The present `EmrStore` holds patients, register definitions and entries in proce
 - Widget tests must cover all three separate destinations, Back behavior, Studio disabled for non-admin, the core navigation, text scaling, and period changes. Unit tests must verify month boundaries, soft deletes and no patient IDs in CSV.
 - Manually inspect 320, 390, 768 and 1280 logical pixel viewports. Review screen-reader labels and keyboard traversal, and test fresh and returning sessions.
 - Do not deploy to Cloudflare production or replace a known-good deployment without preservation/rollback information, verification and explicit release authorization. A synthetic-data **preview** may be built separately if it is conspicuously labelled and appropriately access-restricted. Do not use the public preview project to collect live patient records.
-- The registered Cloudflare project is `gs-emr`, target domain `emr.godsway-sackey.org`, release classified `preview` in `backend/cloudflare/apps.json`. No production deployment is implied by this source change.
+- Cloudflare's **current canonical app deployment** is the consolidated Pages hub `apps-godsway-sackey`, with EMR at the `/emr/` path (`scripts/deploy_gs_app_hub.py`). The older `gs-emr` project and `scripts/deploy_apps.py` are legacy and must not be assumed to be the current release target. Build and verify the hub with `bash scripts/build_gs_app_hub.sh`, then manually review before any `wrangler pages deploy dist-gs-apps --project-name apps-godsway-sackey --branch emr-review` synthetic-data preview. Do not run the canonical production deployment script without verifying security and all eight bundled apps.
 
 ## Change boundaries
 
