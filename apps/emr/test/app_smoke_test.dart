@@ -27,8 +27,9 @@ void main() {
       // Tap Patients tab
       await tester.tap(find.byKey(const Key('emr_tab_patients')));
       await tester.pumpAndSettle();
-      expect(find.text('Master Patient Index (MPI)'), findsOneWidget);
-      expect(find.text('New Patient'), findsOneWidget);
+      expect(find.text('Master Patient Index (MPI)'), findsNothing);
+      expect(find.text('Patients'), findsWidgets);
+      expect(find.byKey(const Key('emr_new_patient_action')), findsOneWidget);
 
       // Tap Registers tab
       await tester.tap(find.byKey(const Key('emr_tab_registers')));
