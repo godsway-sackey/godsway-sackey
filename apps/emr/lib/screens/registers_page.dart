@@ -10,11 +10,13 @@ import 'standard_report_detail_page.dart';
 class RegistersPage extends StatefulWidget {
   final EmrStore store;
   final String? initialProgramFilter;
+  final int initialMode;
 
   const RegistersPage({
     super.key,
     required this.store,
     this.initialProgramFilter,
+    this.initialMode = 0,
   });
 
   @override
@@ -29,6 +31,7 @@ class _RegistersPageState extends State<RegistersPage> {
   @override
   void initState() {
     super.initState();
+    _activeMode = widget.initialMode;
     if (widget.initialProgramFilter != null) {
       _programFilter = widget.initialProgramFilter!;
     }
