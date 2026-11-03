@@ -10,6 +10,7 @@ class OpenQualHome extends StatefulWidget {
     super.key,
     required this.administrator,
     required this.onEndSession,
+    this.embedded = false,
   });
 
   final SessionAdministrator administrator;
@@ -22,6 +23,11 @@ class OpenQualHome extends StatefulWidget {
 class _OpenQualHomeState extends State<OpenQualHome> {
   final List<ResearchProject> _projects = [];
   var _selectedIndex = 0;
+  bool _settingsOpen = false;
+  void _selectTab(int index) => setState(() {
+    _selectedIndex = index;
+    _settingsOpen = false;
+  });
 
   String get _title => switch (_selectedIndex) {
     0 => 'Projects',
@@ -30,16 +36,7 @@ class _OpenQualHomeState extends State<OpenQualHome> {
     _ => 'Analysis',
   };
 
-  Future<void> _openSettings() async {
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
-        builder: (context) => _SettingsPage(
-          administrator: widget.administrator,
-          onEndSession: widget.onEndSession,
-        ),
-      ),
-    );
-  }
+  void _openSettings() => setState(() => _settingsOpen = true);
 
   Future<void> _createProject() async {
     final project = await Navigator.of(context).push<ResearchProject>(
@@ -57,7 +54,7 @@ class _OpenQualHomeState extends State<OpenQualHome> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
+    appBar: _settingsOpen ? null : AppBar(
       title: Text(_title),
       actions: [
         TextButton.icon(
@@ -75,7 +72,13 @@ class _OpenQualHomeState extends State<OpenQualHome> {
         const SizedBox(width: 8),
       ],
     ),
-    body: IndexedStack(
+    body: _settingsOpen
+        ? _SettingsPage(
+            administrator: widget.administrator,
+            onEndSession: widget.onEndSession,
+            embedded: true,
+          )
+        : IndexedStack(
       index: _selectedIndex,
       children: [
         _ProjectsPage(projects: _projects, onCreateProject: _createProject),
@@ -128,8 +131,7 @@ class _OpenQualHomeState extends State<OpenQualHome> {
               backgroundColor: Theme.of(context).colorScheme.surface,
               indicatorColor: Theme.of(context).colorScheme.primaryContainer,
               selectedIndex: _selectedIndex,
-              onDestinationSelected: (index) =>
-                  setState(() => _selectedIndex = index),
+              onDestinationSelected: _selectTab,
               destinations: const [
                 NavigationDestination(
                   icon: Icon(Icons.folder_copy_outlined),
@@ -460,6 +462,7 @@ class _SettingsPage extends StatelessWidget {
 
   final SessionAdministrator administrator;
   final VoidCallback onEndSession;
+  final bool embedded;
 
   Future<void> _confirmEndSession(BuildContext context) async {
     final confirmed = await showDialog<bool>(
@@ -489,7 +492,9 @@ class _SettingsPage extends StatelessWidget {
       ),
     );
     if (confirmed == true && context.mounted) {
-      Navigator.of(context).pop();
+      if (!embedded && Navigator.of(context).canPop()) {
+        Navigator.of(context).pop();
+      }
       onEndSession();
     }
   }
