@@ -39,3 +39,7 @@ Read parent `soos/AGENTS.md` FIRST; this file only tightens it. App name: **`ope
 - Use source-control-friendly immutable model objects and versioned migrations; unit tests for model schemas and role actions; instrumented tests for pause/resume and OS interruptions.
 - Test import TXT/MD/CSV/JSON, speaker validation, consent, AI provider failures, human approvals, quote anchoring, report disclosures, offline export, parallel coder conflicts and accessibility.
 - Only real actions; unfinished features remain visibly unavailable, not fake buttons. Before each milestone inspect existing code/tests, implement minimal vertical slice, run flutter format/analyze/test where available, report actual results and blockers. Do not claim Flutter SDK checks if not run.
+
+## Indigo grouped project workspace — 2026-11-03
+
+QualiCode's first authenticated screen is a quiet grouped project list with a circular New Project action and visibly **disabled** Data, Coding and Analysis actions. Keep the four Projects/Data/Coding/Analysis bottom destinations and the routed session Settings. Never make unimplemented transcript collection, coding, analysis, AI, export or secure vault actions appear enabled. Existing research projects remain in-session only; no durable storage or consent/security claims may be inferred from the new visual style. Use the app's indigo theme for navigation selection. Preserve codebook and research metadata semantics and test keyboard and 2× text scaling.
