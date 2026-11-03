@@ -20,26 +20,16 @@ ROOT = Path(__file__).resolve().parent.parent
 DIST_DIR = ROOT / "dist"
 
 PRESERVED_SOURCE_HASHES = {
-    "profile/404.html": "4e2d119343c33b7f0ad94909c764623cfccea573f6389c6594160aa92823075c",
-    "profile/_headers": "e04a7e12d33ebdaa2bb96990188cae30b7530cb7d4772d3e9d12a427cf70634b",
-    "profile/_redirects": "074f030190e3857bfed62aae522ad052dc4c52df9df34653f4996f08a9af677f",
-    "profile/assets/css/profile.css": "ba79e2e7f0fed4323b052ffb7dfe089c4b7b2bc084a45f2aa62df49661be5967",
-    "profile/assets/images/profile.png": "2167d53da1b984b4cb2caef772b4b51d86ba6f58b152b80b7bad1e4c6d5058c2",
-    "profile/googlecb724b6f125ef1ff.html": "36b1aca2ebbe793ecaa8c883727b38512b5711fbeca1526825e08e0a67b4337b",
-    "profile/index.html": "38d2df5fe05c5557079b52a07f9b766d4e418d7a5bbf3a076f12bf432511bd33",
-    "profile/robots.txt": "a5e6af084bf3869ffa86ebe96aa13834c55aa6a4abaf6dedad42ba08bad2cbd6",
-    "profile/sitemap.xml": "41c6e60df3d5bcd3c0938fd2c298932b805ce8101cbbe94b301273215ac48dd6",
-    "website/assets/css/site.css": "2a98335c0a9781e56f1a02aba02f097f92d79c3e478966fede5c811bbc665522",
-    "website/assets/css/tokens.css": "dc7a0b00cb8c12dfab23b96e894a5d8567dba6355680f8819c8d08ac0388f926",
-    "website/church/index.html": "84768b764bf80fd23ea75aff3c3c7069984c4d1a6db463fb7859f662d0b86269",
-    "website/emr/index.html": "6ec6dd894c86d83bc425eac245b424da4bb02a4a8fe3356701060b0cebe5cf52",
-    "website/extract/index.html": "a532270b0e8d88c0c2e6aaa2829cfc99938bbc8a45e4f1f2700036d5ff402780",
-    "website/index.html": "8e365ad48b120935ac17cfd5c127bd218d62fb41c24edad88dde00d27efe7e66",
-    "website/manifesto/index.html": "f717f33fcb294f5737045ea56bf7307a2a0ca8e7f878b95494cf00a94a575101",
-    "website/qualicode/index.html": "e646634c18393f60f3533a44acd337bc76b6b608436183e4a81b7a51c836f04e",
-    "website/store/index.html": "e12e97c6324131e89943640fa4261517d23f768777fff2d70449bd0217ca62d7",
-    "website/wealth/index.html": "c029cd30af2fe5bc1f9ee56b95fe8e90ca0e8092b989b437b2b785e8459e1b86",
+    # These files and binary assets must retain their exact original contents.
+    "site/404.html": "4e2d119343c33b7f0ad94909c764623cfccea573f6389c6594160aa92823075c",
+    "site/_headers": "e04a7e12d33ebdaa2bb96990188cae30b7530cb7d4772d3e9d12a427cf70634b",
+    "site/assets/css/profile.css": "ba79e2e7f0fed4323b052ffb7dfe089c4b7b2bc084a45f2aa62df49661be5967",
+    "site/assets/css/site.css": "2a98335c0a9781e56f1a02aba02f097f92d79c3e478966fede5c811bbc665522",
+    "site/assets/css/tokens.css": "dc7a0b00cb8c12dfab23b96e894a5d8567dba6355680f8819c8d08ac0388f926",
+    "site/assets/images/profile.png": "2167d53da1b984b4cb2caef772b4b51d86ba6f58b152b80b7bad1e4c6d5058c2",
+    "site/googlecb724b6f125ef1ff.html": "36b1aca2ebbe793ecaa8c883727b38512b5711fbeca1526825e08e0a67b4337b",
 }
+
 
 REQUIRED_DIST_FILES = [
     "index.html",
@@ -328,15 +318,15 @@ def verify_live() -> None:
 
 def main() -> None:
     # 1. Verify single-source legal files in active source directories
-    for canonical in ("profile/privacy-policy/index.html", "profile/terms-of-service/index.html"):
+    for canonical in ("site/index.html", "site/applications/index.html", "site/privacy-policy/index.html", "site/terms-of-service/index.html"):
         if not (ROOT / canonical).is_file():
             fail(f"Missing canonical legal source: {canonical}")
 
-    for obsolete in ("website/privacy", "website/terms"):
+    for obsolete in ("profile", "website", "site/privacy", "site/terms", "site/sitemap.xml"):
         if (ROOT / obsolete).exists():
             fail(f"Obsolete duplicate legal directory still present in active source: {obsolete}")
 
-    # 2. Verify SHA-256 preservation of all non-legal source files (including profile/sitemap.xml)
+    # 2. Verify SHA-256 preservation of key static source and binary assets
     for rel_path, expected_hash in PRESERVED_SOURCE_HASHES.items():
         path = ROOT / rel_path
         if not path.is_file():
@@ -398,7 +388,7 @@ def main() -> None:
     # 8. Verify robots.txt configuration and sitemap advertisement
     verify_robots_txt()
 
-    print("PASS — Local build verified: source hashes, legal pages, canonical links, internal links, redirect safety, sitemap (11 URLs), and robots.txt.")
+    print("PASS — Local build verified: site/ source, preserved assets, legal pages, internal links, redirects, sitemap (11 URLs), and robots.txt.")
 
     # 9. Optional live production audit
     if "--live" in sys.argv:
