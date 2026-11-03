@@ -123,7 +123,7 @@ class EmrStore extends ChangeNotifier {
   }
 
   void _seedSampleData() {
-    // 3 Realistic Seed Patients
+    // Three synthetic preview patients; no real contact details
     final p1 = Patient(
       id: 'pat_001',
       patientCode: PatientIdGenerator.generate(_facility, 'Demo Patient One', sequenceNumber: 1001),
@@ -133,7 +133,7 @@ class EmrStore extends ChangeNotifier {
       estimatedAge: 28,
       phone: '000 000 0000',
       community: 'Service Area A',
-      nextOfKinName: 'Kwame Mensah',
+      nextOfKinName: 'Demo Contact One',
       nextOfKinPhone: '000 000 0000',
       nhisNumber: '12345678',
       pregnancyStatus: 'Pregnant (ANC)',
@@ -147,10 +147,10 @@ class EmrStore extends ChangeNotifier {
       sex: 'Male',
       dob: DateTime.now().subtract(const Duration(days: 365 * 45)),
       estimatedAge: 45,
-      phone: '020 876 5432',
-      community: 'Zone B - Domeabra',
-      nextOfKinName: 'Yaa Badu',
-      nextOfKinPhone: '020 811 2233',
+      phone: '000 000 0000',
+      community: 'Service Area B',
+      nextOfKinName: 'Demo Contact Two',
+      nextOfKinPhone: '000 000 0000',
       nhisNumber: '87654321',
       pregnancyStatus: 'Not Applicable',
       synced: 1,
@@ -163,10 +163,10 @@ class EmrStore extends ChangeNotifier {
       sex: 'Female',
       dob: DateTime.now().subtract(const Duration(days: 365 * 3)),
       estimatedAge: 3,
-      phone: '055 333 4455',
+      phone: '000 000 0000',
       community: 'Service Area A',
-      nextOfKinName: 'Abena Serwaa',
-      nextOfKinPhone: '055 333 4455',
+      nextOfKinName: 'Demo Contact Three',
+      nextOfKinPhone: '000 000 0000',
       nhisNumber: '55667788',
       pregnancyStatus: 'Not Pregnant',
       synced: 1,
