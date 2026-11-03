@@ -468,6 +468,14 @@ class _RegisterEntryFormPageState extends State<RegisterEntryFormPage> {
       case FieldType.email:
       case FieldType.phoneNumber:
       case FieldType.audit:
+      case FieldType.selectOneExternal:
+      case FieldType.selectMultipleExternal:
+      case FieldType.osm:
+      case FieldType.subscriberId:
+      case FieldType.simSerial:
+      case FieldType.serverAudit:
+      case FieldType.lastSaved:
+      case FieldType.customXlsForm:
         return ListTile(
           leading: const Icon(Icons.info_outline_rounded),
           title: Text(field.label.isEmpty ? field.type.displayName : field.label),
