@@ -3,13 +3,14 @@ import 'package:gs_ui/gs_ui.dart';
 import '../data/emr_store.dart';
 import '../data/models.dart';
 import 'register_entries_page.dart';
-import 'register_entry_form_page.dart';
 
-/// Separate register browsing and data-entry screen; no schema editing here.
+/// Browse configured registers, then use each register's New Entry action.
+/// No schema editing or analytics state is owned by this screen.
 class AvailableRegistersPage extends StatefulWidget {
   const AvailableRegistersPage({super.key, required this.store, this.initialProgramFilter});
   final EmrStore store;
   final String? initialProgramFilter;
+
   @override
   State<AvailableRegistersPage> createState() => _AvailableRegistersPageState();
 }
@@ -18,20 +19,18 @@ class _AvailableRegistersPageState extends State<AvailableRegistersPage> {
   late String _program = widget.initialProgramFilter ?? 'all';
   String _linkage = 'all';
 
-  void _viewEntries(RegisterDef r) => Navigator.of(context).push(MaterialPageRoute<void>(
-    builder: (_) => RegisterEntriesPage(store: widget.store, register: r),
-  ));
-
-  void _enterData(RegisterDef r) => Navigator.of(context).push(MaterialPageRoute<void>(
-    builder: (_) => RegisterEntryFormPage(store: widget.store, register: r),
-  ));
+  void _openRegister(RegisterDef register) {
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => RegisterEntriesPage(store: widget.store, register: register),
+    ));
+  }
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: widget.store,
     builder: (context, _) {
       final all = widget.store.registers;
-      final programs = <String>['all', ...{for (final r in all) r.programTag}];
+      final programs = <String>['all', ...{for (final register in all) register.programTag}];
       programs.sort((a, b) => a == 'all' ? -1 : b == 'all' ? 1 : a.compareTo(b));
       final selected = programs.contains(_program) ? _program : 'all';
       final filtered = all.where((r) =>
@@ -47,7 +46,7 @@ class _AvailableRegistersPageState extends State<AvailableRegistersPage> {
             Center(child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 760),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                const Text('Choose a register to enter data or review entries.'),
+                const Text('Select a register to review entries, then tap New Entry to record data.'),
                 const SizedBox(height: 18),
                 Wrap(spacing: 12, runSpacing: 12, children: [
                   SizedBox(width: 220, child: DropdownButtonFormField<String>(
@@ -61,6 +60,7 @@ class _AvailableRegistersPageState extends State<AvailableRegistersPage> {
                   )),
                   SizedBox(width: 220, child: DropdownButtonFormField<String>(
                     value: _linkage,
+                    isExpanded: true,
                     decoration: const InputDecoration(labelText: 'Record type', filled: true,
                       fillColor: Colors.white, border: OutlineInputBorder()),
                     items: const [
@@ -75,15 +75,20 @@ class _AvailableRegistersPageState extends State<AvailableRegistersPage> {
                 Text('${filtered.length} available registers',
                     style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 12),
-                if (filtered.isEmpty)
-                  const GsWorkstationGroup(children: [
-                    Padding(padding: EdgeInsets.all(22),
+                GsWorkstationGroup(children: [
+                  if (filtered.isEmpty)
+                    const Padding(padding: EdgeInsets.all(22),
                       child: Text('No registers match these filters.')),
-                  ]),
-                for (final register in filtered) ...[
-                  _registerCard(register),
-                  const SizedBox(height: 12),
-                ],
+                  for (final register in filtered)
+                    GsWorkstationRow(
+                      key: Key('emr_available_${register.id}'),
+                      icon: Icons.menu_book_outlined,
+                      label: register.name,
+                      description: '${register.programTag} · ${register.patientLinked ? 'Patient-linked' : 'Facility records'}',
+                      value: '${widget.store.getEntriesForRegister(register.id).length}',
+                      onTap: () => _openRegister(register),
+                    ),
+                ]),
               ]),
             )),
           ],
@@ -91,52 +96,4 @@ class _AvailableRegistersPageState extends State<AvailableRegistersPage> {
       );
     },
   );
-
-  bool _canEnter(RegisterDef register) {
-    if (widget.store.isReadOnly) return false;
-    if (register.allowedRoles.isEmpty) return true;
-    return register.allowedRoles.contains(widget.store.activeRole.name);
-  }
-
-  Widget _registerCard(RegisterDef register) {
-    final count = widget.store.getEntriesForRegister(register.id).length;
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(24),
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.menu_book_outlined, size: 26),
-            title: Text(register.name,
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-            subtitle: Text(
-              '${register.programTag} · ${register.patientLinked ? 'Patient-linked' : 'Facility records'} · $count entries',
-              style: const TextStyle(fontSize: 12),
-            ),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: () => _viewEntries(register),
-          ),
-          if (register.description?.isNotEmpty ?? false)
-            Padding(padding: const EdgeInsets.only(left: 4, bottom: 10),
-              child: Text(register.description!,
-                style: const TextStyle(fontSize: 12))),
-          Wrap(alignment: WrapAlignment.end, spacing: 8, runSpacing: 8, children: [
-            OutlinedButton.icon(
-              icon: const Icon(Icons.list_alt_outlined, size: 18),
-              label: const Text('View Entries'),
-              onPressed: () => _viewEntries(register),
-            ),
-            FilledButton.icon(
-              icon: const Icon(Icons.add_rounded, size: 18),
-              label: Text(_canEnter(register) ? 'Enter Data' : 'Restricted'),
-              onPressed: _canEnter(register) ? () => _enterData(register) : null,
-            ),
-          ]),
-        ]),
-      ),
-    );
-  }
 }
