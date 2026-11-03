@@ -123,7 +123,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       if (activeRole.isReadOnly) ...[
                         const SizedBox(height: 8),
                         Text(
-                          'Note: District Supervisor role is read-only. Data modifications are disabled.',
+                          'Note: Supervisor role is read-only. Data modifications are disabled.',
                           style: TextStyle(fontSize: 12, color: Colors.orange.shade800),
                         ),
                       ],
