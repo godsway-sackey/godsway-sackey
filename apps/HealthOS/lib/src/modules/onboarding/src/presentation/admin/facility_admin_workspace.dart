@@ -11,6 +11,7 @@ import '../../models/staff_invitation.dart';
 import '../../services/offline_token_file_helper.dart';
 import '../../services/onboarding_service.dart';
 import '../widgets/onboarding_ui_widgets.dart';
+import 'package:health_centre_app/src/shared/widgets/workstation_ui.dart';
 
 class FacilityAdminWorkspace extends StatefulWidget {
   /// Creates a production OIDC invitation. The callback is supplied by the
@@ -74,11 +75,13 @@ class FacilityAdminWorkspace extends StatefulWidget {
 
 class _FacilityAdminWorkspaceState extends State<FacilityAdminWorkspace> {
   late int _selectedTab;
+  bool _showMobileMenu = true;
 
   @override
   void initState() {
     super.initState();
     _selectedTab = widget.initialTab;
+    _showMobileMenu = widget.initialTab == 0;
   }
 
   final List<String> _tabs = [
@@ -169,20 +172,23 @@ class _FacilityAdminWorkspaceState extends State<FacilityAdminWorkspace> {
   }
 
   Widget _buildWideLayout() {
+    final theme = Theme.of(context);
     return Row(
       children: [
-        NavigationRail(
-          selectedIndex: _selectedTab,
-          onDestinationSelected: (idx) => setState(() => _selectedTab = idx),
-          labelType: NavigationRailLabelType.all,
-          destinations: _tabs
-              .map(
-                (title) => NavigationRailDestination(
-                  icon: Icon(_iconForTab(title)),
-                  label: Text(title, style: const TextStyle(fontSize: 12)),
-                ),
-              )
-              .toList(),
+        SizedBox(
+          width: 288,
+          child: ColoredBox(
+            color: theme.scaffoldBackgroundColor,
+            child: ListView(
+              key: const Key('admin_workstation_sidebar'),
+              padding: const EdgeInsets.fromLTRB(14, 20, 12, 20),
+              children: [
+                const WorkstationSectionTitle('Administration'),
+                const SizedBox(height: 12),
+                _buildNavigationGroup(),
+              ],
+            ),
+          ),
         ),
         const VerticalDivider(width: 1),
         Expanded(child: _buildTabContent()),
@@ -191,30 +197,76 @@ class _FacilityAdminWorkspaceState extends State<FacilityAdminWorkspace> {
   }
 
   Widget _buildMobileLayout() {
-    return Column(
-      children: [
-        SizedBox(
-          height: 48,
-          child: ListView.builder(
-            scrollDirection: Axis.horizontal,
-            itemCount: _tabs.length,
-            itemBuilder: (ctx, idx) {
-              final active = _selectedTab == idx;
-              return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-                child: ChoiceChip(
-                  label: Text(_tabs[idx]),
-                  selected: active,
-                  onSelected: (v) {
-                    if (v) setState(() => _selectedTab = idx);
-                  },
+    if (_showMobileMenu) {
+      return ListView(
+        key: const Key('admin_workstation_menu'),
+        padding: const EdgeInsets.fromLTRB(18, 22, 18, 32),
+        children: [
+          Text(
+            'Administration',
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
                 ),
-              );
-            },
+          ),
+          const SizedBox(height: 5),
+          Text(
+            'Manage the facility, staff access and operational settings.',
+            style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+          ),
+          const SizedBox(height: 20),
+          _buildNavigationGroup(),
+        ],
+      );
+    }
+
+    return Column(
+      key: const Key('admin_workstation_detail'),
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
+          child: Row(
+            children: [
+              IconButton(
+                key: const Key('admin_back_to_sections'),
+                tooltip: 'Back to administration sections',
+                icon: const Icon(Icons.arrow_back_rounded),
+                onPressed: () => setState(() => _showMobileMenu = true),
+              ),
+              const SizedBox(width: 5),
+              Expanded(
+                child: Text(
+                  _tabs[_selectedTab],
+                  maxLines: 2,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                ),
+              ),
+            ],
           ),
         ),
         const Divider(height: 1),
         Expanded(child: _buildTabContent()),
+      ],
+    );
+  }
+
+  Widget _buildNavigationGroup() {
+    return WorkstationGroup(
+      children: [
+        for (var index = 0; index < _tabs.length; index++)
+          WorkstationRow(
+            key: Key('admin_section_$index'),
+            icon: _iconForTab(_tabs[index]),
+            title: _tabs[index],
+            value: _selectedTab == index && !_showMobileMenu
+                ? 'Selected'
+                : null,
+            onTap: () => setState(() {
+              _selectedTab = index;
+              _showMobileMenu = false;
+            }),
+          ),
       ],
     );
   }
