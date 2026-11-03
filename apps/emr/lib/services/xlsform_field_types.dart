@@ -65,7 +65,6 @@ extension XlsFormFieldType on FieldType {
     FieldType.deviceId => 'deviceid',
     FieldType.phoneNumber => 'phonenumber',
     FieldType.integer => 'integer',
-    FieldType.select => 'select_one',
     _ => name.toLowerCase(),
   };
 
