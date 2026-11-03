@@ -85,7 +85,7 @@ void main() {
   });
 
   testWidgets(
-      'wizard completion shows code, sync and auto-downloads encrypted token file in order',
+      'wizard creates a usable local facility without cloud or fabricated LAN node',
       (tester) async {
     String? writtenContent;
     tokenFileWriteOverrideForTest =
@@ -101,39 +101,49 @@ void main() {
     tester.view.physicalSize = const Size(900, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
+
+    bool completed = false;
     await tester.pumpWidget(MaterialApp(
-        home: FacilityOnboardingWizard(
-            facilityTier: FacilityTier.healthCentre, onCompleted: () {})));
+      home: FacilityOnboardingWizard(
+        facilityTier: FacilityTier.healthCentre,
+        onCompleted: () => completed = true,
+      ),
+    ));
     await tester.pumpAndSettle();
-    final fields = find.byType(TextFormField);
-    await tester.enterText(fields.at(0), 'Anloga HC');
-    await tester.enterText(fields.at(1), 'Volta');
-    await tester.enterText(fields.at(2), 'Anloga');
-    await tester.enterText(fields.at(3), 'Anloga Sub-District');
-    await tester.enterText(fields.at(4), 'Anloga');
-    await tester.ensureVisible(find.text('Continue'));
+
+    expect(find.text('Create a facility'), findsOneWidget);
+    expect(find.text('Facility name *'), findsOneWidget);
+    expect(find.text('Facility type *'), findsOneWidget);
+    expect(find.text('Account password *'), findsNothing);
+    expect(find.text('Region *'), findsNothing);
+
+    await tester.enterText(find.byType(TextFormField).first, 'Test Clinic');
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
-    final a = find.byType(TextFormField);
-    await tester.enterText(a.at(0), 'Kofi Admin');
-    await tester.enterText(a.at(1), 'kofi');
-    await tester.enterText(a.at(2), 'a-very-long-password');
-    await tester.enterText(a.at(3), 'a-very-long-password');
-    await tester.enterText(a.at(4), '654321');
-    await tester.ensureVisible(find.text('Create facility'));
+
+    expect(find.text('Local administrator'), findsOneWidget);
+    final adminFields = find.byType(TextFormField);
+    expect(adminFields, findsNWidgets(3));
+    await tester.enterText(adminFields.at(0), 'Demo Admin');
+    await tester.enterText(adminFields.at(1), 'demo.admin');
+    await tester.enterText(adminFields.at(2), '654321');
     await tester.tap(find.text('Create facility'));
     await tester.pumpAndSettle();
-    expect(find.text('Facility ready'), findsOneWidget);
+
+    expect(find.text('Facility ready on this device'), findsOneWidget);
     expect(find.byKey(const Key('facility_code_value')), findsOneWidget);
-    expect(find.text('2. Sync details to cloud'), findsOneWidget);
-    expect(find.text('3. Encrypted offline token file'), findsOneWidget);
-    expect(find.byKey(const Key('download_offline_token')), findsOneWidget);
-    expect(writtenContent, isNotNull);
-    final decrypted = OfflineTokenFileBundle.decryptFromFileContent(
-      writtenContent!,
-      recipientDeviceSecret: 'a-very-long-password',
-    );
-    expect(decrypted.facilityName, 'Anloga HC');
-    expect(decrypted.username, 'kofi');
+    expect(find.text('Local setup complete'), findsOneWidget);
+    expect(find.text('Local network sharing not connected'), findsOneWidget);
+    expect(find.text('Cloud services optional'), findsOneWidget);
+    expect(find.byKey(const Key('copy_local_hub_url')), findsNothing);
+    expect(find.byKey(const Key('download_offline_token')), findsNothing);
+    expect(writtenContent, isNull);
+    expect(OnboardingService.instance.facility?.name, 'Test Clinic');
+    expect(OnboardingService.instance.facility?.isCloudRegistered, isFalse);
+    expect(completed, isFalse);
+
+    await tester.tap(find.text('Open dashboard'));
+    await tester.pumpAndSettle();
+    expect(completed, isTrue);
   });
 }
