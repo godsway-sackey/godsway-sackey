@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:health_centre_app/gs_healthos_core.dart';
 import 'package:health_centre_app/gs_healthos_onboarding.dart';
 import 'package:health_centre_app/gs_healthos_hts.dart';
+import 'package:health_centre_app/src/modules/client_portal/browser.dart'
+    show browserLocalGet, browserLocalSet;
 import 'package:health_centre_app/src/modules/client_portal/main.dart'
-    show ClientPortalApp, browserLocalGet, browserLocalSet;
+    deferred as online_portal;
 
 import 'theme/theme_controller.dart';
 import 'core/data/health_centre_local_store.dart';
@@ -579,10 +581,7 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
                 const SizedBox(height: 24),
                 FilledButton(
                   key: const Key('healthos_verified_join_account'),
-                  onPressed: () => setState(() {
-                    _showJoinInformation = false;
-                    _showOnlinePortal = true;
-                  }),
+                  onPressed: _openOnlinePortal,
                   child: const Text('Continue with verified invitation'),
                 ),
               ],
@@ -592,6 +591,28 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
       ),
     ),
   );
+
+  Future<void> _openOnlinePortal() async {
+    // Load the large, optional online account UI only when explicitly chosen.
+    // Ordinary offline setup, facility administration and PIN login must not
+    // wait for online authentication widgets or their dependencies.
+    try {
+      await online_portal.loadLibrary();
+      if (mounted) {
+        setState(() {
+          _showOnlinePortal = true;
+          _showJoinInformation = false;
+        });
+      }
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Online account access is unavailable on this device.'),
+        ),
+      );
+    }
+  }
 
   Widget _buildFirstLaunchFlow() {
     if (_activeWorker == null && _showJoinInformation) {
@@ -609,7 +630,7 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
         key: const Key('healthos_first_launch'),
         onSetupNewFacility: () => setState(() => _showLocalSetup = true),
         onJoinFacility: () => setState(() => _showJoinInformation = true),
-        onSignIn: () => setState(() => _showOnlinePortal = true),
+        onSignIn: _openOnlinePortal,
       );
     }
     // Returning local users must not loop back to the cloud portal.
@@ -619,11 +640,11 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
       return LocalAdminLoginPage(
         key: const Key('healthos_enrolled_station_login'),
         onAuthenticated: _onAuthenticatedLocalWorker,
-        onOnlineAccess: () => setState(() => _showOnlinePortal = true),
+        onOnlineAccess: _openOnlinePortal,
       );
     }
     // Account registration and verified online recovery remain accessible.
-    return ClientPortalApp(
+    return online_portal.ClientPortalApp(
       key: ValueKey(_firstLaunchChoice),
       initiallyAuthenticated: _activeWorker != null,
       onReturningUserPin: () => setState(() {
