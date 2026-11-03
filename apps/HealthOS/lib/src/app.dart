@@ -428,28 +428,13 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
       return;
     }
 
-    var workers =
-        await HealthCentreLocalStore.instance.workers.getWorkers();
-    local.Worker worker;
-    if (workers.isNotEmpty) {
-      worker = workers.first;
-    } else {
-      final email =
-          browserLocalGet('healthos_user_email') ?? 'admin@facility.local';
-      final username = email.split('@').first;
-      final savedPinHash = browserLocalGet('healthos_workstation_pinhash');
-      worker = local.Worker(
-        id: 'worker_${DateTime.now().millisecondsSinceEpoch}',
-        displayName: 'Facility Administrator',
-        username: username,
-        pinHash: savedPinHash ?? local.Worker.hashPin('000000'),
-        role: 'Facility In-Charge / Administrator',
-        permissions: local.WorkerPermission.values,
-      );
-      await HealthCentreLocalStore.instance.workers.saveWorker(worker);
+    // Portal metadata alone is never proof of clinical worker identity.
+    // Require a verified local PIN session before opening a patient workspace.
+    final worker = await HealthCentreLocalStore.instance.workers.getActiveWorker();
+    if (worker == null || _activeWorker?.id != worker.id) {
+      return;
     }
 
-    await HealthCentreLocalStore.instance.workers.setActiveWorker(worker);
     await ClinicalLicenceAccess.instance.loadForFacility(fac.id);
 
     if (mounted) {
