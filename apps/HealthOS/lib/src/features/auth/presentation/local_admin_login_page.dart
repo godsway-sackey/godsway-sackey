@@ -9,11 +9,11 @@ class LocalAdminLoginPage extends StatefulWidget {
   const LocalAdminLoginPage({
     super.key,
     required this.onAuthenticated,
-    required this.onOnlineAccess,
+    required this.onImportAccessFile,
   });
 
   final Future<void> Function(Worker) onAuthenticated;
-  final VoidCallback onOnlineAccess;
+  final VoidCallback onImportAccessFile;
 
   @override
   State<LocalAdminLoginPage> createState() => _LocalAdminLoginPageState();
@@ -99,7 +99,7 @@ class _LocalAdminLoginPageState extends State<LocalAdminLoginPage> {
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.headlineMedium),
                 const SizedBox(height: 8),
-                const Text('Unlock with your local account',
+                const Text('Welcome back · Offline login',
                   textAlign: TextAlign.center),
                 const SizedBox(height: 28),
                 TextField(
@@ -145,8 +145,8 @@ class _LocalAdminLoginPageState extends State<LocalAdminLoginPage> {
                 const SizedBox(height: 12),
                 TextButton(
                   key: const Key('healthos_simple_online_access'),
-                  onPressed: widget.onOnlineAccess,
-                  child: const Text('Online account or recovery'),
+                  onPressed: widget.onImportAccessFile,
+                  child: const Text('Import access file on this device'),
                 ),
               ],
             ),
