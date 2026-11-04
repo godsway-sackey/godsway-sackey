@@ -94,6 +94,17 @@ class HealthCentreLocalStore implements HealthCentreRepositoryBundle {
     _initialized = true;
   }
 
+  /// Load only launch identity and safety metadata before the first screen.
+  ///
+  /// Full clinical collections stay on disk until a worker has authenticated.
+  /// This is a *read-only* boot path: no patient, encounter, financial or
+  /// evaluation data is changed or discarded by opening HealthOS.
+  Future<void> initForLaunch() async {
+    if (_initialized) return;
+    await LocalStorageAdapter.initialize();
+    await _loadIdentityAndSafetyGate();
+  }
+
   void _logAudit({
     required String action,
     required String entityType,
@@ -307,9 +318,12 @@ class HealthCentreLocalStore implements HealthCentreRepositoryBundle {
   static const _kFinance = '${_kPrefix}finance_transactions';
   static const _kClientInteractions = '${_kPrefix}client_interactions';
 
-  @override
-  Future<void> reload() async {
+  /// Facility, workers, active-session hint and operational safety gate are
+  /// required for secure routing. Reading them does not populate any clinical
+  /// record table, so the first-use/returning-user screen can be immediate.
+  Future<void> _loadIdentityAndSafetyGate() async {
     final facJson = await LocalStorageAdapter.getString(_kFacility);
+    _facility = null;
     if (facJson != null) {
       try {
         _facility = Facility.fromJson(jsonDecode(facJson));
@@ -326,12 +340,24 @@ class HealthCentreLocalStore implements HealthCentreRepositoryBundle {
     }
 
     final activeWorkerId = await LocalStorageAdapter.getString(_kActiveWorker);
-    if (activeWorkerId != null && _workers.isNotEmpty) {
-      _activeWorker = _workers.cast<Worker?>().firstWhere(
-            (w) => w?.id == activeWorkerId,
-            orElse: () => null,
-          );
-    }
+    // Never carry an earlier worker session forward when the persisted key
+    // was cleared. The app still explicitly clears the key on each boot.
+    _activeWorker = activeWorkerId == null
+        ? null
+        : _workers.where((w) => w.id == activeWorkerId).firstOrNull;
+
+    final envStr = await LocalStorageAdapter.getString(_kOperationalEnv);
+    _safetyGate = ProductionSafetyGate(
+      environment:
+          envStr == OperationalEnvironment.approvedClinicalOperation.name
+              ? OperationalEnvironment.approvedClinicalOperation
+              : OperationalEnvironment.syntheticEvaluation,
+    );
+  }
+
+  @override
+  Future<void> reload() async {
+    await _loadIdentityAndSafetyGate();
 
     final ptsJson = await LocalStorageAdapter.getString(_kPatients);
     _patients.clear();
@@ -604,17 +630,6 @@ class HealthCentreLocalStore implements HealthCentreRepositoryBundle {
           list.map((e) => Map<String, dynamic>.from(e as Map)),
         );
       } catch (_) {}
-    }
-
-    final envStr = await LocalStorageAdapter.getString(_kOperationalEnv);
-    if (envStr == OperationalEnvironment.approvedClinicalOperation.name) {
-      _safetyGate = const ProductionSafetyGate(
-        environment: OperationalEnvironment.approvedClinicalOperation,
-      );
-    } else {
-      _safetyGate = const ProductionSafetyGate(
-        environment: OperationalEnvironment.syntheticEvaluation,
-      );
     }
 
     // A fresh installation remains empty. Evaluation fixtures are available
