@@ -144,7 +144,7 @@ class _LocalAdminLoginPageState extends State<LocalAdminLoginPage> {
                 ),
                 const SizedBox(height: 12),
                 TextButton(
-                  key: const Key('healthos_simple_online_access'),
+                  key: const Key('healthos_simple_import_access'),
                   onPressed: widget.onImportAccessFile,
                   child: const Text('Import access file on this device'),
                 ),
