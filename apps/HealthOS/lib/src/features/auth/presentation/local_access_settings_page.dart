@@ -504,9 +504,11 @@ class _HealthOsUserFormState extends State<_HealthOsUserForm> {
           throw StateError('Enter and confirm a 6-digit local PIN.');
         }
       }
-      final id = current?.id ??
-          'worker-${List<int>.generate(16, (_) => Random.secure().nextInt(256)).map(
-            (n) => n.toRadixString(16).padLeft(2, "0")).join()}';
+      final random = Random.secure();
+      final generatedId = List<String>.generate(
+        16, (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
+      ).join();
+      final id = current?.id ?? 'worker-$generatedId';
       final updated = Worker(
         id: id,
         username: username,
