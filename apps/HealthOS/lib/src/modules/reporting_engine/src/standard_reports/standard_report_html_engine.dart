@@ -301,34 +301,34 @@ abstract final class StandardReportHtmlEngine {
         html,
         '3.1 Monthly coverage (%)',
         [
-          val('EPI_COV_MONTHLY_BCG', '0.0'),
-          val('EPI_COV_MONTHLY_PENTA1', '0.0'),
-          val('EPI_COV_MONTHLY_PENTA3', '0.0'),
-          val('EPI_COV_MONTHLY_MR2', '0.0'),
-          val('EPI_COV_MONTHLY_YF', '0.0'),
-          val('EPI_COV_MONTHLY_PCV3', '0.0'),
-          val('EPI_COV_MONTHLY_IPV', '0.0'),
+          val('EPI_COV_MONTHLY_BCG'),
+          val('EPI_COV_MONTHLY_PENTA1'),
+          val('EPI_COV_MONTHLY_PENTA3'),
+          val('EPI_COV_MONTHLY_MR2'),
+          val('EPI_COV_MONTHLY_YF'),
+          val('EPI_COV_MONTHLY_PCV3'),
+          val('EPI_COV_MONTHLY_IPV'),
         ],
       );
       html = replaceRowCells(
         html,
         '3.2 Cumulative coverage (%)',
         [
-          val('EPI_COV_CUM_BCG', '0.0'),
-          val('EPI_COV_CUM_PENTA1', '0.0'),
-          val('EPI_COV_CUM_PENTA3', '0.0'),
-          val('EPI_COV_CUM_MR2', '0.0'),
-          val('EPI_COV_CUM_YF', '0.0'),
-          val('EPI_COV_CUM_PCV3', '0.0'),
-          val('EPI_COV_CUM_IPV', '0.0'),
+          val('EPI_COV_CUM_BCG'),
+          val('EPI_COV_CUM_PENTA1'),
+          val('EPI_COV_CUM_PENTA3'),
+          val('EPI_COV_CUM_MR2'),
+          val('EPI_COV_CUM_YF'),
+          val('EPI_COV_CUM_PCV3'),
+          val('EPI_COV_CUM_IPV'),
         ],
       );
       html = replaceRowCells(
         html,
         '3.3 Dropout rate (%)',
         [
-          val('EPI_DROPOUT_PENTA1_PENTA3', '0.0'),
-          val('EPI_DROPOUT_PENTA1_MR2', '0.0'),
+          val('EPI_DROPOUT_PENTA1_PENTA3'),
+          val('EPI_DROPOUT_PENTA1_MR2'),
         ],
       );
 
@@ -379,9 +379,9 @@ abstract final class StandardReportHtmlEngine {
         html,
         'Vitamin A Supplementation',
         [
-          val('EPI_VITAMIN_A_6_11', '0'),
-          val('EPI_VITAMIN_A_12_PLUS', '0'),
-          val('EPI_VITAMIN_A_POST_PARTUM', '0'),
+          val('EPI_VITAMIN_A_6_11'),
+          val('EPI_VITAMIN_A_12_PLUS'),
+          val('EPI_VITAMIN_A_POST_PARTUM'),
         ],
       );
     }
