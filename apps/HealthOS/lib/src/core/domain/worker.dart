@@ -86,9 +86,7 @@ class Worker {
 
   bool get isAdmin {
     final lowerRole = role.toLowerCase();
-    final lowerUser = username.toLowerCase();
-    return lowerUser == 'admin' ||
-        lowerRole.contains('admin') ||
+    return lowerRole.contains('admin') ||
         lowerRole.contains('in-charge') ||
         permissions.contains(WorkerPermission.facilityManage);
   }
