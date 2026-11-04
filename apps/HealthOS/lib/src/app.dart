@@ -47,7 +47,6 @@ import 'features/registers_reports/presentation/standard_registers_screen.dart';
 import 'features/registers_reports/presentation/reports_workspace_screen.dart';
 import 'features/registers_reports/presentation/dhims2_opd_reports_screen.dart';
 import 'features/exchange/presentation/exchange_screen.dart';
-import 'features/settings/presentation/settings_screen.dart';
 
 enum FirstLaunchChoice {
   firstLaunchHome,
