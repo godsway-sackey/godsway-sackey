@@ -89,6 +89,8 @@ class Facility {
   final String district;
   final String subdistrict;
   final String community;
+  /// Human-readable address or landmark; blank for legacy records.
+  final String locationDescription;
   final String country;
   final String ownership;
   final String facilityType;
@@ -108,6 +110,7 @@ class Facility {
     required this.district,
     this.subdistrict = '',
     required this.community,
+    this.locationDescription = '',
     this.country = 'Ghana',
     this.ownership = 'Government',
     this.facilityType = 'HEALTH_CENTRE',
@@ -129,6 +132,7 @@ class Facility {
     String? district,
     String? subdistrict,
     String? community,
+    String? locationDescription,
     String? country,
     String? ownership,
     String? facilityType,
@@ -148,6 +152,7 @@ class Facility {
       district: district ?? this.district,
       subdistrict: subdistrict ?? this.subdistrict,
       community: community ?? this.community,
+      locationDescription: locationDescription ?? this.locationDescription,
       country: country ?? this.country,
       ownership: ownership ?? this.ownership,
       facilityType: facilityType ?? this.facilityType,
@@ -169,6 +174,7 @@ class Facility {
         'district': district,
         'subdistrict': subdistrict,
         'community': community,
+        'locationDescription': locationDescription,
         'country': country,
         'ownership': ownership,
         'facilityType': facilityType,
@@ -188,7 +194,8 @@ class Facility {
         region: json['region'] as String? ?? '',
         district: json['district'] as String,
         subdistrict: json['subdistrict'] as String? ?? '',
-        community: json['community'] as String,
+        community: json['community'] as String? ?? '',
+        locationDescription: json['locationDescription'] as String? ?? '',
         country: json['country'] as String? ?? 'Ghana',
         ownership: json['ownership'] as String? ?? 'Government',
         facilityType: json['facilityType'] as String? ?? 'HEALTH_CENTRE',
