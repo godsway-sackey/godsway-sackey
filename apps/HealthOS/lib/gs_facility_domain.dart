@@ -1,3 +1,4 @@
 library gs_facility_domain;
 
-export 'src/modules/facility_domain/gs_facility_domain.dart';
+// Public compatibility export; the redundant inner barrel was retired.
+export 'src/modules/facility_domain/facility_domain.dart';

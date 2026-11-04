@@ -1,3 +1,4 @@
 library gs_screening_domain;
 
-export 'src/modules/screening_domain/gs_screening_domain.dart';
+// Public compatibility export; the redundant inner barrel was retired.
+export 'src/modules/screening_domain/screening_domain.dart';

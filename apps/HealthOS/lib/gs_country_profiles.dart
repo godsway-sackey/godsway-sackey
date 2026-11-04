@@ -1,3 +1,4 @@
 library gs_country_profiles;
 
-export 'src/modules/country_profiles/gs_country_profiles.dart';
+// Public compatibility export; the redundant inner barrel was retired.
+export 'src/modules/country_profiles/country_profiles.dart';

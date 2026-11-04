@@ -1,3 +1,4 @@
 library gs_reporting_engine;
 
-export 'src/modules/reporting_engine/gs_reporting_engine.dart';
+// Public compatibility export; the redundant inner barrel was retired.
+export 'src/modules/reporting_engine/reporting_engine.dart';

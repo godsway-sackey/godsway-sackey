@@ -1,3 +1,4 @@
 library gs_healthos_health_promotion;
 
-export 'src/modules/health_promotion/gs_healthos_health_promotion.dart';
+// Public compatibility export; the redundant inner barrel was retired.
+export 'src/modules/health_promotion/healthos_health_promotion.dart';
