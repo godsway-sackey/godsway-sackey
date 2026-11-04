@@ -109,8 +109,13 @@ void main() {
     expect(workers.single.verifyPin('123456'), isFalse);
     expect((await store.workers.getActiveWorker())?.username, 'site.admin');
     expect(find.byKey(const Key('healthos_local_admin_home')), findsOneWidget);
-    expect(find.text('No facility added yet. Create your first facility to prepare this device for a clinical station.'),
-        findsOneWidget);
+    expect(find.text('HealthOS Overview'), findsOneWidget);
+    expect(find.text('Registered Facilities'), findsOneWidget);
+    expect(find.text('Staff & Access'), findsOneWidget);
+    expect(find.text('Workstations'), findsOneWidget);
+    expect(find.text('Administration Settings'), findsOneWidget);
+    expect(find.text('Welcome, Test Administrator'), findsNothing);
+    expect(find.text('How will you use HealthOS?'), findsNothing);
     expect(find.byKey(const Key('healthos_enrolled_station_login')),
         findsNothing);
 
@@ -179,6 +184,9 @@ void main() {
     await tester.tap(find.byKey(const Key('healthos_simple_unlock')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('healthos_local_admin_home')), findsOneWidget);
+    expect(find.text('HealthOS Overview'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('admin_overview_facilities')));
+    await tester.pumpAndSettle();
     expect(find.text('Synthetic CHPS'), findsOneWidget);
     expect(find.textContaining('Eastern / Achiase / Achiase Central'),
         findsOneWidget);
@@ -210,7 +218,11 @@ void main() {
     await tester.tap(find.byKey(const Key('healthos_simple_unlock')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('healthos_local_admin_home')), findsOneWidget);
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Multiple sites'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Facilities'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(const Key('healthos_admin_add_facility')));
     await tester.pumpAndSettle();
@@ -307,6 +319,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('healthos_local_admin_home')),
         findsOneWidget);
+    expect(find.text('HealthOS Overview'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('admin_overview_facilities')));
+    await tester.pumpAndSettle();
     expect(find.byKey(const Key('healthos_open_primary_clinical')),
         findsOneWidget);
     expect(find.text('Quick Actions'), findsNothing);
@@ -341,6 +356,10 @@ void main() {
           onSignOut: () async {},
         ),
       ));
+      await tester.pumpAndSettle();
+      expect(find.text('HealthOS Overview'), findsOneWidget);
+      expect(find.text('How will you use HealthOS?'), findsNothing);
+      await tester.tap(find.text('Settings'));
       await tester.pumpAndSettle();
       expect(find.text('Single site'), findsOneWidget);
       expect(find.text('Multiple sites'), findsOneWidget);
@@ -574,9 +593,12 @@ void main() {
 
     // The local admin console replaces duplicated ClientPortal Quick Actions.
     expect(find.byKey(const Key('healthos_local_admin_home')), findsOneWidget);
-    expect(find.text('HealthOS Administration'), findsOneWidget);
+    expect(find.text('HealthOS Admin'), findsOneWidget);
+    expect(find.text('HealthOS Overview'), findsOneWidget);
     expect(find.text('Facilities'), findsOneWidget);
     expect(find.text('Quick Actions'), findsNothing);
+    await tester.tap(find.byKey(const Key('admin_overview_facilities')));
+    await tester.pumpAndSettle();
     expect(find.byKey(const Key('healthos_open_primary_clinical')),
         findsOneWidget);
 
