@@ -113,6 +113,23 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      // Fixture contacts were recorded in October 2026. Select their source
+      // period explicitly; opening the current month silently shows no rows.
+      final currentMonthLabel = 'Month ${DateTime.now().month}';
+      if (currentMonthLabel != 'Month 10') {
+        await tester.tap(find.text(currentMonthLabel).first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Month 10').last);
+        await tester.pumpAndSettle();
+      }
+      // The fixture year is fixed too, so keep the test independent of today.
+      if (DateTime.now().year != 2026) {
+        await tester.tap(find.text('${DateTime.now().year}').first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('2026').last);
+        await tester.pumpAndSettle();
+      }
+
       // 1. Verify Daily Log Book Tab is default active tab
       expect(find.text('GHANA HEALTH SERVICE — FP DAILY LOG BOOK'),
           findsOneWidget);
