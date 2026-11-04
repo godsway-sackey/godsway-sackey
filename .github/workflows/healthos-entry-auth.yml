@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - 'apps/HealthOS/lib/src/app.dart'
+      - 'apps/HealthOS/AGENTS.md'
+      - 'scripts/check_healthos_baseline.py'
       - 'apps/HealthOS/lib/src/features/auth/**'
       - 'apps/HealthOS/lib/src/modules/client_portal/**'
       - 'apps/HealthOS/test/first_launch_screen_test.dart'
@@ -24,6 +26,8 @@ jobs:
         with:
           channel: stable
           cache: true
+      - name: Guard current HealthOS workflow against old portal-first code
+        run: python3 scripts/check_healthos_baseline.py
       - name: Resolve HealthOS dependencies
         working-directory: apps/HealthOS
         run: flutter pub get
