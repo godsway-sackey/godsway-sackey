@@ -7,7 +7,6 @@ import '../../../core/data/health_centre_local_store.dart';
 import '../../../core/domain/worker.dart';
 import '../../../features/settings/presentation/settings_screen.dart';
 import '../../../features/settings/presentation/settings_tool_screens.dart';
-import '../../../shared/widgets/responsive_scaffold.dart';
 import 'healthos_facility_settings_page.dart';
 
 /// Bridges the shared gs_admin settings shell to HealthOS's *existing*
