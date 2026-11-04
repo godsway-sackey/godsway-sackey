@@ -5,13 +5,11 @@ import 'package:flutter/material.dart';
 /// Displayed on first startup before a device is enrolled or a facility is configured.
 /// Enrolled devices bypass this screen and navigate directly to facility sign-in.
 class FirstLaunchScreen extends StatelessWidget {
-  final VoidCallback onSignIn;
   final VoidCallback onJoinFacility;
   final VoidCallback onSetupNewFacility;
 
   const FirstLaunchScreen({
     super.key,
-    required this.onSignIn,
     required this.onJoinFacility,
     required this.onSetupNewFacility,
   });
@@ -80,7 +78,7 @@ class FirstLaunchScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 32),
 
-                  // Two primary local-first actions; online account is secondary.
+                  // Exactly two first-time OFFLINE actions.
                   Container(
                     decoration: BoxDecoration(
                       color: cardColor,
@@ -93,9 +91,9 @@ class FirstLaunchScreen extends StatelessWidget {
                           key: const Key('first_launch_setup_facility_button'),
                           context: context,
                           icon: Icons.add_home_work_outlined,
-                          title: 'Set Up HealthOS',
+                          title: 'Set up a facility',
                           subtitle:
-                              'Create an administrator with a PIN. Add facilities after signing in.',
+                              'Create a local administrator and register your facility.',
                           isDark: isDark,
                           onTap: onSetupNewFacility,
                         ),
@@ -103,27 +101,21 @@ class FirstLaunchScreen extends StatelessWidget {
                         _buildOptionTile(
                           key: const Key('first_launch_join_facility_button'),
                           context: context,
-                          icon: Icons.hub_outlined,
-                          title: 'Join Existing Facility',
+                          icon: Icons.file_download_outlined,
+                          title: 'Import staff access file',
                           subtitle:
-                              'Use an authorised facility invitation or verified account.',
+                              'Use the encrypted file issued by your administrator.',
                           isDark: isDark,
                           onTap: onJoinFacility,
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  TextButton(
-                    key: const Key('first_launch_sign_in_button'),
-                    onPressed: onSignIn,
-                    child: const Text('Online account or recovery'),
-                  ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 20),
 
                   // Architectural Explanatory Footer
                   Text(
-                    'Single-site use works on one device. Joining a multi-site organisation or sharing over a local network requires approved pairing. No local server is started automatically.',
+                    'This device can be set up without internet access. Returning users unlock with their own local PIN.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 12,
