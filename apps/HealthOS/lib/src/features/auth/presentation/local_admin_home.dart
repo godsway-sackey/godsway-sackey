@@ -7,6 +7,7 @@ import '../../../core/data/health_centre_local_store.dart';
 import '../../../core/data/local_storage_adapter.dart';
 import '../../../core/domain/facility.dart';
 import '../../../core/domain/worker.dart';
+import '../../../shared/widgets/workstation_ui.dart';
 
 /// An on-device administration directory. Only the primary facility has a
 /// clinical store. Additional sites are directory records, NOT working
@@ -48,6 +49,7 @@ class _HealthOsLocalAdminHomeState extends State<HealthOsLocalAdminHome> {
   bool _loading = true;
   bool _saving = false;
   bool _showAdd = false;
+  int _section = 0;
   String? _error;
 
   @override
@@ -261,104 +263,121 @@ class _HealthOsLocalAdminHomeState extends State<HealthOsLocalAdminHome> {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    if (!widget.administrator.isAdmin) {
-      return const Scaffold(
-        body: Center(child: Text('Administrator access required.')),
-      );
-    }
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('HealthOS Administration'),
-        actions: [
-          IconButton(
-            key: const Key('healthos_admin_sign_out'),
-            onPressed: widget.onSignOut,
-            tooltip: 'Sign out',
-            icon: const Icon(Icons.logout_outlined),
+
+  void _selectSection(int index) {
+    setState(() {
+      _section = index;
+      if (index != 1) _showAdd = false;
+    });
+  }
+
+  void _openAddFacility() {
+    if (_saving || _error != null ||
+        (_mode == 'single' && _sites.isNotEmpty)) return;
+    setState(() {
+      _section = 1;
+      _showAdd = true;
+    });
+  }
+
+  Widget _overview() => ListView(
+        key: const Key('healthos_admin_overview'),
+        padding: const EdgeInsets.all(24),
+        children: [
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            alignment: WrapAlignment.spaceBetween,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('HealthOS Overview',
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 5),
+                  const Text('Facility administration and operational management'),
+                ],
+              ),
+              FilledButton.icon(
+                key: const Key('healthos_admin_add_facility'),
+                onPressed: (_mode == 'single' && _sites.isNotEmpty) ||
+                        _error != null ? null : _openAddFacility,
+                icon: const Icon(Icons.add_rounded),
+                label: const Text('Add facility'),
+              ),
+            ],
           ),
+          const SizedBox(height: 20),
+          WorkstationGroup(children: [
+            WorkstationRow(
+              key: const Key('admin_overview_facilities'),
+              icon: Icons.apartment_outlined,
+              title: 'Registered Facilities',
+              value: '${_sites.length}',
+              onTap: () => _selectSection(1),
+            ),
+            WorkstationRow(
+              icon: Icons.people_outline_rounded,
+              title: 'Staff & Access',
+              subtitle: 'Open a facility to manage authorised staff',
+              onTap: () => _selectSection(1),
+            ),
+            WorkstationRow(
+              icon: Icons.devices_outlined,
+              title: 'Workstations',
+              subtitle: 'Open a facility for workstation access',
+              onTap: () => _selectSection(1),
+            ),
+            WorkstationRow(
+              icon: Icons.settings_outlined,
+              title: 'Administration Settings',
+              onTap: () => _selectSection(3),
+            ),
+          ]),
+          const SizedBox(height: 26),
+          const WorkstationSectionTitle('Recent Activity'),
+          const SizedBox(height: 12),
+          const WorkstationGroup(children: [
+            Padding(
+              padding: EdgeInsets.all(22),
+              child: Text('Local administrative activity history is not available yet.'),
+            ),
+          ]),
         ],
-      ),
-      body: _loading
-        ? const Center(child: CircularProgressIndicator())
-        : Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 780),
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                  Text('Welcome, ${widget.administrator.displayName}',
-                    style: Theme.of(context).textTheme.headlineSmall),
-                  const SizedBox(height: 8),
-                  const Text('Set up your facilities here. There is no '
-                      'separate account portal to complete for local use.'),
-                  const SizedBox(height: 22),
-                  Text('How will you use HealthOS?',
-                    style: Theme.of(context).textTheme.titleMedium),
-                  const SizedBox(height: 10),
-                  Wrap(
-                    key: const Key('healthos_site_mode'),
-                    spacing: 10,
-                    runSpacing: 8,
-                    children: [
-                      ChoiceChip(
-                        label: const Text('Single site'),
-                        selected: _mode == 'single',
-                        onSelected: (_) => _setMode('single'),
-                      ),
-                      ChoiceChip(
-                        label: const Text('Multiple sites'),
-                        selected: _mode == 'multi',
-                        onSelected: (_) => _setMode('multi'),
-                      ),
-                    ],
-                  ),
-                  if (_mode == 'multi') ...[
-                    const SizedBox(height: 14),
-                    TextField(
-                      key: const Key('healthos_organisation_name'),
-                      controller: _organisation,
-                      decoration: const InputDecoration(
-                        labelText: 'Organisation name (optional)',
-                        border: OutlineInputBorder(),
-                      ),
-                      onSubmitted: (value) =>
-                        _persist(_sites, organisation: value),
-                    ),
-                    const SizedBox(height: 8),
-                    const Text('You can list several sites, but only the '
-                        'primary site on this device has a clinical store. '
-                        'Other sites require independently isolated '
-                        'storage and verified provisioning.'),
-                  ],
-                  const SizedBox(height: 26),
-                  Wrap(
-                    spacing: 10,
-                    runSpacing: 10,
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text('Facilities',
-                        style: Theme.of(context).textTheme.titleLarge),
-                      FilledButton.icon(
-                        key: const Key('healthos_admin_add_facility'),
-                        onPressed: (_mode == 'single' && _sites.isNotEmpty)
-                            ? null : () => setState(() => _showAdd = !_showAdd),
-                        icon: const Icon(Icons.add),
-                        label: const Text('Add facility'),
-                      ),
-                    ],
-                  ),
-                  if (_sites.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 18),
-                      child: Text('No facility added yet. Create your first '
-                          'facility to prepare this device for a clinical station.'),
-                    ),
-                  for (final site in _sites) _facilityTile(site),
+      );
+
+  Widget _facilities() => ListView(
+        key: const Key('healthos_admin_facilities'),
+        padding: const EdgeInsets.all(24),
+        children: [
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text('Facilities',
+                style: Theme.of(context).textTheme.headlineSmall),
+              FilledButton.icon(
+                key: const Key('healthos_admin_add_facility'),
+                onPressed: (_mode == 'single' && _sites.isNotEmpty) ||
+                        _error != null ? null : _openAddFacility,
+                icon: const Icon(Icons.add),
+                label: const Text('Add facility'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          if (_sites.isEmpty && !_showAdd)
+            const WorkstationGroup(children: [
+              Padding(
+                padding: EdgeInsets.all(22),
+                child: Text('No registered facilities on this device.'),
+              ),
+            ]),
+          for (final site in _sites) _facilityTile(site),
                   if (_showAdd) ...[
                     const SizedBox(height: 18),
                     Form(
@@ -478,20 +497,194 @@ class _HealthOsLocalAdminHomeState extends State<HealthOsLocalAdminHome> {
                       ),
                     ),
                   ],
-                  if (_error != null) ...[
-                    const SizedBox(height: 16),
-                    Text(_error!, key: const Key('healthos_admin_error'),
-                      style: TextStyle(color: Theme.of(context).colorScheme.error)),
-                  ],
-                  const SizedBox(height: 20),
-                  const Text('Clinical use is still a controlled preview. '
-                      'No LAN server, remote sync or multi-site record '
-                      'replication has been enabled.'),
-                  ],
-                ),
+
+          if (_error != null) ...[
+            const SizedBox(height: 14),
+            Text(_error!, key: const Key('healthos_admin_error'),
+              style: TextStyle(color: Theme.of(context).colorScheme.error)),
+          ],
+        ],
+      );
+
+  Widget _analytics() => ListView(
+        key: const Key('healthos_admin_analytics'),
+        padding: const EdgeInsets.all(24),
+        children: [
+          Text('Analytics',
+            style: Theme.of(context).textTheme.headlineSmall),
+          const SizedBox(height: 16),
+          WorkstationGroup(children: [
+            WorkstationRow(
+              icon: Icons.apartment_outlined,
+              title: 'Registered Facilities',
+              value: '${_sites.length}',
+              onTap: () => _selectSection(1),
+            ),
+          ]),
+          const SizedBox(height: 16),
+          const Text('Verified operational analytics will appear when '
+            'source records and access controls support them.'),
+        ],
+      );
+
+  Widget _settings() => ListView(
+        key: const Key('healthos_admin_settings'),
+        padding: const EdgeInsets.all(24),
+        children: [
+          Text('Administration Settings',
+            style: Theme.of(context).textTheme.headlineSmall),
+          const SizedBox(height: 18),
+          Text('Facility directory mode',
+            style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 12),
+          Wrap(
+            key: const Key('healthos_site_mode'),
+            spacing: 10,
+            runSpacing: 10,
+            children: [
+              ChoiceChip(
+                label: const Text('Single site'),
+                selected: _mode == 'single',
+                onSelected: (_) => _setMode('single'),
               ),
+              ChoiceChip(
+                label: const Text('Multiple sites'),
+                selected: _mode == 'multi',
+                onSelected: (_) => _setMode('multi'),
+              ),
+            ],
+          ),
+          if (_mode == 'multi') ...[
+            const SizedBox(height: 18),
+            TextField(
+              key: const Key('healthos_organisation_name'),
+              controller: _organisation,
+              decoration: const InputDecoration(
+                labelText: 'Organisation name (optional)',
+                border: OutlineInputBorder(),
+              ),
+              onSubmitted: (value) => _persist(_sites, organisation: value),
+            ),
+            const SizedBox(height: 12),
+            const Text('Additional sites are directory entries only until '
+              'independent clinical storage and verified LAN pairing exist.'),
+          ],
+          const SizedBox(height: 22),
+          const Text('Clinical LAN connection is not active in this preview. '
+            'A shared router alone does not synchronize patient records.'),
+          const SizedBox(height: 18),
+          OutlinedButton.icon(
+            onPressed: widget.onSignOut,
+            icon: const Icon(Icons.logout_outlined),
+            label: const Text('Sign out'),
+          ),
+        ],
+      );
+
+  Widget _currentSection() {
+    switch (_section) {
+      case 1: return _facilities();
+      case 2: return _analytics();
+      case 3: return _settings();
+      default: return _overview();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.administrator.isAdmin) {
+      return const Scaffold(
+        body: Center(child: Text('Administrator access required.')),
+      );
+    }
+    final wide = MediaQuery.sizeOf(context).width >= 720;
+    const destinations = [
+      NavigationDestination(
+        icon: Icon(Icons.dashboard_outlined),
+        selectedIcon: Icon(Icons.dashboard),
+        label: 'Overview'),
+      NavigationDestination(
+        icon: Icon(Icons.apartment_outlined),
+        selectedIcon: Icon(Icons.apartment),
+        label: 'Facilities'),
+      NavigationDestination(
+        icon: Icon(Icons.analytics_outlined),
+        selectedIcon: Icon(Icons.analytics),
+        label: 'Analytics'),
+      NavigationDestination(
+        icon: Icon(Icons.settings_outlined),
+        selectedIcon: Icon(Icons.settings),
+        label: 'Settings'),
+    ];
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('HealthOS Admin'),
+        centerTitle: true,
+        actions: [
+          IconButton(
+            key: const Key('healthos_admin_sign_out'),
+            onPressed: widget.onSignOut,
+            tooltip: 'Sign out',
+            icon: const Icon(Icons.logout_outlined),
+          ),
+        ],
+      ),
+      body: _loading
+          ? const Center(child: CircularProgressIndicator())
+          : wide
+              ? Row(children: [
+                  NavigationRail(
+                    selectedIndex: _section,
+                    onDestinationSelected: _selectSection,
+                    labelType: NavigationRailLabelType.all,
+                    destinations: const [
+                      NavigationRailDestination(
+                        icon: Icon(Icons.dashboard_outlined),
+                        selectedIcon: Icon(Icons.dashboard),
+                        label: Text('Overview')),
+                      NavigationRailDestination(
+                        icon: Icon(Icons.apartment_outlined),
+                        selectedIcon: Icon(Icons.apartment),
+                        label: Text('Facilities')),
+                      NavigationRailDestination(
+                        icon: Icon(Icons.analytics_outlined),
+                        selectedIcon: Icon(Icons.analytics),
+                        label: Text('Analytics')),
+                      NavigationRailDestination(
+                        icon: Icon(Icons.settings_outlined),
+                        selectedIcon: Icon(Icons.settings),
+                        label: Text('Settings')),
+                    ],
+                  ),
+                  const VerticalDivider(width: 1),
+                  Expanded(child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 1180),
+                      child: _currentSection(),
+                    ),
+                  )),
+                ])
+              : Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1180),
+                    child: _currentSection(),
+                  ),
+                ),
+      bottomNavigationBar: wide || _loading ? null : SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 7, 12, 10),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(36),
+            child: NavigationBar(
+              height: 72,
+              selectedIndex: _section,
+              onDestinationSelected: _selectSection,
+              destinations: destinations,
             ),
           ),
+        ),
+      ),
     );
   }
 }
