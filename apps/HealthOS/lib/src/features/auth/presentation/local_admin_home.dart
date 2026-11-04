@@ -9,6 +9,7 @@ import '../../../core/domain/facility.dart';
 import '../../../core/domain/worker.dart';
 import '../../../shared/widgets/workstation_ui.dart';
 import 'local_access_settings_page.dart';
+import 'healthos_facility_settings_page.dart';
 
 /// An on-device administration directory. Only the primary facility has a
 /// clinical store. Additional sites are directory records, NOT working
@@ -42,6 +43,9 @@ class _HealthOsLocalAdminHomeState extends State<HealthOsLocalAdminHome> {
   final _region = TextEditingController();
   final _district = TextEditingController();
   final _subdistrict = TextEditingController();
+  final _community = TextEditingController();
+  final _location = TextEditingController();
+  String? _editingSiteId;
   final _organisation = TextEditingController();
   String _type = 'CHPS_COMPOUND';
   String _ownership = 'Government';
@@ -65,6 +69,8 @@ class _HealthOsLocalAdminHomeState extends State<HealthOsLocalAdminHome> {
     _region.dispose();
     _district.dispose();
     _subdistrict.dispose();
+    _community.dispose();
+    _location.dispose();
     _organisation.dispose();
     super.dispose();
   }
@@ -107,6 +113,8 @@ class _HealthOsLocalAdminHomeState extends State<HealthOsLocalAdminHome> {
         'region': primary.region,
         'district': primary.district,
         'subdistrict': primary.subdistrict,
+        'community': primary.community,
+        'locationDescription': primary.locationDescription,
       };
       final index = sites.indexWhere((site) => site['id'] == primary.id);
       if (index < 0) {
@@ -144,13 +152,18 @@ class _HealthOsLocalAdminHomeState extends State<HealthOsLocalAdminHome> {
   }
 
   Future<void> _saveFacility() async {
-    if (_saving || _error != null ||
-        !widget.administrator.isAdmin ||
+    if (_saving || _error != null || !widget.administrator.isAdmin ||
         !_facilityForm.currentState!.validate()) return;
-    if (_sites.isNotEmpty) return;
     setState(() { _saving = true; _error = null; });
     try {
-      final id = _id();
+      final store = HealthCentreLocalStore.instance;
+      final active = await store.workers.getActiveWorker();
+      if (active == null || active.id != widget.administrator.id ||
+          !active.isAdmin || !active.active) {
+        throw StateError('An authenticated administrator is required.');
+      }
+      final editing = _editingSiteId;
+      final id = editing ?? _id();
       final entry = <String, String>{
         'id': id,
         'name': _name.text.trim(),
@@ -159,22 +172,45 @@ class _HealthOsLocalAdminHomeState extends State<HealthOsLocalAdminHome> {
         'region': _region.text.trim(),
         'district': _district.text.trim(),
         'subdistrict': _subdistrict.text.trim(),
+        'community': _community.text.trim(),
+        'locationDescription': _location.text.trim(),
       };
-      if (_sites.any((s) => s['name']?.toLowerCase() ==
-              entry['name']!.toLowerCase())) {
-        throw StateError('A facility with this name is already listed.');
+      if (_sites.any((s) => s['id'] != id &&
+          s['name']?.toLowerCase() == entry['name']!.toLowerCase())) {
+        throw StateError('A facility with that name is already listed.');
       }
-      var primary = widget.primaryFacility;
-      if (primary == null) {
-        // First and only live clinical store. Never bind it to a second
-        // facility: clinical records would otherwise be mixed between sites.
-        primary = Facility(
+      // The clinical store is intentionally singular. A second directory
+      // entry is administrative metadata, never a second clinical tenant.
+      var primary = await store.facility.getFacility();
+      if (editing != null) {
+        if (!_sites.any((s) => s['id'] == editing)) {
+          throw StateError('Facility record was not found.');
+        }
+        if (primary?.id == editing) {
+          final updated = primary!.copyWith(
+            name: entry['name'],
+            facilityType: entry['type'],
+            ownership: entry['ownership'],
+            region: entry['region'],
+            district: entry['district'],
+            subdistrict: entry['subdistrict'],
+            community: entry['community'],
+            locationDescription: entry['locationDescription'],
+          );
+          await store.facility.saveFacility(updated);
+          await widget.onPrimaryFacilityAdded(updated);
+        }
+      } else if (primary == null && _sites.isEmpty) {
+        // Register the first live clinical facility; never overwrite an
+        // existing clinical facility when adding an administrative site.
+        final created = Facility(
           id: id,
           name: entry['name']!,
           region: entry['region']!,
           district: entry['district']!,
           subdistrict: entry['subdistrict']!,
-          community: '',
+          community: entry['community']!,
+          locationDescription: entry['locationDescription']!,
           country: 'Ghana',
           ownership: entry['ownership']!,
           facilityType: entry['type']!,
@@ -185,47 +221,44 @@ class _HealthOsLocalAdminHomeState extends State<HealthOsLocalAdminHome> {
           stationCount: 1,
           observationBedCount: 0,
           capabilities: const FacilityCapabilities(
-            opd: true,
-            diagnostics: false,
-            anc: false,
-            pnc: false,
-            cwc: false,
-            immunisation: false,
-            familyPlanning: false,
-            authorisedDelivery: false,
-            observationBeds: false,
+            opd: true, diagnostics: false, anc: false, pnc: false,
+            cwc: false, immunisation: false, familyPlanning: false,
+            authorisedDelivery: false, observationBeds: false,
             nhisClaims: false,
           ),
           createdAt: DateTime.now(),
         );
-        // Recheck persisted state to prevent overwriting another site.
-        if (await HealthCentreLocalStore.instance.facility.getFacility() != null) {
-          throw StateError('Another facility is already provisioned here.');
+        if (await store.facility.getFacility() != null) {
+          throw StateError('Another clinical facility already exists.');
         }
-        await HealthCentreLocalStore.instance.facility.saveFacility(primary);
-        await widget.onPrimaryFacilityAdded(primary);
+        await store.facility.saveFacility(created);
+        await widget.onPrimaryFacilityAdded(created);
+        primary = created;
       }
-      final next = [..._sites, entry];
-      await _persist(next);
+      final next = editing == null
+          ? [..._sites, entry]
+          : _sites.map((site) => site['id'] == editing
+              ? {...site, ...entry} : site).toList();
+      await _persist(next, mode: next.length > 1 ? 'multi' : 'single');
       if (!mounted) return;
       _name.clear();
       _region.clear();
       _district.clear();
       _subdistrict.clear();
-      _type = 'CHPS_COMPOUND';
-      _ownership = 'Government';
+      _community.clear();
+      _location.clear();
       setState(() {
         _sites = next;
+        _mode = next.length > 1 ? 'multi' : 'single';
         _saving = false;
         _showAdd = false;
+        _editingSiteId = null;
       });
     } catch (e) {
-      if (mounted) {
-        setState(() {
-          _error = e.toString().replaceFirst('StateError: ', '');
-          _saving = false;
-        });
-      }
+      if (mounted) setState(() {
+        _error = e.toString().replaceFirst('StateError: ', '');
+        _saving = false;
+      });
     }
   }
 
