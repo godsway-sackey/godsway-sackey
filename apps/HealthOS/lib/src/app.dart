@@ -590,50 +590,49 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
 
   Widget _buildJoinFacilityInformation() => Scaffold(
     appBar: AppBar(
-      title: const Text('Join Existing Facility'),
+      title: const Text('Import staff access'),
       leading: IconButton(
         icon: const Icon(Icons.arrow_back),
-        tooltip: 'Back to welcome',
+        tooltip: 'Back to device access',
         onPressed: () => setState(() => _showJoinInformation = false),
       ),
     ),
-    body: SafeArea(
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 520),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Icon(Icons.hub_outlined, size: 48),
-                const SizedBox(height: 20),
-                Text('Join an authorised facility',
-                    style: Theme.of(context).textTheme.headlineSmall),
-                const SizedBox(height: 12),
-                const Text(
-                  'Ask your facility administrator for a verified invitation '
-                  'or enrolment instructions. Do not copy patient records or '
-                  'enter a shared PIN to join a different site.',
-                ),
-                const SizedBox(height: 18),
-                const Text(
-                  'Local network pairing with a desktop/laptop node is not '
-                  'available in this preview. An ordinary Wi-Fi connection '
-                  'or hotspot does not automatically grant access.',
-                ),
-                const SizedBox(height: 24),
-                FilledButton(
-                  key: const Key('healthos_verified_join_account'),
-                  onPressed: _openOnlinePortal,
-                  child: const Text('Continue with verified invitation'),
-                ),
-              ],
-            ),
+    body: SafeArea(child: Center(child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 520),
+      child: ListView(
+        shrinkWrap: true,
+        padding: const EdgeInsets.all(24),
+        children: [
+          Icon(Icons.file_download_outlined, size: 54,
+            color: Theme.of(context).colorScheme.primary),
+          const SizedBox(height: 20),
+          Text('Import staff access',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.headlineSmall),
+          const SizedBox(height: 12),
+          const Text(
+            'A new device must first verify an encrypted, '
+            'administrator-issued staff access file. '
+            'After enrollment you will unlock using your local PIN.',
+            textAlign: TextAlign.center,
           ),
-        ),
+          const SizedBox(height: 18),
+          const Text(
+            'Secure signed-file enrollment is not yet enabled in this '
+            'preview. It cannot be replaced with an unsigned .json file, '
+            'a shared PIN, or a browser session token.',
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 20),
+          const FilledButton.icon(
+            key: Key('healthos_import_access_pending'),
+            onPressed: null,
+            icon: Icon(Icons.lock_outline),
+            label: Text('Import encrypted access file'),
+          ),
+        ],
       ),
-    ),
+    ))),
   );
 
   Future<void> _openOnlinePortal() async {
@@ -674,7 +673,6 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
         key: const Key('healthos_first_launch'),
         onSetupNewFacility: () => setState(() => _showLocalSetup = true),
         onJoinFacility: () => setState(() => _showJoinInformation = true),
-        onSignIn: _openOnlinePortal,
       );
     }
     // Returning local users must not loop back to the cloud portal.
@@ -684,7 +682,8 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
       return LocalAdminLoginPage(
         key: const Key('healthos_enrolled_station_login'),
         onAuthenticated: _onAuthenticatedLocalWorker,
-        onOnlineAccess: _openOnlinePortal,
+        onImportAccessFile: () => setState(
+          () => _showJoinInformation = true),
       );
     }
     // Account registration and verified online recovery remain accessible.
