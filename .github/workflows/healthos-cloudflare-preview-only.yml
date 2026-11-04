@@ -34,6 +34,8 @@ jobs:
           test "$GITHUB_REF_NAME" = "preview-healthos-fast-20261104"
           test "$GITHUB_REF_NAME" != "main"
           git show --no-patch --oneline HEAD
+      - name: Validate local safe deployment helper
+        run: python3 -m py_compile scripts/deploy_healthos_preview.py
       - name: Resolve dependencies and verify source
         working-directory: apps/HealthOS
         shell: bash
