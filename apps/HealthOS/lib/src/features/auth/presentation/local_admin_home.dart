@@ -377,7 +377,6 @@ class _HealthOsLocalAdminHomeState extends State<HealthOsLocalAdminHome> {
                 child: Text('No registered facilities on this device.'),
               ),
             ]),
-          for (final site in _sites) _facilityTile(site),
                   if (_showAdd) ...[
                     const SizedBox(height: 18),
                     Form(
@@ -498,6 +497,7 @@ class _HealthOsLocalAdminHomeState extends State<HealthOsLocalAdminHome> {
                     ),
                   ],
 
+          for (final site in _sites) _facilityTile(site),
           if (_error != null) ...[
             const SizedBox(height: 14),
             Text(_error!, key: const Key('healthos_admin_error'),
