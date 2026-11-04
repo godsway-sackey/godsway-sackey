@@ -458,6 +458,12 @@ class _HealthOsUserFormState extends State<_HealthOsUserForm> {
   final _confirm = TextEditingController();
   late String _role;
   late bool _active;
+  bool get _requiresSensitiveConfirmation {
+    final existing = widget.existing;
+    if (existing == null) return _role == 'Facility Administrator';
+    return _role != existing.role || _active != existing.active ||
+        _pin.text.trim().isNotEmpty;
+  }
   bool _saving = false;
   String? _error;
 
@@ -541,9 +547,13 @@ class _HealthOsUserFormState extends State<_HealthOsUserForm> {
       final activeAdmin = await store.workers.getActiveWorker();
       final facility = await store.facility.getFacility();
       if (activeAdmin == null || !activeAdmin.isAdmin ||
-          activeAdmin.id != widget.administrator.id ||
+          !activeAdmin.active ||
+          activeAdmin.id != widget.administrator.id) {
+        throw StateError('Administrator session is no longer valid.');
+      }
+      if (_requiresSensitiveConfirmation &&
           !activeAdmin.verifyPin(_adminPin.text.trim())) {
-        throw StateError('Verify your administrator PIN.');
+        throw StateError('Confirm your own PIN to approve this sensitive change.');
       }
       if (facility == null) {
         throw StateError('Register the facility first.');
@@ -671,6 +681,7 @@ class _HealthOsUserFormState extends State<_HealthOsUserForm> {
                 obscureText: true,
                 decoration: InputDecoration(
                   labelText: creating ? '6-digit PIN' : 'New 6-digit PIN'),
+                onChanged: (_) => setState(() {}),
               ),
               const SizedBox(height: 12),
               TextField(
@@ -681,15 +692,22 @@ class _HealthOsUserFormState extends State<_HealthOsUserForm> {
                 decoration: const InputDecoration(
                   labelText: 'Confirm PIN'),
               ),
-              const SizedBox(height: 20),
-              TextField(
-                key: const Key('healthos_user_admin_pin'),
-                controller: _adminPin,
-                keyboardType: TextInputType.number,
-                obscureText: true,
-                decoration: const InputDecoration(
-                  labelText: 'Administrator PIN to authorise changes'),
-              ),
+              if (_requiresSensitiveConfirmation) ...[
+                const SizedBox(height: 20),
+                Text(
+                  'Sensitive change: confirm your own administrator PIN.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  key: const Key('healthos_user_admin_pin'),
+                  controller: _adminPin,
+                  keyboardType: TextInputType.number,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Your administrator PIN'),
+                ),
+              ],
               if (_error != null) ...[
                 const SizedBox(height: 14),
                 Text(_error!, style: TextStyle(
