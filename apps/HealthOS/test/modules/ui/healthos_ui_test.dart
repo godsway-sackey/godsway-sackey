@@ -7,10 +7,10 @@ void main() {
 
   group('HealthOS UI Primitives & Dual-Theme Tests', () {
     test(
-      'HealthOSBrandExtension provides correct Godsway and CHPS Teal tokens',
+      'HealthOSBrandExtension preserves HealthOS green in both brand modes',
       () {
         final godsway = HealthOSBrandExtension.godsway;
-        expect(godsway.accent, const Color(0xFFF4511E));
+        expect(godsway.accent, const Color(0xFF0D9488));
         expect(godsway.primary, const Color(0xFF111827));
         expect(godsway.background, const Color(0xFFF9FAFB));
 
@@ -43,7 +43,7 @@ void main() {
         final iconWidgetGodsway = tester.widget<Icon>(
           find.byIcon(Icons.person_add),
         );
-        expect(iconWidgetGodsway.color, const Color(0xFFF4511E));
+        expect(iconWidgetGodsway.color, const Color(0xFF0D9488));
 
         // Test CHPS Teal
         await tester.pumpWidget(
