@@ -52,6 +52,7 @@ class _HealthOsLocalAdminHomeState extends State<HealthOsLocalAdminHome> {
   String _mode = 'single';
   List<Map<String, String>> _sites = [];
   bool _loading = true;
+  bool _directoryUnreadable = false;
   bool _saving = false;
   bool _showAdd = false;
   int _section = 0;
@@ -93,6 +94,7 @@ class _HealthOsLocalAdminHomeState extends State<HealthOsLocalAdminHome> {
         // Malformed directory must not be overwritten without recovery.
         if (mounted) {
           setState(() {
+            _directoryUnreadable = true;
             _error = 'The saved facility directory could not be read. '
                 'No changes will be written until it is recovered.';
             _loading = false;
@@ -152,7 +154,7 @@ class _HealthOsLocalAdminHomeState extends State<HealthOsLocalAdminHome> {
   }
 
   Future<void> _saveFacility() async {
-    if (_saving || _error != null || !widget.administrator.isAdmin ||
+    if (_saving || _directoryUnreadable || !widget.administrator.isAdmin ||
         !_facilityForm.currentState!.validate()) return;
     setState(() { _saving = true; _error = null; });
     try {
@@ -363,7 +365,7 @@ class _HealthOsLocalAdminHomeState extends State<HealthOsLocalAdminHome> {
   }
 
   void _openAddFacility() {
-    if (_saving || _error != null) return;
+    if (_saving || _directoryUnreadable) return;
     _name.clear();
     _region.clear();
     _district.clear();
@@ -374,13 +376,14 @@ class _HealthOsLocalAdminHomeState extends State<HealthOsLocalAdminHome> {
       _section = 1;
       _showAdd = true;
       _editingSiteId = null;
+      _error = null;
       _type = 'CHPS_COMPOUND';
       _ownership = 'Government';
     });
   }
 
   void _editFacility(Map<String, String> site) {
-    if (_saving || _error != null) return;
+    if (_saving || _directoryUnreadable) return;
     _name.text = site['name'] ?? '';
     _region.text = site['region'] ?? '';
     _district.text = site['district'] ?? '';
@@ -391,6 +394,7 @@ class _HealthOsLocalAdminHomeState extends State<HealthOsLocalAdminHome> {
       _section = 1;
       _showAdd = true;
       _editingSiteId = site['id'];
+      _error = null;
       _type = site['type'] ?? 'CHPS_COMPOUND';
       _ownership = site['ownership'] ?? 'Government';
     });
@@ -410,7 +414,7 @@ class _HealthOsLocalAdminHomeState extends State<HealthOsLocalAdminHome> {
             alignment: Alignment.centerLeft,
             child: FilledButton.icon(
               key: const Key('healthos_admin_add_facility'),
-              onPressed: _error == null ? _openAddFacility : null,
+              onPressed: _directoryUnreadable ? null : _openAddFacility,
               icon: const Icon(Icons.add_rounded),
               label: const Text('Add facility'),
             ),
@@ -447,7 +451,7 @@ class _HealthOsLocalAdminHomeState extends State<HealthOsLocalAdminHome> {
                 style: Theme.of(context).textTheme.headlineSmall),
               FilledButton.icon(
                 key: const Key('healthos_admin_add_facility'),
-                onPressed: _error == null ? _openAddFacility : null,
+                onPressed: _directoryUnreadable ? null : _openAddFacility,
                 icon: const Icon(Icons.add),
                 label: const Text('Add facility'),
               ),
