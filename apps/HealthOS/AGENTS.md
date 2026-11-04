@@ -1,5 +1,22 @@
 # HealthOS — Project Agent Rules
 
+## 2026-11-04 — CURRENT HealthOS baseline (supersedes outdated portal-first examples)
+
+**Do not revert the merged and tested workflow.** The administrator-first routing from PR #48 and the six reporting fields from PR #49 are the current baseline. Older branch `chore/local-smartsusu-wealth-assets` commit `82ae793` was made against an obsolete portal-first source tree: its HealthOS `client_portal/main.dart` and `first_launch_screen_test.dart` must **not be copied or merged wholesale**. Only review portable non-regressive changes line by line.
+
+- Initial local setup: administrator **name + username + new salted PBKDF2 PIN**, then verified access directly to **HealthOS Administration**, **not** the web account portal, forced facility registration, or an extra sign-in prompt. Returning administrators unlock with Username + PIN and return to Administration.
+- `HealthOsLocalAdminHome` is the single local facility management surface. Choose single/multiple sites there, add/report **Facility name, Type, Ownership, Region, District, Sub-district**. Secondary sites are directory entries only until isolated clinical nodes exist.
+- The older `ClientPortalApp` is optional remote-account work, loaded by explicit user action; do not make it the entry/default administration screen or restore duplicate `Quick Actions` rows already represented by navigation.
+- The browser bridge uses `package:web` and `dart:js_interop`; never restore deprecated `dart:html` in `browser_web.dart` or `dart.library.html` conditional exports.
+- Never create an administrator from browser cache, a forged token, a plaintext/sample PIN (including `000000`), or bypass licence / patient access.
+- `apps/HealthOS/test/first_launch_screen_test.dart` and `navigation_simplification_test.dart` are regression contracts, not examples to downgrade. Keep the admin-first, report-field persistence, sign-out/re-login and mobile-text-scale tests green.
+- HealthOS synthetic ANC training records must be chronological and evidence-linked. Do not hardcode trimester/disaggregation figures or claim absent source data as measured values. Income/expenditure transaction **date** must be distinct from actual recorded-at audit timestamp.
+- A local node is **not** live because a browser tab, localhost probe, WebSocket mock or shared Wi-Fi exists. OPD → consultation → lab is complete only when independent authenticated clients exchange and reconcile real synthetic events through an actual LAN service (#52).
+- Require app-specific CI, full portfolio CI, secure release preview and human review before merging. Cloudflare previews must never silently replace the live GS profile, client sites, licence/control plane, or private records.
+
+This section overrides the older **four circular quick actions on every administrative view** wording below when those actions merely duplicate a bottom bar. Maintain the dual Orange/Teal themes and all safety/accessibility rules.
+
+
 > These are permanent project instructions for AI coding agents and human contributors working on HealthOS, myHealth, and related clinical packages.
 >
 > If this file is being added to a project that already has an `AGENTS.md`, **merge these rules into the existing file; do not replace or erase earlier instructions**.
