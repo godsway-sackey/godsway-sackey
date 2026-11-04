@@ -55,6 +55,7 @@ void main() {
   setUp(() async {
     resetBrowserStubStorage();
     await HealthCentreLocalStore.instance.init();
+    await HealthCentreLocalStore.instance.clearAll();
   });
 
   group('HealthOS Workstation Provisioning and Offline Sync Tests', () {
