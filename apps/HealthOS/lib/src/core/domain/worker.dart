@@ -22,12 +22,18 @@ enum WorkerPermission {
   final String value;
   const WorkerPermission(this.value);
 
-  static WorkerPermission fromValue(String value) {
-    return WorkerPermission.values.firstWhere(
-      (p) => p.value == value,
-      orElse: () => WorkerPermission.patientRead,
-    );
+  /// Unknown future/legacy values are not permissions. Never silently
+  /// convert an unrecognised entitlement into patient-read access.
+  static WorkerPermission? tryFromValue(String value) {
+    for (final permission in WorkerPermission.values) {
+      if (permission.value == value) return permission;
+    }
+    return null;
   }
+
+  static WorkerPermission fromValue(String value) =>
+      tryFromValue(value) ??
+      (throw FormatException('Unknown worker permission: $value'));
 }
 
 @immutable
@@ -144,7 +150,8 @@ class Worker {
         username: json['username'] as String,
         pinHash: json['pinHash'] as String,
         permissions: (json['permissions'] as List<dynamic>? ?? [])
-            .map((p) => WorkerPermission.fromValue(p.toString()))
+            .map((p) => WorkerPermission.tryFromValue(p.toString()))
+            .whereType<WorkerPermission>()
             .toList(),
         active: json['active'] as bool? ?? true,
         role: json['role'] as String? ?? 'Physician Assistant (In-Charge)',
