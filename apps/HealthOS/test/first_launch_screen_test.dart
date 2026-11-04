@@ -163,6 +163,34 @@ void main() {
     expect(primary.subdistrict, 'Achiase Central');
     expect(primary.community, 'Achiase');
     expect(primary.locationDescription, 'Near main market');
+    // Editing an existing facility keeps the canonical clinical identity.
+    await tester.ensureVisible(
+        find.byKey(Key('healthos_edit_facility_${primary.id}')));
+    await tester.tap(find.byKey(Key('healthos_edit_facility_${primary.id}')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.byKey(const Key('healthos_admin_community')), 'Achiase Central');
+    await tester.enterText(
+        find.byKey(const Key('healthos_admin_location')), 'By the lorry park');
+    await tester.ensureVisible(find.byKey(const Key('healthos_admin_save_facility')));
+    await tester.tap(find.byKey(const Key('healthos_admin_save_facility')));
+    await tester.pumpAndSettle();
+    final edited = (await store.facility.getFacility())!;
+    expect(edited.id, primary.id);
+    expect(edited.community, 'Achiase Central');
+    expect(edited.locationDescription, 'By the lorry park');
+    expect((await store.workers.getWorkers()).single.id, workers.single.id);
+    await tester.ensureVisible(find.byKey(const Key('healthos_facility_settings')));
+    await tester.tap(find.byKey(const Key('healthos_facility_settings')));
+    await tester.pumpAndSettle();
+    for (final setting in const [
+      'facility_epi_targets_card', 'facility_lab_charges_card',
+      'facility_fp_tariffs_card', 'facility_seed_commodities_card',
+    ]) {
+      expect(find.byKey(Key(setting)), findsOneWidget);
+    }
+    await tester.pageBack();
+    await tester.pumpAndSettle();
     // The canonical typed facility JSON is the reporting source for the
     // provisioned clinical station; no schema field may be dropped.
     final decodedPrimary = Facility.fromJson(primary.toJson());
@@ -283,6 +311,28 @@ void main() {
     expect(nurse.isAdmin, isFalse);
     expect((await store.facility.getFacility())?.id,
         EvaluationFixtures.sampleFacility.id);
+
+    // A newly created clinical user signs in on this device and enters the
+    // same EMR shell, without inheriting any administrator controls.
+    await tester.pageBack(); // User Management → Settings
+    await tester.pumpAndSettle();
+    await tester.pageBack(); // Settings → Administration
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('healthos_admin_sign_out')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.byKey(const Key('healthos_simple_username')), 'nurse.ada');
+    await tester.enterText(
+        find.byKey(const Key('healthos_simple_pin')), '135790');
+    await tester.tap(find.byKey(const Key('healthos_simple_unlock')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('btn_switch_to_administration')), findsNothing);
+    expect(find.byKey(const Key('rail_switch_to_administration')), findsNothing);
+    expect(find.byKey(const Key('app_bar_settings_btn')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('app_bar_settings_btn')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('gs_access_profile_tile')), findsOneWidget);
+    expect(find.byKey(const Key('gs_access_users_tile')), findsNothing);
   });
 
   testWidgets('legacy multi-site metadata remains viewable but cannot '
