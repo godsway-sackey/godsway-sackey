@@ -8,6 +8,7 @@ import '../../../core/data/local_storage_adapter.dart';
 import '../../../core/domain/facility.dart';
 import '../../../core/domain/worker.dart';
 import '../../../shared/widgets/workstation_ui.dart';
+import 'offline_staff_provision_page.dart';
 
 /// An on-device administration directory. Only the primary facility has a
 /// clinical store. Additional sites are directory records, NOT working
@@ -280,6 +281,15 @@ class _HealthOsLocalAdminHomeState extends State<HealthOsLocalAdminHome> {
     });
   }
 
+  void _openStaffAccess() {
+    if (!widget.administrator.isAdmin) return;
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => OfflineStaffProvisionPage(
+        administrator: widget.administrator,
+      ),
+    ));
+  }
+
   Widget _overview() => ListView(
         key: const Key('healthos_admin_overview'),
         padding: const EdgeInsets.all(24),
@@ -321,8 +331,8 @@ class _HealthOsLocalAdminHomeState extends State<HealthOsLocalAdminHome> {
             WorkstationRow(
               icon: Icons.people_outline_rounded,
               title: 'Staff & Access',
-              subtitle: 'Open a facility to manage authorised staff',
-              onTap: () => _selectSection(1),
+              subtitle: 'Create staff and issue encrypted offline access files',
+              onTap: _openStaffAccess,
             ),
             WorkstationRow(
               icon: Icons.devices_outlined,
