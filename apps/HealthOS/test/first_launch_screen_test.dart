@@ -111,9 +111,11 @@ void main() {
     expect(find.byKey(const Key('healthos_local_admin_home')), findsOneWidget);
     expect(find.text('HealthOS Overview'), findsOneWidget);
     expect(find.text('Registered Facilities'), findsOneWidget);
-    expect(find.text('Staff & Access'), findsOneWidget);
-    expect(find.text('Workstations'), findsOneWidget);
-    expect(find.text('Administration Settings'), findsOneWidget);
+    expect(find.text('Staff & Access'), findsNothing);
+    expect(find.text('Workstations'), findsNothing);
+    expect(find.text('Administration Settings'), findsNothing);
+    expect(find.byKey(const Key('healthos_admin_top_settings')),
+        findsOneWidget);
     expect(find.text('Welcome, Test Administrator'), findsNothing);
     expect(find.text('How will you use HealthOS?'), findsNothing);
     expect(find.byKey(const Key('healthos_enrolled_station_login')),
@@ -132,6 +134,7 @@ void main() {
     expect(find.text('Enter the region.'), findsOneWidget);
     expect(find.text('Enter the district.'), findsOneWidget);
     expect(find.text('Enter the sub-district.'), findsOneWidget);
+    expect(find.text('Enter the community.'), findsOneWidget);
 
     await tester.enterText(
         find.byKey(const Key('healthos_admin_region')), 'Eastern');
@@ -139,6 +142,10 @@ void main() {
         find.byKey(const Key('healthos_admin_district')), 'Achiase');
     await tester.enterText(
         find.byKey(const Key('healthos_admin_subdistrict')), 'Achiase Central');
+    await tester.enterText(
+        find.byKey(const Key('healthos_admin_community')), 'Achiase');
+    await tester.enterText(
+        find.byKey(const Key('healthos_admin_location')), 'Near main market');
     await tester.ensureVisible(find.byKey(const Key('healthos_admin_ownership')));
     await tester.tap(find.byKey(const Key('healthos_admin_ownership')));
     await tester.pumpAndSettle();
@@ -154,6 +161,8 @@ void main() {
     expect(primary.region, 'Eastern');
     expect(primary.district, 'Achiase');
     expect(primary.subdistrict, 'Achiase Central');
+    expect(primary.community, 'Achiase');
+    expect(primary.locationDescription, 'Near main market');
     // The canonical typed facility JSON is the reporting source for the
     // provisioned clinical station; no schema field may be dropped.
     final decodedPrimary = Facility.fromJson(primary.toJson());
@@ -162,15 +171,17 @@ void main() {
     expect(decodedPrimary.region, 'Eastern');
     expect(decodedPrimary.district, 'Achiase');
     expect(decodedPrimary.subdistrict, 'Achiase Central');
+    expect(decodedPrimary.community, 'Achiase');
+    expect(decodedPrimary.locationDescription, 'Near main market');
     expect(find.byKey(const Key('healthos_open_primary_clinical')),
         findsOneWidget);
     expect(find.byKey(const Key('healthos_admin_add_facility')), findsOneWidget);
     final button = tester.widget<FilledButton>(
         find.byKey(const Key('healthos_admin_add_facility')));
-    expect(button.onPressed, isNull); // Single site: no duplicate facility.
+    expect(button.onPressed, isNotNull); // Additional site is directory-only.
 
-    // One-time setup is never shown again after signing out. A returning
-    // administrator unlocks with PIN and returns directly to administration.
+    // On return, verified administrators open the clinical shell and can
+    // switch to the Administration module without a second login.
     await tester.tap(find.byKey(const Key('healthos_admin_sign_out')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('healthos_local_facility_setup')), findsNothing);
@@ -183,7 +194,10 @@ void main() {
         find.byKey(const Key('healthos_simple_pin')), '246810');
     await tester.tap(find.byKey(const Key('healthos_simple_unlock')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('healthos_local_admin_home')), findsOneWidget);
+    expect(find.byKey(const Key('healthos_local_admin_home')), findsNothing);
+    expect(find.byKey(const Key('btn_switch_to_administration')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('btn_switch_to_administration')));
+    await tester.pumpAndSettle();
     expect(find.text('HealthOS Overview'), findsOneWidget);
     await tester.tap(find.byKey(const Key('admin_overview_facilities')));
     await tester.pumpAndSettle();
@@ -219,6 +233,9 @@ void main() {
     await tester.tap(find.byKey(const Key('healthos_simple_unlock')));
     await tester.pumpAndSettle();
 
+    expect(find.byKey(const Key('btn_switch_to_administration')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('btn_switch_to_administration')));
+    await tester.pumpAndSettle();
     expect(find.text('HealthOS Overview'), findsOneWidget);
     expect(find.text('Staff & Access'), findsNothing);
     expect(find.text('Workstations'), findsNothing);
@@ -250,8 +267,8 @@ void main() {
         find.byKey(const Key('healthos_user_pin')), '135790');
     await tester.enterText(
         find.byKey(const Key('healthos_user_confirm_pin')), '135790');
-    await tester.enterText(
-        find.byKey(const Key('healthos_user_admin_pin')), '246810');
+    // Routine non-admin account creation uses the existing verified session.
+    expect(find.byKey(const Key('healthos_user_admin_pin')), findsNothing);
     await tester.ensureVisible(find.byKey(const Key('healthos_save_user')));
     await tester.tap(find.byKey(const Key('healthos_save_user')));
     await tester.pumpAndSettle();
@@ -316,7 +333,7 @@ void main() {
     expect(find.text('Multiple sites'), findsNothing);
     final add = tester.widget<FilledButton>(
         find.byKey(const Key('healthos_admin_add_facility')));
-    expect(add.onPressed, isNull);
+    expect(add.onPressed, isNotNull);
     expect(await LocalStorageAdapter.getString(
         'healthos_admin_site_directory_v1'), savedDirectory);
   });
@@ -345,8 +362,10 @@ void main() {
         find.byKey(const Key('healthos_simple_pin')), '246810');
     await tester.tap(find.byKey(const Key('healthos_simple_unlock')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('healthos_local_admin_home')),
-        findsOneWidget);
+    expect(find.byKey(const Key('healthos_local_admin_home')), findsNothing);
+    expect(find.byKey(const Key('btn_switch_to_administration')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('btn_switch_to_administration')));
+    await tester.pumpAndSettle();
     expect(find.text('HealthOS Overview'), findsOneWidget);
     await tester.tap(find.byKey(const Key('admin_overview_facilities')));
     await tester.pumpAndSettle();
