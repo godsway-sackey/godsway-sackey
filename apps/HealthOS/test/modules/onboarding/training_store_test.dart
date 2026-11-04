@@ -40,8 +40,8 @@ Future<OnboardingService> trainingSession(SharedPreferences prefs,
 }
 
 TrainingDataset sampleTraining({String facilityId = 'facility'}) {
-  final prefix = 'training:$facilityId:2026.10:';
-  return TrainingDataset(facilityId: facilityId, version: '2026.10', patients: [
+  final prefix = 'training:$facilityId:2026.11:';
+  return TrainingDataset(facilityId: facilityId, version: '2026.11', patients: [
     PatientRecord(
         id: '${prefix}p1',
         facilityId: facilityId,
