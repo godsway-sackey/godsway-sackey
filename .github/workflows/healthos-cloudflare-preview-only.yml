@@ -1,0 +1,128 @@
+name: HealthOS isolated Cloudflare Pages preview (never production)
+
+on:
+  push:
+    branches:
+      - preview-healthos-fast-20261104
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: healthos-cloudflare-preview-only
+  cancel-in-progress: false
+
+jobs:
+  healthos-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    environment: healthos-preview
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify isolated preview ref (never main)
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF_NAME" = "preview-healthos-fast-20261104"
+          test "$GITHUB_REF_NAME" != "main"
+          git show --no-patch --oneline HEAD
+      - name: Resolve dependencies and verify source
+        working-directory: apps/HealthOS
+        shell: bash
+        run: |
+          set -euo pipefail
+          flutter pub get
+          flutter analyze --no-fatal-infos
+          flutter test test/fast_first_screen_startup_test.dart
+          flutter test test/first_launch_screen_test.dart
+          flutter test test/navigation_simplification_test.dart
+      - name: Check Cloudflare Pages preview credential is configured
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then
+            echo "::error::Repository/environment secret CLOUDFLARE_API_TOKEN is missing. No deployment was attempted. Configure Pages:Edit token in the healthos-preview environment; never place it in source."
+            exit 1
+          fi
+      - name: Build only HealthOS and stage isolated /healthos/ preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import shutil
+          import subprocess
+          from scripts.deploy_gs_app_hub import stage_app, flutter_disables_legacy_service_worker
+
+          root = Path.cwd()
+          stage = root / ".healthos-pages-preview"
+          if stage.exists():
+              shutil.rmtree(stage)
+          stage.mkdir()
+          revision = subprocess.check_output(
+              ["git", "rev-parse", "--short", "HEAD"], text=True).strip()
+          stage_app(stage, "healthos", "HealthOS", "HealthOS",
+                    "Training preview", revision,
+                    disable_legacy_worker=flutter_disables_legacy_service_worker())
+          auth_action = root / "apps/HealthOS/web/action/index.html"
+          if auth_action.is_file():
+              for rel in ("auth/action/index.html", "healthos/auth/action/index.html"):
+                  destination = stage / rel
+                  destination.parent.mkdir(parents=True, exist_ok=True)
+                  shutil.copy2(auth_action, destination)
+          (stage / "index.html").write_text(
+              '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+              '<meta name="robots" content="noindex,nofollow">'
+              '<title>HealthOS isolated preview</title></head><body>'
+              '<a href="/healthos/">Open HealthOS test preview</a></body></html>',
+              encoding="utf-8")
+          (stage / "_headers").write_text(
+              "/*\n  X-Robots-Tag: noindex, nofollow\n"
+              "  X-Content-Type-Options: nosniff\n"
+              "/healthos/index.html\n  Cache-Control: no-cache\n",
+              encoding="utf-8")
+          for rel in ("healthos/index.html",
+                      "healthos/manifest.json",
+                      "healthos/flutter_bootstrap.js",
+                      "healthos/main.dart.js",
+                      "healthos/gs-hub-sw.js",
+                      "healthos/gs-hub-release.json"):
+              if not (stage / rel).is_file():
+                  raise RuntimeError(f"Missing isolated preview artifact: {rel}")
+          print(f"Prepared preview for commit {revision} with {len(list(stage.rglob('*')))} paths")
+          PY
+      - name: Deploy to existing Cloudflare Pages project, PREVIEW BRANCH ONLY
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 930640a26589ff959255c8fa0d26586f
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF_NAME" = "preview-healthos-fast-20261104"
+          npx --yes wrangler@4 pages deploy .healthos-pages-preview \
+            --project-name apps-godsway-sackey \
+            --branch preview-healthos-fast-20261104 \
+            --commit-hash "$GITHUB_SHA" \
+            --commit-message "HealthOS fast-first-screen synthetic preview"
+      - name: Record preview alias, not a production release
+        shell: bash
+        run: |
+          {
+            echo "### HealthOS PREVIEW ONLY"
+            echo ""
+            echo "- Project: apps-godsway-sackey"
+            echo "- Branch: preview-healthos-fast-20261104 (not main)"
+            echo "- Commit: \`$GITHUB_SHA\`"
+            echo "- Expected branch alias: https://preview-healthos-fast-20261104.apps-godsway-sackey.pages.dev/healthos/"
+            echo "- Verify generated deployment URL from Wrangler logs before sharing."
+            echo "- Synthetic records only. The LAN node has not been implemented."
+          } >> "$GITHUB_STEP_SUMMARY"
