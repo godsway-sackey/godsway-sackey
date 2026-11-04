@@ -192,13 +192,15 @@ void main() {
         findsOneWidget);
   });
 
-  testWidgets('multi-site directory does not share primary clinical storage',
+  testWidgets('admin settings and local user management use shared access UI',
       (tester) async {
     tester.view.physicalSize = const Size(390, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(() => tester.view.resetPhysicalSize());
     addTearDown(() => tester.view.resetDevicePixelRatio());
+
     final store = HealthCentreLocalStore.instance;
+    await store.facility.saveFacility(EvaluationFixtures.sampleFacility);
     await store.workers.saveWorker(Worker(
       id: 'local-owner',
       displayName: 'Admin',
@@ -207,90 +209,63 @@ void main() {
       role: 'HealthOS Administrator',
       permissions: WorkerPermission.values,
     ));
+
     await tester.pumpWidget(const HealthOsEmrApp());
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('healthos_enrolled_station_login')),
-        findsOneWidget);
     await tester.enterText(
         find.byKey(const Key('healthos_simple_username')), 'owner');
     await tester.enterText(
         find.byKey(const Key('healthos_simple_pin')), '246810');
     await tester.tap(find.byKey(const Key('healthos_simple_unlock')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('healthos_local_admin_home')), findsOneWidget);
-    await tester.tap(find.text('Settings'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Multiple sites'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Facilities'));
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const Key('healthos_admin_add_facility')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('healthos_admin_add_facility')));
-    await tester.pumpAndSettle();
-    await tester.enterText(
-        find.byKey(const Key('healthos_admin_facility_name')), 'Site One');
-    await tester.enterText(
-        find.byKey(const Key('healthos_admin_region')), 'Eastern');
-    await tester.enterText(
-        find.byKey(const Key('healthos_admin_district')), 'Achiase');
-    await tester.enterText(
-        find.byKey(const Key('healthos_admin_subdistrict')), 'Achiase Central');
-    await tester.ensureVisible(find.byKey(const Key('healthos_admin_save_facility')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('healthos_admin_save_facility')));
-    await tester.pumpAndSettle();
-    final primaryId = (await store.facility.getFacility())?.id;
-    expect(primaryId, isNotNull);
 
-    await tester.ensureVisible(find.byKey(const Key('healthos_admin_add_facility')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('healthos_admin_add_facility')));
-    await tester.pumpAndSettle();
-    await tester.enterText(
-        find.byKey(const Key('healthos_admin_facility_name')), 'Site Two');
-    await tester.enterText(
-        find.byKey(const Key('healthos_admin_region')), 'Greater Accra');
-    await tester.enterText(
-        find.byKey(const Key('healthos_admin_district')), 'Accra Metropolitan');
-    await tester.enterText(
-        find.byKey(const Key('healthos_admin_subdistrict')), 'Osu');
-    await tester.ensureVisible(find.byKey(const Key('healthos_admin_ownership')));
-    await tester.tap(find.byKey(const Key('healthos_admin_ownership')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Faith-based').last);
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(const Key('healthos_admin_save_facility')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('healthos_admin_save_facility')));
-    await tester.pumpAndSettle();
-    expect((await store.facility.getFacility())?.id, primaryId);
-    expect(find.text('Site One'), findsOneWidget);
-    expect(find.text('Site Two'), findsOneWidget);
-    expect(find.byKey(const Key('healthos_open_primary_clinical')),
-        findsOneWidget); // Only site one can open the clinical workspace.
-    expect(find.textContaining('separate clinical provisioning required'),
+    expect(find.text('HealthOS Overview'), findsOneWidget);
+    expect(find.text('Staff & Access'), findsNothing);
+    expect(find.text('Workstations'), findsNothing);
+    expect(find.text('Recent Activity'), findsNothing);
+    expect(find.text('Administration Settings'), findsNothing);
+    expect(find.byKey(const Key('healthos_admin_top_settings')),
         findsOneWidget);
-    expect(find.textContaining('Greater Accra / Accra Metropolitan / Osu'),
-        findsOneWidget);
+    expect(find.text('Analytics'), findsNothing);
 
-    // All six fields are persisted for secondary sites as structured local
-    // directory metadata, but only site one is a clinical store.
-    final raw = await LocalStorageAdapter.getString(
-        'healthos_admin_site_directory_v1');
-    expect(raw, isNotNull);
-    final directory = jsonDecode(raw!) as Map<String, dynamic>;
-    final listed = (directory['sites'] as List<dynamic>)
-        .map((row) => Map<String, dynamic>.from(row as Map))
-        .toList();
-    expect(listed, hasLength(2));
-    expect(listed[1]['name'], 'Site Two');
-    expect(listed[1]['type'], 'CHPS_COMPOUND');
-    expect(listed[1]['ownership'], 'Faith-based');
-    expect(listed[1]['region'], 'Greater Accra');
-    expect(listed[1]['district'], 'Accra Metropolitan');
-    expect(listed[1]['subdistrict'], 'Osu');
-    expect((await store.facility.getFacility())?.id, primaryId);
+    // The existing clinical facility is authoritative, and accounts are
+    // managed through the shared settings UI, not a second auth service.
+    await tester.tap(find.byKey(const Key('healthos_admin_top_settings')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('healthos_shared_account_settings')),
+        findsOneWidget);
+    expect(find.byKey(const Key('gs_access_profile_tile')), findsOneWidget);
+    expect(find.byKey(const Key('gs_access_users_tile')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('gs_access_users_tile')));
+    await tester.pumpAndSettle();
+    expect(find.text('User Management'), findsWidgets);
+    await tester.tap(find.byKey(const Key('healthos_add_user')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.byKey(const Key('healthos_user_name')), 'Ada Nurse');
+    await tester.enterText(
+        find.byKey(const Key('healthos_user_username')), 'nurse.ada');
+    await tester.enterText(
+        find.byKey(const Key('healthos_user_pin')), '135790');
+    await tester.enterText(
+        find.byKey(const Key('healthos_user_confirm_pin')), '135790');
+    await tester.enterText(
+        find.byKey(const Key('healthos_user_admin_pin')), '246810');
+    await tester.ensureVisible(find.byKey(const Key('healthos_save_user')));
+    await tester.tap(find.byKey(const Key('healthos_save_user')));
+    await tester.pumpAndSettle();
+
+    final users = await store.workers.getWorkers();
+    final nurse = users.singleWhere((worker) =>
+        worker.username == 'nurse.ada');
+    expect(nurse.displayName, 'Ada Nurse');
+    expect(nurse.verifyPin('135790'), isTrue);
+    expect(nurse.verifyPin('246810'), isFalse);
+    expect(nurse.permissions, contains(WorkerPermission.patientRead));
+    expect(nurse.isAdmin, isFalse);
+    expect((await store.facility.getFacility())?.id,
+        EvaluationFixtures.sampleFacility.id);
   });
 
   testWidgets('previously created facility administrator returns to administration',
@@ -328,12 +303,13 @@ void main() {
   });
 
   for (final width in [320.0, 390.0]) {
-    testWidgets('admin mode choices fit ${width.toInt()}px at 2x text size',
+    testWidgets('compact admin settings fit ${width.toInt()}px at 2x text',
         (tester) async {
       tester.view.physicalSize = Size(width, 900);
       tester.view.devicePixelRatio = 1;
       addTearDown(() => tester.view.resetPhysicalSize());
       addTearDown(() => tester.view.resetDevicePixelRatio());
+
       final admin = Worker(
         id: 'synthetic-admin',
         displayName: 'Demo Admin',
@@ -342,6 +318,10 @@ void main() {
         role: 'HealthOS Administrator',
         permissions: WorkerPermission.values,
       );
+      final store = HealthCentreLocalStore.instance;
+      await store.workers.saveWorker(admin);
+      await store.workers.setActiveWorker(admin);
+
       await tester.pumpWidget(MaterialApp(
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context).copyWith(
@@ -359,13 +339,13 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('HealthOS Overview'), findsOneWidget);
       expect(find.text('How will you use HealthOS?'), findsNothing);
-      await tester.tap(find.text('Settings'));
+      expect(find.text('Workstations'), findsNothing);
+      expect(find.text('Multiple sites'), findsNothing);
+
+      await tester.tap(find.byKey(const Key('healthos_admin_top_settings')));
       await tester.pumpAndSettle();
-      expect(find.text('Single site'), findsOneWidget);
-      expect(find.text('Multiple sites'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-      await tester.tap(find.text('Multiple sites'));
-      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('gs_access_profile_tile')), findsOneWidget);
+      expect(find.byKey(const Key('gs_access_users_tile')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }
