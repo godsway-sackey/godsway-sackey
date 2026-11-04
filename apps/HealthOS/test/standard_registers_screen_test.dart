@@ -2,14 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:health_centre_app/src/core/data/health_centre_local_store.dart';
+import 'package:health_centre_app/src/core/security/clinical_licence_access.dart';
 import 'package:health_centre_app/src/features/registers_reports/presentation/standard_registers_screen.dart';
 import 'package:health_centre_app/src/theme/gs_brand_theme.dart';
 import 'package:health_centre_app/src/theme/gs_brand.dart';
 
 void main() {
   setUp(() async {
+    // The TB and HIV registers are deliberately access-controlled. This test
+    // checks the complete catalogue as an explicitly entitled staff session.
+    ClinicalLicenceAccess.instance.resetForTesting();
     await HealthCentreLocalStore.instance.seedEvaluationData();
+    await ClinicalLicenceAccess.instance.setGroupActive('healthos_tb', true);
+    await ClinicalLicenceAccess.instance.setGroupActive('healthos_hiv', true);
   });
+
+  tearDown(() => ClinicalLicenceAccess.instance.resetForTesting());
 
   testWidgets('StandardRegistersScreen in Health Centre renders all 10 continuous GHS source registers', (tester) async {
     tester.view.physicalSize = const Size(1200, 1600);
