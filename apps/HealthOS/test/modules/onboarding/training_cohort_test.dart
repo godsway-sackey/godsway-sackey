@@ -41,6 +41,76 @@ void main() {
     expect(coverage['Appointments']! > 0, isTrue);
   });
 
+  test('ANC training pregnancies have one booking, chronological visits, '
+      'and sourced attendance milestones', () {
+    final cohort = buildTrainingCohort('training-facility');
+    final anc = cohort.encounters.where(
+        (encounter) => encounter.clinicalData['serviceType'] == 'ANC').toList();
+    final grouped = <String, List<EncounterRecord>>{};
+    for (final e in anc) {
+      final pregnancyId = e.clinicalData['pregnancyId'] as String;
+      grouped.putIfAbsent(pregnancyId, () => []).add(e);
+    }
+    expect(grouped.length, 20);
+    final bookings = <EncounterRecord>[];
+    final fourthMilestones = <String>{};
+    final eighthMilestones = <String>{};
+    var attendances = 0;
+    final bookingByTrimester = <int, int>{1: 0, 2: 0, 3: 0};
+    for (final pair in grouped.entries) {
+      final events = pair.value
+        ..sort((a, b) => a.occurredAt.compareTo(b.occurredAt));
+      final first = events.singleWhere(
+          (e) => e.clinicalData['isAncBooking'] == true);
+      bookings.add(first);
+      expect(first.clinicalData['ancVisitNumber'], 1);
+      expect(events.first.id, first.id);
+      final bookingDate = first.occurredAt.toIso8601String().split('T').first;
+      final trimester = first.clinicalData['bookingTrimester'] as int;
+      bookingByTrimester[trimester] =
+          (bookingByTrimester[trimester] ?? 0) + 1;
+
+      for (var n = 0; n < events.length; n++) {
+        final event = events[n];
+        final visit = event.clinicalData['ancVisitNumber'] as int;
+        expect(visit, n + 1,
+            reason: 'Missing or repeated visit in ${pair.key}');
+        expect(event.clinicalData['ancBookingDate'], bookingDate);
+        expect(event.clinicalData['pregnancyId'], pair.key);
+        expect(event.clinicalData['isAncBooking'], n == 0);
+        final gest = event.clinicalData['gestationalWeeks'] as int;
+        final bookingGest = first.clinicalData['gestationalWeeks'] as int;
+        expect(gest - bookingGest,
+            event.occurredAt.difference(first.occurredAt).inDays ~/ 7);
+        if (n > 0) {
+          expect(event.occurredAt.isAfter(events[n - 1].occurredAt),
+              isTrue);
+        }
+        if (visit == 4) fourthMilestones.add(pair.key);
+        if (visit == 8) eighthMilestones.add(pair.key);
+        attendances++;
+      }
+    }
+    expect(bookings.length, 20);
+    expect(attendances, anc.length);
+    expect(attendances, greaterThanOrEqualTo(bookings.length));
+    expect(fourthMilestones.containsAll(eighthMilestones), isTrue);
+    expect(eighthMilestones, isNotEmpty);
+    expect(bookingByTrimester.values.reduce((a, b) => a + b),
+        bookings.length);
+    for (final count in bookingByTrimester.values) {
+      expect(count, lessThanOrEqualTo(bookings.length));
+    }
+    // Month-specific attendance includes both booking and follow-ups in
+    // that calendar month. Milestones are cumulative pregnancy history,
+    // NOT fabricated same-month fourth/eighth indicator counts.
+    final january = anc.where((e) =>
+        e.occurredAt.year == 2026 && e.occurredAt.month == 1).toList();
+    expect(january.where((e) => e.clinicalData['isAncBooking'] == true)
+        .length, 20);
+    expect(january.length, greaterThanOrEqualTo(20));
+  });
+
   test('persistence, repeated loading idempotency and safe reset preserving real records', () async {
     const facilityId = 'fac-chps-001';
     final initialRealRecords = {
