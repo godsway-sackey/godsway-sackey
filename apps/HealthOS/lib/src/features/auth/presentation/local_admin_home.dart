@@ -299,23 +299,40 @@ class _HealthOsLocalAdminHomeState extends State<HealthOsLocalAdminHome> {
               '${site['region'] ?? 'Region not recorded'} / '
               '${site['district'] ?? 'District not recorded'} / '
               '${site['subdistrict'] ?? 'Sub-district not recorded'}\n'
-              '${provisioned ? "Local clinical facility" : "Directory only • separate clinical provisioning required"}',
+              '${site['community']?.isNotEmpty == true ? site['community'] : 'Community not recorded'}'
+              '${site['locationDescription']?.isNotEmpty == true ? ' • ${site['locationDescription']}' : ''}\n'
+              '${provisioned ? "Local clinical facility" : "Directory only • clinical records are not shared"}',
             ),
             trailing: provisioned
                 ? null : const Icon(Icons.lock_outline),
           ),
-          if (provisioned)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                TextButton.icon(
+                  key: Key('healthos_edit_facility_${site['id']}'),
+                  onPressed: () => _editFacility(site),
+                  icon: const Icon(Icons.edit_outlined),
+                  label: const Text('Edit profile'),
+                ),
+                if (provisioned) ...[
                   TextButton.icon(
-                    key: const Key('healthos_open_primary_clinical'),
-                    onPressed: widget.onOpenClinical,
-                    icon: const Icon(Icons.medical_services_outlined),
-                    label: const Text('Open Clinical'),
+                    key: const Key('healthos_facility_settings'),
+                    onPressed: () {
+                      final facility = widget.primaryFacility;
+                      if (facility == null) return;
+                      Navigator.of(context).push<void>(MaterialPageRoute(
+                        builder: (_) => HealthOsFacilitySettingsPage(
+                          facility: facility,
+                          administrator: widget.administrator,
+                        ),
+                      ));
+                    },
+                    icon: const Icon(Icons.tune_outlined),
+                    label: const Text('Facility Settings'),
                   ),
                   TextButton.icon(
                     key: const Key('healthos_facility_manage_users'),
@@ -323,9 +340,16 @@ class _HealthOsLocalAdminHomeState extends State<HealthOsLocalAdminHome> {
                     icon: const Icon(Icons.group_outlined),
                     label: const Text('Manage users'),
                   ),
+                  TextButton.icon(
+                    key: const Key('healthos_open_primary_clinical'),
+                    onPressed: widget.onOpenClinical,
+                    icon: const Icon(Icons.medical_services_outlined),
+                    label: const Text('Open Clinical'),
+                  ),
                 ],
-              ),
+              ],
             ),
+          ),
         ],
       ),
     );
@@ -339,11 +363,36 @@ class _HealthOsLocalAdminHomeState extends State<HealthOsLocalAdminHome> {
   }
 
   void _openAddFacility() {
-    if (_saving || _error != null ||
-        _sites.isNotEmpty) return;
+    if (_saving || _error != null) return;
+    _name.clear();
+    _region.clear();
+    _district.clear();
+    _subdistrict.clear();
+    _community.clear();
+    _location.clear();
     setState(() {
       _section = 1;
       _showAdd = true;
+      _editingSiteId = null;
+      _type = 'CHPS_COMPOUND';
+      _ownership = 'Government';
+    });
+  }
+
+  void _editFacility(Map<String, String> site) {
+    if (_saving || _error != null) return;
+    _name.text = site['name'] ?? '';
+    _region.text = site['region'] ?? '';
+    _district.text = site['district'] ?? '';
+    _subdistrict.text = site['subdistrict'] ?? '';
+    _community.text = site['community'] ?? '';
+    _location.text = site['locationDescription'] ?? '';
+    setState(() {
+      _section = 1;
+      _showAdd = true;
+      _editingSiteId = site['id'];
+      _type = site['type'] ?? 'CHPS_COMPOUND';
+      _ownership = site['ownership'] ?? 'Government';
     });
   }
 
@@ -361,8 +410,7 @@ class _HealthOsLocalAdminHomeState extends State<HealthOsLocalAdminHome> {
             alignment: Alignment.centerLeft,
             child: FilledButton.icon(
               key: const Key('healthos_admin_add_facility'),
-              onPressed: _sites.isEmpty && _error == null
-                  ? _openAddFacility : null,
+              onPressed: _error == null ? _openAddFacility : null,
               icon: const Icon(Icons.add_rounded),
               label: const Text('Add facility'),
             ),
@@ -399,8 +447,7 @@ class _HealthOsLocalAdminHomeState extends State<HealthOsLocalAdminHome> {
                 style: Theme.of(context).textTheme.headlineSmall),
               FilledButton.icon(
                 key: const Key('healthos_admin_add_facility'),
-                onPressed: _sites.isNotEmpty || _error != null
-                    ? null : _openAddFacility,
+                onPressed: _error == null ? _openAddFacility : null,
                 icon: const Icon(Icons.add),
                 label: const Text('Add facility'),
               ),
@@ -416,6 +463,21 @@ class _HealthOsLocalAdminHomeState extends State<HealthOsLocalAdminHome> {
             ]),
                   if (_showAdd) ...[
                     const SizedBox(height: 18),
+                    Text(
+                      _editingSiteId == null
+                          ? (_sites.isEmpty ? 'Register clinical facility'
+                              : 'Add facility to directory')
+                          : 'Edit facility profile',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                    if (_editingSiteId == null && _sites.isNotEmpty)
+                      const Padding(
+                        padding: EdgeInsets.only(top: 8, bottom: 12),
+                        child: Text('Additional facilities are directory-only '
+                            'until isolated clinical storage is available. '
+                            'Patient records will not be shared.'),
+                      ),
+                    const SizedBox(height: 12),
                     Form(
                       key: _facilityForm,
                       child: Column(
@@ -523,11 +585,43 @@ class _HealthOsLocalAdminHomeState extends State<HealthOsLocalAdminHome> {
                                 value == null || value.trim().isEmpty
                                     ? 'Enter the sub-district.' : null,
                           ),
+                          const SizedBox(height: 12),
+                          TextFormField(
+                            key: const Key('healthos_admin_community'),
+                            controller: _community,
+                            textCapitalization: TextCapitalization.words,
+                            decoration: const InputDecoration(
+                              labelText: 'Community / locality *',
+                              border: OutlineInputBorder(),
+                            ),
+                            validator: (value) =>
+                                value == null || value.trim().isEmpty
+                                    ? 'Enter the community.' : null,
+                          ),
+                          const SizedBox(height: 12),
+                          TextFormField(
+                            key: const Key('healthos_admin_location'),
+                            controller: _location,
+                            textCapitalization: TextCapitalization.sentences,
+                            decoration: const InputDecoration(
+                              labelText: 'Address / landmark (optional)',
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
                           const SizedBox(height: 14),
                           FilledButton(
                             key: const Key('healthos_admin_save_facility'),
                             onPressed: _saving ? null : _saveFacility,
-                            child: Text(_saving ? 'Saving…' : 'Save facility'),
+                            child: Text(_saving ? 'Saving…' :
+                                _editingSiteId == null ? 'Save facility' : 'Save changes'),
+                          ),
+                          const SizedBox(height: 8),
+                          TextButton(
+                            onPressed: _saving ? null : () => setState(() {
+                              _showAdd = false;
+                              _editingSiteId = null;
+                            }),
+                            child: const Text('Cancel'),
                           ),
                         ],
                       ),
