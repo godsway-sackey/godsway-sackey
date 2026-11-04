@@ -162,7 +162,8 @@ class _LocalFacilitySetupPageState extends State<LocalFacilitySetupPage> {
                           key: const Key('local_admin_pin'),
                           secure: true,
                           validator: (v) =>
-                              RegExp(r'^\d{6}
+                              RegExp(r'^\d{6}$').hasMatch(v ?? '')
+                                  ? null : 'Use exactly 6 digits.'),
                       _entry('Confirm PIN', _confirm,
                           key: const Key('local_admin_confirm_pin'),
                           secure: true,
