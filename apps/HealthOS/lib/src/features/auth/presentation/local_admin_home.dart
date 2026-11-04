@@ -664,8 +664,17 @@ class _HealthOsLocalAdminHomeState extends State<HealthOsLocalAdminHome> {
     ];
     return Scaffold(
       appBar: AppBar(
-        title: const Text('HealthOS Admin'),
+        title: const Text('Administration'),
         centerTitle: true,
+        leading: widget.primaryFacility != null &&
+                widget.administrator.canAccessClinical
+            ? IconButton(
+                key: const Key('healthos_admin_back_to_clinical'),
+                tooltip: 'Back to Clinical',
+                icon: const Icon(Icons.arrow_back),
+                onPressed: widget.onOpenClinical,
+              )
+            : null,
         actions: [
           IconButton(
             key: const Key('healthos_admin_top_settings'),
