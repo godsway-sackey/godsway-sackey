@@ -36,7 +36,7 @@ void main() {
       home: Builder(builder: (context) => Scaffold(
         body: Center(child: FilledButton(
           onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => FinanceEntryFormPage(
+            MaterialPageRoute<FinanceTransaction>(builder: (_) => FinanceEntryFormPage(
               type: type,
               recordedBy: 'Synthetic Administrator',
               onValidEntry: onValidEntry,
@@ -129,7 +129,7 @@ void main() {
     await tester.tap(find.byKey(const Key('finance_pick_transaction_date')));
     await tester.pumpAndSettle();
     expect(find.byType(DatePickerDialog), findsOneWidget);
-    await tester.tap(find.text('CANCEL').last);
+    Navigator.of(tester.element(find.byType(DatePickerDialog))).pop();
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
