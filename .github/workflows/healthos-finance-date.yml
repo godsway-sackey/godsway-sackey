@@ -1,0 +1,37 @@
+name: HealthOS retrospective finance date validation
+
+on:
+  pull_request:
+    paths:
+      - 'apps/HealthOS/lib/src/features/finance/**'
+      - 'apps/HealthOS/test/finance_retrospective_entry_test.dart'
+      - '.github/workflows/healthos-finance-date.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  date-entry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Resolve HealthOS packages
+        working-directory: apps/HealthOS
+        run: flutter pub get
+      - name: Analyze HealthOS
+        working-directory: apps/HealthOS
+        run: flutter analyze --no-fatal-infos
+      - name: Test backdated income, expenditure, calendar and audit provenance
+        working-directory: apps/HealthOS
+        run: |
+          flutter test test/finance_retrospective_entry_test.dart
+          flutter test test/finance_period_cashflow_test.dart
+      - name: Build web preview
+        working-directory: apps/HealthOS
+        run: flutter build web --release

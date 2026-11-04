@@ -8,6 +8,7 @@ import '../../../shared/widgets/responsive_scaffold.dart';
 import '../../../shared/widgets/guard_banner.dart';
 import '../../../shared/utils/file_download_helper.dart';
 import '../domain/finance.dart';
+import 'finance_entry_form_page.dart';
 import '../../opd/presentation/opd_receipt_dialog.dart';
 import '../../opd/domain/encounter.dart';
 import '../../patients/domain/patient.dart';
@@ -420,177 +421,30 @@ class _FinanceWorkspaceScreenState extends State<FinanceWorkspaceScreen> {
     );
   }
 
-  Future<void> _openRecordDialog(FinanceType type) async {
+  Future<void> _openRecordPage(FinanceType type) async {
     final isIncome = type == FinanceType.income;
-    final amountCtrl = TextEditingController();
-    final payerPayeeCtrl = TextEditingController();
-    final descriptionCtrl = TextEditingController();
-    final refCtrl = TextEditingController();
-    DateTime selectedDate = DateTime.now();
-    PaymentMethod selectedMethod = PaymentMethod.cash;
-
-    FinanceCategory selectedCategory = isIncome
-        ? FinanceCategory.igfUserFees
-        : FinanceCategory.consumablesProcurement;
-
-    final availableCategories =
-        FinanceCategory.values.where((c) => c.type == type).toList();
-
-    final result = await showDialog<FinanceTransaction>(
-      context: context,
-      builder: (dialogCtx) {
-        return StatefulBuilder(
-          builder: (context, setDialogState) {
-            return AlertDialog(
-              title: Text(
-                isIncome
-                    ? 'Record Income / Revenue'
-                    : 'Record Expenditure / Payment',
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
-              content: SizedBox(
-                width: 500,
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      DropdownButtonFormField<FinanceCategory>(
-                        initialValue: selectedCategory,
-                        decoration:
-                            const InputDecoration(labelText: 'Category *'),
-                        items: availableCategories
-                            .map((c) => DropdownMenuItem(
-                                  value: c,
-                                  child: Text(
-                                    c.label,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ))
-                            .toList(),
-                        onChanged: (val) {
-                          if (val != null) {
-                            setDialogState(() => selectedCategory = val);
-                          }
-                        },
-                      ),
-                      const SizedBox(height: GSSpacing.sm),
-                      TextField(
-                        controller: amountCtrl,
-                        keyboardType: const TextInputType.numberWithOptions(
-                            decimal: true),
-                        decoration: const InputDecoration(
-                          labelText: 'Amount (GHS) *',
-                          prefixText: 'GHS ',
-                        ),
-                      ),
-                      const SizedBox(height: GSSpacing.sm),
-                      DropdownButtonFormField<PaymentMethod>(
-                        initialValue: selectedMethod,
-                        decoration:
-                            const InputDecoration(labelText: 'Payment Method'),
-                        items: PaymentMethod.values
-                            .map((p) => DropdownMenuItem(
-                                  value: p,
-                                  child: Text(p.label),
-                                ))
-                            .toList(),
-                        onChanged: (val) {
-                          if (val != null) {
-                            setDialogState(() => selectedMethod = val);
-                          }
-                        },
-                      ),
-                      const SizedBox(height: GSSpacing.sm),
-                      TextField(
-                        controller: payerPayeeCtrl,
-                        decoration: InputDecoration(
-                          labelText: isIncome
-                              ? 'Payer / Source *'
-                              : 'Payee / Recipient *',
-                          hintText: isIncome
-                              ? 'e.g. NHIA, OPD Walk-in, Rotary Club'
-                              : 'e.g. Regional Medical Store, Fuel Station',
-                        ),
-                      ),
-                      const SizedBox(height: GSSpacing.sm),
-                      TextField(
-                        controller: refCtrl,
-                        decoration: const InputDecoration(
-                          labelText: 'Reference / Receipt No.',
-                          hintText: 'Batch ID, MoMo Txn, Cheque No.',
-                        ),
-                      ),
-                      const SizedBox(height: GSSpacing.sm),
-                      TextField(
-                        controller: descriptionCtrl,
-                        maxLines: 2,
-                        decoration: InputDecoration(
-                          labelText: 'Description / Purpose *',
-                          hintText: isIncome
-                              ? 'e.g. September NHIS batch reimbursement'
-                              : 'e.g. Fuel for emergency referral of ruptured ectopic',
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.of(dialogCtx).pop(),
-                  child: const Text('Cancel'),
-                ),
-                FilledButton(
-                  onPressed: () {
-                    final amount =
-                        double.tryParse(amountCtrl.text.trim()) ?? 0.0;
-                    final payerPayee = payerPayeeCtrl.text.trim();
-                    final desc = descriptionCtrl.text.trim();
-                    if (amount <= 0 || payerPayee.isEmpty || desc.isEmpty)
-                      return;
-
-                    final tx = FinanceTransaction(
-                      id: 'ft-${DateTime.now().millisecondsSinceEpoch}',
-                      date: selectedDate,
-                      type: type,
-                      category: selectedCategory,
-                      amountGhs: amount,
-                      paymentMethod: selectedMethod,
-                      referenceNumber: refCtrl.text.trim().isEmpty
-                          ? null
-                          : refCtrl.text.trim(),
-                      payerOrPayee: payerPayee,
-                      description: desc,
-                      recordedBy: HealthCentreLocalStore
-                              .instance.activeWorker?.displayName ??
-                          'Facility In-Charge',
-                      recordedAt: DateTime.now(),
-                    );
-                    Navigator.of(dialogCtx).pop(tx);
-                  },
-                  child:
-                      Text(isIncome ? 'Record Income' : 'Record Disbursement'),
-                ),
-              ],
-            );
-          },
-        );
-      },
+    final worker = HealthCentreLocalStore.instance.activeWorker;
+    final result = await Navigator.of(context).push<FinanceTransaction>(
+      MaterialPageRoute(
+        builder: (_) => FinanceEntryFormPage(
+          type: type,
+          recordedBy: worker?.displayName ?? 'Facility In-Charge',
+        ),
+      ),
     );
-
-    if (result != null) {
-      await HealthCentreLocalStore.instance.finance.recordTransaction(result);
-      await _loadData();
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              '${isIncome ? "Income" : "Disbursement"} of GHS ${result.amountGhs.toStringAsFixed(2)} recorded.',
-            ),
+    if (result == null || !mounted) return;
+    await HealthCentreLocalStore.instance.finance.recordTransaction(result);
+    await _loadData();
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            '${isIncome ? 'Income' : 'Expenditure'} of GHS '
+            '${result.amountGhs.toStringAsFixed(2)} '
+            'for ${FinanceEntryDate.format(result.date)} recorded.',
           ),
-        );
-      }
+        ),
+      );
     }
   }
 
@@ -976,7 +830,7 @@ class _FinanceWorkspaceScreenState extends State<FinanceWorkspaceScreen> {
                       style: FilledButton.styleFrom(
                         backgroundColor: const Color(0xFF166534),
                       ),
-                      onPressed: () => _openRecordDialog(FinanceType.income),
+                      onPressed: () => _openRecordPage(FinanceType.income),
                       icon: const Icon(Icons.add),
                       label: const Text('Record Income / Revenue'),
                     ),
@@ -986,7 +840,7 @@ class _FinanceWorkspaceScreenState extends State<FinanceWorkspaceScreen> {
                         backgroundColor: const Color(0xFFDC2626),
                       ),
                       onPressed: () =>
-                          _openRecordDialog(FinanceType.expenditure),
+                          _openRecordPage(FinanceType.expenditure),
                       icon: const Icon(Icons.remove),
                       label: const Text('Record Expenditure'),
                     ),
