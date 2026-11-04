@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:health_centre_app/src/core/data/health_centre_local_store.dart';
 import 'package:health_centre_app/src/core/domain/worker.dart';
+import 'package:health_centre_app/src/core/domain/facility.dart';
 import 'package:health_centre_app/src/features/settings/presentation/user_profile_screen.dart';
 import 'package:health_centre_app/src/modules/client_portal/main.dart';
 
@@ -103,58 +104,72 @@ void main() {
     });
 
     testWidgets(
-        'UserProfileScreen displays workstation token and changes offline PIN',
+        'UserProfileScreen uses authenticated worker and updates their PIN',
         (tester) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(1400, 1400);
       addTearDown(tester.view.reset);
 
-      browserLocalSet('healthos_user_email', 'nurse.mary@awisahc.org');
-      browserLocalSet('healthos_user_role', 'Staff Nurse');
-      browserLocalSet('healthos_active_facility_name', 'Awisa Health Centre');
-      browserLocalSet('healthos_session_token', 'tok_test_mary_session_456');
-      browserLocalSet('healthos_workstation_pinhash', Worker.hashPin('123456'));
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: UserProfileScreen(onNavigate: (_) {}),
-        ),
+      final store = HealthCentreLocalStore.instance;
+      await store.facility.saveFacility(Facility(
+        id: 'fac_test_123',
+        name: 'Awisa Health Centre',
+        district: 'Achiase',
+        community: 'Awisa',
+        createdAt: DateTime(2026, 11, 4),
+      ));
+      final mary = Worker(
+        id: 'staff_mary',
+        displayName: 'Mary Nurse',
+        username: 'nurse.mary',
+        role: 'Staff Nurse',
+        pinHash: Worker.hashPin('123456'),
+        permissions: const [
+          WorkerPermission.patientRead,
+          WorkerPermission.patientWrite,
+        ],
       );
+      await store.workers.saveWorker(mary);
+      await store.workers.setActiveWorker(mary);
+
+      // Browser metadata is not sufficient to impersonate this worker.
+      browserLocalSet('healthos_user_email', 'impostor@example.invalid');
+      browserLocalSet('healthos_user_role', 'Facility Administrator');
+
+      await tester.pumpWidget(MaterialApp(
+        home: UserProfileScreen(onNavigate: (_) {}),
+      ));
       await tester.pumpAndSettle();
 
-      // Check user identity card
-      expect(find.text('nurse.mary@awisahc.org'), findsOneWidget);
+      expect(find.text('Mary Nurse'), findsOneWidget);
       expect(find.text('Staff Nurse'), findsOneWidget);
       expect(find.text('Awisa Health Centre'), findsOneWidget);
-
-      // Check workstation token card
-      expect(find.text('Your Sovereign Workstation Token'), findsOneWidget);
-      expect(find.text('tok_test_mary_session_456'), findsOneWidget);
-      expect(
-          find.text('Export Workstation Account File (.json)'), findsOneWidget);
-
-      // Change PIN
+      expect(find.text('impostor@example.invalid'), findsNothing);
       await tester.enterText(
-          find.byWidgetPredicate((w) =>
-              w is TextField &&
-              w.decoration?.labelText == 'Current 6-Digit PIN *'),
-          '123456');
+        find.byWidgetPredicate((w) => w is TextField &&
+            w.decoration?.labelText == 'Current 6-Digit PIN *'),
+        '123456',
+      );
       await tester.enterText(
-          find.byWidgetPredicate((w) =>
-              w is TextField &&
-              w.decoration?.labelText == 'New 6-Digit PIN *'),
-          '654321');
+        find.byWidgetPredicate((w) => w is TextField &&
+            w.decoration?.labelText == 'New 6-Digit PIN *'),
+        '654321',
+      );
       await tester.enterText(
-          find.byWidgetPredicate((w) =>
-              w is TextField &&
-              w.decoration?.labelText == 'Confirm New 6-Digit PIN *'),
-          '654321');
-
+        find.byWidgetPredicate((w) => w is TextField &&
+            w.decoration?.labelText == 'Confirm New 6-Digit PIN *'),
+        '654321',
+      );
+      await tester.ensureVisible(find.text('Update Offline PIN'));
       await tester.tap(find.text('Update Offline PIN'));
       await tester.pumpAndSettle();
 
-      expect(browserLocalGet('healthos_workstation_pinhash'),
-          Worker.hashPin('654321'));
+      final updated = (await store.workers.getWorkers()).singleWhere(
+        (worker) => worker.id == mary.id,
+      );
+      expect(updated.verifyPin('654321'), isTrue);
+      expect(updated.verifyPin('123456'), isFalse);
+      expect(updated.pinHash, isNot(mary.pinHash));
       expect(find.text('6-Digit offline PIN updated successfully.'),
           findsOneWidget);
     });
