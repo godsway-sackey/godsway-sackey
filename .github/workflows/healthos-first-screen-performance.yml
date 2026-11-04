@@ -1,0 +1,41 @@
+name: HealthOS fast first screen and clinical-store safety
+
+on:
+  pull_request:
+    paths:
+      - 'apps/HealthOS/lib/src/app.dart'
+      - 'apps/HealthOS/lib/src/core/data/health_centre_local_store.dart'
+      - 'apps/HealthOS/test/fast_first_screen_startup_test.dart'
+      - '.github/workflows/healthos-first-screen-performance.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  first-screen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Resolve HealthOS dependencies
+        working-directory: apps/HealthOS
+        run: flutter pub get
+      - name: Static analysis
+        working-directory: apps/HealthOS
+        run: flutter analyze --no-fatal-infos
+      - name: Verify fast startup and preserved patient records
+        working-directory: apps/HealthOS
+        run: flutter test test/fast_first_screen_startup_test.dart
+      - name: Verify existing first-launch and PIN flow is unchanged
+        working-directory: apps/HealthOS
+        run: |
+          flutter test test/first_launch_screen_test.dart
+          flutter test test/navigation_simplification_test.dart
+      - name: Build web release
+        working-directory: apps/HealthOS
+        run: flutter build web --release
