@@ -42,28 +42,22 @@ void main() {
     expect(await HealthCentreLocalStore.instance.workers.getActiveWorker(), isNull);
   });
 
-  testWidgets('Joining a site does not pretend that LAN pairing exists',
+
+  testWidgets('First-time staff import is separate and fails closed',
       (tester) async {
     tester.view.physicalSize = const Size(320, 850);
     tester.view.devicePixelRatio = 1;
     addTearDown(() => tester.view.resetPhysicalSize());
     addTearDown(() => tester.view.resetDevicePixelRatio());
-
     await tester.pumpWidget(const HealthOsEmrApp());
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('first_launch_join_facility_button')));
     await tester.pumpAndSettle();
-    expect(find.text('Join an authorised facility'), findsOneWidget);
-    expect(find.textContaining('not available in this preview'),
-        findsOneWidget);
-    expect(find.text('Sign in to your HealthOS account'), findsNothing);
-    expect(await HealthCentreLocalStore.instance.workers.getActiveWorker(),
-        isNull);
-    await tester.ensureVisible(
-      find.byKey(const Key('healthos_verified_join_account')));
-    await tester.tap(find.byKey(const Key('healthos_verified_join_account')));
-    await tester.pumpAndSettle();
-    expect(find.text('Sign in to your HealthOS account'), findsOneWidget);
+    expect(find.text('Import staff access'), findsWidgets);
+    final importButton = find.byKey(const Key('healthos_import_access_pending'));
+    expect(importButton, findsOneWidget);
+    expect(tester.widget<FilledButton>(importButton).onPressed, isNull);
+    expect(await HealthCentreLocalStore.instance.workers.getActiveWorker(), isNull);
   });
 
   testWidgets('admin-first setup verifies PIN and opens administration without a site',
