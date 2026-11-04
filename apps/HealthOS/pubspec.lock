@@ -326,7 +326,7 @@ packages:
     source: path
     version: "0.1.0+1"
   gs_storage:
-    dependency: transitive
+    dependency: "direct main"
     description:
       path: "../../packages/gs_storage"
       relative: true
