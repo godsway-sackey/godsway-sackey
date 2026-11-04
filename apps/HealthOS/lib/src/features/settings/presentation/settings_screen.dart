@@ -20,12 +20,16 @@ class SettingsScreen extends StatefulWidget {
   final VoidCallback onResetData;
 
   final VoidCallback? onLogout;
+  /// Legacy settings tool controller remains reusable without showing
+  /// another account/profile management system.
+  final bool toolsOnly;
 
   const SettingsScreen({
     super.key,
     required this.onNavigate,
     required this.onResetData,
     this.onLogout,
+    this.toolsOnly = false,
   });
 
   @override
@@ -824,7 +828,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final brand = Theme.of(context).extension<GSBrandExtension>() ??
         GSBrandExtension.godsway;
     return ResponsiveScaffold(
-      title: 'Settings',
+      title: widget.toolsOnly ? 'System & Data Tools' : 'Settings',
       activeWorkspace: HealthCentreWorkspace.settings,
       onWorkspaceSelected: widget.onNavigate,
       onLogout: widget.onLogout,
@@ -836,6 +840,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               key: const ValueKey('hc_settings_list'),
               padding: const EdgeInsets.all(GSSpacing.md),
               children: [
+                if (!widget.toolsOnly) ...[
                 Text(
                   'Settings & Profile',
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
@@ -895,6 +900,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 const SizedBox(height: GSSpacing.md),
 
+                ],
                 // SYSTEM & DATA TOOLS
                 Text(
                   'SYSTEM & DATA TOOLS',
@@ -906,6 +912,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
                 const SizedBox(height: GSSpacing.sm),
+                if (!widget.toolsOnly) ...[
                 Card(
                   child: ListTile(
                     key: const Key('settings_user_profile'),
@@ -931,6 +938,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
                 const SizedBox(height: GSSpacing.sm),
+                ],
                 Card(
                   child: ListTile(
                     key: const Key('settings_data_management'),
