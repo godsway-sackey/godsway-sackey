@@ -1,11 +1,9 @@
 library healthos_ui;
 
+export 'src/theme/healthos_legacy_theme.dart';
+
 // HealthOS Flutter visual primitives, adapted from myHealth's Godsway theme.
 // Use HealthOSTheme.godsway() for canonical parity.
-export 'src/theme/gs_brand.dart';
-export 'src/theme/gs_brand_theme.dart';
-export 'src/theme/gs_spacing.dart';
-export 'src/theme/gs_typography.dart';
 export 'src/presentation/widgets/myhealth_ui.dart';
 export 'src/presentation/widgets/healthos_form.dart';
 export 'src/presentation/widgets/report_card.dart';

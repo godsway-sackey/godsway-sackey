@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../theme/gs_brand.dart';
-import '../../theme/gs_spacing.dart';
+import '../../theme/healthos_legacy_theme.dart';
 
 /// Section heading used across the myHealth screens.
 ///

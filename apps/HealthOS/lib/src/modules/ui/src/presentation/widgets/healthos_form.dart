@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../theme/gs_brand.dart';
-import '../../theme/gs_spacing.dart';
+import '../../theme/healthos_legacy_theme.dart';
 
 /// Source-inspired form introduction: simple border, muted surface, orange icon.
 class HealthOSFormIntro extends StatelessWidget {

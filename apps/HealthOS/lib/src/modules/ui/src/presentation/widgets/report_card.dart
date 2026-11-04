@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:health_centre_app/gs_reporting_engine.dart';
 
-import '../../theme/gs_brand.dart';
+import '../../theme/healthos_legacy_theme.dart';
 
 /// Shared Reports Home card. Apps supply availability from their local source
 /// event/store capabilities; this component never claims a report is ready.

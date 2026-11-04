@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../theme/gs_brand.dart';
+import '../../theme/healthos_legacy_theme.dart';
 
 /// Shared print-oriented document shell for read-only statutory outputs.
 ///
