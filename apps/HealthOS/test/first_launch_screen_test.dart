@@ -512,7 +512,8 @@ void main() {
         findsOneWidget);
     expect(find.byKey(const Key('healthos_simple_username')), findsOneWidget);
     expect(find.byKey(const Key('healthos_simple_pin')), findsOneWidget);
-    expect(find.text('Unlock with your local account'), findsOneWidget);
+    expect(find.text('Select your account and enter your offline PIN'),
+        findsOneWidget);
 
     await tester.enterText(
         find.byKey(const Key('healthos_simple_username')), 'emmanuel.boateng');
@@ -533,31 +534,28 @@ void main() {
         findsNothing);
   });
 
-  testWidgets('enrolled user can choose online account and return to local PIN',
+
+  testWidgets('Returning user can inspect gated import and return to PIN',
       (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(() => tester.view.resetPhysicalSize());
     addTearDown(() => tester.view.resetDevicePixelRatio());
-
     final store = HealthCentreLocalStore.instance;
     await store.facility.saveFacility(EvaluationFixtures.sampleFacility);
     await store.workers.saveWorker(EvaluationFixtures.sampleWorker);
-
     await tester.pumpWidget(const HealthOsEmrApp());
     await tester.pumpAndSettle();
-    expect(find.text('Unlock'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('healthos_simple_online_access')));
+    expect(find.byKey(const Key('healthos_login_keypad')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('healthos_simple_import_access')));
     await tester.pumpAndSettle();
-    expect(find.text('Sign in to your HealthOS account'), findsOneWidget);
+    expect(find.byKey(const Key('healthos_import_access_pending')),
+        findsOneWidget);
     expect(await store.workers.getActiveWorker(), isNull);
-
-    final returnButton = find.text('Returning User — Offline PIN');
-    await tester.ensureVisible(returnButton);
-    await tester.tap(returnButton);
+    await tester.tap(find.byTooltip('Back to device access'));
     await tester.pumpAndSettle();
-    expect(find.text('Unlock'), findsOneWidget);
     expect(find.byKey(const Key('healthos_simple_username')), findsOneWidget);
+    expect(find.byKey(const Key('healthos_simple_pin')), findsOneWidget);
     expect(await store.workers.getActiveWorker(), isNull);
   });
 
