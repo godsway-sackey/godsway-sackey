@@ -5,6 +5,10 @@ import 'package:gs_admin/gs_admin.dart';
 
 import '../../../core/data/health_centre_local_store.dart';
 import '../../../core/domain/worker.dart';
+import '../../../features/settings/presentation/settings_screen.dart';
+import '../../../features/settings/presentation/settings_tool_screens.dart';
+import '../../../shared/widgets/responsive_scaffold.dart';
+import 'healthos_facility_settings_page.dart';
 
 /// Bridges the shared gs_admin settings shell to HealthOS's *existing*
 /// authoritative local Worker store. Never creates a second GsAuthService.
@@ -60,9 +64,78 @@ class _HealthOsLocalAccessSettingsPageState
     await _reload();
   }
 
+  Future<bool> _verifiedAdmin() async {
+    final active =
+        await HealthCentreLocalStore.instance.workers.getActiveWorker();
+    return active != null && active.active && active.isAdmin &&
+        active.id == widget.administrator.id;
+  }
+
+  Future<void> _openFacilitySettings() async {
+    if (!await _verifiedAdmin()) return;
+    final facility =
+        await HealthCentreLocalStore.instance.facility.getFacility();
+    if (!mounted || facility == null) return;
+    await Navigator.of(context).push<void>(MaterialPageRoute(
+      builder: (_) => HealthOsFacilitySettingsPage(
+        facility: facility, administrator: widget.administrator),
+    ));
+  }
+
+  Future<void> _openDataTools() async {
+    if (!await _verifiedAdmin() || !mounted) return;
+    await Navigator.of(context).push<void>(MaterialPageRoute(
+      builder: (_) => SettingsScreen(
+        toolsOnly: true,
+        onNavigate: (_) => Navigator.of(context).maybePop(),
+        onResetData: () => _signOut(),
+        onLogout: _signOut,
+      ),
+    ));
+  }
+
+  Future<void> _openTraining() async {
+    if (!await _verifiedAdmin() || !mounted ||
+        !HealthCentreLocalStore.instance.safetyGate.isEvaluation) return;
+    final store = HealthCentreLocalStore.instance;
+    await Navigator.of(context).push<void>(MaterialPageRoute(
+      builder: (_) => TrainingDataScreen(
+        seed: () async {
+          if (!store.safetyGate.isEvaluation) {
+            throw StateError('Training is not enabled for live clinical data.');
+          }
+          await store.seedEvaluationData();
+          await store.reload();
+        },
+        clear: () async {
+          if (!store.safetyGate.isEvaluation) {
+            throw StateError('Training is not enabled for live clinical data.');
+          }
+          final accepted = await showDialog<bool>(
+            context: context,
+            builder: (ctx) => AlertDialog(
+              title: const Text('Clear synthetic training records?'),
+              content: const Text('Only flagged training records should '
+                  'be cleared. Verify this device is in evaluation mode.'),
+              actions: [
+                TextButton(onPressed: () => Navigator.pop(ctx, false),
+                  child: const Text('Cancel')),
+                FilledButton(onPressed: () => Navigator.pop(ctx, true),
+                  child: const Text('Clear training records')),
+              ],
+            ),
+          );
+          if (accepted != true) return;
+          await store.clearTrainingData();
+          await store.reload();
+        },
+      ),
+    ));
+  }
+
   Future<void> _signOut() async {
-    // Close this settings route before changing the authenticated app shell.
-    Navigator.of(context).pop();
+    // Remove any nested Settings tools before invalidating the session.
+    if (mounted) Navigator.of(context).popUntil((route) => route.isFirst);
     await widget.onSignOut();
   }
 
@@ -83,6 +156,11 @@ class _HealthOsLocalAccessSettingsPageState
       onOpenProfile: _openProfile,
       onOpenUserManagement: current.isAdmin ? _openUsers : null,
       userCount: current.isAdmin ? _userCount : null,
+      onOpenFacilitySettings: current.isAdmin ? _openFacilitySettings : null,
+      onOpenDataTools: current.isAdmin ? _openDataTools : null,
+      onOpenTraining: current.isAdmin &&
+          HealthCentreLocalStore.instance.safetyGate.isEvaluation
+          ? _openTraining : null,
       onSignOut: _signOut,
     );
   }
