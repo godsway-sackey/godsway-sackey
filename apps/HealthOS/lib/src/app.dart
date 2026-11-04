@@ -78,7 +78,7 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
   bool _hasLocalEnrollment = false;
   bool _showOnlinePortal = false;
   bool _showLocalSetup = false;
-  bool _showJoinInformation = false;
+  bool _showStaffImport = false;
   local.Worker? _activeWorker;
   local.Facility? _facility;
 
@@ -179,7 +179,7 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
       _hasLocalEnrollment = hasLocalEnrollment;
       _showOnlinePortal = false;
       _showLocalSetup = false;
-      _showJoinInformation = false;
+      _showStaffImport = false;
       _activeWorker = null;
       // Facilities are provisioned in Client Portal, never in the EMR.
       // An invited user or enrolled station goes directly to the same
@@ -267,7 +267,7 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
         _inAdministration = false;
         _showOnlinePortal = false;
         _showLocalSetup = false;
-        _showJoinInformation = false;
+        _showStaffImport = false;
         _firstLaunchChoice = FirstLaunchChoice.signIn;
       });
     }
@@ -580,14 +580,14 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
     );
   }
 
-  Widget _buildJoinFacilityInformation() => OfflineStaffImportPage(
+  Widget _buildOfflineStaffImport() => OfflineStaffImportPage(
     key: const Key('healthos_offline_staff_import'),
-    onBack: () => setState(() => _showJoinInformation = false),
+    onBack: () => setState(() => _showStaffImport = false),
   );
 
   Widget _buildFirstLaunchFlow() {
-    if (_activeWorker == null && _showJoinInformation) {
-      return _buildJoinFacilityInformation();
+    if (_activeWorker == null && _showStaffImport) {
+      return _buildOfflineStaffImport();
     }
     if (_activeWorker == null && _showLocalSetup) {
       return LocalFacilitySetupPage(
@@ -600,7 +600,7 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
       return FirstLaunchScreen(
         key: const Key('healthos_first_launch'),
         onSetupNewFacility: () => setState(() => _showLocalSetup = true),
-        onJoinFacility: () => setState(() => _showJoinInformation = true),
+        onImportStaffAccess: () => setState(() => _showStaffImport = true),
       );
     }
     // Returning local users must not loop back to the cloud portal.
@@ -611,7 +611,7 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
         key: const Key('healthos_enrolled_station_login'),
         onAuthenticated: _onAuthenticatedLocalWorker,
         onImportAccessFile: () => setState(
-          () => _showJoinInformation = true),
+          () => _showStaffImport = true),
 
       );
     }
