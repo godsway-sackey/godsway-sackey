@@ -16,6 +16,9 @@ class GsAccessSettingsScreen extends StatelessWidget {
     required this.onSignOut,
     this.onOpenUserManagement,
     this.userCount,
+    this.onOpenFacilitySettings,
+    this.onOpenDataTools,
+    this.onOpenTraining,
     this.primaryColor,
   });
 
@@ -26,6 +29,9 @@ class GsAccessSettingsScreen extends StatelessWidget {
   final VoidCallback? onOpenUserManagement;
   final int? userCount;
   final VoidCallback onSignOut;
+  final VoidCallback? onOpenFacilitySettings;
+  final VoidCallback? onOpenDataTools;
+  final VoidCallback? onOpenTraining;
   final Color? primaryColor;
 
   @override
@@ -105,6 +111,58 @@ class GsAccessSettingsScreen extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (onOpenFacilitySettings != null ||
+                    onOpenDataTools != null || onOpenTraining != null) ...[
+                  const SizedBox(height: 22),
+                  const GsSectionTitle('Facility & Data'),
+                  GsPanel(
+                    padding: EdgeInsets.zero,
+                    child: Column(
+                      children: [
+                        if (onOpenFacilitySettings != null)
+                          ListTile(
+                            key: const Key('gs_access_facility_settings'),
+                            leading: Icon(Icons.local_hospital_outlined,
+                                color: color),
+                            title: const Text('Facility Settings'),
+                            subtitle: const Text(
+                                'Clinical configuration, targets, tariffs and stock'),
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: onOpenFacilitySettings,
+                          ),
+                        if (onOpenDataTools != null) ...[
+                          if (onOpenFacilitySettings != null)
+                            const Divider(height: 1),
+                          ListTile(
+                            key: const Key('gs_access_data_tools'),
+                            leading: Icon(Icons.security_outlined,
+                                color: color),
+                            title: const Text('Data Management'),
+                            subtitle: const Text(
+                                'Encrypted backups, restore and data exchange'),
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: onOpenDataTools,
+                          ),
+                        ],
+                        if (onOpenTraining != null) ...[
+                          if (onOpenDataTools != null ||
+                              onOpenFacilitySettings != null)
+                            const Divider(height: 1),
+                          ListTile(
+                            key: const Key('gs_access_training'),
+                            leading: Icon(Icons.model_training_outlined,
+                                color: color),
+                            title: const Text('Training & Evaluation'),
+                            subtitle: const Text(
+                                'Manage separately labelled synthetic data'),
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: onOpenTraining,
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 22),
                 OutlinedButton.icon(
                   key: const Key('gs_access_sign_out'),
