@@ -493,7 +493,7 @@ class _HealthOsUserFormState extends State<_HealthOsUserForm> {
         (w) => w.isAdmin && w.active).length;
       if (current != null && current.isAdmin && current.active &&
           (adminCount <= 1) &&
-          (!_active || _role != 'Facility Administrator')) {
+          (!_active || _role != current.role)) {
         throw StateError('The last active administrator cannot be disabled '
             'or demoted.');
       }
