@@ -141,13 +141,14 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       permissions: _worker!.permissions,
       active: _worker!.active,
       role: _worker!.role,
+      accessScope: _worker!.accessScope,
     );
 
     await HealthCentreLocalStore.instance.workers.saveWorker(updatedWorker);
     await HealthCentreLocalStore.instance.workers
         .setActiveWorker(updatedWorker);
-    browserLocalSet('healthos_offline_pin', Worker.hashPin(newPin));
-    browserLocalSet('healthos_workstation_pinhash', Worker.hashPin(newPin));
+    // A changed PIN is authoritative only in the persisted Worker record.
+    // Do not create separate browser PIN hashes or shadow identities.
 
     setState(() {
       _worker = updatedWorker;
