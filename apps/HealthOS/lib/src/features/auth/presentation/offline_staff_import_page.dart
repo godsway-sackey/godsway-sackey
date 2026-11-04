@@ -67,11 +67,10 @@ class OfflineStaffImportPage extends StatelessWidget {
                         SizedBox(width: 12),
                         Expanded(
                           child: Text(
-                            'Secure offline enrolment is being completed. '
-                            'This version cannot import staff access files '
-                            'until administrator-issued signatures can be '
-                            'verified independently. No credentials or '
-                            'patient records have been changed.',
+                            'Staff import is not yet available in this '
+                            'preview. The file must carry an independently '
+                            'verifiable administrator signature before '
+                            'access can be granted.',
                           ),
                         ),
                       ],
