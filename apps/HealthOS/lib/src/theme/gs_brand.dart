@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 enum GSBrandMode {
-  /// Canonical ClinicOS default (Charcoal, Crisp White, ClinicOS Orange #F4511E)
+  /// HealthOS primary UI (Charcoal, Crisp White, HealthOS Teal #0D9488)
   godsway,
 
   /// Alternative CHPS Teal & Cream (Warm Sand #F4F1EA, Deep Slate #27231D, CHPS Teal #0D9488)
@@ -52,20 +52,20 @@ class GSBrandExtension extends ThemeExtension<GSBrandExtension> {
   Color get divider => border;
   Color get textPrimary => text;
 
-  /// ClinicOS GS Default Theme
+  /// HealthOS Green default; preserve type, spacing and clean white layout.
   static const godsway = GSBrandExtension(
-    name: 'ClinicOS GS Default',
+    name: 'HealthOS Green',
     background: Color(0xFFF9FAFB),
     text: Color(0xFF111827),
     primary: Color(0xFF111827),
-    accent: Color(0xFFF4511E), // ClinicOS Orange
+    accent: Color(0xFF0D9488), // HealthOS Teal
     utility: Color(0xFF326B8C), // Medical Slate Blue
     highlight: Color(0xFFE09F3E),
     card: Color(0xF5FFFFFF),
     cardSolid: Color(0xFFFFFFFF),
     border: Color(0xFFD1D5DB),
     muted: Color(0xB3111827),
-    accentGlow: Color(0x1FF4511E),
+    accentGlow: Color(0x1F0D9488),
     headingFont: 'IBM Plex Sans',
     bodyFont: 'IBM Plex Sans',
     cardRadius: 8,
