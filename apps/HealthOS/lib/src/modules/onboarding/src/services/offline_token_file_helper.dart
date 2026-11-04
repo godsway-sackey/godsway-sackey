@@ -191,6 +191,20 @@ abstract final class OfflineTokenFileHelper {
     );
   }
 
+  /// Raw transport for the new independently signed staff-only access file.
+  /// Encryption and issuer verification happen in OfflineStaffAccessService,
+  /// never in the legacy self-contained HMAC token parser.
+  static Future<platform.TokenFileWriteResult> downloadEncryptedText({
+    required String filename,
+    required String content,
+  }) => platform.platformDownloadTokenFile(
+    filename: filename,
+    content: content,
+  );
+
+  static Future<platform.PickedTokenFile?> pickEncryptedText() =>
+      platform.platformPickTokenFile();
+
   /// Opens the system file picker for the user to upload an encrypted `.healthos` token file,
   /// then decrypts and verifies it. Returns `null` if the user cancels the file dialog.
   static Future<OfflineTokenFileBundle?> pickAndDecryptBundle({
