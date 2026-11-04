@@ -1,0 +1,45 @@
+name: HealthOS canonical admin overview replaces legacy welcome
+
+on:
+  pull_request:
+    paths:
+      - 'apps/HealthOS/lib/src/features/auth/presentation/local_admin_home.dart'
+      - 'apps/HealthOS/test/first_launch_screen_test.dart'
+      - '.github/workflows/healthos-admin-overview-parity.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  admin-overview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Detect obsolete admin landing markup
+        shell: bash
+        run: |
+          set -euo pipefail
+          ! grep -q "How will you use HealthOS?" apps/HealthOS/lib/src/features/auth/presentation/local_admin_home.dart
+          ! grep -q "Set up your facilities here." apps/HealthOS/lib/src/features/auth/presentation/local_admin_home.dart
+          grep -q "HealthOS Overview" apps/HealthOS/lib/src/features/auth/presentation/local_admin_home.dart
+          grep -q "Registered Facilities" apps/HealthOS/lib/src/features/auth/presentation/local_admin_home.dart
+      - name: Resolve and analyze
+        working-directory: apps/HealthOS
+        run: |
+          flutter pub get
+          flutter analyze --no-fatal-infos
+      - name: Test current admin landing, facility isolation and PIN
+        working-directory: apps/HealthOS
+        run: |
+          flutter test test/first_launch_screen_test.dart
+          flutter test test/fast_first_screen_startup_test.dart
+          flutter test test/navigation_simplification_test.dart
+      - name: Verify web release build
+        working-directory: apps/HealthOS
+        run: flutter build web --release --base-href /healthos/
