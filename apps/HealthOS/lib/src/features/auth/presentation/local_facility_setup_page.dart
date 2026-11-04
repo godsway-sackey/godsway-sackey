@@ -110,6 +110,8 @@ class _LocalFacilitySetupPageState extends State<LocalFacilitySetupPage> {
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(
+          backgroundColor: Theme.of(context).colorScheme.primary,
+          foregroundColor: Theme.of(context).colorScheme.onPrimary,
           title: const Text('Set up HealthOS'),
           leading: IconButton(
             tooltip: 'Back',
