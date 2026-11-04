@@ -18,6 +18,7 @@ import 'features/auth/presentation/licence_recovery_screen.dart';
 import 'features/auth/presentation/local_facility_setup_page.dart';
 import 'features/auth/presentation/local_admin_login_page.dart';
 import 'features/auth/presentation/local_admin_home.dart';
+import 'features/auth/presentation/local_access_settings_page.dart';
 import 'shared/widgets/responsive_scaffold.dart';
 import 'shared/widgets/update_banner.dart';
 
@@ -279,8 +280,17 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
       setState(() {});
       return; // No new clinical module after signed licence expiry.
     }
-    if (ws == HealthCentreWorkspace.settings &&
-        !(_activeWorker?.isAdmin ?? false)) {
+    // The same profile/access Settings route is used from Clinical and Admin.
+    // This does not unlock any additional clinical module.
+    if (ws == HealthCentreWorkspace.settings) {
+      final worker = _activeWorker;
+      if (worker == null) return;
+      _navigatorKey.currentState?.push<void>(MaterialPageRoute(
+        builder: (_) => HealthOsLocalAccessSettingsPage(
+          administrator: worker,
+          onSignOut: _signOut,
+        ),
+      ));
       return;
     }
     if (_navigatorKey.currentState?.canPop() ?? false) {
@@ -532,11 +542,11 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
       _showLocalSetup = false;
       _showOnlinePortal = false;
       _activeWorkspace = HealthCentreWorkspace.dashboard;
-      // Existing preview administrators also belong in the unified
-      // administration console, not the old portal or clinical dashboard.
-      _inAdministration =
-          worker.role.toLowerCase().contains('administrator') ||
-          facility == null;
+      // One HealthOS session and one user identity. Once a facility exists,
+      // administrators with clinical scope enter the EMR and may open the
+      // Administration module without another sign-in.
+      _inAdministration = hydratedWorker.canAccessAdministration &&
+          (facility == null || !hydratedWorker.canAccessClinical);
     });
   }
 
@@ -554,7 +564,7 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
 
   Widget _buildLocalAdministration() {
     final worker = _activeWorker;
-    if (worker == null || !worker.isAdmin) {
+    if (worker == null || !worker.canAccessAdministration) {
       return const Scaffold(
         body: Center(child: Text('Administrator access required.')),
       );
@@ -568,8 +578,7 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
         if (mounted) setState(() => _facility = facility);
       },
       onOpenClinical: () {
-        if (_facility == null || !worker.isAdmin ||
-            !worker.hasPermission(local.WorkerPermission.patientRead)) return;
+        if (_facility == null || !worker.canAccessClinical) return;
         setState(() {
           _activeWorkspace = HealthCentreWorkspace.dashboard;
           _inAdministration = false;
@@ -725,7 +734,8 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
 
   Widget _buildActiveWorkspace() {
     final workspace = _buildWorkspaceContent();
-    if (_activeWorker?.hasBothAccess == true && _activeWorker?.isAdmin == true) {
+    if (_activeWorker?.canAccessAdministration == true &&
+        _activeWorker?.canAccessClinical == true) {
       return AdministrationActionScope(
         onOpenAdministration: () => setState(() => _inAdministration = true),
         child: workspace,
@@ -930,18 +940,11 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
         return AppointmentsScreen(onNavigate: _navigateTo);
 
       case HealthCentreWorkspace.settings:
-        return SettingsScreen(
-          onNavigate: _navigateTo,
-          onLogout: _signOut,
-          onResetData: () async {
-            final w =
-                await HealthCentreLocalStore.instance.workers.getActiveWorker();
-            setState(() {
-              _activeWorker = w;
-              _activeWorkspace = HealthCentreWorkspace.dashboard;
-              _selectedPatient = null;
-            });
-          },
+        // Defensive fallback for saved navigation state; normal Settings
+        // navigation opens a route and preserves the current clinical screen.
+        return HealthOsLocalAccessSettingsPage(
+          administrator: _activeWorker!,
+          onSignOut: _signOut,
         );
 
       case HealthCentreWorkspace.more:
