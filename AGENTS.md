@@ -1,5 +1,23 @@
 # Godsway Sackey — Project Agent Rules
 
+## Start-of-task branch freshness check
+
+Before application edits, inspect `git status --short --branch` and `git worktree list`,
+then run `git fetch origin` and `python3 scripts/audit_branches.py --require-current`.
+If this script is absent in an older checkout, use
+`git rev-list --left-right --count origin/main...HEAD` (first count is commits missing
+from HEAD). A stale checkout is not the current product specification. Preserve its
+work and start new app changes from freshly fetched `origin/main`; port only reviewed
+changes needed for the task. If fetching fails, report freshness as unverified.
+Do not reset an existing worktree or overwrite another agent's changes.
+
+`main` is the accepted baseline. Integration and preview branches remain candidates
+until reviewed, tested and merged; their names do not make them authoritative.
+Never merge branches in a loop. Do not merge an old ancestor just to tidy the list,
+or assume a divergent branch is missing functionality already replaced on main.
+Preserve `safety/*`, PR #14's held source and all existing worktrees. See
+`docs/BRANCH_CLEANUP_REVIEW_2026-11-04.md` for the dated consolidation audit.
+
 > These are permanent project instructions for AI coding agents and human contributors. Apply them to all Godsway Sackey applications and shared UI packages, including Church, Store, Wealth, Extract, QualiCode, EMR, and GS Console. Apply the form-design rules to HealthOS/myHealth when working in those repositories as well. More specific security and clinical requirements remain in force.
 >
 > If this file is being added to a project that already has an `AGENTS.md`, **merge these rules into the existing file; do not replace or erase earlier instructions**.
