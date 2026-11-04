@@ -173,59 +173,40 @@ void main() {
     );
 
     testWidgets(
-      'Settings screen exposes facility profile, configuration hubs, sandbox, and sign out',
+      'Shared clinical settings exposes profile, facility tools and training',
       (tester) async {
-        tester.view.physicalSize = const Size(1024, 768);
-        tester.view.devicePixelRatio = 1.0;
+        tester.view.physicalSize = const Size(1024, 900);
+        tester.view.devicePixelRatio = 1;
         addTearDown(() => tester.view.resetPhysicalSize());
-
         await tester.pumpWidget(const HealthCentreApp());
         await tester.pumpAndSettle();
         await _unlockSeededStation(tester);
-
-        // Tap Facility Settings on rail
         await tester.tap(find.byTooltip('Facility Settings'));
         await tester.pumpAndSettle();
 
-        expect(find.text('Settings & Profile'), findsWidgets);
-        expect(find.text('Facility Governance & Tariffs Provisioning'),
+        expect(find.byKey(const Key('healthos_shared_account_settings')),
             findsOneWidget);
-        expect(find.text('User Profile & Workstation Security'),
+        expect(find.byKey(const Key('gs_access_profile_tile')), findsOneWidget);
+        expect(find.byKey(const Key('gs_access_users_tile')), findsOneWidget);
+        expect(find.byKey(const Key('gs_access_facility_settings')),
             findsOneWidget);
-        expect(find.text('Data Management'), findsOneWidget);
-        expect(find.text('Training & Evaluation Sandbox'), findsOneWidget);
+        expect(find.byKey(const Key('gs_access_data_tools')), findsOneWidget);
+        expect(find.byKey(const Key('gs_access_training')), findsOneWidget);
 
-        // Scroll down to reveal Data & Training navigation cards
-        for (int i = 0; i < 3; i++) {
-          await tester.drag(find.byKey(const ValueKey('hc_settings_list')),
-              const Offset(0, -300));
-          await tester.pumpAndSettle();
-        }
-        expect(
-            find.byKey(const Key('settings_data_management')), findsOneWidget);
-        expect(find.byKey(const Key('settings_training_data')), findsOneWidget);
-
-        // Open Training & Evaluation Sandbox screen
-        await tester.tap(find.byKey(const Key('settings_training_data')));
+        await tester.ensureVisible(find.byKey(const Key('gs_access_training')));
+        await tester.tap(find.byKey(const Key('gs_access_training')));
         await tester.pumpAndSettle();
-
         expect(find.text('TRAINING & EVALUATION SANDBOX'), findsOneWidget);
         expect(find.byKey(const Key('btn_seed_training_data')), findsOneWidget);
-        expect(
-            find.byKey(const Key('btn_clear_training_data')), findsOneWidget);
+        expect(find.byKey(const Key('btn_clear_training_data')), findsOneWidget);
 
-        // Return to Settings home
         await tester.pageBack();
         await tester.pumpAndSettle();
-
-        // Sign out via rail
-        expect(find.byTooltip('Sign out'), findsOneWidget);
-        await tester.tap(find.byTooltip('Sign out'));
+        await tester.ensureVisible(find.byKey(const Key('gs_access_sign_out')));
+        await tester.tap(find.byKey(const Key('gs_access_sign_out')));
         await tester.pumpAndSettle();
-
-        // Session terminated, LoginScreen displayed
-        expect(find.byKey(const Key('healthos_enrolled_station_login')), findsOneWidget);
-        expect(find.byKey(const Key('healthos_simple_pin')), findsOneWidget);
+        expect(find.byKey(const Key('healthos_enrolled_station_login')),
+            findsOneWidget);
       },
     );
   });
