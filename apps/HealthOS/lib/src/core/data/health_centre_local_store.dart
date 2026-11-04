@@ -1403,6 +1403,49 @@ class HealthCentreLocalStore implements HealthCentreRepositoryBundle {
     return item;
   }
 
+  /// Enrol a signed staff profile without touching clinical collections.
+  /// Two identity keys are written as one guarded operation; on a write
+  /// failure, restore their exact previous persistent and in-memory values.
+  /// Never replaces a different facility or an existing staff account.
+  Future<void> installOfflineStaffEnrollment({
+    required Facility facility,
+    required Worker worker,
+  }) async {
+    final oldFacility = _facility;
+    final oldWorkers = List<Worker>.from(_workers);
+    final oldFacilityRaw = await LocalStorageAdapter.getString(_kFacility);
+    final oldWorkersRaw = await LocalStorageAdapter.getString(_kWorkers);
+    if (oldFacility != null && oldFacility.id != facility.id) {
+      throw StateError('Another facility is enrolled on this device.');
+    }
+    if (_workers.any((w) => w.id == worker.id ||
+        w.username.toLowerCase() == worker.username.toLowerCase())) {
+      throw StateError('This staff account already exists on the device.');
+    }
+    try {
+      if (oldFacility == null) {
+        await this.facility.saveFacility(facility);
+      }
+      await workers.saveWorker(worker);
+    } catch (_) {
+      _facility = oldFacility;
+      _workers
+        ..clear()
+        ..addAll(oldWorkers);
+      if (oldFacilityRaw == null) {
+        LocalStorageAdapter.removeItem(_kFacility);
+      } else {
+        await LocalStorageAdapter.setString(_kFacility, oldFacilityRaw);
+      }
+      if (oldWorkersRaw == null) {
+        LocalStorageAdapter.removeItem(_kWorkers);
+      } else {
+        await LocalStorageAdapter.setString(_kWorkers, oldWorkersRaw);
+      }
+      rethrow;
+    }
+  }
+
   Future<void> resetFacilityFpPricing() async {
     ClinicalLicenceAccess.instance.requireClinicalWrite();
     _facilityFpPricing.clear();
