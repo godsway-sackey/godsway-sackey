@@ -162,7 +162,7 @@ class _LocalFacilitySetupPageState extends State<LocalFacilitySetupPage> {
                           key: const Key('local_admin_pin'),
                           secure: true,
                           validator: (v) =>
-                              RegExp(r'^\d{6}),
+                              RegExp(r'^\d{6}
                       _entry('Confirm PIN', _confirm,
                           key: const Key('local_admin_confirm_pin'),
                           secure: true,
@@ -184,39 +184,6 @@ class _LocalFacilitySetupPageState extends State<LocalFacilitySetupPage> {
                       const Text('PIN is stored only as a salted PBKDF2 '
                           'hash. It unlocks this device offline.',
                           textAlign: TextAlign.center),
-                      if (_error != null) ...[
-                        const SizedBox(height: 12),
-                        Text(_error!,
-                          key: const Key('local_setup_error'),
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.error,
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 20),
-                      FilledButton(
-                        key: const Key('local_setup_create'),
-                        onPressed: _saving ? null : _create,
-                        child: Text(_saving ? 'Creating…' : 'Create administrator'),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-}
-).hasMatch(v ?? '')
-                                  ? null : 'Use exactly 6 digits.'),
-                      _entry('Confirm PIN', _confirm,
-                          key: const Key('local_admin_confirm_pin'),
-                          secure: true,
-                          validator: (v) => v == _pin.text
-                              ? null : 'PINs do not match.'),
-                      const Text('The PIN is stored only as a salted PBKDF2 '
-                          'hash. You will use it to unlock this device later.'),
                       if (_error != null) ...[
                         const SizedBox(height: 12),
                         Text(_error!,
