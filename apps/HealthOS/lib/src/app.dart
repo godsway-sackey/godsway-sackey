@@ -17,6 +17,7 @@ import 'core/security/clinical_licence_access.dart';
 import 'features/auth/presentation/licence_recovery_screen.dart';
 import 'features/auth/presentation/local_facility_setup_page.dart';
 import 'features/auth/presentation/local_admin_login_page.dart';
+import 'features/auth/presentation/offline_staff_import_page.dart';
 import 'features/auth/presentation/local_admin_home.dart';
 import 'shared/widgets/responsive_scaffold.dart';
 import 'shared/widgets/update_banner.dart';
@@ -579,75 +580,10 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
     );
   }
 
-  Widget _buildJoinFacilityInformation() => Scaffold(
-    appBar: AppBar(
-      title: const Text('Join Existing Facility'),
-      leading: IconButton(
-        icon: const Icon(Icons.arrow_back),
-        tooltip: 'Back to welcome',
-        onPressed: () => setState(() => _showJoinInformation = false),
-      ),
-    ),
-    body: SafeArea(
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 520),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Icon(Icons.hub_outlined, size: 48),
-                const SizedBox(height: 20),
-                Text('Join an authorised facility',
-                    style: Theme.of(context).textTheme.headlineSmall),
-                const SizedBox(height: 12),
-                const Text(
-                  'Ask your facility administrator for a verified invitation '
-                  'or enrolment instructions. Do not copy patient records or '
-                  'enter a shared PIN to join a different site.',
-                ),
-                const SizedBox(height: 18),
-                const Text(
-                  'Local network pairing with a desktop/laptop node is not '
-                  'available in this preview. An ordinary Wi-Fi connection '
-                  'or hotspot does not automatically grant access.',
-                ),
-                const SizedBox(height: 24),
-                FilledButton(
-                  key: const Key('healthos_verified_join_account'),
-                  onPressed: _openOnlinePortal,
-                  child: const Text('Continue with verified invitation'),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    ),
+  Widget _buildJoinFacilityInformation() => OfflineStaffImportPage(
+    key: const Key('healthos_offline_staff_import'),
+    onBack: () => setState(() => _showJoinInformation = false),
   );
-
-  Future<void> _openOnlinePortal() async {
-    // Load the large, optional online account UI only when explicitly chosen.
-    // Ordinary offline setup, facility administration and PIN login must not
-    // wait for online authentication widgets or their dependencies.
-    try {
-      await online_portal.loadLibrary();
-      if (mounted) {
-        setState(() {
-          _showOnlinePortal = true;
-          _showJoinInformation = false;
-        });
-      }
-    } catch (_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Online account access is unavailable on this device.'),
-        ),
-      );
-    }
-  }
 
   Widget _buildFirstLaunchFlow() {
     if (_activeWorker == null && _showJoinInformation) {
@@ -665,7 +601,6 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
         key: const Key('healthos_first_launch'),
         onSetupNewFacility: () => setState(() => _showLocalSetup = true),
         onJoinFacility: () => setState(() => _showJoinInformation = true),
-        onSignIn: _openOnlinePortal,
       );
     }
     // Returning local users must not loop back to the cloud portal.
@@ -675,7 +610,9 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
       return LocalAdminLoginPage(
         key: const Key('healthos_enrolled_station_login'),
         onAuthenticated: _onAuthenticatedLocalWorker,
-        onOnlineAccess: _openOnlinePortal,
+        onImportAccessFile: () => setState(
+          () => _showJoinInformation = true),
+
       );
     }
     // Account registration and verified online recovery remain accessible.
