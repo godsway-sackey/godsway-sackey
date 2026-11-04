@@ -17,6 +17,8 @@ class OfflineStaffImportPage extends StatelessWidget {
     final scheme = theme.colorScheme;
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: scheme.primary,
+        foregroundColor: scheme.onPrimary,
         title: const Text('Import staff access'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
