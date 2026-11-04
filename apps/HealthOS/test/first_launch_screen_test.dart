@@ -268,6 +268,59 @@ void main() {
         EvaluationFixtures.sampleFacility.id);
   });
 
+  testWidgets('legacy multi-site metadata remains viewable but cannot '
+      'create another clinical facility', (tester) async {
+    final admin = Worker(
+      id: 'legacy-admin',
+      displayName: 'Legacy Admin',
+      username: 'legacy.admin',
+      pinHash: Worker.hashPin('246810'),
+      role: 'HealthOS Administrator',
+      permissions: WorkerPermission.values,
+    );
+    final savedDirectory = jsonEncode({
+      'schema': 1,
+      'mode': 'multi',
+      'organisation': 'Legacy Network',
+      'sites': [
+        {
+          'id': 'site-one', 'name': 'Site One',
+          'type': 'HEALTH_CENTRE', 'ownership': 'Government',
+          'region': 'Eastern', 'district': 'Achiase',
+          'subdistrict': 'Achiase Central',
+        },
+        {
+          'id': 'site-two', 'name': 'Site Two',
+          'type': 'CHPS_COMPOUND', 'ownership': 'Private',
+          'region': 'Greater Accra', 'district': 'Accra',
+          'subdistrict': 'Osu',
+        },
+      ],
+    });
+    await LocalStorageAdapter.setString(
+        'healthos_admin_site_directory_v1', savedDirectory);
+    await tester.pumpWidget(MaterialApp(
+      home: HealthOsLocalAdminHome(
+        administrator: admin,
+        primaryFacility: null,
+        onPrimaryFacilityAdded: (_) async {},
+        onOpenClinical: () {},
+        onSignOut: () async {},
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('admin_overview_facilities')));
+    await tester.pumpAndSettle();
+    expect(find.text('Site One'), findsOneWidget);
+    expect(find.text('Site Two'), findsOneWidget);
+    expect(find.text('Multiple sites'), findsNothing);
+    final add = tester.widget<FilledButton>(
+        find.byKey(const Key('healthos_admin_add_facility')));
+    expect(add.onPressed, isNull);
+    expect(await LocalStorageAdapter.getString(
+        'healthos_admin_site_directory_v1'), savedDirectory);
+  });
+
   testWidgets('previously created facility administrator returns to administration',
       (tester) async {
     tester.view.physicalSize = const Size(390, 844);
