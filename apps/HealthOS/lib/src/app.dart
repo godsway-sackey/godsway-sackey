@@ -732,6 +732,18 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
   };
 
   Widget _buildActiveWorkspace() {
+    if (_activeWorker?.canAccessClinical != true) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('HealthOS')),
+        body: const Center(
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: Text('This account has no assigned clinical access. '
+                'Contact your facility administrator.'),
+          ),
+        ),
+      );
+    }
     final workspace = _buildWorkspaceContent();
     if (_activeWorker?.canAccessAdministration == true &&
         _activeWorker?.canAccessClinical == true) {
