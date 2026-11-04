@@ -583,6 +583,18 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
   Widget _buildOfflineStaffImport() => OfflineStaffImportPage(
     key: const Key('healthos_offline_staff_import'),
     onBack: () => setState(() => _showStaffImport = false),
+    onImported: () async {
+      // The signed staff identity has been persisted but never logged in.
+      // The first verified PIN unlock uses the same login as later sessions.
+      await HealthCentreLocalStore.instance.initForLaunch();
+      if (!mounted) return;
+      setState(() {
+        _hasLocalEnrollment = true;
+        _showStaffImport = false;
+        _showLocalSetup = false;
+        _showOnlinePortal = false;
+      });
+    },
   );
 
   Widget _buildFirstLaunchFlow() {
