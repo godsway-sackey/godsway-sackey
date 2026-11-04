@@ -42,7 +42,7 @@ void main() {
     expect(await HealthCentreLocalStore.instance.workers.getActiveWorker(), isNull);
   });
 
-  testWidgets('Joining a site does not pretend that LAN pairing exists',
+  testWidgets('Staff import is a separate, fail-closed offline screen',
       (tester) async {
     tester.view.physicalSize = const Size(320, 850);
     tester.view.devicePixelRatio = 1;
@@ -53,17 +53,15 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('first_launch_join_facility_button')));
     await tester.pumpAndSettle();
-    expect(find.text('Join an authorised facility'), findsOneWidget);
-    expect(find.textContaining('not available in this preview'),
-        findsOneWidget);
+    expect(find.byKey(const Key('healthos_offline_staff_import')), findsOneWidget);
+    expect(find.text('Use your facility access file'), findsOneWidget);
+    expect(find.byKey(const Key('healthos_import_file_disabled')), findsOneWidget);
     expect(find.text('Sign in to your HealthOS account'), findsNothing);
-    expect(await HealthCentreLocalStore.instance.workers.getActiveWorker(),
-        isNull);
-    await tester.ensureVisible(
-      find.byKey(const Key('healthos_verified_join_account')));
-    await tester.tap(find.byKey(const Key('healthos_verified_join_account')));
+    expect(await HealthCentreLocalStore.instance.workers.getWorkers(), isEmpty);
+
+    await tester.tap(find.byTooltip('Back to device setup'));
     await tester.pumpAndSettle();
-    expect(find.text('Sign in to your HealthOS account'), findsOneWidget);
+    expect(find.byKey(const Key('healthos_first_launch')), findsOneWidget);
   });
 
   testWidgets('admin-first setup verifies PIN and opens administration without a site',
@@ -437,7 +435,7 @@ void main() {
         findsNothing);
   });
 
-  testWidgets('enrolled user can choose online account and return to local PIN',
+  testWidgets('returning user stays on PIN unless they request staff import',
       (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
@@ -450,17 +448,17 @@ void main() {
 
     await tester.pumpWidget(const HealthOsEmrApp());
     await tester.pumpAndSettle();
-    expect(find.text('Unlock'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('healthos_simple_online_access')));
+    expect(find.byKey(const Key('healthos_enrolled_station_login')), findsOneWidget);
+    expect(find.text('Welcome back · Offline login'), findsOneWidget);
+    expect(find.text('Sign in to your HealthOS account'), findsNothing);
+    await tester.tap(find.byKey(const Key('healthos_simple_import_access')));
     await tester.pumpAndSettle();
-    expect(find.text('Sign in to your HealthOS account'), findsOneWidget);
+    expect(find.byKey(const Key('healthos_offline_staff_import')), findsOneWidget);
     expect(await store.workers.getActiveWorker(), isNull);
 
-    final returnButton = find.text('Returning User — Offline PIN');
-    await tester.ensureVisible(returnButton);
-    await tester.tap(returnButton);
+    await tester.tap(find.byTooltip('Back to device setup'));
     await tester.pumpAndSettle();
-    expect(find.text('Unlock'), findsOneWidget);
+    expect(find.byKey(const Key('healthos_enrolled_station_login')), findsOneWidget);
     expect(find.byKey(const Key('healthos_simple_username')), findsOneWidget);
     expect(await store.workers.getActiveWorker(), isNull);
   });
@@ -522,44 +520,25 @@ void main() {
         findsNothing);
   });
 
-  testWidgets('Registering facility in HealthOS persists to local store and storage',
+  testWidgets('Forged browser account state cannot bypass offline setup',
       (tester) async {
     tester.view.physicalSize = const Size(1200, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(() => tester.view.resetPhysicalSize());
-
     resetBrowserStubStorage();
-    browserSessionSet(
-      'healthos_client_token',
-      'eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJ1c2VyMTIzIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsImV4cCI6OTk5OTk5OTk5OX0.mock',
-    );
+    browserSessionSet('healthos_client_token', 'untrusted-online-token');
+    browserLocalSet('healthos_facilities', jsonEncode([
+      {'id': 'forged-facility', 'display_name': 'Forged Facility'},
+    ]));
 
     await tester.pumpWidget(const HealthOsEmrApp());
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('first_launch_sign_in_button')));
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(const Key('btn_add_facility_overview')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('btn_add_facility_overview')));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Register a facility'), findsOneWidget);
-    await tester.enterText(find.widgetWithText(TextFormField, 'Facility name'), 'New Test CHPS');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Unique facility identifier (official or assigned, optional)'), 'CHPS-001');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Subdistrict *'), 'Test Sub');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Facility Community/Town *'), 'Test Town');
-    await tester.tap(find.text('Register'));
-    await tester.pumpAndSettle();
-
-    // Verify it saved to HealthCentreLocalStore
-    final fac = await HealthCentreLocalStore.instance.facility.getFacility();
-    expect(fac, isNotNull);
-    expect(fac!.name, 'New Test CHPS');
-
-    // Verify browser localStorage healthos_facilities
-    final raw = browserLocalGet('healthos_facilities');
-    expect(raw, isNotNull);
-    expect(raw, contains('New Test CHPS'));
+    expect(find.byKey(const Key('healthos_first_launch')), findsOneWidget);
+    expect(find.byKey(const Key('first_launch_sign_in_button')), findsNothing);
+    expect(find.text('Set up this device'), findsOneWidget);
+    expect(await HealthCentreLocalStore.instance.facility.getFacility(), isNull);
+    expect(await HealthCentreLocalStore.instance.workers.getWorkers(), isEmpty);
+    expect(await HealthCentreLocalStore.instance.workers.getActiveWorker(), isNull);
   });
 
   testWidgets('Verified admin switches between Clinical Workspace and Administration without re-login',
