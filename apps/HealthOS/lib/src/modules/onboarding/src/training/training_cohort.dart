@@ -2,9 +2,9 @@ import 'package:health_centre_app/gs_healthos_core.dart';
 import 'training_store.dart';
 
 /// 100 fictional Ghanaian patient names and clinical profiles for HealthOS training.
-/// Deterministic, versioned (2026.10), clinically validated, isolated dataset.
+/// Deterministic, versioned (2026.11), clinically validated, isolated dataset.
 TrainingDataset buildTrainingCohort(String facilityId) {
-  final prefix = 'training:${Uri.encodeComponent(facilityId)}:2026.10:';
+  final prefix = 'training:${Uri.encodeComponent(facilityId)}:2026.11:';
 
   final firstNamesMale = [
     'Kwame', 'Kofi', 'Kwesi', 'Kojo', 'Yaw', 'Kweku', 'Akwasi', 'Fiifi', 'Ekow',
@@ -262,52 +262,29 @@ TrainingDataset buildTrainingCohort(String facilityId) {
       ));
     } else if (i <= 40) {
       // -------------------------------------------------------------
-      // Cohort 2 (21..40): Maternal Health / Antenatal Care (ANC)
-      // Females aged 18-38.
-      // Gravida >= Parity + 1. Gestational age: 10..38 weeks (<= 42w).
-      // Coherent ANC 1..4 schedules. Syphilis and HIV screening.
-      // IPTp-SP: only >= 16 weeks gestation (ANC 2, 3, 4).
+      // Cohort 2 (21..40): one pregnancy, one ANC booking per woman,
+      // then strictly ordered, dated follow-up encounters.
+      // Distinct synthetic histories exercise booking in all three
+      // trimesters and milestones for the 4th and 8th visits.
       // -------------------------------------------------------------
       final givenName = firstNamesFemale[(i - 21) % firstNamesFemale.length];
       final ageYears = 20 + ((i * 3) % 18);
       final dob = DateTime.utc(2026 - ageYears, 1 + (i % 12), 1 + (i % 25));
-
       final gravida = 1 + ((i - 21) % 4);
-      final parity = gravida - 1; // Coherent: pregnant now, so current pregnancy not delivered
-      final ancStep = (i - 21) % 3;
+      final parity = gravida - 1;
+      final pregnancyId = '${prefix}pregnancy-${i.toString().padLeft(3, '0')}';
+      final scenario = (i - 21) % 4;
 
-      DateTime encDate1;
-      DateTime encDate2;
-      int gestWeeks1;
-      int gestWeeks2;
-      int visit1;
-      int visit2;
-
-      if (ancStep == 0) {
-        // Early pregnancy: ANC 1 at 12w, ANC 2 at 20w
-        gestWeeks1 = 12;
-        gestWeeks2 = 20;
-        visit1 = 1;
-        visit2 = 2;
-        encDate1 = DateTime.utc(2026, 1, 10).add(Duration(days: i % 10));
-        encDate2 = encDate1.add(const Duration(days: 56)); // 8 weeks later
-      } else if (ancStep == 1) {
-        // Mid pregnancy: ANC 2 at 22w, ANC 3 at 28w
-        gestWeeks1 = 22;
-        gestWeeks2 = 28;
-        visit1 = 2;
-        visit2 = 3;
-        encDate1 = DateTime.utc(2026, 1, 15).add(Duration(days: i % 10));
-        encDate2 = encDate1.add(const Duration(days: 42)); // 6 weeks later
-      } else {
-        // Late pregnancy: ANC 3 at 30w, ANC 4 at 36w
-        gestWeeks1 = 30;
-        gestWeeks2 = 36;
-        visit1 = 3;
-        visit2 = 4;
-        encDate1 = DateTime.utc(2026, 1, 20).add(Duration(days: i % 10));
-        encDate2 = encDate1.add(const Duration(days: 42)); // 6 weeks later
-      }
+      // Every ANC history starts at booking, never at visit 2/3.
+      // Booking trimesters vary; late bookers don't acquire an invented
+      // retrospective history. Only early bookers reach visit 8.
+      final bookingWeeks = [8, 12, 18, 30][scenario];
+      final visits = [8, 4, 3, 2][scenario];
+      final bookingDate = DateTime.utc(2026, 1, 10)
+          .add(Duration(days: (i - 21) % 12));
+      final lmp = bookingDate.subtract(Duration(days: bookingWeeks * 7));
+      final dueDate = lmp.add(const Duration(days: 280));
+      final bookingIso = bookingDate.toIso8601String().split('T').first;
 
       patients.add(PatientRecord(
         id: patientId,
@@ -322,56 +299,47 @@ TrainingDataset buildTrainingCohort(String facilityId) {
         ghanaCardOrEcowas: 'GHA-$ghCardPadded-1',
         folderSerial: i,
         folderRegistrationYear: 2026,
-        createdAt: DateTime.utc(2026, 1, 1).add(Duration(days: i % 15)),
+        createdAt: DateTime.utc(2026, 1, 1),
         sourceSystem: 'healthos-training',
       ));
 
-      encounters.add(EncounterRecord(
-        id: encId1,
-        facilityId: facilityId,
-        patientId: patientId,
-        occurredAt: encDate1,
-        recordedBy: '${prefix}instructor',
-        presentingConcern: 'Antenatal Care visit (ANC $visit1), estimated gestational age $gestWeeks1 weeks',
-        observationNote: 'BP: 110/70 mmHg, Weight: 64kg, Fundal height: ${gestWeeks1}cm. FHR audible.',
-        clinicalData: {
-          'serviceType': 'ANC',
-          'program': 'MATERNAL_HEALTH',
-          'ancVisitNumber': visit1,
-          'gestationalWeeks': gestWeeks1,
-          'gravida': gravida,
-          'parity': parity,
-          'syphilisScreeningDate': encDate1.toIso8601String().split('T').first,
-          'syphilisResult': 'Non-Reactive',
-          'hivScreeningResult': 'Negative',
-          'haemoglobinLevel': 11.6,
-          'ironFolateIssued': '30 tablets',
-          if (gestWeeks1 >= 16) 'iptpSpDose': 'SP 1 (directly observed)' else 'tetanusToxoidDose': 'Td 1',
-        },
-        status: EncounterStatus.completed,
-      ));
-
-      encounters.add(EncounterRecord(
-        id: encId2,
-        facilityId: facilityId,
-        patientId: patientId,
-        occurredAt: encDate2,
-        recordedBy: '${prefix}instructor',
-        presentingConcern: 'Follow-up Antenatal Care (ANC $visit2), estimated gestational age $gestWeeks2 weeks',
-        observationNote: 'BP: 115/75 mmHg, Weight: 67kg, Fundal height: ${gestWeeks2}cm. Foetal movement confirmed.',
-        clinicalData: {
-          'serviceType': 'ANC',
-          'program': 'MATERNAL_HEALTH',
-          'ancVisitNumber': visit2,
-          'gestationalWeeks': gestWeeks2,
-          'gravida': gravida,
-          'parity': parity,
-          'haemoglobinLevel': 11.2,
-          'iptpSpDose': gestWeeks2 >= 28 ? 'SP 2 (directly observed)' : 'SP 1 (directly observed)',
-          'ironFolateIssued': '30 tablets',
-        },
-        status: EncounterStatus.completed,
-      ));
+      for (var visit = 1; visit <= visits; visit++) {
+        final isBooking = visit == 1;
+        final gestWeeks = bookingWeeks + (visit - 1) * 4;
+        final visitDate = bookingDate.add(Duration(days: (visit - 1) * 28));
+        final eventId = '${prefix}enc-${i.toString().padLeft(3, '0')}-$visit';
+        encounters.add(EncounterRecord(
+          id: eventId,
+          facilityId: facilityId,
+          patientId: patientId,
+          occurredAt: visitDate,
+          recordedBy: '${prefix}instructor',
+          presentingConcern: isBooking
+              ? 'ANC booking / first visit, gestational age $gestWeeks weeks'
+              : 'ANC follow-up visit $visit, gestational age $gestWeeks weeks',
+          observationNote: isBooking
+              ? 'Training-only booking: synthetic baseline review.'
+              : 'Training-only follow-up: synthetic interval review.',
+          clinicalData: {
+            'serviceType': 'ANC',
+            'program': 'MATERNAL_HEALTH',
+            'pregnancyId': pregnancyId,
+            'ancBookingDate': bookingIso,
+            'ancVisitNumber': visit,
+            'isAncBooking': isBooking,
+            'gestationalWeeks': gestWeeks,
+            'gravida': gravida,
+            'parity': parity,
+            'estimatedDueDate': dueDate.toIso8601String().split('T').first,
+            if (isBooking) 'syphilisScreeningDate': bookingIso,
+            if (isBooking) 'syphilisResult': 'Non-Reactive',
+            if (isBooking) 'hivScreeningResult': 'Negative',
+            if (isBooking) 'bookingTrimester':
+                gestWeeks < 14 ? 1 : (gestWeeks < 28 ? 2 : 3),
+          },
+          status: EncounterStatus.completed,
+        ));
+      }
     } else if (i <= 55) {
       // -------------------------------------------------------------
       // Cohort 3 (41..55): Family Planning (FP) Counseling & Methods
@@ -698,7 +666,7 @@ TrainingDataset buildTrainingCohort(String facilityId) {
 
   return TrainingDataset(
     facilityId: facilityId,
-    version: '2026.10',
+    version: '2026.11',
     patients: patients,
     encounters: encounters,
     unsupported: const {

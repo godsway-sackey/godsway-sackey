@@ -1,0 +1,34 @@
+name: HealthOS ANC training event integrity
+
+on:
+  pull_request:
+    paths:
+      - 'apps/HealthOS/lib/src/modules/onboarding/src/training/**'
+      - 'apps/HealthOS/test/modules/onboarding/training_cohort_test.dart'
+      - '.github/workflows/healthos-anc-training.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  anc-training:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Fetch HealthOS package dependencies
+        working-directory: apps/HealthOS
+        run: flutter pub get
+      - name: Static analysis
+        working-directory: apps/HealthOS
+        run: flutter analyze --no-fatal-infos
+      - name: Test deterministic training cohort and safe storage
+        working-directory: apps/HealthOS
+        run: |
+          flutter test test/modules/onboarding/training_cohort_test.dart
+          flutter test test/modules/onboarding/training_workspace_test.dart

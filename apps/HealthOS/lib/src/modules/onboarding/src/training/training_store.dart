@@ -123,7 +123,7 @@ class TrainingStore {
       {required this.session,
       required this.preferences,
       required this.facilityId,
-      this.version = '2026.10'});
+      this.version = '2026.11'});
   final OnboardingService session;
   final SharedPreferences preferences;
   final String facilityId;
