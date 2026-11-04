@@ -695,7 +695,7 @@ void main() {
 
     // The local admin console replaces duplicated ClientPortal Quick Actions.
     expect(find.byKey(const Key('healthos_local_admin_home')), findsOneWidget);
-    expect(find.text('HealthOS Admin'), findsOneWidget);
+    expect(find.text('Administration'), findsOneWidget);
     expect(find.text('HealthOS Overview'), findsOneWidget);
     expect(find.text('Facilities'), findsOneWidget);
     expect(find.text('Quick Actions'), findsNothing);
