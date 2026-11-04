@@ -63,7 +63,7 @@ class HealthOSBrandExtension extends ThemeExtension<HealthOSBrandExtension> {
     cardSolid: Color(0xFFFFFFFF),
     border: Color(0xFFD1D5DB),
     muted: Color(0xB3111827),
-    accentGlow: Color(0x1FF4511E),
+    accentGlow: Color(0x1F0D9488),
     headingFont: 'IBM Plex Sans',
     bodyFont: 'IBM Plex Sans',
     cardRadius: 4,
