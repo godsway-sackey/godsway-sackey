@@ -276,10 +276,6 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
   final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
 
   void _navigateTo(HealthCentreWorkspace ws) {
-    if (ClinicalLicenceAccess.instance.mode == ClinicalLicenceMode.readOnly) {
-      setState(() {});
-      return; // No new clinical module after signed licence expiry.
-    }
     // The same profile/access Settings route is used from Clinical and Admin.
     // This does not unlock any additional clinical module.
     if (ws == HealthCentreWorkspace.settings) {
@@ -293,6 +289,11 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
       ));
       return;
     }
+    if (ClinicalLicenceAccess.instance.mode == ClinicalLicenceMode.readOnly) {
+      setState(() {});
+      return; // Restrict clinical modules, not profile/access settings.
+    }
+    if (_activeWorker?.canAccessClinical != true) return;
     if (_navigatorKey.currentState?.canPop() ?? false) {
       _navigatorKey.currentState?.popUntil((route) => route.isFirst);
     }
