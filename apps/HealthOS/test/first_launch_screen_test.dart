@@ -201,6 +201,30 @@ void main() {
     final button = tester.widget<FilledButton>(
         find.byKey(const Key('healthos_admin_add_facility')));
     expect(button.onPressed, isNotNull); // Additional site is directory-only.
+    // A second registered facility remains a directory entry; it must not
+    // overwrite the first facility's clinical store or staff accounts.
+    await tester.ensureVisible(find.byKey(const Key('healthos_admin_add_facility')));
+    await tester.tap(find.byKey(const Key('healthos_admin_add_facility')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.byKey(const Key('healthos_admin_facility_name')), 'Second CHPS');
+    await tester.enterText(
+        find.byKey(const Key('healthos_admin_region')), 'Eastern');
+    await tester.enterText(
+        find.byKey(const Key('healthos_admin_district')), 'Birim South');
+    await tester.enterText(
+        find.byKey(const Key('healthos_admin_subdistrict')), 'Sub Two');
+    await tester.enterText(
+        find.byKey(const Key('healthos_admin_community')), 'Town Two');
+    await tester.ensureVisible(find.byKey(const Key('healthos_admin_save_facility')));
+    await tester.tap(find.byKey(const Key('healthos_admin_save_facility')));
+    await tester.pumpAndSettle();
+    expect((await store.facility.getFacility())?.id, primary.id);
+    expect(find.text('Second CHPS'), findsOneWidget);
+    expect(find.textContaining('Directory only'), findsOneWidget);
+    expect(find.byKey(const Key('healthos_open_primary_clinical')),
+        findsOneWidget);
+
 
     // On return, verified administrators open the clinical shell and can
     // switch to the Administration module without a second login.
