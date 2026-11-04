@@ -1,6 +1,9 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import 'healthos_pin_pad.dart';
 
 import '../../../core/data/health_centre_local_store.dart';
 import '../../../core/domain/worker.dart';
@@ -30,6 +33,7 @@ class _LocalFacilitySetupPageState extends State<LocalFacilitySetupPage> {
   final _pin = TextEditingController();
   final _confirm = TextEditingController();
   bool _saving = false;
+  bool _editingConfirmPin = false;
   String? _error;
 
   @override
@@ -98,6 +102,12 @@ class _LocalFacilitySetupPageState extends State<LocalFacilitySetupPage> {
           controller: controller,
           obscureText: secure,
           keyboardType: secure ? TextInputType.number : TextInputType.text,
+          inputFormatters: secure
+              ? [FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(6)]
+              : null,
+          onTap: secure ? () => setState(
+              () => _editingConfirmPin = controller == _confirm) : null,
           textInputAction: TextInputAction.next,
           decoration: InputDecoration(
             labelText: label,
@@ -132,9 +142,9 @@ class _LocalFacilitySetupPageState extends State<LocalFacilitySetupPage> {
                       Text('Create administrator',
                           style: Theme.of(context).textTheme.headlineSmall),
                       const SizedBox(height: 8),
-                      const Text('One local administrator account first. '
-                          'Add one facility or organise multiple facilities '
-                          'after entering HealthOS. No email is required.'),
+                      const Text('Create the first administrator offline. '
+                          'Register your facility inside HealthOS. '
+                          'No email or internet connection is required.'),
                       const SizedBox(height: 24),
                       _entry('Administrator name', _name,
                           key: const Key('local_admin_name'),
@@ -148,12 +158,58 @@ class _LocalFacilitySetupPageState extends State<LocalFacilitySetupPage> {
                                       .hasMatch(v?.trim() ?? '')
                                   ? null
                                   : 'Use 3–40 letters, numbers, dots, dashes or underscores.'),
-                      _entry('PIN (6 or more digits)', _pin,
+                      _entry('PIN (6 digits)', _pin,
                           key: const Key('local_admin_pin'),
                           secure: true,
                           validator: (v) =>
-                              RegExp(r'^\d{6,}$').hasMatch(v ?? '')
-                                  ? null : 'Use at least 6 digits.'),
+                              RegExp(r'^\d{6}),
+                      _entry('Confirm PIN', _confirm,
+                          key: const Key('local_admin_confirm_pin'),
+                          secure: true,
+                          validator: (v) => v == _pin.text
+                              ? null : 'PINs do not match.'),
+                      Text(
+                        _editingConfirmPin
+                          ? 'Keypad: Confirm PIN' : 'Keypad: Administrator PIN',
+                        style: Theme.of(context).textTheme.bodySmall,
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 12),
+                      HealthOsPinPad(
+                        key: const Key('healthos_setup_keypad'),
+                        controller: _editingConfirmPin ? _confirm : _pin,
+                        enabled: !_saving,
+                      ),
+                      const SizedBox(height: 12),
+                      const Text('PIN is stored only as a salted PBKDF2 '
+                          'hash. It unlocks this device offline.',
+                          textAlign: TextAlign.center),
+                      if (_error != null) ...[
+                        const SizedBox(height: 12),
+                        Text(_error!,
+                          key: const Key('local_setup_error'),
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.error,
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 20),
+                      FilledButton(
+                        key: const Key('local_setup_create'),
+                        onPressed: _saving ? null : _create,
+                        child: Text(_saving ? 'Creating…' : 'Create administrator'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+).hasMatch(v ?? '')
+                                  ? null : 'Use exactly 6 digits.'),
                       _entry('Confirm PIN', _confirm,
                           key: const Key('local_admin_confirm_pin'),
                           secure: true,
