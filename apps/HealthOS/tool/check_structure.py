@@ -11,7 +11,7 @@ import sys
 
 APP = Path(__file__).resolve().parents[1]
 LIB = APP / "lib"
-ROOT_BARRRELS = {
+ROOT_BARRELS = {
     "gs_country_profiles": "country_profiles/country_profiles",
     "gs_domain_common": "domain_common/domain_common",
     "gs_facility_domain": "facility_domain/facility_domain",
@@ -41,15 +41,15 @@ STALE_LEGACY_THEMES = (
     "gs_spacing.dart",
     "gs_typography.dart",
 )
-IMPORT_RE = re.compile(r"\\b(?:import|export)\\s+['\\\"]([^'\\\"]+)['\\\"]")
-CONDITIONAL_RE = re.compile(r"\\bif\\s*\\([^)]*\\)\\s*['\\\"]([^'\\\"]+)['\\\"]")
+IMPORT_RE = re.compile(r"""\b(?:import|export)\s+['"]([^'"]+)['"]""")
+CONDITIONAL_RE = re.compile(r"""\bif\s*\([^)]*\)\s*['"]([^'"]+)['"]""")
 
 
 def run() -> int:
     problems: list[str] = []
     checked = 0
 
-    for public, target in ROOT_BARRRELS.items():
+    for public, target in ROOT_BARRELS.items():
         facade = LIB / f"{public}.dart"
         expected = f"src/modules/{target}.dart"
         if not facade.is_file():
