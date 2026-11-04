@@ -324,12 +324,15 @@ class _HealthOsLocalAdminHomeState extends State<HealthOsLocalAdminHome> {
           const SizedBox(height: 6),
           const Text('Facility administration'),
           const SizedBox(height: 20),
-          FilledButton.icon(
-            key: const Key('healthos_admin_add_facility'),
-            onPressed: _sites.isEmpty && _error == null
-                ? _openAddFacility : null,
-            icon: const Icon(Icons.add_rounded),
-            label: const Text('Add facility'),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: FilledButton.icon(
+              key: const Key('healthos_admin_add_facility'),
+              onPressed: _sites.isEmpty && _error == null
+                  ? _openAddFacility : null,
+              icon: const Icon(Icons.add_rounded),
+              label: const Text('Add facility'),
+            ),
           ),
           const SizedBox(height: 20),
           WorkstationGroup(children: [
