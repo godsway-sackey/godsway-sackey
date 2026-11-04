@@ -10,6 +10,7 @@ export 'src/services/telemetry_service.dart';
 export 'src/ui/gs_pin_auth_screen.dart';
 export 'src/ui/soos_pin_auth_screen.dart';
 export 'src/ui/gs_profile_manager_screen.dart';
+export 'src/ui/gs_access_settings_screen.dart';
 export 'src/ui/users_management_view.dart';
 export 'src/ui/user_form_page.dart';
 export 'src/ui/roles_management_view.dart';
