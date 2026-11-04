@@ -51,7 +51,7 @@ class HealthOSBrandExtension extends ThemeExtension<HealthOSBrandExtension> {
     background: Color(0xFFF9FAFB),
     text: Color(0xFF111827),
     primary: Color(0xFF111827),
-    accent: Color(0xFFF4511E),
+    accent: Color(0xFF0D9488),
     utility: Color(0xFF326B8C),
     highlight: Color(0xFFE09F3E),
     card: Color(0xF5FFFFFF),
