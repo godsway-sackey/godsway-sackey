@@ -32,7 +32,7 @@ class GsAccessSettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = primaryColor ?? Theme.of(context).colorScheme.primary;
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings & Administration')),
+      appBar: AppBar(title: const Text('Settings')),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
