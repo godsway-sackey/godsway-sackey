@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import 'healthos_pin_pad.dart';
 
 import '../../../core/data/health_centre_local_store.dart';
 import '../../../core/domain/worker.dart';
@@ -99,7 +102,7 @@ class _LocalAdminLoginPageState extends State<LocalAdminLoginPage> {
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.headlineMedium),
                 const SizedBox(height: 8),
-                const Text('Unlock with your local account',
+                const Text('Select your account and enter your offline PIN',
                   textAlign: TextAlign.center),
                 const SizedBox(height: 28),
                 TextField(
@@ -117,9 +120,13 @@ class _LocalAdminLoginPageState extends State<LocalAdminLoginPage> {
                   controller: _pin,
                   obscureText: _hidden,
                   keyboardType: TextInputType.number,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(6),
+                  ],
                   onSubmitted: (_) => _unlock(),
                   decoration: InputDecoration(
-                    labelText: 'PIN',
+                    labelText: '6-digit PIN',
                     border: const OutlineInputBorder(),
                     suffixIcon: IconButton(
                       tooltip: _hidden ? 'Show PIN' : 'Hide PIN',
@@ -129,6 +136,12 @@ class _LocalAdminLoginPageState extends State<LocalAdminLoginPage> {
                         : Icons.visibility_off_outlined),
                     ),
                   ),
+                ),
+                const SizedBox(height: 18),
+                HealthOsPinPad(
+                  key: const Key('healthos_login_keypad'),
+                  controller: _pin,
+                  enabled: !_submitting,
                 ),
                 if (_error != null) ...[
                   const SizedBox(height: 12),
