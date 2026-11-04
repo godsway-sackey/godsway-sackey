@@ -24,7 +24,7 @@ void main() {
       ),
     ));
 
-    expect(find.text('Settings & Administration'), findsOneWidget);
+    expect(find.text('Settings'), findsOneWidget);
     expect(find.text('2 local accounts'), findsOneWidget);
     await tester.tap(find.byKey(const Key('gs_access_profile_tile')));
     await tester.tap(find.byKey(const Key('gs_access_users_tile')));
