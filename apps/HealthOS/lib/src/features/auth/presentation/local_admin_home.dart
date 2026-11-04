@@ -37,9 +37,12 @@ class _HealthOsLocalAdminHomeState extends State<HealthOsLocalAdminHome> {
 
   final _facilityForm = GlobalKey<FormState>();
   final _name = TextEditingController();
+  final _region = TextEditingController();
   final _district = TextEditingController();
+  final _subdistrict = TextEditingController();
   final _organisation = TextEditingController();
   String _type = 'CHPS_COMPOUND';
+  String _ownership = 'Government';
   String _mode = 'single';
   List<Map<String, String>> _sites = [];
   bool _loading = true;
@@ -56,7 +59,9 @@ class _HealthOsLocalAdminHomeState extends State<HealthOsLocalAdminHome> {
   @override
   void dispose() {
     _name.dispose();
+    _region.dispose();
     _district.dispose();
+    _subdistrict.dispose();
     _organisation.dispose();
     super.dispose();
   }
@@ -88,13 +93,24 @@ class _HealthOsLocalAdminHomeState extends State<HealthOsLocalAdminHome> {
       }
     }
     final primary = widget.primaryFacility;
-    if (primary != null && !sites.any((s) => s['id'] == primary.id)) {
-      sites.insert(0, {
+    if (primary != null) {
+      // The typed, persisted Facility record is authoritative for the
+      // primary site; older directory entries can lack reporting columns.
+      final primaryEntry = <String, String>{
         'id': primary.id,
         'name': primary.name,
         'type': primary.facilityType,
+        'ownership': primary.ownership,
+        'region': primary.region,
         'district': primary.district,
-      });
+        'subdistrict': primary.subdistrict,
+      };
+      final index = sites.indexWhere((site) => site['id'] == primary.id);
+      if (index < 0) {
+        sites.insert(0, primaryEntry);
+      } else {
+        sites[index] = {...sites[index], ...primaryEntry};
+      }
     }
     if (!mounted) return;
     _organisation.text = organisation;
@@ -145,7 +161,10 @@ class _HealthOsLocalAdminHomeState extends State<HealthOsLocalAdminHome> {
         'id': id,
         'name': _name.text.trim(),
         'type': _type,
+        'ownership': _ownership,
+        'region': _region.text.trim(),
         'district': _district.text.trim(),
+        'subdistrict': _subdistrict.text.trim(),
       };
       if (_sites.any((s) => s['name']?.toLowerCase() ==
               entry['name']!.toLowerCase())) {
@@ -158,10 +177,12 @@ class _HealthOsLocalAdminHomeState extends State<HealthOsLocalAdminHome> {
         primary = Facility(
           id: id,
           name: entry['name']!,
+          region: entry['region']!,
           district: entry['district']!,
+          subdistrict: entry['subdistrict']!,
           community: '',
           country: 'Ghana',
-          ownership: 'Not specified',
+          ownership: entry['ownership']!,
           facilityType: entry['type']!,
           hefraLicenceNumber: '',
           nhiaProviderCode: '',
@@ -194,7 +215,11 @@ class _HealthOsLocalAdminHomeState extends State<HealthOsLocalAdminHome> {
       await _persist(next);
       if (!mounted) return;
       _name.clear();
+      _region.clear();
       _district.clear();
+      _subdistrict.clear();
+      _type = 'CHPS_COMPOUND';
+      _ownership = 'Government';
       setState(() {
         _sites = next;
         _saving = false;
@@ -218,9 +243,14 @@ class _HealthOsLocalAdminHomeState extends State<HealthOsLocalAdminHome> {
           ? Icons.local_hospital_outlined
           : Icons.apartment_outlined),
         title: Text(site['name'] ?? 'Facility'),
-        subtitle: Text(provisioned
-          ? 'Local clinical station • ${site['district']?.isEmpty == false ? site['district'] : 'This device'}'
-          : 'Directory only • separate clinical provisioning required'),
+        subtitle: Text(
+          '${site['type'] ?? 'Type not recorded'} • '
+          '${site['ownership'] ?? 'Ownership not recorded'}\n'
+          '${site['region'] ?? 'Region not recorded'} / '
+          '${site['district'] ?? 'District not recorded'} / '
+          '${site['subdistrict'] ?? 'Sub-district not recorded'}\n'
+          '${provisioned ? 'Local clinical station' : 'Directory only • separate clinical provisioning required'}',
+        ),
         trailing: provisioned
           ? TextButton(
               key: const Key('healthos_open_primary_clinical'),
@@ -368,13 +398,75 @@ class _HealthOsLocalAdminHomeState extends State<HealthOsLocalAdminHome> {
                             },
                           ),
                           const SizedBox(height: 12),
+                          DropdownButtonFormField<String>(
+                            key: const Key('healthos_admin_ownership'),
+                            initialValue: _ownership,
+                            isExpanded: true,
+                            decoration: const InputDecoration(
+                              labelText: 'Ownership *',
+                              border: OutlineInputBorder(),
+                            ),
+                            items: const [
+                              DropdownMenuItem(value: 'Government',
+                                  child: Text('Government')),
+                              DropdownMenuItem(value: 'Private',
+                                  child: Text('Private')),
+                              DropdownMenuItem(value: 'Faith-based',
+                                  child: Text('Faith-based')),
+                              DropdownMenuItem(value: 'NGO',
+                                  child: Text('NGO')),
+                              DropdownMenuItem(value: 'Quasi-government',
+                                  child: Text('Quasi-government')),
+                              DropdownMenuItem(value: 'Other',
+                                  child: Text('Other')),
+                            ],
+                            onChanged: (value) {
+                              if (value != null) {
+                                setState(() => _ownership = value);
+                              }
+                            },
+                            validator: (value) =>
+                                value == null || value.trim().isEmpty
+                                    ? 'Select facility ownership.' : null,
+                          ),
+                          const SizedBox(height: 12),
+                          TextFormField(
+                            key: const Key('healthos_admin_region'),
+                            controller: _region,
+                            textCapitalization: TextCapitalization.words,
+                            decoration: const InputDecoration(
+                              labelText: 'Region *',
+                              border: OutlineInputBorder(),
+                            ),
+                            validator: (value) =>
+                                value == null || value.trim().isEmpty
+                                    ? 'Enter the region.' : null,
+                          ),
+                          const SizedBox(height: 12),
                           TextFormField(
                             key: const Key('healthos_admin_district'),
                             controller: _district,
+                            textCapitalization: TextCapitalization.words,
                             decoration: const InputDecoration(
-                              labelText: 'District (optional)',
+                              labelText: 'District *',
                               border: OutlineInputBorder(),
                             ),
+                            validator: (value) =>
+                                value == null || value.trim().isEmpty
+                                    ? 'Enter the district.' : null,
+                          ),
+                          const SizedBox(height: 12),
+                          TextFormField(
+                            key: const Key('healthos_admin_subdistrict'),
+                            controller: _subdistrict,
+                            textCapitalization: TextCapitalization.words,
+                            decoration: const InputDecoration(
+                              labelText: 'Sub-district *',
+                              border: OutlineInputBorder(),
+                            ),
+                            validator: (value) =>
+                                value == null || value.trim().isEmpty
+                                    ? 'Enter the sub-district.' : null,
                           ),
                           const SizedBox(height: 14),
                           FilledButton(

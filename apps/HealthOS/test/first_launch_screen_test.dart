@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_centre_app/src/app.dart';
 import 'package:health_centre_app/src/core/data/health_centre_local_store.dart';
+import 'package:health_centre_app/src/core/data/local_storage_adapter.dart';
 import 'package:health_centre_app/src/core/data/evaluation_fixtures.dart';
 import 'package:health_centre_app/src/features/auth/presentation/login_screen.dart';
 import 'package:health_centre_app/src/core/domain/worker.dart';
+import 'package:health_centre_app/src/core/domain/facility.dart';
 import 'package:health_centre_app/src/features/auth/presentation/local_admin_home.dart';
 import 'package:health_centre_app/gs_healthos_onboarding.dart';
 import 'package:health_centre_app/src/modules/client_portal/main.dart';
@@ -116,16 +118,70 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(
         find.byKey(const Key('healthos_admin_facility_name')), 'Synthetic CHPS');
+    // Required reporting hierarchy must be entered in administration, not
+    // during the one-time administrator/PIN creation screen.
+    await tester.ensureVisible(find.byKey(const Key('healthos_admin_save_facility')));
+    await tester.tap(find.byKey(const Key('healthos_admin_save_facility')));
+    await tester.pumpAndSettle();
+    expect(await store.facility.getFacility(), isNull);
+    expect(find.text('Enter the region.'), findsOneWidget);
+    expect(find.text('Enter the district.'), findsOneWidget);
+    expect(find.text('Enter the sub-district.'), findsOneWidget);
+
+    await tester.enterText(
+        find.byKey(const Key('healthos_admin_region')), 'Eastern');
+    await tester.enterText(
+        find.byKey(const Key('healthos_admin_district')), 'Achiase');
+    await tester.enterText(
+        find.byKey(const Key('healthos_admin_subdistrict')), 'Achiase Central');
+    await tester.ensureVisible(find.byKey(const Key('healthos_admin_ownership')));
+    await tester.tap(find.byKey(const Key('healthos_admin_ownership')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Private').last);
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(const Key('healthos_admin_save_facility')));
     await tester.tap(find.byKey(const Key('healthos_admin_save_facility')));
     await tester.pumpAndSettle();
     expect((await store.facility.getFacility())?.name, 'Synthetic CHPS');
+    final primary = (await store.facility.getFacility())!;
+    expect(primary.facilityType, 'CHPS_COMPOUND');
+    expect(primary.ownership, 'Private');
+    expect(primary.region, 'Eastern');
+    expect(primary.district, 'Achiase');
+    expect(primary.subdistrict, 'Achiase Central');
+    // The canonical typed facility JSON is the reporting source for the
+    // provisioned clinical station; no schema field may be dropped.
+    final decodedPrimary = Facility.fromJson(primary.toJson());
+    expect(decodedPrimary.name, 'Synthetic CHPS');
+    expect(decodedPrimary.ownership, 'Private');
+    expect(decodedPrimary.region, 'Eastern');
+    expect(decodedPrimary.district, 'Achiase');
+    expect(decodedPrimary.subdistrict, 'Achiase Central');
     expect(find.byKey(const Key('healthos_open_primary_clinical')),
         findsOneWidget);
     expect(find.byKey(const Key('healthos_admin_add_facility')), findsOneWidget);
     final button = tester.widget<FilledButton>(
         find.byKey(const Key('healthos_admin_add_facility')));
     expect(button.onPressed, isNull); // Single site: no duplicate facility.
+
+    // One-time setup is never shown again after signing out. A returning
+    // administrator unlocks with PIN and returns directly to administration.
+    await tester.tap(find.byKey(const Key('healthos_admin_sign_out')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('healthos_local_facility_setup')), findsNothing);
+    expect(find.byKey(const Key('healthos_first_launch')), findsNothing);
+    expect(find.byKey(const Key('healthos_enrolled_station_login')),
+        findsOneWidget);
+    await tester.enterText(
+        find.byKey(const Key('healthos_simple_username')), 'site.admin');
+    await tester.enterText(
+        find.byKey(const Key('healthos_simple_pin')), '246810');
+    await tester.tap(find.byKey(const Key('healthos_simple_unlock')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('healthos_local_admin_home')), findsOneWidget);
+    expect(find.text('Synthetic CHPS'), findsOneWidget);
+    expect(find.textContaining('Eastern / Achiase / Achiase Central'),
+        findsOneWidget);
   });
 
   testWidgets('multi-site directory does not share primary clinical storage',
@@ -162,6 +218,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(
         find.byKey(const Key('healthos_admin_facility_name')), 'Site One');
+    await tester.enterText(
+        find.byKey(const Key('healthos_admin_region')), 'Eastern');
+    await tester.enterText(
+        find.byKey(const Key('healthos_admin_district')), 'Achiase');
+    await tester.enterText(
+        find.byKey(const Key('healthos_admin_subdistrict')), 'Achiase Central');
     await tester.ensureVisible(find.byKey(const Key('healthos_admin_save_facility')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('healthos_admin_save_facility')));
@@ -175,6 +237,17 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(
         find.byKey(const Key('healthos_admin_facility_name')), 'Site Two');
+    await tester.enterText(
+        find.byKey(const Key('healthos_admin_region')), 'Greater Accra');
+    await tester.enterText(
+        find.byKey(const Key('healthos_admin_district')), 'Accra Metropolitan');
+    await tester.enterText(
+        find.byKey(const Key('healthos_admin_subdistrict')), 'Osu');
+    await tester.ensureVisible(find.byKey(const Key('healthos_admin_ownership')));
+    await tester.tap(find.byKey(const Key('healthos_admin_ownership')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Faith-based').last);
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.byKey(const Key('healthos_admin_save_facility')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('healthos_admin_save_facility')));
@@ -186,6 +259,26 @@ void main() {
         findsOneWidget); // Only site one can open the clinical workspace.
     expect(find.textContaining('separate clinical provisioning required'),
         findsOneWidget);
+    expect(find.textContaining('Greater Accra / Accra Metropolitan / Osu'),
+        findsOneWidget);
+
+    // All six fields are persisted for secondary sites as structured local
+    // directory metadata, but only site one is a clinical store.
+    final raw = await LocalStorageAdapter.getString(
+        'healthos_admin_site_directory_v1');
+    expect(raw, isNotNull);
+    final directory = jsonDecode(raw!) as Map<String, dynamic>;
+    final listed = (directory['sites'] as List<dynamic>)
+        .map((row) => Map<String, dynamic>.from(row as Map))
+        .toList();
+    expect(listed, hasLength(2));
+    expect(listed[1]['name'], 'Site Two');
+    expect(listed[1]['type'], 'CHPS_COMPOUND');
+    expect(listed[1]['ownership'], 'Faith-based');
+    expect(listed[1]['region'], 'Greater Accra');
+    expect(listed[1]['district'], 'Accra Metropolitan');
+    expect(listed[1]['subdistrict'], 'Osu');
+    expect((await store.facility.getFacility())?.id, primaryId);
   });
 
   testWidgets('previously created facility administrator returns to administration',
