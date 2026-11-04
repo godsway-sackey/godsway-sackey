@@ -36,7 +36,7 @@ void main() {
     expect(find.byKey(const Key('healthos_first_launch')), findsOneWidget);
     expect(find.byKey(const Key('first_launch_setup_facility_button')),
         findsOneWidget);
-    expect(find.byKey(const Key('first_launch_join_facility_button')),
+    expect(find.byKey(const Key('first_launch_import_staff_button')),
         findsOneWidget);
     expect(find.text('Sign in to your HealthOS account'), findsNothing);
     expect(await HealthCentreLocalStore.instance.workers.getActiveWorker(), isNull);
@@ -51,7 +51,7 @@ void main() {
 
     await tester.pumpWidget(const HealthOsEmrApp());
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('first_launch_join_facility_button')));
+    await tester.tap(find.byKey(const Key('first_launch_import_staff_button')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('healthos_offline_staff_import')), findsOneWidget);
     expect(find.text('Use your facility access file'), findsOneWidget);
