@@ -439,8 +439,9 @@ class _HealthOsUserFormState extends State<_HealthOsUserForm> {
     final worker = widget.existing;
     _name = TextEditingController(text: worker?.displayName ?? '');
     _username = TextEditingController(text: worker?.username ?? '');
-    _role = _roles.contains(worker?.role)
-        ? worker!.role : 'Staff Nurse';
+    // Existing clinical roles must never be silently replaced by a
+    // default role when an administrator merely edits a staff account.
+    _role = worker?.role ?? 'Staff Nurse';
     _active = worker?.active ?? true;
   }
 
@@ -560,8 +561,12 @@ class _HealthOsUserFormState extends State<_HealthOsUserForm> {
                 initialValue: _role,
                 isExpanded: true,
                 decoration: const InputDecoration(labelText: 'Role'),
-                items: _roles.map((role) => DropdownMenuItem(
-                  value: role, child: Text(role))).toList(),
+                items: [
+                  if (!_roles.contains(_role))
+                    DropdownMenuItem(value: _role, child: Text(_role)),
+                  ..._roles.map((role) => DropdownMenuItem(
+                    value: role, child: Text(role))),
+                ],
                 onChanged: (role) {
                   if (role != null) setState(() => _role = role);
                 },
