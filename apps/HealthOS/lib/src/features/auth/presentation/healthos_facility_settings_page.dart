@@ -38,8 +38,10 @@ class HealthOsFacilitySettingsPage extends StatelessWidget {
         ));
         return;
       }
-      await Navigator.of(context).push<void>(
-        MaterialPageRoute(builder: (_) => page),
+      // Existing stock seeding screen returns a count (int), whereas
+      // settings forms can return null. Accept either result type.
+      await Navigator.of(context).push<dynamic>(
+        MaterialPageRoute<dynamic>(builder: (_) => page),
       );
     }
 
