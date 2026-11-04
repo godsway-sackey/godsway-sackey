@@ -9,11 +9,11 @@ class FirstLaunchScreen extends StatelessWidget {
   const FirstLaunchScreen({
     super.key,
     required this.onSetupNewFacility,
-    required this.onJoinFacility,
+    required this.onImportStaffAccess,
   });
 
   final VoidCallback onSetupNewFacility;
-  final VoidCallback onJoinFacility;
+  final VoidCallback onImportStaffAccess;
 
   @override
   Widget build(BuildContext context) {
@@ -74,12 +74,12 @@ class FirstLaunchScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 14),
                   _OptionCard(
-                    key: const Key('first_launch_join_facility_button'),
+                    key: const Key('first_launch_import_staff_button'),
                     icon: Icons.file_download_outlined,
                     title: 'Import staff access file',
                     subtitle: 'Staff: use the encrypted access file issued '
                         'by your facility administrator for this device.',
-                    onTap: onJoinFacility,
+                    onTap: onImportStaffAccess,
                     primary: primary,
                     border: border,
                   ),
