@@ -1,25 +1,33 @@
-import 'dart:html' as html;
+import 'dart:js_interop';
+
+import 'package:web/web.dart' as web;
 
 void resetBrowserStubStorage() {}
 
-String browserOrigin() => html.window.location.origin;
-String browserSearch() => html.window.location.search ?? '';
-String browserPath() => html.window.location.pathname ?? '/';
-String? browserSessionGet(String key) => html.window.sessionStorage[key];
+String browserOrigin() => web.window.location.origin;
+String browserSearch() => web.window.location.search;
+String browserPath() => web.window.location.pathname;
+String? browserSessionGet(String key) => web.window.sessionStorage.getItem(key);
 void browserSessionSet(String key, String value) =>
-    html.window.sessionStorage[key] = value;
-void browserSessionRemove(String key) => html.window.sessionStorage.remove(key);
-String? browserLocalGet(String key) => html.window.localStorage[key];
+    web.window.sessionStorage.setItem(key, value);
+void browserSessionRemove(String key) =>
+    web.window.sessionStorage.removeItem(key);
+String? browserLocalGet(String key) => web.window.localStorage.getItem(key);
 void browserLocalSet(String key, String value) =>
-    html.window.localStorage[key] = value;
-void browserLocalRemove(String key) => html.window.localStorage.remove(key);
-void browserRedirect(String url) => html.window.location.href = url;
+    web.window.localStorage.setItem(key, value);
+void browserLocalRemove(String key) => web.window.localStorage.removeItem(key);
+void browserRedirect(String url) => web.window.location.href = url;
 void browserReplacePath(String path) =>
-    html.window.history.replaceState(null, '', path);
+    web.window.history.replaceState(null, '', path);
 void downloadJson(String filename, String content) {
-  final blob = html.Blob([content], 'application/json');
-  final url = html.Url.createObjectUrlFromBlob(blob);
-  final anchor = html.AnchorElement(href: url)..download = filename;
+  final blob = web.Blob(
+    [content.toJS].toJS,
+    web.BlobPropertyBag(type: 'application/json'),
+  );
+  final url = web.URL.createObjectURL(blob);
+  final anchor = web.HTMLAnchorElement()
+    ..href = url
+    ..download = filename;
   anchor.click();
-  html.Url.revokeObjectUrl(url);
+  web.URL.revokeObjectURL(url);
 }

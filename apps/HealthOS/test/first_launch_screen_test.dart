@@ -129,43 +129,63 @@ void main() {
     expect(HealthCentreLocalStore.instance.currentFacility?.name, 'Godsway CHPS');
   });
 
-  testWidgets('Registering facility in HealthOS persists to local store and storage',
-      (tester) async {
-    tester.view.physicalSize = const Size(1200, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(() => tester.view.resetPhysicalSize());
+  for (final viewport in [const Size(390, 844), const Size(1280, 900)]) {
+    testWidgets('Facility setup returns to admin portal and management at ${viewport.width}px',
+        (tester) async {
+      tester.view.physicalSize = viewport;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(() => tester.view.resetPhysicalSize());
 
-    resetBrowserStubStorage();
-    browserSessionSet(
-      'healthos_client_token',
-      'eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJ1c2VyMTIzIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsImV4cCI6OTk5OTk5OTk5OX0.mock',
-    );
+      resetBrowserStubStorage();
+      browserSessionSet(
+        'healthos_client_token',
+        'eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJ1c2VyMTIzIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsImV4cCI6OTk5OTk5OTk5OX0.mock',
+      );
 
-    await tester.pumpWidget(const HealthOsEmrApp());
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(const HealthOsEmrApp());
+      await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('btn_add_facility_overview')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('btn_add_facility_overview')));
-    await tester.pumpAndSettle();
+      expect(find.byKey(const Key('btn_add_facility_overview')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('btn_add_facility_overview')));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Register a facility'), findsOneWidget);
-    await tester.enterText(find.widgetWithText(TextFormField, 'Facility name'), 'New Test CHPS');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Unique facility identifier (official or assigned, optional)'), 'CHPS-001');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Subdistrict *'), 'Test Sub');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Facility Community/Town *'), 'Test Town');
-    await tester.tap(find.text('Register'));
-    await tester.pumpAndSettle();
+      expect(find.text('Register a facility'), findsOneWidget);
+      await tester.enterText(find.widgetWithText(TextFormField, 'Facility name'), 'New Test CHPS');
+      await tester.enterText(find.widgetWithText(TextFormField, 'Unique facility identifier (official or assigned, optional)'), 'CHPS-001');
+      await tester.enterText(find.widgetWithText(TextFormField, 'Subdistrict *'), 'Test Sub');
+      await tester.enterText(find.widgetWithText(TextFormField, 'Facility Community/Town *'), 'Test Town');
+      await tester.ensureVisible(find.text('Register'));
+      await tester.tap(find.text('Register'));
+      await tester.pumpAndSettle();
 
-    // Verify it saved to HealthCentreLocalStore
-    final fac = await HealthCentreLocalStore.instance.facility.getFacility();
-    expect(fac, isNotNull);
-    expect(fac!.name, 'New Test CHPS');
+      // Verify it saved to HealthCentreLocalStore
+      final fac = await HealthCentreLocalStore.instance.facility.getFacility();
+      expect(fac, isNotNull);
+      expect(fac!.name, 'New Test CHPS');
 
-    // Verify browser localStorage healthos_facilities
-    final raw = browserLocalGet('healthos_facilities');
-    expect(raw, isNotNull);
-    expect(raw, contains('New Test CHPS'));
-  });
+      // Verify browser localStorage healthos_facilities
+      final raw = browserLocalGet('healthos_facilities');
+      expect(raw, isNotNull);
+      expect(raw, contains('New Test CHPS'));
+
+      // Setup ends inside the administrator portal, with management available.
+      expect(find.text('Register a facility'), findsNothing);
+      expect(find.text('Facilities and administration'), findsOneWidget);
+      for (final destination in ['Overview', 'Facilities', 'Analytics', 'Settings']) {
+        expect(find.text(destination), findsWidgets);
+      }
+      expect(await HealthCentreLocalStore.instance.workers.getActiveWorker(), isNull);
+      await tester.ensureVisible(find.text('Manage'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Manage'));
+      await tester.pumpAndSettle();
+      expect(find.text('Manage New Test CHPS'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('Facilities and administration'), findsOneWidget);
+    });
+  }
 
   testWidgets('Verified admin switches between Clinical Workspace and Administration without re-login',
       (tester) async {

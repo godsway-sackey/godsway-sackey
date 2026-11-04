@@ -1222,7 +1222,14 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
                 : _settings();
     return Scaffold(
         appBar: AppBar(centerTitle: true, title: const Text('HealthOS'), actions: [
-          if (facilities.isNotEmpty)
+          if (facilities.isNotEmpty && !wide)
+            IconButton(
+              key: const Key('btn_open_clinical_overview'),
+              tooltip: 'Open Clinical Workspace',
+              onPressed: () => _openClinical(),
+              icon: const Icon(Icons.medical_services_outlined),
+            ),
+          if (facilities.isNotEmpty && wide)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
               child: FilledButton.tonalIcon(
@@ -1522,9 +1529,15 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
           ])));
 
   Widget _facilities() {
+    final compact = MediaQuery.sizeOf(context).width < 600;
     return ListView(children: [
-      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-        Expanded(
+      Flex(
+        direction: compact ? Axis.vertical : Axis.horizontal,
+        crossAxisAlignment: compact
+            ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+        Flexible(
+            flex: compact ? 0 : 1,
             child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -1537,6 +1550,7 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
             ),
           ],
         )),
+        if (compact) const SizedBox(height: 12),
         FilledButton.icon(
             key: const Key('btn_add_facility_tab'),
             onPressed: _showFacilityForm,
@@ -1595,82 +1609,90 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
                     width: 1,
                   ),
                 ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    const CircleAvatar(
-                      backgroundColor: Color(0xFFCCFBF1),
-                      child: Icon(Icons.local_hospital, color: _orange),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                child: LayoutBuilder(builder: (context, constraints) {
+                  final stacked = constraints.maxWidth < 700;
+                  return Flex(
+                    direction: stacked ? Axis.vertical : Axis.horizontal,
+                    crossAxisAlignment: stacked
+                        ? CrossAxisAlignment.start
+                        : CrossAxisAlignment.center,
+                    children: [
+                      const CircleAvatar(
+                        backgroundColor: Color(0xFFCCFBF1),
+                        child: Icon(Icons.local_hospital, color: _orange),
+                      ),
+                      const SizedBox(width: 14, height: 14),
+                      Flexible(
+                        flex: stacked ? 0 : 1,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${f['display_name'] ?? 'Unnamed'} · ${f['facility_type'] ?? 'Facility'}',
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.w700, fontSize: 16),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '${f['facility_type'] ?? 'Facility'} · ${f['district'] ?? 'District'}',
+                              style: TextStyle(
+                                  fontSize: 13, color: Colors.grey.shade600),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (stacked) const SizedBox(height: 14),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
                         children: [
-                          Text(
-                            '${f['display_name'] ?? 'Unnamed'} · ${f['facility_type'] ?? 'Facility'}',
-                            style: const TextStyle(
-                                fontWeight: FontWeight.w700, fontSize: 16),
+                          FilledButton.icon(
+                            key: Key('btn_open_clinical_${f['id']}'),
+                            style: FilledButton.styleFrom(
+                              minimumSize: const Size(40, 40),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8)),
+                              textStyle: const TextStyle(
+                                  fontSize: 14, fontWeight: FontWeight.bold),
+                            ),
+                            onPressed: () => _openClinical(f),
+                            icon: const Icon(Icons.medical_services_outlined,
+                                size: 18),
+                            label: const Text('Open Clinical Workspace'),
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            '${f['facility_type'] ?? 'Facility'} · ${f['district'] ?? 'District'}',
-                            style: TextStyle(
-                                fontSize: 13, color: Colors.grey.shade600),
+                          OutlinedButton.icon(
+                            key: Key('btn_manage_facility_${f['id']}'),
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size(40, 40),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8)),
+                              textStyle: const TextStyle(
+                                  fontSize: 14, fontWeight: FontWeight.w600),
+                            ),
+                            onPressed: () {
+                              _navigatorKey.currentState?.push(
+                                MaterialPageRoute(
+                                  builder: (_) => _FacilityManagementPage(
+                                    api: api,
+                                    facility: f,
+                                    onChanged: () async {
+                                      await _refresh();
+                                      _setState(() {});
+                                    },
+                                    onOpenClinicalWorkspace: () =>
+                                        _openClinical(f),
+                                  ),
+                                ),
+                              );
+                            },
+                            icon: const Icon(Icons.settings_outlined, size: 18),
+                            label: const Text('Manage'),
                           ),
                         ],
                       ),
-                    ),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        FilledButton.icon(
-                          key: Key('btn_open_clinical_${f['id']}'),
-                          style: FilledButton.styleFrom(
-                            minimumSize: const Size(40, 40),
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8)),
-                            textStyle: const TextStyle(
-                                fontSize: 14, fontWeight: FontWeight.bold),
-                          ),
-                          onPressed: () => _openClinical(f),
-                          icon: const Icon(Icons.medical_services_outlined,
-                              size: 18),
-                          label: const Text('Open Clinical Workspace'),
-                        ),
-                        OutlinedButton.icon(
-                          key: Key('btn_manage_facility_${f['id']}'),
-                          style: OutlinedButton.styleFrom(
-                            minimumSize: const Size(40, 40),
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8)),
-                            textStyle: const TextStyle(
-                                fontSize: 14, fontWeight: FontWeight.w600),
-                          ),
-                          onPressed: () {
-                            _navigatorKey.currentState?.push(
-                              MaterialPageRoute(
-                                builder: (_) => _FacilityManagementPage(
-                                  api: api,
-                                  facility: f,
-                                  onChanged: () async {
-                                    await _refresh();
-                                    _setState(() {});
-                                  },
-                                  onOpenClinicalWorkspace: () =>
-                                      _openClinical(f),
-                                ),
-                              ),
-                            );
-                          },
-                          icon: const Icon(Icons.settings_outlined, size: 18),
-                          label: const Text('Manage'),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+                    ],
+                  );
+                }),
               );
             }).toList(),
           ),
@@ -2197,6 +2219,8 @@ class _ClientPortalAppState extends State<ClientPortalApp> {
             organisations: organisations,
             onSaved: (fac) async {
               await _refresh();
+              // Completed setup returns to facility management in the admin
+              // portal. Clinical entry remains a separate, explicit action.
               _setState(() {
                 selectedFacility = fac['id']?.toString();
                 section = 1;
@@ -2231,7 +2255,15 @@ class _FacilityManagementPage extends StatelessWidget {
         title: Text('Manage $name'),
         leading: const BackButton(),
         actions: [
-          if (onOpenClinicalWorkspace != null)
+          if (onOpenClinicalWorkspace != null &&
+              MediaQuery.sizeOf(context).width < 900)
+            IconButton(
+              tooltip: 'Open Clinical Workspace',
+              onPressed: onOpenClinicalWorkspace,
+              icon: const Icon(Icons.medical_services_outlined),
+            ),
+          if (onOpenClinicalWorkspace != null &&
+              MediaQuery.sizeOf(context).width >= 900)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
               child: FilledButton.icon(
@@ -3442,7 +3474,9 @@ class _FacilityAdminState extends State<_FacilityAdmin> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
+                Flex(
+                  direction: MediaQuery.sizeOf(context).width < 600
+                      ? Axis.vertical : Axis.horizontal,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Container(
@@ -3458,8 +3492,9 @@ class _FacilityAdminState extends State<_FacilityAdmin> {
                         color: isAct ? const Color(0xFF065F46) : const Color(0xFF9CA3AF),
                       ),
                     ),
-                    const SizedBox(width: 14),
-                    Expanded(
+                    const SizedBox(width: 14, height: 14),
+                    Flexible(
+                      flex: MediaQuery.sizeOf(context).width < 600 ? 0 : 1,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -3534,7 +3569,7 @@ class _FacilityAdminState extends State<_FacilityAdmin> {
                         ],
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: 12, height: 12),
                     if (mod.isFree)
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
