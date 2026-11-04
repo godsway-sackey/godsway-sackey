@@ -9,7 +9,9 @@ class ThemeController extends ChangeNotifier {
 
   static ChangeNotifier get notifier => instance;
 
-  GSBrandMode _mode = GSBrandMode.godsway;
+  // Keep the approved green/teal HealthOS palette for fresh installations.
+  // Respect an existing user's explicit saved palette choice.
+  GSBrandMode _mode = GSBrandMode.sackey;
 
   static GSBrandMode get mode => instance._mode;
   GSBrandMode get currentMode => _mode;
@@ -23,10 +25,11 @@ class ThemeController extends ChangeNotifier {
 
   static void init() {
     final saved = LocalStorageAdapter.getThemePreference();
-    if (saved == 'sackey') {
-      instance._mode = GSBrandMode.sackey;
-    } else {
+    if (saved == 'godsway') {
       instance._mode = GSBrandMode.godsway;
+    } else {
+      // First-run and existing saved 'sackey' users retain CHPS green/teal.
+      instance._mode = GSBrandMode.sackey;
     }
   }
 
