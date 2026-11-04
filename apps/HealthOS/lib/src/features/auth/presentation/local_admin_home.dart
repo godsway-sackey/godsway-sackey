@@ -235,7 +235,6 @@ class _HealthOsLocalAdminHomeState extends State<HealthOsLocalAdminHome> {
         }
         await store.facility.saveFacility(created);
         await widget.onPrimaryFacilityAdded(created);
-        primary = created;
       }
       final next = editing == null
           ? [..._sites, entry]
