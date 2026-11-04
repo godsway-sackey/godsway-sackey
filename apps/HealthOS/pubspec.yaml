@@ -50,4 +50,15 @@ flutter:
     - assets/maternal_record_book/gh.mch.delivery.v1.form.json
     - assets/maternal_record_book/gh.mch.pnc_mother.v1.form.json
     - assets/maternal_record_book/gh.mch.child_health.v1.form.json
+    # Source-preserved RCH forms and maternal-health schemas are bundled
+    # explicitly so the runtime and byte-for-byte SHA-256 tests read the
+    # canonical files instead of obsolete packages/healthos_rch paths.
+    - assets/modules/rch/forms/
+    - assets/modules/rch/maternal_health/
+    - assets/modules/rch/maternal_health/Register/ANC_Register/
+    - assets/modules/rch/maternal_health/Register/Delivery_Register/
+    - assets/modules/rch/maternal_health/Register/PNC_Register/
+    - assets/modules/rch/maternal_health/Supporting_Events/
+    - assets/modules/rch/maternal_health/ghs_summary_form/midwifery_report_form_a/
+    - assets/modules/rch/maternal_health/shared/
 

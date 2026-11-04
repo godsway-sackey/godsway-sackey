@@ -28,67 +28,67 @@ const rchSourceArtifacts = <RchSourceArtifact>[
     'ghs_anc_registration_visit1.schema.json',
     'GHS ANC Registration & Visit 1 Schema (Preserved v1.1)',
     'SCHEMA',
-    bundlePath: 'packages/healthos_rch/assets/maternal_health/Register/ANC_Register/ghs_anc_registration_visit1.schema.json',
+    bundlePath: 'assets/modules/rch/maternal_health/Register/ANC_Register/ghs_anc_registration_visit1.schema.json',
   ),
   RchSourceArtifact(
     'ghs_anc_subsequent_visit.schema.json',
     'GHS ANC Subsequent Visit Schema (Preserved v1.1)',
     'SCHEMA',
-    bundlePath: 'packages/healthos_rch/assets/maternal_health/Register/ANC_Register/ghs_anc_subsequent_visit.schema.json',
+    bundlePath: 'assets/modules/rch/maternal_health/Register/ANC_Register/ghs_anc_subsequent_visit.schema.json',
   ),
   RchSourceArtifact(
     'ghs_delivery_event.schema.json',
     'GHS Delivery Event Schema (Derived)',
     'SCHEMA',
-    bundlePath: 'packages/healthos_rch/assets/maternal_health/Register/Delivery_Register/ghs_delivery_event.schema.json',
+    bundlePath: 'assets/modules/rch/maternal_health/Register/Delivery_Register/ghs_delivery_event.schema.json',
   ),
   RchSourceArtifact(
     'ghs_pnc_visit.schema.json',
     'GHS PNC Visit Schema (Derived)',
     'SCHEMA',
-    bundlePath: 'packages/healthos_rch/assets/maternal_health/Register/PNC_Register/ghs_pnc_visit.schema.json',
+    bundlePath: 'assets/modules/rch/maternal_health/Register/PNC_Register/ghs_pnc_visit.schema.json',
   ),
   RchSourceArtifact(
     'ghs_newborn_followup_event.schema.json',
     'GHS Newborn Follow-up Schema',
     'SCHEMA',
-    bundlePath: 'packages/healthos_rch/assets/maternal_health/Supporting_Events/ghs_newborn_followup_event.schema.json',
+    bundlePath: 'assets/modules/rch/maternal_health/Supporting_Events/ghs_newborn_followup_event.schema.json',
   ),
   RchSourceArtifact(
     'ghs_maternal_outcome_event.schema.json',
     'GHS Maternal Outcome Schema',
     'SCHEMA',
-    bundlePath: 'packages/healthos_rch/assets/maternal_health/Supporting_Events/ghs_maternal_outcome_event.schema.json',
+    bundlePath: 'assets/modules/rch/maternal_health/Supporting_Events/ghs_maternal_outcome_event.schema.json',
   ),
   RchSourceArtifact(
     'ghs_maternal_referral_projection.schema.json',
     'GHS Maternal Referral Projection Schema',
     'SCHEMA',
-    bundlePath: 'packages/healthos_rch/assets/maternal_health/Supporting_Events/ghs_maternal_referral_projection.schema.json',
+    bundlePath: 'assets/modules/rch/maternal_health/Supporting_Events/ghs_maternal_referral_projection.schema.json',
   ),
   RchSourceArtifact(
     'ghs_pregnancy_loss_care_event.schema.json',
     'GHS Pregnancy Loss Care Event Schema',
     'SCHEMA',
-    bundlePath: 'packages/healthos_rch/assets/maternal_health/Supporting_Events/ghs_pregnancy_loss_care_event.schema.json',
+    bundlePath: 'assets/modules/rch/maternal_health/Supporting_Events/ghs_pregnancy_loss_care_event.schema.json',
   ),
   RchSourceArtifact(
     'ghs_midwives_form_a_report_snapshot.schema.json',
     'GHS Midwives Form A Report Snapshot Schema',
     'SCHEMA',
-    bundlePath: 'packages/healthos_rch/assets/maternal_health/ghs_summary_form/midwifery_report_form_a/ghs_midwives_form_a_report_snapshot.schema.json',
+    bundlePath: 'assets/modules/rch/maternal_health/ghs_summary_form/midwifery_report_form_a/ghs_midwives_form_a_report_snapshot.schema.json',
   ),
   RchSourceArtifact(
     'form_a_source_coverage_manifest.json',
     'Form A Source Coverage Manifest (183 Indicators)',
     'MANIFEST',
-    bundlePath: 'packages/healthos_rch/assets/maternal_health/ghs_summary_form/midwifery_report_form_a/form_a_source_coverage_manifest.json',
+    bundlePath: 'assets/modules/rch/maternal_health/ghs_summary_form/midwifery_report_form_a/form_a_source_coverage_manifest.json',
   ),
   RchSourceArtifact(
     'facility_metadata_capability_binding.json',
     'Facility Metadata & Capability Binding',
     'BINDING',
-    bundlePath: 'packages/healthos_rch/assets/maternal_health/shared/facility_metadata_capability_binding.json',
+    bundlePath: 'assets/modules/rch/maternal_health/shared/facility_metadata_capability_binding.json',
   ),
 ];
 
@@ -100,7 +100,7 @@ class RchSourceCatalog {
       (a) => a.file == file,
       orElse: () => throw ArgumentError.value(file, 'file', 'Unknown RCH artifact'),
     );
-    final path = artifact.bundlePath ?? 'packages/healthos_rch/assets/forms/$file';
+    final path = artifact.bundlePath ?? 'assets/modules/rch/forms/$file';
     final source = await rootBundle.loadString(path);
     return (jsonDecode(source) as Map).cast<String, dynamic>();
   }
@@ -110,7 +110,7 @@ class RchSourceCatalog {
       (a) => a.file == file,
       orElse: () => throw ArgumentError.value(file, 'file', 'Unknown RCH artifact'),
     );
-    final path = artifact.bundlePath ?? 'packages/healthos_rch/assets/forms/$file';
+    final path = artifact.bundlePath ?? 'assets/modules/rch/forms/$file';
     return rootBundle.loadString(path);
   }
 
@@ -119,13 +119,13 @@ class RchSourceCatalog {
       (a) => a.file == file,
       orElse: () => throw ArgumentError.value(file, 'file', 'Unknown RCH artifact'),
     );
-    final path = artifact.bundlePath ?? 'packages/healthos_rch/assets/forms/$file';
+    final path = artifact.bundlePath ?? 'assets/modules/rch/forms/$file';
     return rootBundle.load(path);
   }
 
   Future<Map<String, String>> verifyAncPreservedHashes() async {
     final hashJsonStr = await rootBundle.loadString(
-      'packages/healthos_rch/assets/maternal_health/ANC_PRESERVED_SHA256.json',
+      'assets/modules/rch/maternal_health/ANC_PRESERVED_SHA256.json',
     );
     final expectedMap = (jsonDecode(hashJsonStr) as Map).cast<String, String>();
     final results = <String, String>{};
@@ -133,7 +133,7 @@ class RchSourceCatalog {
     for (final entry in expectedMap.entries) {
       final file = entry.key;
       final expectedSha = entry.value;
-      final assetPath = 'packages/healthos_rch/assets/maternal_health/Register/ANC_Register/$file';
+      final assetPath = 'assets/modules/rch/maternal_health/Register/ANC_Register/$file';
       final byteData = await rootBundle.load(assetPath);
       final bytes = byteData.buffer.asUint8List(byteData.offsetInBytes, byteData.lengthInBytes);
       final actualSha = sha256.convert(bytes).toString();

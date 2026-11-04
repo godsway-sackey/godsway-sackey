@@ -107,8 +107,13 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
   }
 
   Future<void> _initialize() async {
-    await HealthCentreLocalStore.instance.init();
+    final startupTimer = Stopwatch()..start();
+    // Do not parse every patient/clinical/reporting table before displaying
+    // onboarding or the local PIN screen. Account routing needs only identity.
+    await HealthCentreLocalStore.instance.initForLaunch();
+    final identityMs = startupTimer.elapsedMilliseconds;
     await OnboardingService.instance.init();
+    final onboardingMs = startupTimer.elapsedMilliseconds - identityMs;
     var facility = await HealthCentreLocalStore.instance.facility.getFacility();
     if (facility != null) {
       final currentFacility = facility;
@@ -141,6 +146,8 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
     // A cached web portal facility listing is not authority to provision a
     // clinical store. Only an authenticated local administrator can do that.
     await ClinicalLicenceAccess.instance.loadForFacility(facility?.id);
+    final licenceMs =
+        startupTimer.elapsedMilliseconds - identityMs - onboardingMs;
     // The persisted worker list is durable account data, but the active
     // worker is a process session. Never reopen a clinical station with a
     // previous session still trusted after the application is restarted.
@@ -182,6 +189,14 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
           : FirstLaunchChoice.firstLaunchHome;
       _loading = false;
     });
+    // Timing-only diagnostics in debug builds. Never print accounts, facility
+    // names, PINs, patient records, licences or tokens to the console.
+    assert(() {
+      debugPrint('HealthOS first screen: ${startupTimer.elapsedMilliseconds}ms '
+          '(identity ${identityMs}ms, onboarding ${onboardingMs}ms, '
+          'licence ${licenceMs}ms)');
+      return true;
+    }());
   }
 
   /// The onboarding profile is the authoritative facility classification. This
@@ -405,6 +420,8 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
       return;
     }
 
+    // A verified local session is required before rehydrating clinical data.
+    await HealthCentreLocalStore.instance.init();
     await ClinicalLicenceAccess.instance.loadForFacility(fac.id);
 
     if (mounted) {
@@ -483,19 +500,34 @@ class _HealthCentreAppState extends State<HealthOsEmrApp> {
   }
 
   Future<void> _onAuthenticatedLocalWorker(local.Worker worker) async {
-    final persisted = await HealthCentreLocalStore.instance.workers.getActiveWorker();
+    final store = HealthCentreLocalStore.instance;
+    final persisted = await store.workers.getActiveWorker();
     if (!mounted || !worker.active ||
         persisted == null || persisted.id != worker.id) {
       throw StateError('Verified local worker session is missing.');
     }
-    final facility = await HealthCentreLocalStore.instance.facility.getFacility();
+    // Load the full clinical store only *after* a real worker PIN check.
+    // Dashboard and clinical pages must never render incomplete collections.
+    final hydrationTimer = Stopwatch()..start();
+    await store.init();
+    final hydratedWorker = await store.workers.getActiveWorker();
+    if (!mounted || hydratedWorker == null || !hydratedWorker.active ||
+        hydratedWorker.id != worker.id) {
+      throw StateError('Verified local worker session was not restored.');
+    }
+    assert(() {
+      debugPrint('HealthOS clinical store after unlock: '
+          '${hydrationTimer.elapsedMilliseconds}ms');
+      return true;
+    }());
+    final facility = await store.facility.getFacility();
     if (facility != null) {
       await ClinicalLicenceAccess.instance.loadForFacility(facility.id);
     }
     if (!mounted) return;
     setState(() {
       _facility = facility;
-      _activeWorker = worker;
+      _activeWorker = hydratedWorker;
       _hasLocalEnrollment = true;
       _showLocalSetup = false;
       _showOnlinePortal = false;
