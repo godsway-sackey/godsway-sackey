@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_centre_app/src/core/data/health_centre_local_store.dart';
 import 'package:health_centre_app/src/core/data/local_storage_adapter.dart';
+import 'package:health_centre_app/src/core/security/clinical_licence_access.dart';
 import 'package:health_centre_app/src/core/domain/facility.dart';
 import 'package:health_centre_app/src/core/domain/worker.dart';
 import 'package:health_centre_app/src/features/patients/domain/patient.dart';
@@ -12,6 +13,9 @@ void main() {
 
   test('first-screen boot reads identities without eagerly parsing clinical records',
       () async {
+    final policy = ClinicalLicenceAccess.instance;
+    policy.configureForTesting(enforce: false);
+    addTearDown(policy.resetForTesting);
     final store = HealthCentreLocalStore.instance;
     final keys = [
       'health_centre_app_facility',
