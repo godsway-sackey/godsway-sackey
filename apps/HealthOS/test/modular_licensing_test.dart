@@ -22,18 +22,25 @@ void main() {
       expect(policy.canAccessReport('Facility Attendance Summary'), isTrue);
     });
 
-    test('Licensable groups are locked when enforcement is on without activation', () {
+    test('Core clinical groups remain free while specialist groups require activation', () {
       policy.configureForTesting(enforce: true, facilityId: 'test-fac-01');
-      expect(policy.isGroupActive('healthos_opd'), isFalse);
-      expect(policy.isGroupActive('healthos_maternal'), isFalse);
-      expect(policy.isGroupActive('healthos_child'), isFalse);
+      // Current clinical policy keeps basic OPD, maternal care, child health,
+      // community services and source reports freely available.
+      expect(policy.isGroupActive('healthos_opd'), isTrue);
+      expect(policy.isGroupActive('healthos_maternal'), isTrue);
+      expect(policy.isGroupActive('healthos_child'), isTrue);
+      expect(policy.isGroupActive('healthos_community'), isTrue);
+      expect(policy.isGroupActive('healthos_analytics'), isTrue);
+      expect(policy.canAccessRegister('Standard OPD Register'), isTrue);
+      expect(policy.canAccessReport('DHIMS2 OPD Morbidity Report'), isTrue);
+
+      // Test the actual paid module gates, not the obsolete all-paid policy.
       expect(policy.isGroupActive('healthos_hiv'), isFalse);
+      expect(policy.isGroupActive('healthos_health_promotion'), isFalse);
       expect(policy.isGroupActive('healthos_tb'), isFalse);
       expect(policy.isGroupActive('healthos_nhis'), isFalse);
-      expect(policy.isGroupActive('healthos_analytics'), isFalse);
-
-      expect(policy.canAccessRegister('Standard OPD Register'), isFalse);
-      expect(policy.canAccessReport('DHIMS2 OPD Morbidity Report'), isFalse);
+      expect(policy.canAccessRegister('Standard TB Screening Register'), isFalse);
+      expect(policy.canAccessReport('Monthly HTS Statutory Returns'), isFalse);
     });
 
     test('Redeeming 16-digit NHIS code unlocks NHIS group, claims register and reports', () async {
