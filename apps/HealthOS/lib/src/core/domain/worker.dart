@@ -87,8 +87,17 @@ class Worker {
         permissions.contains(WorkerPermission.facilityManage);
   }
 
-  bool get hasBothAccess => accessScope == 'both';
-  bool get canAccessAdministration => accessScope == 'both' || accessScope == 'workstation_only';
+  /// Role permissions determine whether a user can open Administration;
+  /// a scope label alone must never grant administrator privileges.
+  bool get canAccessAdministration =>
+      active && isAdmin && accessScope != 'clinical_only';
+
+  bool get canAccessClinical =>
+      active && accessScope != 'admin_only' &&
+      hasPermission(WorkerPermission.patientRead);
+
+  bool get hasBothAccess =>
+      canAccessAdministration && canAccessClinical;
 
   bool hasPermission(WorkerPermission permission) {
     if (permission == WorkerPermission.facilityManage && isAdmin) return true;
