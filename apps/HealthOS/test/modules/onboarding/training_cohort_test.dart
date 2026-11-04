@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:health_centre_app/gs_healthos_onboarding.dart';
+import 'package:health_centre_app/gs_healthos_core.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'training_store_test.dart' show trainingSession;
 
